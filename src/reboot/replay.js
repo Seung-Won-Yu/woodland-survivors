@@ -21,6 +21,7 @@ export function frontElapsed(operation,index){
 function validReference(ref){
  const rail=ref?.goal==='rail-return';
  return !!ref&&Number.isSafeInteger(ref.sequence)&&ref.sequence>0&&Number.isSafeInteger(ref.seed)&&ref.seed>=0&&ref.seed<=0xffffffff
+  &&(ref.startingGun===undefined||Object.hasOwn(GUNS,ref.startingGun))
   &&['fio','marco'].includes(ref.operator)&&typeof ref.scope==='string'&&nonnegative(ref.score)&&nonnegative(ref.seconds)&&ref.seconds>0
   &&(rail?['standard','turret'].includes(ref.loadout):ref.goal===undefined)
   &&Array.isArray(ref.fronts)&&ref.fronts.length===(rail?2:REGIONS.length)&&Array.from(ref.fronts).every(nonnegative)
@@ -36,13 +37,14 @@ export function replayReference(report,scope){
  if(!rail&&(report.won!==true||operation.extracted!==true||operation.cleared!==REGIONS.length||operation.region!==REGIONS.length-1))return null;
  const reference={sequence:report.sequence,seed:report.seed,operator:operatorId(report),scope,score:report.score,seconds:report.seconds,
   fronts:REGIONS.slice(0,rail?2:REGIONS.length).map((_,index)=>frontElapsed(operation,index)),
-  capstones:installedCapstones(report.weapons),...(rail?{goal:'rail-return'}:{harborSupport:harborLoadout(operation)}),
+  capstones:installedCapstones(report.weapons),...(operation.startingGun?{startingGun:operation.startingGun}:{}),...(rail?{goal:'rail-return'}:{harborSupport:harborLoadout(operation)}),
   ...(isSalvageCampaign(report)?{loadout:coastSalvage(report).loadout}:{})};
  return validReference(reference)?reference:null;
 }
 
 export function referenceMatches(reference,run,sequence){
  return validReference(reference)&&standard(run.operation)&&Number.isSafeInteger(sequence)&&reference.sequence<sequence&&reference.scope===run.balanceRevision
+  &&(reference.startingGun||'h')===(run.operation?.startingGun||'h')
   &&reference.seed===run.seed&&reference.operator===operatorId(run)&&reference.loadout===coastSalvage(run)?.loadout
   &&(reference.goal!=='rail-return'||isSalvageCampaign(run)&&!run.operation.trialProof);
 }

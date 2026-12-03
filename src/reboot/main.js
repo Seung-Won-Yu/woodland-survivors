@@ -7,7 +7,7 @@ import {RAID_MARKS,raidSeconds,raidTimeLeft,raidAhead,raidOnNose} from './raid.j
 import {coastChargeLane} from './coast-charge.js';
 import {COAST_SALVAGE,coastSalvage,coastAtShore,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,sortieFrontCount,canAdvanceFront,coastRole,coastRoleRank,coastRoleBonus,coastRoleTarget,coastTurretLane,coastHullFront,coastSalvageWreck,coastTurretReturned} from './coast-salvage.js';
 import {lobbyView,reportView,replayBriefingView,isReport,gatePace,loadoutChips,itemArt,moduleIcon,coastRescueReward,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView} from './interface.js';
-import {REGIONS,BOSS_ENTRY,frontLayout,HOLDOUT,frontTimeLeft,COUNTERBATTERY_CREDITS,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,PORT_AID_INTERCEPT,FRONT_TACTICS,RESEARCH,RESEARCH_PROOF_CREDITS,completedResearchProofs,researchProofProgress,requisitionSite,CARGO_CREDITS,DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_SECONDS,SIGNAL_CARGO_REACH,signalCargo,signalGuardCount,signalEscortPlan,signalRoute,signalLane,signalLaneLabel,sortieOrder,orderTarget,COAST_APPROACHES,COAST_SALVAGE_LEVEL,coastFork,coastPreemptSite,isOpeningGun,coastResponseCue,coastCrossGun,coastTacticalLootAvailable,coastStagingPoint,coastStrike,coastStrikeArmed,coastStrikeForSite,claimedCoastLead,coastApproach,coastService,COAST_SERVICE_COST,activeEntry,entryWaypoint,railGarrison,wireGarrison,relayCrewLeft,coastLead,coastalThermalPrep,coastLeadColor,coastEncounterCue,frontTactic,railDisarmed,railGunOf,railGunLabel,railLaneLabel,portBreachFlank,portArmorExposed,portFlankPoint,portCoreWindow,portCoreDisrupted,portCoreReach,portCompressionBand,portCompressionRange,portWakeBreach,portWakeMode,portTurretShutter,portGantry,portPartStaging,portSideName,portTacticKeys,portBuildApproach,portGantryBypass,portTurretSide,portBarrageAxis,portAuxiliaryRound,portCrossfireCuts,portCrossfireZone,portJamsSweep,portRelayCuts,portSignalCuts,portConductiveSignal,portAidCue,portAidCounterReady,portAidCounterRound,portEscapeLanes,holdoutRewardParts,canAdvanceWithVanguard,beachRoute,supportTactic,defenseSeconds,holdoutContract,signalCourier,exitGate,groundXp,holdoutTiming,holdoutOpeningDelay,portBatteryPositions,portBatterySide,portBatteries,region,operationCredits,operationPayout,railLaneBounds,railBossGuide,railHasRelay,railHasWire,RAIL_GUN_COLORS} from './campaign.js';
+import {REGIONS,BOSS_ENTRY,frontLayout,HOLDOUT,frontTimeLeft,COUNTERBATTERY_CREDITS,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,PORT_AID_INTERCEPT,FRONT_TACTICS,RESEARCH,RESEARCH_PROOF_CREDITS,completedResearchProofs,researchProofProgress,requisitionSite,CARGO_CREDITS,DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_SECONDS,SIGNAL_CARGO_REACH,signalCargo,signalGuardCount,signalEscortPlan,signalRoute,signalLane,signalLaneLabel,sortieOrder,orderTarget,COAST_APPROACHES,COAST_SALVAGE_LEVEL,coastFork,coastPreemptSite,isOpeningGun,coastResponseCue,coastCrossGun,coastTacticalLootAvailable,coastStagingPoint,coastStrike,coastStrikeArmed,coastStrikeForSite,claimedCoastLead,coastApproach,coastService,COAST_SERVICE_COST,activeEntry,entryWaypoint,railGarrison,wireGarrison,relayCrewLeft,coastLead,coastalThermalPrep,coastLeadColor,coastEncounterCue,frontTactic,railDisarmed,railGunOf,railGunLabel,railLaneLabel,portBreachFlank,portArmorExposed,portFlankPoint,portCoreWindow,portCoreDisrupted,portCoreReach,portCompressionBand,portCompressionRange,portWakeBreach,portWakeMode,portTurretShutter,portGantry,portPartStaging,portSideName,portTacticKeys,portBuildApproach,portGantryBypass,portTurretSide,portBarrageAxis,portAuxiliaryRound,portCrossfireCuts,portCrossfireZone,portJamsSweep,portRelayCuts,portSignalCuts,portConductiveSignal,portAidCue,portAidCounterReady,portAidCounterRound,portEscapeLanes,holdoutRewardParts,challengeScore,trackedObjective,canAdvanceWithVanguard,beachRoute,supportTactic,defenseSeconds,holdoutContract,signalCourier,exitGate,groundXp,holdoutTiming,holdoutOpeningDelay,portBatteryPositions,portBatterySide,portBatteries,region,operationCredits,operationPayout,railLaneBounds,railBossGuide,railHasRelay,railHasWire,RAIL_GUN_COLORS} from './campaign.js';
 import {GUNS,MODULES,QUALITY,RULES,INFERNO_CORE_DISTANCE,isFocusedInferno,isTrailInferno,isConductiveFusion,buildPaths,bearing,distance,blastContactRadius,gunEquipLevel,rankChoiceLevel,heatSynergyReady,moduleRank,moduleGain,compatible,railCalibration,refitWeapons,weaponStats,capstoneName,fusionTitle,isCapturedTurret,coastFanAngle} from './content.js';
 import {restore,snapshot,step,choose,action,reroll,banish,banishOptions,skip,pause,resume,finish,assemblyOptions,gatePreparation,railWorkshopPlan,railRelayInvestment,fieldResearchTrial,infernoControlRank,canOpenLevel,activeManeuver,interaction,focusPlan,xpNeeded,takeEvents,infernoCoreLine,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,canStartChallenge,canCallGateChallenge,conduitMortarCue,railFanCutCue,armoredRaidPart} from './model.js';
 import {createStore,buyResearch,canLaunchOrder,canReserveResearch,freshSortie,checkpointProfile,settleProfile,STORAGE_KEY} from './profile.js';
@@ -66,7 +66,7 @@ function watchCombatHud(){
  schedule();
 }
 let store,run,operationPlan,renderer,controls,mode='home',busy=false,committingPlay=false,pauseQueued=false,pending=null,stamp='',inventoryStamp='',mapStamp='',lastFrame=0,accumulator=0,saveClock=0,touch={x:0,y:0},selectedDoctrine='reserve',subpanel=null,noticeTimer,bannerUntil=0,bannerRunId=null,lobbyTab='mission',briefRegion=null,missionDetails=false,sortieOrderSelection=null,requisitionSelection=null,requisitionAt=null,selectedOperator='fio',selectedStarter='standard',nextPanelFocus=null,choiceOrigin=null,settingsOrigin=null,reportOrigin=null,equippedUntil=0,equippedWeapon=null;
-let focusGesture=null,queuedFocus=null,coastGuideId=null,panelPointerButton=null,selectedOpening=null;
+let focusGesture=null,queuedFocus=null,coastGuideId=null,panelPointerButton=null,selectedOpening=null,selectedFieldGun='h';
 let battleArt=null,portraitArt=null,marcoArt=null,marcoArtWork=null,artWork=null,launchPreparation=null,kitPreloaded=false,firstBattleFrame=false;
 const profile=()=>store.get();
 const unlockSound=()=>{if(store?.settings().sound)audio.unlock();};
@@ -81,7 +81,15 @@ function drawPortrait(){
  if(art){requestAnimationFrame(()=>{if(mode==='home'&&canvas.isConnected)operatorPortrait(canvas,art,id,240);});return;}
  if(id==='marco'&&!marcoArtWork)marcoArtWork=loadOperatorPortrait().then(loaded=>{marcoArt=loaded;drawPortrait();}).catch(()=>{}).finally(()=>{marcoArtWork=null;});
 }
-function showHome(){mode='home';subpanel=null;stamp='home';document.body.dataset.scene='lobby';panel(lobbyView(profile(),{tab:lobbyTab,brief:briefRegion,seed:operationPlan.seed,order:sortieOrderSelection,operator:selectedOperator,requisition:requisitionSelection,requisitionAt,loadout:selectedStarter,openingGun:selectedOpening,quick:!missionDetails&&!sortieOrderSelection&&!requisitionSelection}));drawPortrait();}
+function showHome(){mode='home';subpanel=null;stamp='home';document.body.dataset.scene='lobby';panel(lobbyView(profile(),{tab:lobbyTab,brief:briefRegion,seed:operationPlan.seed,order:sortieOrderSelection,operator:selectedOperator,requisition:requisitionSelection,requisitionAt,loadout:selectedStarter,openingGun:selectedOpening,startingGun:selectedFieldGun,quick:!missionDetails&&!sortieOrderSelection&&!requisitionSelection}));
+ if(selectedFieldGun!=='h'&&selectedStarter!=='turret'&&!selectedOpening&&!sortieOrderSelection&&!requisitionSelection){
+  for(const button of ui.querySelectorAll('[data-action="launch"]'))button.dataset.startingGun=selectedFieldGun;
+  const label=ui.querySelector('.starting-kit b');
+  if(label)label.innerHTML=`${GUNS[selectedFieldGun].short}<small>L1</small>`;
+  const standard=ui.querySelector('[data-starter="standard"] strong');
+  if(standard)standard.textContent=GUNS[selectedFieldGun].name;
+ }
+ drawPortrait();}
 function doctrineChoices(){
  if(run.choice.type!=='level'||run.level<6||run.player.branchChosen)return '';
  const actor=operatorOf(run);
@@ -552,7 +560,7 @@ async function launch(source,seed=operationPlan.seed,order=source.dataset.sortie
   closePreparation();
  }
  const replayFrom=source.dataset.action==='same-seed'&&source.dataset.replayFrom?Number(source.dataset.replayFrom):null;
- const {run:draft,next}=freshSortie(profile(),seed,order,actor,requisition,replayFrom,delivery,coastLoadout,fullCampaign,openingGun,true,true);
+ const {run:draft,next}=freshSortie(profile(),seed,order,actor,requisition,replayFrom,delivery,coastLoadout,fullCampaign,openingGun,true,true,source.dataset.startingGun||(['fresh-report','same-seed'].includes(source.dataset.action)?run?.operation?.startingGun||'h':selectedFieldGun));
  renderer=createRenderer($('world'),art,combatHud);
  await commitDraft(draft,next,art?'art':'fallback');
 }
@@ -598,6 +606,10 @@ ui.addEventListener('click',async e=>{
  // A stick release can land on a choice that opened during the gesture.
  if(!button||e.isTrusted&&(e.detail>0||e.pointerType)&&!startedHere||busy||pending&&!['retry','reload-latest'].includes(button.dataset.action))return;
  if(launchPreparation){if(button.dataset.action==='cancel-launch')closePreparation(true);return;}
+ if(Object.hasOwn(GUNS,button.dataset.fieldStarter)&&mode==='home'){
+  selectedFieldGun=button.dataset.fieldStarter;
+  nextPanelFocus={selector:`[data-field-starter="${selectedFieldGun}"]`};showHome();return;
+ }
  if(button.dataset.action==='mission-details'){
   missionDetails=true;briefRegion=0;showHome();return;
  }
@@ -722,6 +734,7 @@ ui.addEventListener('click',async e=>{
 });
 async function pauseButton(){if(!run||mode!=='battle'||pending)return;if(busy){if(committingPlay||run.phase==='playing')pauseQueued=true;return;}if(run.phase==='paused')unlockSound();await mutate(d=>{if(d.phase==='paused')resume(d);else pause(d);return true;});}
 async function callGateChallenge(){unlockSound();await mutate(d=>action(d,'gate-challenge'));}
+$('field-target').addEventListener('click',()=>{if(run?.phase==='playing')mutate(d=>action(d,'track'));});
 $('pause').addEventListener('click',pauseButton);$('gear').addEventListener('click',()=>mutate(d=>action(d,'gear')));
 $('field-upgrade').addEventListener('click',()=>mutate(d=>action(d,'upgrade')));
 $('pursuit').addEventListener('click',()=>mutate(d=>action(d,'challenge')));
@@ -763,7 +776,7 @@ function updateMap(lead,entry,gantry,dispatch,reserved,aid,otherCoast,conduit,op
  const railBait=rail?.bait;
  const railGuns=rail?run.boss.parts.map(part=>part.hp>0):null;
  const activeFire=warnings.filter(h=>h.lane||h.portRound||h.signalCut||h.portBattery||h.conduitGun||h.coastMortar==='coast-response').map(h=>`${h.portRound||h.conduitGun||h.coastMortar||(h.signalCut?'cut':h.portBattery?'battery':'lane')}:${h.x}:${h.y}`).join();
- const key=`${run.seed}:${Math.floor(run.t*5)}:${run.stage}:${run.boss.active?run.boss.mode:''}:${run.operation?.region}:${run.operation?.order}:${run.operation?.tactic}:${run.raid?.state}:${run.challenge?.state}:${!!run.challenge?.secured}:${lead?.id}:${otherCoast?.id}:${!!dispatch}:${!!reserved}:${!!entry}:${!!gantry}:${aid?.state}:${railLocked}:${railGuns?.join()}:${rail?.pad?.state}:${!!rail?.slot}:${activeFire}:${!!conduit?.gun}:${!!conduit?.clear}:${!!opening}:${response?.target.id}:${run.sites.map(n=>n.state).join()}:${gateInk||''}:${partCue?.id}`;if(key===mapStamp)return;mapStamp=key;
+ const key=`${run.seed}:${run.operation?.trackedSite||''}:${Math.floor(run.t*5)}:${run.stage}:${run.boss.active?run.boss.mode:''}:${run.operation?.region}:${run.operation?.order}:${run.operation?.tactic}:${run.raid?.state}:${run.challenge?.state}:${!!run.challenge?.secured}:${lead?.id}:${otherCoast?.id}:${!!dispatch}:${!!reserved}:${!!entry}:${!!gantry}:${aid?.state}:${railLocked}:${railGuns?.join()}:${rail?.pad?.state}:${!!rail?.slot}:${activeFire}:${!!conduit?.gun}:${!!conduit?.clear}:${!!opening}:${response?.target.id}:${run.sites.map(n=>n.state).join()}:${gateInk||''}:${partCue?.id}`;if(key===mapStamp)return;mapStamp=key;
  const dot=(cls,x,y,r,color,label='')=>`<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}"${label?` aria-label="${esc(label)}"`:''}/>`;
  const railLane=(h,forecast=false)=>{
   const {left,top,width,height}=railLaneBounds(h);
@@ -862,6 +875,8 @@ function updateMap(lead,entry,gantry,dispatch,reserved,aid,otherCoast,conduit,op
    if(!run.operation.challengeTier&&!run.challenge?.recoverCargo)map+=signalEscortPlan(signalLane(run.seed)).map(e=>dot('map-signal-escort',e.x,e.y,19,'#f2a877',e.type==='mortar'?'차량 호위 박격포':'차량 호위 경비')).join('');
   }
  }
+ const tracked=trackedObjective(run);
+ if(tracked)map+=`<circle data-tracked-target cx="${tracked.x}" cy="${tracked.y}" r="65" fill="none" stroke="#fff1ae" stroke-width="12" aria-label="추적 목표"/>`;
  map+=dot('map-player',run.player.x,run.player.y,30,'#fff7d9',operatorOf(run).name);$('tactical-map').innerHTML=map;
 }
 const workshopForecasts=new WeakMap();
@@ -1291,6 +1306,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
   const nearGate=interact?.id==='extract',finalFront=!canAdvanceFront(run);
   const contractTier=(run.operation.challengeTier||0)+1;
   const rewardTier=active?challenge.tier:contractTier;
+  const points=challengeScore(rewardTier);
   const rare=!finalFront&&rewardTier===1;
   const kills=Math.min(run.operation.holdoutKills||0,HOLDOUT.rareKills);
   let detail=contract.risk;
@@ -1341,7 +1357,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
    :rare?`희귀 부품 · ${parts}${canAdvanceWithVanguard(run)?' · 지금 전진 시 선발 지원':''}`
    :cargo||courier||battery?`${bearing(p,gate.x,gate.y)} 귀환 게이트 ${Math.round(distance(p,gate)/10)}m`
    :rewardTier===1?`보상 · 화물 ${CARGO_CREDITS}C 또는 후송 보급`:portHoldout&&rewardTier===2&&isSalvageCampaign(run)?`진지 제압 후 생존 귀환 +${COUNTERBATTERY_CREDITS}C`
-   :`완료 +${(rewardTier*500).toLocaleString()}점${portHoldout&&run.stats.holdoutCargo?` · 화물 +${CARGO_CREDITS}C 확보`:''}`;
+   :!points?'점수 보상 완료 · 잔류 기록 도전':`완료 +${points.toLocaleString()}점${portHoldout&&run.stats.holdoutCargo?` · 화물 +${CARGO_CREDITS}C 확보`:''}`;
   $('pursuit-label').textContent=pursuit.disabled?'도전 대기 · 적 밀집':`D${contractTier} · ${contract.name}`;
   if(roaming&&!active){
    $('objective').textContent=nearGate?'게이트 개방':`${direction} 게이트 ${Math.round(distance(p,gate)/10)}m`;
@@ -1354,7 +1370,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
     :rare?`도전 보상 · ${parts}`
     :rewardTier===1?`차량 저지 · 화물 +${CARGO_CREDITS}C 선택`
     :portHoldout&&rewardTier===2?`포대 2문 · 귀환 시 +${COUNTERBATTERY_CREDITS}C`
-    :`도전 보상 · +${(rewardTier*500).toLocaleString()}점`;
+    :points?`도전 보상 · +${points.toLocaleString()}점`:'잔류 기록 도전 · 추가 점수 없음';
    if(holdoutPreview.textContent!==reward)holdoutPreview.textContent=reward;
   }
  }
@@ -1367,11 +1383,15 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
     const guards=site.kind==='relay'?relayCrewLeft(run,site):run.enemies.filter(e=>!e.dead&&e.siteId===site.id).length;
     local=site.kind==='relay'&&guards===0?`중계기 근처 유지 · ${Math.ceil(5-site.progress)}초`:`경비 ${guards}명 남음`;
    }
+   const target=trackedObjective(run);
    const found=coastCaches(run).filter(c=>c.seen&&distance(c,p)<190).sort((a,b)=>distance(a,p)-distance(b,p))[0];
-   $('objective').textContent=interact?.id==='field-kit'?interact.detail:site?local:found?`${bearing(p,found.x,found.y)} ${FIELD_KITS[found.kit].name}`:`${bearing(p,BOSS_ENTRY.x,BOSS_ENTRY.y)} 보스 ${Math.round(distance(p,BOSS_ENTRY)/10)}m`;
+   $('objective').textContent=site&&site.state!=='waiting'?local
+    :target?`${bearing(p,target.x,target.y)} ${target.id==='boss'?'보스':sitePresentation(target).name} · ${Math.round(distance(p,target)/10)}m`
+    :found?`${bearing(p,found.x,found.y)} ${FIELD_KITS[found.kit].name}`:'주변 XP와 보급을 회수하세요';
    if(!conduit&&!cut)threat.textContent='';
   }
  }
+ $('field-target').hidden=!(roaming&&run.stage==='field');
  const maneuver=$('maneuver-status'),active=activeManeuver(p);
  maneuver.hidden=!p.maneuver;maneuver.classList.toggle('active',!!active);
  if(p.maneuver)maneuver.textContent=`${MANEUVERS[p.maneuver].name} · ${active?'가동':p.maneuver==='assault'?'회피하며 이동':'정지해 조준'}`;

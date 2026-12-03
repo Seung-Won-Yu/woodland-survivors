@@ -1,7 +1,7 @@
 export const RULES = {
   "status": "prototype subset implemented; expansion planned; combat values are tuning hypotheses",
   "ruleset": "reboot-plan-1.1",
-  "balanceRevision": "b88-coast-recovery-rhythm",
+  "balanceRevision": "b89-reviewed-sorties",
   "levelChoiceSpacing": 3,
   "prototypeWeapons": [
     "h",
@@ -811,7 +811,8 @@ export const RULES = {
     "eliteCapPerRegion": 8,
     "extraction": 3000,
     "raidSuccess": 300,
-    "challengePerTier": 500
+    "challengePerTier": 500,
+    "scoredChallengeTiers": 6
   },
   "credits": {
     "killsPerCredit": 15,
