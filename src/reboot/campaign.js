@@ -934,3 +934,16 @@ export function operationPayout(r,firstWin=false,proofs=completedResearchProofs(
  return {credits:Object.values(lines).reduce((total,value)=>total+value,0),lines};
 }
 export const operationCredits=(r,firstWin=false)=>operationPayout(r,firstWin).credits;
+
+// Targets remain optional. Proximity interactions can still open another encounter.
+export function trackedObjective(s){
+ if(!s.operation?.roaming||s.stage!=='field')return null;
+ const id=s.operation.trackedSite;
+ if(id==='boss')return {id:'boss',name:'보스',...BOSS_ENTRY};
+ const site=id?s.sites.find(site=>site.id===id&&site.state!=='done')
+  :s.sites.find(site=>(s.operation.openingGun?site.coastApproach===s.operation.openingGun:site.opening)&&site.state!=='done');
+ return site||{id:'boss',name:'보스',...BOSS_ENTRY};
+}
+export function challengeScore(tier){
+ return tier>RULES.score.scoredChallengeTiers?0:tier*RULES.score.challengePerTier;
+}

@@ -1569,3 +1569,36 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
   width:124px;min-width:0;min-height:48px;padding:7px 8px;line-height:1.35;
  }
 }
+
+/* The deployment card shows the immediate actions and the chosen starting range. */
+.field-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.field-starters button{display:grid;justify-items:center;gap:3px;min-height:78px;padding:7px 3px;background:#203632;color:#e1e5c8;border:1px solid #748679}
+.field-starters .kit-sprite{width:42px;height:26px}
+.field-starters b{font-size:13px}
+.field-starters small{font-size:10px;font-weight:normal;line-height:1.35}
+.field-starters button[aria-pressed="true"]{background:#efd28a;color:#20312b;border-color:#ffedb0}
+.field-starters button:active{transform:translateY(1px)}
+.field-starters button:focus-visible,#field-target:focus-visible{outline:3px solid #fff2b6;outline-offset:3px}
+.quick-goal{font-size:12px;color:#f1d69a;margin:10px 0 5px}
+.quick-controls{font-size:11px;color:#d5dfc4;margin:0 0 7px;line-height:1.5}
+.touch-control{display:none}
+#field-objective:has(#field-target:not([hidden])){position:relative;padding-right:82px;min-height:52px}
+#field-target{position:absolute;right:4px;top:4px;width:74px;pointer-events:auto;min-height:44px;padding:5px 4px;font-size:10px;color:#f2d79c;background:#243a34;border:1px solid #6a8471}
+@media(pointer:coarse){.desktop-control{display:none}.touch-control{display:inline}}
+@media(max-width:700px){
+ .quick-portrait{height:clamp(44px,12dvh,100px)}
+ .quick-command h1{font-size:29px}
+ .quick-command>p{font-size:12px}
+ .field-starters{margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){.field-starters button:active{transform:none}}
+
+@media(max-width:700px) and (max-height:650px){
+ .quick-portrait{height:44px}
+ .quick-command{padding:8px}
+ .field-starters button{min-height:70px;height:70px;grid-template-rows:22px 16px 12px;gap:2px;padding:5px 2px}
+ .field-starters .kit-sprite{height:22px;min-height:0}
+ .field-starters small{font-size:9px;white-space:nowrap;line-height:12px}
+ .quick-goal{margin-top:6px}
+ .quick-command .launch-button{min-height:48px;height:48px}
+}

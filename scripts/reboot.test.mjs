@@ -6185,3 +6185,101 @@ test('Marco wins keep a separate standard and order record and preserve Fio mark
  assert.equal(ordered.recent[0].operator,'marco');assert.equal(parseProfile(JSON.stringify(ordered)).lastOperator,'marco');
  assert.equal(freshSortie(ordered,17).run.operator,undefined);
 });
+
+test('field starters preserve the chosen gun, recipe options and tracked target through restore',async()=>{
+ const {trackedObjective}=await import('../src/reboot/campaign.js');
+ for(const gun of ['h','r','f']){
+  const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true,gun);
+  assert.equal(s.weapons[0].id,gun);
+  const rescue=s.sites.find(site=>site.opening);
+  assert.equal(trackedObjective(s).id,rescue.id);
+  const saved=restore(snapshot(s));
+  assert.equal(saved.weapons[0].id,gun);
+  assert.ok(action(saved,'track'));
+  assert.notEqual(trackedObjective(saved).id,rescue.id);
+  assert.equal(trackedObjective(restore(snapshot(saved))).id,trackedObjective(saved).id);
+  saved.level=2;saved.pendingLevels=1;
+  assert.ok(action(saved,'upgrade'));
+  assert.ok(saved.choices.some(c=>c.kind==='gun'&&c.weapon!==gun));
+  assert.ok(saved.choices.some(c=>c.kind==='rank'&&c.weapon===gun));
+ }
+});
+
+test('after the first field weapon automatic drafts wait for combat while manual upgrades remain available',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.enemies=[];s.spawnClock=999;s.weapons[0].cd=999;
+ s.level=3;s.pendingLevels=2;
+ assert.ok(action(s,'upgrade'));assert.ok(choose(s,s.choices.find(c=>c.kind==='gun').id));
+ const readyAt=s.levelReadyAt;
+ assert.ok(readyAt>=s.t+12);
+ tick(s,8);
+ assert.equal(s.phase,'playing');
+ assert.equal(s.pendingLevels,1);
+ assert.ok(action(s,'upgrade'));
+});
+
+test('scores reward each front boss and restart the elite allowance per front',()=>{
+ for(const front of [0,1,2]){
+  const s=quietOperation();s.operation.region=front;
+  const before=s.stats.score;
+  downBoss(s);
+  assert.equal(s.stats.score-before,RULES.score.bosses[front]);
+ }
+ const s=quietOperation();s.levelReadyAt=999;
+ for(const front of [0,1,2]){
+  s.operation.region=front;
+  const before=s.stats.score;
+  for(let i=0;i<9;i++){
+   const e=enemy('elite-'+front+'-'+i,900,800,'officer',1);
+   s.enemies=[e];s.shots=[bullet(s,e)];step(s,dt);
+  }
+  assert.equal(s.stats.score-before,RULES.score.eliteCapPerRegion*RULES.score.elite);
+ }
+});
+
+test('a seventh holdout clear records the tier without increasing a capped score',async()=>{
+ const {challengeScore}=await import('../src/reboot/campaign.js');
+ const s=quietOperation();clearRegion(s);assert.ok(choose(s,'stay'));
+ s.operation.challengeTier=6;s.operation.holdoutKills=20;
+ assert.equal(challengeScore(6),3000);assert.equal(challengeScore(7),0);assert.equal(challengeScore(100),0);
+ assert.ok(action(s,'challenge'));
+ for(const e of s.enemies)if(s.challenge.targets.includes(e.id)){e.dead=true;e.hp=0;}
+ const score=s.stats.score;
+ step(s,dt);
+ assert.equal(s.stats.score,score);
+ assert.equal(s.stats.challenge,7);
+ assert.equal(s.challenge.state,'complete');
+});
+
+test('failed sortie scores leave completed records intact and still record the holdout tier',()=>{
+ const s=quietOperation(),base=emptyProfile();
+ base.records.score=4000;
+ const p=beginProfile(base,s);s.stats.score=90000;s.stats.challenge=7;
+ finish(s,false,'retreat');
+ const settled=settleProfile(p,s);
+ assert.equal(settled.records.score,4000);
+ assert.equal(settled.records.challenge,7);
+ assert.equal(settled.recent[0].score,90000);
+ assert.equal(settled.recent[0].newScore,false);
+});
+
+test('a research trial keeps the chosen starting weapon and fails replay matching when it changes',async()=>{
+ const {run:s}=freshSortie({...emptyProfile(),research:['thermal'],trials:['thermal']},27,null,'fio',null,null,null,null,true,null,true,true,'f');
+ assert.equal(s.weapons[0].id,'f');assert.equal(s.operation.startingGun,'f');
+ assert.deepEqual(s.trials,['thermal']);
+ const {referenceMatches}=await import('../src/reboot/replay.js');
+ const ref={sequence:1,seed:27,operator:'fio',scope:RULES.balanceRevision,score:10,seconds:120,fronts:[40,40,40],loadout:'standard'};
+ s.runId='2:27';
+ assert.equal(referenceMatches(ref,s,2),false);
+ assert.equal(referenceMatches({...ref,startingGun:'f'},s,2),true);
+});
+
+test('banked XP keeps the first earned field upgrades compact',async()=>{
+ const {earlyFieldDraft}=await import('../src/reboot/coast-discovery.js');
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.level=9;s.pendingLevels=6;
+ assert.ok(action(s,'upgrade'));
+ assert.equal(earlyFieldDraft(s),true);
+ s.pendingLevels=2;
+ assert.equal(earlyFieldDraft(s),false);
+});

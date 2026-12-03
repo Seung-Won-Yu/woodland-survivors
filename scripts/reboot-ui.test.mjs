@@ -386,6 +386,7 @@ test('a comparable repeat shows independent time and score changes and the actua
  const firstHtml=reportView(report,p);
  assert.match(firstHtml,/data-action="replay-brief" data-replay-from="1"[^>]*>같은 전장 · 기록 도전<small>1:49\.0 · 12,620점/);
  const briefing=replayBriefingView(report,p);
+ assert.match(briefing,/data-starting-gun="h"/);
  assert.match(briefing,/지난 완주<\/strong> 압축 인페르노 · 선발 지원/);
  assert.match(briefing,/data-coast="r" data-suggested/);
  assert.match(briefing,/중계기 방어 8초 · 증원 8명 제압/);
@@ -893,4 +894,12 @@ test('a sweep counts nearby visible capstone kills in the same burst',()=>{
  assert.equal(visibleSweep(fire.map(f=>({...f,sweep:undefined})),()=>true),null);
  const arcs=[kill(200,50,'arc'),kill(350,50,'arc'),kill(360,60,'arc'),kill(400,70,'arc')];
  assert.equal(visibleSweep(arcs,()=>true)?.count,4);
+});
+
+test('quick deployment exposes starting range and controls without opening the briefing',()=>{
+ const html=lobbyView(emptyProfile(),{quick:true,startingGun:'f'});
+ assert.match(html,/data-field-starter="h"/);
+ assert.match(html,/data-field-starter="r"/);
+ assert.match(html,/data-field-starter="f" aria-pressed="true"/);
+ assert.match(html,/자동 사격/);assert.match(html,/왼쪽 스틱 이동/);
 });
