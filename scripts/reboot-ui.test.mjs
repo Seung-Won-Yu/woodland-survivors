@@ -849,7 +849,15 @@ test('portrait action framing enlarges actors without changing reinforcements or
    const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
    run.player.x=800;run.player.y=650;
    run.gems=[{x:830,y:665,value:1,age:.2},{x:850,y:650,value:9,age:.3,salvage:true}];
-   run.effects=[{type:'xp-pickup',x:800,y:650,value:4,age:.1,life:.65}];
+   run.weapons=[{...makeWeapon('f'),uid:'feel-f',level:6,branch:'trail',evolved:true}];
+   run.zones=[{source:'wake',owner:'feel-f',x:780,y:670,r:50,life:1,tick:.1,dps:20}];
+   run.enemies=['fire','arc'].map((deathFlavor,i)=>({id:`fall-${i}`,type:'rifle',x:800+i*35,y:620,r:17,hp:0,maxHp:30,dead:true,death:.18,deathFlavor,aim:0,walk:0,hurt:.1,spawnAge:1}));
+   run.shots=[{x:820,y:610,vx:200,vy:0,r:4,life:1,source:'payload',relay:true}];
+   run.effects=[{type:'xp-pickup',x:800,y:650,value:4,age:.1,life:.65},
+    {type:'flame',x:800,y:650,r:240,cone:80,angle:0,evolved:true,age:.04,life:.14,focused:width===390},
+    {type:'payload-impact',x:850,y:610,r:70,age:.1,life:.4,relayArrival:true,contact:{x:855,y:615}},
+    {type:'payload-relay',x:850,y:610,x2:910,y2:600,age:.1,life:.32},
+    ...Array.from({length:32},(_,i)=>({type:'kill',flavor:i%2?'arc':'fire',sweep:i%2?'arc':'fire',x:770+i*2,y:610,age:.08,life:.6}))];
    const unchanged=structuredClone(run),baseline=width<=700?620:1080;
    renderer.draw(run,true);
    assert.deepEqual(run,unchanged,'drawing must not change gameplay state');
