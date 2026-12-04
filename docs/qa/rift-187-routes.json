@@ -1,0 +1,3360 @@
+{
+  "profile": "oracle, full state, fixed 1/60 step, 180s budget; not human pacing or fun",
+  "beforeCommit": "d79619e51095fb5477b9bdffbff1b7cb60bf3363",
+  "before": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "rush",
+      "t": 35,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 33,
+      "score": 330,
+      "firstBoss": 3.78,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "one",
+      "t": 28.45,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 23,
+      "score": 630,
+      "firstBoss": 6.83,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "all",
+      "t": 33.25,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 174,
+      "score": 4440,
+      "firstBoss": 28.23,
+      "firstBuild": 17.32,
+      "level": 10,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ],
+        [
+          "supply-b",
+          4.2
+        ],
+        [
+          "arsenal",
+          11.95
+        ],
+        [
+          "supply-c",
+          17.7
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "tour",
+      "t": 22.78,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 104,
+      "kills": 30,
+      "score": 300,
+      "firstBoss": 9.82,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "active",
+          "alive": 2,
+          "maxDistance": 229.4985448790146
+        },
+        {
+          "id": "supply-b",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 1,
+          "maxDistance": 491.2145589444991
+        },
+        {
+          "id": "supply-c",
+          "state": "active",
+          "alive": 2,
+          "maxDistance": 246.5915920650439
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "orbit",
+      "t": 82.32,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 314,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 67.15,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "idle",
+      "t": 72.97,
+      "stage": "field",
+      "hp": 0,
+      "damage": 100,
+      "kills": 241,
+      "score": 2410,
+      "firstBoss": null,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "rush",
+      "t": 60.28,
+      "stage": "holdout",
+      "hp": 99,
+      "damage": 16,
+      "kills": 72,
+      "score": 1720,
+      "firstBoss": 4.73,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "one",
+      "t": 67.78,
+      "stage": "holdout",
+      "hp": 69,
+      "damage": 52,
+      "kills": 87,
+      "score": 2270,
+      "firstBoss": 7.42,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "all",
+      "t": 28.65,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 77,
+      "score": 3470,
+      "firstBoss": 18.25,
+      "firstBuild": null,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ],
+        [
+          "supply-c",
+          5.88
+        ],
+        [
+          "supply-b",
+          11.77
+        ],
+        [
+          "arsenal",
+          15.55
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "tour",
+      "t": 49.68,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 82,
+      "score": 3120,
+      "firstBoss": 12.58,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          3.6
+        ],
+        [
+          "supply-b",
+          6.35
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "orbit",
+      "t": 83.22,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 373,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 47.25,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.65,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 303,
+      "score": 3000,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 1,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "rush",
+      "t": 54.25,
+      "stage": "holdout",
+      "hp": 43,
+      "damage": 72,
+      "kills": 59,
+      "score": 1590,
+      "firstBoss": 4.23,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "one",
+      "t": 42.8,
+      "stage": "holdout",
+      "hp": 69,
+      "damage": 52,
+      "kills": 53,
+      "score": 1930,
+      "firstBoss": 6.43,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "all",
+      "t": 26.72,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 116,
+      "score": 3860,
+      "firstBoss": 20.78,
+      "firstBuild": 10.95,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ],
+        [
+          "supply-b",
+          5.88
+        ],
+        [
+          "arsenal",
+          10.9
+        ],
+        [
+          "supply-c",
+          16.15
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "tour",
+      "t": 39.35,
+      "stage": "holdout",
+      "hp": 73,
+      "damage": 42,
+      "kills": 62,
+      "score": 2120,
+      "firstBoss": 10.13,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "orbit",
+      "t": 81.63,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 299,
+      "score": 3990,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "idle",
+      "t": 102.8,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 114,
+      "kills": 285,
+      "score": 2850,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "rush",
+      "t": 27.88,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 32,
+      "score": 1320,
+      "firstBoss": 5.25,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "one",
+      "t": 43.93,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 61,
+      "score": 2010,
+      "firstBoss": 7.48,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "all",
+      "t": 28.7,
+      "stage": "holdout",
+      "hp": 85,
+      "damage": 30,
+      "kills": 79,
+      "score": 3490,
+      "firstBoss": 19.23,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ],
+        [
+          "supply-c",
+          6.37
+        ],
+        [
+          "supply-b",
+          12.5
+        ],
+        [
+          "arsenal",
+          16.72
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "tour",
+      "t": 24.65,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 50,
+      "score": 3200,
+      "firstBoss": 12.05,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          3.98
+        ],
+        [
+          "supply-b",
+          6.23
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "orbit",
+      "t": 80.33,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 296,
+      "score": 3960,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.63,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 110,
+      "kills": 281,
+      "score": 2810,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 2,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "rush",
+      "t": 52.48,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 108,
+      "kills": 56,
+      "score": 560,
+      "firstBoss": 4.7,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "one",
+      "t": 41.78,
+      "stage": "holdout",
+      "hp": 95,
+      "damage": 20,
+      "kills": 51,
+      "score": 1910,
+      "firstBoss": 6.72,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "all",
+      "t": 31.37,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 77,
+      "score": 3470,
+      "firstBoss": 21.8,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ],
+        [
+          "supply-b",
+          6.85
+        ],
+        [
+          "arsenal",
+          16.63
+        ],
+        [
+          "supply-c",
+          19.12
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "tour",
+      "t": 42.85,
+      "stage": "holdout",
+      "hp": 59,
+      "damage": 56,
+      "kills": 69,
+      "score": 2990,
+      "firstBoss": 13.53,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [
+        [
+          "supply-a",
+          4.95
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "orbit",
+      "t": 83.67,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 287,
+      "score": 3870,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "idle",
+      "t": 64.65,
+      "stage": "field",
+      "hp": 0,
+      "damage": 108,
+      "kills": 205,
+      "score": 2050,
+      "firstBoss": null,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "rush",
+      "t": 63.67,
+      "stage": "holdout",
+      "hp": 95,
+      "damage": 20,
+      "kills": 68,
+      "score": 1680,
+      "firstBoss": 3.57,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "one",
+      "t": 43.52,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 59,
+      "score": 1990,
+      "firstBoss": 6.7,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "all",
+      "t": 27.28,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 145,
+      "score": 4150,
+      "firstBoss": 21.58,
+      "firstBuild": 19.25,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ],
+        [
+          "supply-c",
+          6.35
+        ],
+        [
+          "supply-b",
+          10.68
+        ],
+        [
+          "arsenal",
+          18.67
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "tour",
+      "t": 41.6,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 75,
+      "score": 3050,
+      "firstBoss": 13.62,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          5.5
+        ],
+        [
+          "supply-c",
+          7.58
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "orbit",
+      "t": 81.3,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 358,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 46.48,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.05,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 106,
+      "kills": 254,
+      "score": 2540,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 2,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    }
+  ],
+  "after": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "rush",
+      "t": 35,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 33,
+      "score": 330,
+      "firstBoss": 3.78,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "one",
+      "t": 28.45,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 23,
+      "score": 630,
+      "firstBoss": 6.83,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "all",
+      "t": 33.25,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 174,
+      "score": 4440,
+      "firstBoss": 28.23,
+      "firstBuild": 17.32,
+      "level": 10,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ],
+        [
+          "supply-b",
+          4.2
+        ],
+        [
+          "arsenal",
+          11.95
+        ],
+        [
+          "supply-c",
+          17.7
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "tour",
+      "t": 33.47,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 106,
+      "kills": 39,
+      "score": 390,
+      "firstBoss": 9.82,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "active",
+          "alive": 3,
+          "maxDistance": 50.3307244766397
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 1,
+          "maxDistance": 414.3595306963794
+        },
+        {
+          "id": "supply-c",
+          "state": "active",
+          "alive": 2,
+          "maxDistance": 178.11224590321402
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "orbit",
+      "t": 82.32,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 314,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 67.15,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "idle",
+      "t": 72.97,
+      "stage": "field",
+      "hp": 0,
+      "damage": 100,
+      "kills": 241,
+      "score": 2410,
+      "firstBoss": null,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "rush",
+      "t": 60.28,
+      "stage": "holdout",
+      "hp": 99,
+      "damage": 16,
+      "kills": 72,
+      "score": 1720,
+      "firstBoss": 4.73,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "one",
+      "t": 67.78,
+      "stage": "holdout",
+      "hp": 69,
+      "damage": 52,
+      "kills": 87,
+      "score": 2270,
+      "firstBoss": 7.42,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "all",
+      "t": 28.65,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 77,
+      "score": 3470,
+      "firstBoss": 18.25,
+      "firstBuild": null,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ],
+        [
+          "supply-c",
+          5.88
+        ],
+        [
+          "supply-b",
+          11.77
+        ],
+        [
+          "arsenal",
+          15.55
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "tour",
+      "t": 49.68,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 82,
+      "score": 3120,
+      "firstBoss": 12.58,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          3.6
+        ],
+        [
+          "supply-b",
+          6.35
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "orbit",
+      "t": 83.22,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 373,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 47.25,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.65,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 100,
+      "kills": 303,
+      "score": 3000,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 1,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "rush",
+      "t": 54.25,
+      "stage": "holdout",
+      "hp": 43,
+      "damage": 72,
+      "kills": 59,
+      "score": 1590,
+      "firstBoss": 4.23,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "one",
+      "t": 42.8,
+      "stage": "holdout",
+      "hp": 69,
+      "damage": 52,
+      "kills": 53,
+      "score": 1930,
+      "firstBoss": 6.43,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "all",
+      "t": 26.72,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 116,
+      "score": 3860,
+      "firstBoss": 20.78,
+      "firstBuild": 10.95,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ],
+        [
+          "supply-b",
+          5.88
+        ],
+        [
+          "arsenal",
+          10.9
+        ],
+        [
+          "supply-c",
+          16.15
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "tour",
+      "t": 40.93,
+      "stage": "holdout",
+      "hp": 47,
+      "damage": 68,
+      "kills": 60,
+      "score": 2500,
+      "firstBoss": 10.13,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "orbit",
+      "t": 81.63,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 299,
+      "score": 3990,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "idle",
+      "t": 102.8,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 114,
+      "kills": 285,
+      "score": 2850,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "rush",
+      "t": 27.88,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 32,
+      "score": 1320,
+      "firstBoss": 5.25,
+      "firstBuild": null,
+      "level": 4,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "one",
+      "t": 43.93,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 61,
+      "score": 2010,
+      "firstBoss": 7.48,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "all",
+      "t": 28.7,
+      "stage": "holdout",
+      "hp": 85,
+      "damage": 30,
+      "kills": 79,
+      "score": 3490,
+      "firstBoss": 19.23,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ],
+        [
+          "supply-c",
+          6.37
+        ],
+        [
+          "supply-b",
+          12.5
+        ],
+        [
+          "arsenal",
+          16.72
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "tour",
+      "t": 24.65,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 50,
+      "score": 3200,
+      "firstBoss": 12.05,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          3.98
+        ],
+        [
+          "supply-b",
+          6.23
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "orbit",
+      "t": 80.33,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 296,
+      "score": 3960,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.63,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 110,
+      "kills": 281,
+      "score": 2810,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 2,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "rush",
+      "t": 52.48,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 108,
+      "kills": 56,
+      "score": 560,
+      "firstBoss": 4.7,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "one",
+      "t": 41.78,
+      "stage": "holdout",
+      "hp": 95,
+      "damage": 20,
+      "kills": 51,
+      "score": 1910,
+      "firstBoss": 6.72,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "all",
+      "t": 31.37,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 77,
+      "score": 3470,
+      "firstBoss": 21.8,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ],
+        [
+          "supply-b",
+          6.85
+        ],
+        [
+          "arsenal",
+          16.63
+        ],
+        [
+          "supply-c",
+          19.12
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "tour",
+      "t": 41.9,
+      "stage": "holdout",
+      "hp": 57,
+      "damage": 58,
+      "kills": 67,
+      "score": 2570,
+      "firstBoss": 13.53,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          4.95
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "ready",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "orbit",
+      "t": 83.67,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 287,
+      "score": 3870,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 12,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "idle",
+      "t": 64.65,
+      "stage": "field",
+      "hp": 0,
+      "damage": 108,
+      "kills": 205,
+      "score": 2050,
+      "firstBoss": null,
+      "firstBuild": null,
+      "level": 3,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "rush",
+      "t": 63.67,
+      "stage": "holdout",
+      "hp": 95,
+      "damage": 20,
+      "kills": 68,
+      "score": 1680,
+      "firstBoss": 3.57,
+      "firstBuild": null,
+      "level": 6,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "one",
+      "t": 43.52,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 12,
+      "kills": 59,
+      "score": 1990,
+      "firstBoss": 6.7,
+      "firstBuild": null,
+      "level": 5,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "all",
+      "t": 27.28,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 145,
+      "score": 4150,
+      "firstBoss": 21.58,
+      "firstBuild": 19.25,
+      "level": 8,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ],
+        [
+          "supply-c",
+          6.35
+        ],
+        [
+          "supply-b",
+          10.68
+        ],
+        [
+          "arsenal",
+          18.67
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "tour",
+      "t": 42.07,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 8,
+      "kills": 76,
+      "score": 2660,
+      "firstBoss": 13.48,
+      "firstBuild": null,
+      "level": 7,
+      "sites": [
+        [
+          "supply-a",
+          5.5
+        ],
+        [
+          "supply-c",
+          7.62
+        ]
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "active",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "orbit",
+      "t": 81.3,
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 358,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 46.48,
+      "level": 13,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.05,
+      "stage": "boss",
+      "hp": 0,
+      "damage": 106,
+      "kills": 254,
+      "score": 2540,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "level": 2,
+      "sites": [],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "waiting",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "stalled": null
+    }
+  ]
+}
