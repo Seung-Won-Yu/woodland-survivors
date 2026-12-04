@@ -896,12 +896,12 @@ function paintXp(c,g,s,reach,reduced){
  }
  const lift=g.salvage?6+(reduced?0:Math.sin(g.age*4+g.x*.09)*2):0;
  c.translate(0,-lift);c.rotate(Math.PI/4);
- const size=g.salvage?8:6;
+ const size=g.salvage?8:7;
  c.fillStyle='#182b31ba';
  c.fillRect(-size/2-1.5,-size/2-1.5,size+3,size+3);
  c.fillStyle=g.salvage||g.value>=8?'#ffdc8c':'#b5e0d1';
  c.fillRect(-size/2,-size/2,size,size);
- if(g.salvage){c.fillStyle='#fff1b1';c.fillRect(-4,-4,3,5);}
+ c.fillStyle=g.salvage?'#fff1b1':'#efffe8';c.fillRect(-size/2,-size/2,2,size-2);
  c.restore();
 }
 function paintBossImpact(c,f,t,reduced){
@@ -1419,6 +1419,25 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     &&!combatHud.rects.some(box=>overlapsBox(sx,sy,hw*scale,hh*scale,box));
   });
   for(const n of s.sites)if(n!==lead)paintSiteLabel(c,n,s);
+  if(s.operation?.roaming&&s.level===1){
+   // Name one nearby reward before the first level; never label the entire field.
+   let firstXp,gap=240;
+   for(const gem of s.gems)if(!gem.pickup&&visible(gem.x,gem.y)){
+    const next=distance(gem,s.player);if(next<gap){gap=next;firstXp=gem;}
+   }
+   if(firstXp){
+    const {x,y}=firstXp,sy=size.h/2+(y-cy)*scale,sx=size.w/2+(x-cx)*scale;
+    const px=size.w/2+(s.player.x-cx)*scale,py=size.h/2+(s.player.y-cy)*scale;
+    const blocked=[...combatHud.rects,{left:px-26*scale,right:px+26*scale,top:py-68*scale,bottom:py+14*scale}];
+    const at=[{x:sx,y:sy-20},{x:sx+32,y:sy-10},{x:sx-32,y:sy-10},{x:sx,y:sy+20}]
+     .find(p=>p.x>18&&p.x<size.w-18&&p.y>12&&p.y<size.h-12&&!blocked.some(box=>overlapsBox(p.x,p.y,15,9,box)));
+    if(at){
+     const labelX=x+(at.x-sx)/scale,labelY=y+(at.y-sy)/scale;
+     c.save();c.font=`bold ${12/scale}px Galmuri`;c.textAlign='center';c.lineWidth=3/scale;
+     c.strokeStyle='#18312b';c.strokeText('XP',labelX,labelY);c.fillStyle='#ddffe4';c.fillText('XP',labelX,labelY);c.restore();
+    }
+   }
+  }
   if(gate&&distance(s.player,gate)<220){
    const label=gate.name;
    c.fillStyle='#152a26e8';c.fillRect(gate.x-55,gate.y+72,110,22);
@@ -1463,9 +1482,14 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
   for(const f of s.effects){const t=f.age/f.life;c.save();c.globalAlpha=1-t;
    if(f.type==='xp-pickup'){
     const {x,y}=s.player,label=`+${f.value} XP`,rise=reduced?0:Math.max(0,t-.55)*15;
-    c.globalAlpha=Math.min(1,(1-t)*2.5);c.textAlign='center';c.font=`bold ${f.salvage?14:12}px Galmuri`;
-    c.fillStyle='#142922';c.fillText(label,x+1,y-68-rise+2);
+    c.globalAlpha=Math.min(1,(1-t)*2.5);c.textAlign='center';c.font=`bold ${Math.max(f.salvage?14:12,12/scale)}px Galmuri`;
+    c.strokeStyle='#142922';c.lineWidth=3/scale;c.strokeText(label,x,y-68-rise);
     c.fillStyle=f.salvage?'#ffe3a0':'#c8ead2';c.fillText(label,x,y-68-rise);
+    if(!reduced&&t<.4){
+     const radius=9+15*(1-t/.4);
+     c.fillStyle=f.salvage?'#ffe3a0':'#d9ffe5';
+     for(const side of [-1,1]){c.fillRect(x+side*radius-2,y-5,4,2);c.fillRect(x+side*radius*.55-1,y-15,2,4);}
+    }
    }
    else if(f.type==='boss-down'&&visible(f.x,f.y,150))paintBossImpact(c,f,reduced?0:t,reduced);
    else if(f.type==='charge-impact'&&visible(f.x,f.y,110)){

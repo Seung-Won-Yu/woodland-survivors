@@ -1584,12 +1584,25 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
 .touch-control{display:none}
 #field-objective:has(#field-target:not([hidden])){position:relative;inset:auto;padding-right:82px;min-height:52px}
 #field-target{position:absolute;right:4px;top:4px;width:74px;pointer-events:auto;min-height:44px;padding:5px 4px;font-size:10px;color:#f2d79c;background:#243a34;border:1px solid #6a8471}
+#objective:has(.objective-bearing){display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:6px}
+#objective .objective-bearing{display:grid;place-items:center;width:24px;height:26px;color:var(--gold);background:#142b28;border:1px solid #739481}
+#objective .objective-bearing svg{width:22px;height:22px}
+#objective .objective-label{font:inherit;color:inherit;line-height:1.45;word-break:keep-all}
+.vitals .xp-meter{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:4px;margin-top:4px;height:8px}
+.xp-meter>span{font-size:8px;line-height:8px;color:#bce7cf}
+.xp-meter .xp{position:relative;inset:auto;height:6px;border:1px solid #6f9a82;background:#142c28}
+.xp-meter .xp i{background:#b4e6c7}
+.xp-meter .xp[data-collecting]{border-color:#b4e4c8}
+.xp-meter .xp[data-collecting] i{background:#efffe6}
 @media(pointer:coarse){.desktop-control{display:none}.touch-control{display:inline}}
 @media(max-width:700px){
  .quick-portrait{height:clamp(44px,12dvh,100px)}
  .quick-command h1{font-size:29px}
  .quick-command>p{font-size:12px}
  .field-starters{margin-top:7px}
+ .roaming-field .vitals{padding:6px 8px}
+ .roaming-field .vitals .hp-track{height:15px;margin-top:4px}
+ .roaming-field .vitals .hp-track span{line-height:13px}
 }
 @media(max-width:700px) and (orientation:portrait){
  .roaming-field:not(.boss-active,.raid-active,.coast-warning) .field-stack:has(#field-target:not([hidden])){
@@ -1598,6 +1611,7 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
  .roaming-field .field-stack #field-objective:has(#field-target:not([hidden])){
   width:auto;max-width:100%;min-width:0;
  }
+ .roaming-field:not(.boss-active,.raid-active,.coast-warning) .field-stack:has(#field-target:not([hidden])) #map-panel{width:84px;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.field-starters button:active{transform:none}}
 

@@ -16,6 +16,16 @@ export const clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padSta
 const splitClockText=t=>{const tenths=tenthsOfSecond(t);return `${clockText(tenths/10)}.${tenths%10}`;};
 const svg=(body,box='0 0 160 100')=>`<svg viewBox="${box}" aria-hidden="true" focusable="false">${body}</svg>`;
 export function itemArt(id,extra=''){return `<span class="kit-sprite kit-${id} ${extra}" aria-hidden="true"></span>`;}
+const OBJECTIVE_DIRECTIONS={
+ '↑':[0,'위'],'↗':[45,'오른쪽 위'],'→':[90,'오른쪽'],'↘':[135,'오른쪽 아래'],
+ '↓':[180,'아래'],'↙':[225,'왼쪽 아래'],'←':[270,'왼쪽'],'↖':[315,'왼쪽 위']
+};
+export function fieldObjectiveView(text){
+ const direction=OBJECTIVE_DIRECTIONS[text[0]];
+ if(!direction||text[1]!==' ')return e(text);
+ const [angle,label]=direction;
+ return `<span class="objective-bearing" role="img" aria-label="${label} 방향">${svg(`<path transform="rotate(${angle} 12 12)" d="M12 21V4M4 12 12 4 20 12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/>`,'0 0 24 24')}</span><span class="objective-label">${e(text.slice(2))}</span>`;
+}
 export function branchPatternView(gun,branch){
  const target=(x,y)=>`<rect x="${x-5}" y="${y-6}" width="10" height="12" rx="1" fill="#9a7960" stroke="#f0d5a5"/>`;
  const player=(x=20,y=42)=>`<circle cx="${x}" cy="${y}" r="7" fill="#9edbd1" stroke="#223c36" stroke-width="3"/>`;
