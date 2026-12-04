@@ -1737,6 +1737,8 @@ function railwayCapstone(seed,build,fireBranch='trail'){
  if(build==='flame'){
   s.weapons.push({...makeWeapon('f'),uid:'f',level:6,branch:fireBranch});
   s.modules=[{id:'catalyst',rank:2}];
+ }else if(build==='scatter'){
+  s.weapons=[{...makeWeapon('s'),uid:'s',level:6,branch:'flechette'}];s.modules=[{id:'ricochet',rank:2}];
  }else if(build==='quad'){
   Object.assign(s.weapons[0],{level:6,branch:'ricochet'});
   s.modules=[{id:'ricochet',rank:2}];
@@ -1746,7 +1748,7 @@ function railwayCapstone(seed,build,fireBranch='trail'){
   s.modules=[{id:'coil',rank:2}];
  }
  assert.ok(action(s,'gear'));
- assert.ok(choose(s,{flame:'evolve:f',fusion:'fusion:h:r',rocket:'evolve:r',quad:'evolve:h'}[build]));
+ assert.ok(choose(s,{flame:'evolve:f',fusion:'fusion:h:r',rocket:'evolve:r',quad:'evolve:h',scatter:'evolve:s'}[build]));
  return s;
 }
 test('the Quad Cannon meets two traversable columns and confirms a second target on the same bullet',()=>{
@@ -1816,7 +1818,7 @@ test('roaming capstones reinforce clear packs using the same reserve',()=>{
  }
 });
 test('advancing with a completed loadout leads with two formations from the existing reinforcement reserve',()=>{
- for(const build of ['flame','fusion','rocket','quad']){
+ for(const build of ['flame','fusion','rocket','quad','scatter']){
   const s=railwayCapstone(27,build);
   Object.assign(s.player,{x:800,y:350});
   tick(s,7);
@@ -1832,7 +1834,7 @@ test('advancing with a completed loadout leads with two formations from the exis
    step(loaded,dt);
    if(paired===loaded.powerWave.paired)continue;
    const troops=loaded.enemies.filter(e=>e.showcase===build&&!previous.has(e.id)),count=troops.length;
-   assert.ok(count===8||build!=='flame'&&count===12,`${build}: ${count}`);
+   assert.ok(count===8||['rocket','fusion'].includes(build)&&count===12,`${build}: ${count}`);
    if(build==='rocket'||build==='fusion')assert.equal(new Set(troops.map(e=>e.waveGroup)).size,count/4);
    births.push({time:loaded.operation.regionTime,count});
   }
@@ -2408,7 +2410,7 @@ test('coastal exploration reveals the equipment only nearby and reserves one kit
  for(const seed of [27,39]){
   const run=start(seed);run.level=2;run.pendingLevels=1;
   assert.ok(action(run,'upgrade'));
-  assert.ok(run.choices.some(c=>c.kind==='gun'&&['f','r'].includes(c.weapon)));
+  assert.ok(run.choices.some(c=>c.kind==='gun'&&['f','r','s'].includes(c.weapon)));
   assert.ok(run.choices.some(c=>c.kind==='module'));
   assert.equal(run.choices.find(c=>c.id==='rank:h').growthLevel,4);
  }
@@ -2439,7 +2441,7 @@ test('exploration lets the pilot bank a point for a structural upgrade or reroll
  const first=redraw.choices.find(c=>c.kind==='gun').weapon;
  assert.ok(reroll(redraw));assert.notEqual(redraw.choices.find(c=>c.kind==='gun').weapon,first);
  assert.equal(redraw.rerolls,1);
- const fixed=start();fixed.excluded=['f'];fixed.level=2;fixed.pendingLevels=1;
+ const fixed=start();fixed.excluded=['f','s'];fixed.level=2;fixed.pendingLevels=1;
  assert.ok(action(fixed,'upgrade'));
  assert.equal(fixed.choices.find(c=>c.kind==='gun').weapon,'r');
  const module=fixed.choices.find(c=>c.kind==='module').id;

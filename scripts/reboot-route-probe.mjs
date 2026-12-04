@@ -5,6 +5,7 @@ import {step,choose,action,assemblyOptions,interaction} from '../src/reboot/mode
 import {distance,moduleRank} from '../src/reboot/content.js';
 import {growthBudget,growthCost} from '../src/reboot/growth.js';
 import {movement,priority,free} from './reboot-pilot.mjs';
+import {combatFraming} from '../src/reboot/framing.js';
 const reports=[];
 function probe(seed,gun,route){
  const {run:s}=freshSortie(emptyProfile(),seed,null,'fio',null,null,null,'standard',true,null,true,true,gun),ctx={},policy=gun==='f'?'fire':'fusion';
@@ -16,7 +17,7 @@ function probe(seed,gun,route){
    const forced=s.choice.type==='coast-boss'?candidates.find(c=>c.id==='coast:break'):s.choice.type==='assembly'?candidates.find(c=>c.id===(gun==='f'?'evolve:f':'fusion:h:r')):null;
    const c=forced||candidates.sort((a,b)=>priority(s,b,policy)-priority(s,a,policy))[0];
    if(!c){action(s,'defer-upgrade');continue;}
-   const args={branch:c.weapon==='f'?'trail':c.weapon==='r'?'homing':'ricochet',doctrine:'reserve'};
+   const args={branch:c.weapon==='s'?'flechette':c.weapon==='f'?'trail':c.weapon==='r'?'homing':'ricochet',doctrine:'reserve'};
    if(c.kind==='gun'&&s.weapons.length>=3)args.slot=0;if(c.kind==='module'&&s.modules.length>=4&&!moduleRank(s,c.module))args.slot=0;
    if(!choose(s,c.id,args)){stalled={type:s.choice.type,card:c.id,t:s.t};break;}menus++;continue;
   }
@@ -48,7 +49,7 @@ function probe(seed,gun,route){
   if(!passive){const xp=s.gems.filter(g=>distance(g,p)<140).sort((a,b)=>distance(a,p)-distance(b,p))[0];if(s.stage==='field'&&route!=='tour'&&!process.env.RIFT_NO_XP_DETOUR&&xp)goal=xp;}
   goal={x:Math.max(70,Math.min(1530,goal.x)),y:Math.max(70,Math.min(1130,goal.y))};
   const v=passive?{x:0,y:0}:movement(s,goal,ctx,s.stage!=='boss');
-  step(s,1/60,v,{w:434.36,h:940});
+  step(s,1/60,v,combatFraming(s,390,844).spawnView);
   if(s.stats.damageTaken&&!firstDamage)firstDamage=Number(s.t.toFixed(2));cells.add(Math.floor(p.x/200)+':'+Math.floor(p.y/200));
   if(s.enemies.some(e=>!e.dead&&distance(p,e)<400)||s.boss.active)quiet=0;else{quiet+=1/60;maxQuiet=Math.max(maxQuiet,quiet);}
  }

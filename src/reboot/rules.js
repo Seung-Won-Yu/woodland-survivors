@@ -1,12 +1,13 @@
 export const RULES = {
   "status": "prototype subset implemented; expansion planned; combat values are tuning hypotheses",
   "ruleset": "reboot-plan-1.1",
-  "balanceRevision": "b94-open-research-sorties",
+  "balanceRevision": "b95-scatter-discovery",
   "levelChoiceSpacing": 3,
   "prototypeWeapons": [
     "h",
     "r",
-    "f"
+    "f",
+    "s"
   ],
   "expansionWeapons": [
     "p",
@@ -254,7 +255,8 @@ export const RULES = {
           "pierce"
         ],
         "range": 300,
-        "targetsPerProjectile": 2
+        "targetsPerProjectile": 2,
+        "spreadDegrees": 24
       },
       "branchB": {
         "id": "dragonsBreath",
@@ -266,7 +268,7 @@ export const RULES = {
       "evolution": {
         "moduleByBranch": {
           "flechette": [
-            "armor"
+            "ricochet"
           ],
           "dragonsBreath": [
             "catalyst"

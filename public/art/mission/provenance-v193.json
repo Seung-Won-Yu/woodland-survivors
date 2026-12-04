@@ -1,0 +1,17 @@
+{
+  "version": "0.193",
+  "asset": "shotgun-v193",
+  "tool": "image_gen",
+  "created": "2026-12-04",
+  "source": "/Users/est/.codex/generated_images/01a19fcf-b36c-7b63-897a-02beb719ba08/exec-9450e575-53d8-4759-8cce-8aca92e936c2.png",
+  "files": [
+    "shotgun-v193.png",
+    "shotgun-v193.webp"
+  ],
+  "encoding": "Original alpha PNG, cwebp -lossless; used as inventory illustration, no original characters changed.",
+  "prompt": "Use case: stylized-concept. Asset type: one production inventory/loot sprite for an arcade military survivor game, actual alpha transparent background.\nDraw ONLY a chunky compact combat PUMP SHOTGUN, facing right in clean side view, with a stout wide short double-tube barrel, perforated steel heat shroud, walnut shoulder stock and brown ribbed pump foregrip, olive metal receiver, brass highlights and two visible red shotgun shells clipped to the receiver. It must read immediately as a heavy shotgun rather than a machine gun, rocket launcher or pistol.\nStyle: richly detailed hand-pixeled 1990s military arcade item art, crisp black-brown outline, deliberate sharp pixel clusters, warm worn metal, small rivets and scuffs, readable broad silhouette at tiny game HUD size. Cohesive olive/wood/brass palette with red shells. Upper-left warm light, no smooth vector shapes, no photoreal rendering.\nComposition: a single isolated large horizontal weapon fills about 86% width, fully inside canvas with clean transparent margins; stock left, muzzle right. Landscape canvas. No hand, no character, no ground, no cast shadow, no environment, no badge, no text, no letters, no labels, no border, no muzzle flash. True transparent alpha outside the weapon. This asset will be displayed as a small inventory icon and large upgrade-card illustration.",
+  "sha256": {
+    "shotgun-v193.png": "4e387ac7c9358e6333096f66c6dfe1319c2b1e5e0664d2add093e479c8a14675",
+    "shotgun-v193.webp": "265da09b862b5525dfa3b12953e39d55c0fbb83e5ce618f84a2045aca520d590"
+  }
+}

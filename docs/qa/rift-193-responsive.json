@@ -1,0 +1,140 @@
+[
+  {
+    "width": 320,
+    "height": 844,
+    "kind": "branch",
+    "details": [
+      {
+        "text": "관통 산탄\n사거리가 늘고 좁힌 산탄이 적 한 명을 관통합니다.\n이 분화 선택 · 강화 1개",
+        "top": 231.5,
+        "bottom": 423,
+        "w": 266
+      },
+      {
+        "text": "소이 산탄\n산탄에 맞은 적을 불태워 촉매 연료와 연계합니다.\n이 분화 선택 · 강화 1개",
+        "top": 430,
+        "bottom": 621.5,
+        "w": 266
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 320,
+    "height": 844,
+    "kind": "dragon",
+    "details": {
+      "t": 46.48333333333198,
+      "hp": 72,
+      "kills": 170,
+      "shots": 11,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  },
+  {
+    "width": 320,
+    "height": 844,
+    "kind": "fusion",
+    "details": {
+      "t": 25.916666666666476,
+      "hp": 74,
+      "kills": 108,
+      "shots": 9,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "branch",
+    "details": [
+      {
+        "text": "관통 산탄\n사거리가 늘고 좁힌 산탄이 적 한 명을 관통합니다.\n이 분화 선택 · 강화 1개",
+        "top": 220.5,
+        "bottom": 423,
+        "w": 336
+      },
+      {
+        "text": "소이 산탄\n산탄에 맞은 적을 불태워 촉매 연료와 연계합니다.\n이 분화 선택 · 강화 1개",
+        "top": 430,
+        "bottom": 632.5,
+        "w": 336
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "dragon",
+    "details": {
+      "t": 46.46666666666531,
+      "hp": 72,
+      "kills": 170,
+      "shots": 11,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "fusion",
+    "details": {
+      "t": 25.916666666666476,
+      "hp": 74,
+      "kills": 108,
+      "shots": 9,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "kind": "branch",
+    "details": [
+      {
+        "text": "관통 산탄\n사거리가 늘고 좁힌 산탄이 적 한 명을 관통합니다.\n이 분화 선택 · 강화 1개",
+        "top": 352.25,
+        "bottom": 573.75,
+        "w": 322
+      },
+      {
+        "text": "소이 산탄\n산탄에 맞은 적을 불태워 촉매 연료와 연계합니다.\n이 분화 선택 · 강화 1개",
+        "top": 352.25,
+        "bottom": 573.75,
+        "w": 322
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "kind": "dragon",
+    "details": {
+      "t": 46.48333333333198,
+      "hp": 72,
+      "kills": 170,
+      "shots": 11,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "kind": "fusion",
+    "details": {
+      "t": 25.93333333333314,
+      "hp": 74,
+      "kills": 108,
+      "shots": 9,
+      "source": "prepared actual normal-run build, only subsequent normal clock; not natural-run outcome"
+    },
+    "errors": []
+  }
+]

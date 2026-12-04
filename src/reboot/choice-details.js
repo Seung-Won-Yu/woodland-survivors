@@ -114,7 +114,8 @@ export function growthForecast(s,c,args={}){
 const branchPayoff={
  h:{ricochet:'관통 실탄이 다른 적에게 도탄',grenade:'관통 실탄과 8회 사격마다 유탄'},
  r:{homing:'다탄두가 움직이는 적을 추적',incendiary:'다탄두가 터진 자리에 연소 지대'},
- f:{trail:'이동 중 잔불 연결 · 두 곳에 적이 닿으면 점화',focused:'중거리에서 멈춰 항구 코어 직격'}
+ f:{trail:'이동 중 잔불 연결 · 두 곳에 적이 닿으면 점화',focused:'중거리에서 멈춰 항구 코어 직격'},
+ s:{flechette:'좁힌 산탄으로 두 줄을 관통 · 가까우면 추가 피해',dragonsBreath:'넓은 소이 산탄 · 가까운 적 밀쳐내며 점화'}
 };
 export function branchBuildPreview(s,c,branch,args={}){
  const gun=c.weapon??args.weapon;
@@ -123,12 +124,13 @@ export function branchBuildPreview(s,c,branch,args={}){
  if(!choose(draft,c.id,{doctrine:draft.player.doctrine,...args,branch}))return null;
  const paths=buildPaths(draft);
  const own=paths.find(p=>p.id===`evolve:${gun}`);
- const pair=gun!=='f'&&['h','r'].every(id=>draft.weapons.some(w=>w.id===id&&!w.evolved&&!w.fusion))
+ const pair=gun==='s'?paths.find(p=>p.id.startsWith('fusion:s:')&&p.status!=='blocked'):
+ ['h','r'].includes(gun)&&['h','r'].every(id=>draft.weapons.some(w=>w.id===id&&!w.evolved&&!w.fusion))
   ?paths.find(p=>p.id==='fusion:h:r'&&p.status!=='blocked'):null;
  const path=pair&&(pair.ready||!own?.ready&&pair.remaining<=own?.remaining)?pair:own;
  if(!path)return null;
  const payoff=path===pair
-  ?gun==='h'?`${GUNS.h.branches[branch][0]} 유지 · R 폭발 추가`
+  ?gun==='s'?`${GUNS.s.branches[branch][0]} 유지 · 연쇄 폭발 추가`:gun==='h'?`${GUNS.h.branches[branch][0]} 유지 · R 폭발 추가`
    :branch==='incendiary'?'화약 원을 지나 회피 유폭':'추적탄으로 떨어진 무리까지 연쇄'
   :gun==='r'&&branch==='homing'&&draft.weapons.some(isCapturedTurret)?'가운데 탄 추적 · 바깥 탄은 부채꼴':branchPayoff[gun][branch];
  const need=path.ready?'분화 후 조립 가능':`필요 · ${[path.missing,path.status==='progress'&&!draft.tuning?'조율권 1개':''].filter(Boolean).join(' · ')}`;
@@ -150,7 +152,7 @@ function assemblyConsequence(s,c){
  const heatBefore=before.find(path=>path.id==='heat'),heatAfter=after.get('heat');
  const heatCost=heatBefore?.complete&&!heatAfter?.complete?'열압 연계 해제'
   :heatBefore?.ready&&heatAfter?.status==='progress'?'열압 연계 재료 부족':'';
- return [c.kind==='fusion'?`현재 ${GUNS[c.primary].short}·${GUNS[c.secondary].short} 단일 진화 포기`:lock?`현재 ${GUNS[c.weapon].short}로 H+R 합체 불가`:'',
+ return [c.kind==='evolve'&&c.weapon==='s'?'현재 S 단일 진화 · 산탄 합체 포기':c.kind==='fusion'?`현재 ${GUNS[c.primary].short}·${GUNS[c.secondary].short} 단일 진화 포기`:lock?`현재 ${GUNS[c.weapon].short}로 H+R 합체 불가`:'',
   heatCost,
   delayed.length?`조율권 소진 · ${delayed.map(path=>path.title).join(' · ')} 대기`:'',
   wideRecovery?'철도 정비대에서 양쪽 대열을 맞히면 현장 개장 가능':'',
@@ -183,7 +185,7 @@ export function choiceDetails(s,c){
    out.cost='화염방사기 소모 · 무기 칸 하나 확보';
   }
  }else if(c.kind==='gun'){
-  out.title=GUNS[c.weapon].name;out.impact=c.weapon==='r'?'무리째 날리는 광역 폭발':c.weapon==='f'?'가까운 적을 태우는 부채 화염':'끊임없이 쏟는 실탄 연사';out.detail=c.weapon==='r'?'높은 한 발 피해 · 느린 발사':c.weapon==='f'?'연소를 남겨 폭발 연계를 준비':'도탄 또는 유탄으로 분화';out.link=`L4 · ${Object.values(GUNS[c.weapon].branches).map(b=>b[0]).join(' / ')}`;out.cost=s.weapons.length<3?`새 총 L${1+(s.operation?.region||0)} · 공격 한 칸 사용`:s.refits>0&&s.stage==='field'?'기존 총 교체 · 무료 개장으로 L5까지 유지':'기존 총 교체 · 투자 일부 이전';
+  out.title=GUNS[c.weapon].name;out.impact=c.weapon==='s'?'근거리 일제 사격 · 보병 밀쳐내기':c.weapon==='r'?'무리째 날리는 광역 폭발':c.weapon==='f'?'가까운 적을 태우는 부채 화염':'끊임없이 쏟는 실탄 연사';out.detail=c.weapon==='s'?'5발 산탄 · 짧은 사거리':c.weapon==='r'?'높은 한 발 피해 · 느린 발사':c.weapon==='f'?'연소를 남겨 폭발 연계를 준비':'도탄 또는 유탄으로 분화';out.link=`L4 · ${Object.values(GUNS[c.weapon].branches).map(b=>b[0]).join(' / ')}`;out.cost=s.weapons.length<3?`새 총 L${1+(s.operation?.region||0)} · 공격 한 칸 사용`:s.refits>0&&s.stage==='field'?'기존 총 교체 · 무료 개장으로 L5까지 유지':'기존 총 교체 · 투자 일부 이전';
   if(c.salvageLevel){
    const plan=c.id===`coast-loot:${c.weapon}`?COAST_STRIKES[c.weapon]:null;
    const level=gunEquipLevel(s,c);
@@ -235,8 +237,8 @@ export function choiceDetails(s,c){
   }
  }else if(c.kind==='evolve'){
   if(w)out.title=capstoneName(w);
-  out.impact=c.weapon==='f'?w?.branch==='focused'?'멀리 닿는 고열 분사':'지나간 전선에 화염 장판':c.weapon==='h'?'동시 사격 · 탄환 첫 표적 관통':'탄두 3발 · 떨어진 무리 우선';
-  out.link=c.weapon==='f'?w?.branch==='focused'?'항구 재장전 중 · 중거리에서 멈춰 코어 직격':'달린 자리에 불길 · 추격병을 불길로 유도':'강화한 모듈과 발사 방식을 유지합니다.';if(c.weapon==='f')out.detail='진화 후 밀집 보병이 접근합니다.';out.cost='조율권 1개 사용';
+  out.impact=c.weapon==='s'?'11발 일제 사격 · 근거리 피해 ×1.4':c.weapon==='f'?w?.branch==='focused'?'멀리 닿는 고열 분사':'지나간 전선에 화염 장판':c.weapon==='h'?'동시 사격 · 탄환 첫 표적 관통':'탄두 3발 · 떨어진 무리 우선';
+  out.link=c.weapon==='s'?'130 거리 안의 무리를 관통·점화':c.weapon==='f'?w?.branch==='focused'?'항구 재장전 중 · 중거리에서 멈춰 코어 직격':'달린 자리에 불길 · 추격병을 불길로 유도':'강화한 모듈과 발사 방식을 유지합니다.';if(c.weapon==='f')out.detail='진화 후 밀집 보병이 접근합니다.';out.cost='조율권 1개 사용';
   if(c.weapon==='r'){
    out.detail='진화 직후 갈라진 편대가 접근합니다.';
    out.link='엄폐를 돌아 여러 무리의 사선을 여세요.';
@@ -253,9 +255,9 @@ export function choiceDetails(s,c){
   }
   out.consequence=assemblyConsequence(s,c);
  }else if(c.kind==='fusion'){
-  const secondary=s.weapons.find(w=>w.id===c.secondary&&!w.fusion),branch=secondary?.branch,incendiary=branch==='incendiary';
+  const secondary=s.weapons.find(w=>w.id===c.secondary&&!w.fusion),branch=secondary?.branch,incendiary=branch==='incendiary',conductive=c.secondary==='r'&&branch==='homing';
   out.title=fusionTitle(c.primary,c.secondary,branch);
-  out.art=c.primary;out.impact=incendiary?'보병 둘이 모이면 자동 유폭':'연쇄탄이 두 명을 잡으면 한 번 더 도약';out.detail=incendiary?'보병 한 명이면 화약 원 안을 이동하며 회피해 점화':'첫 연쇄탄 장전 · 탄착원 밖에서 박격포에 도약';out.link='총 두 개를 합치고 무기 한 칸 회수';out.cost='조율권 1개 사용';
+  out.art=c.primary;out.impact=incendiary?'보병 둘이 모이면 자동 유폭':conductive?'연쇄탄이 두 명을 잡으면 한 번 더 도약':'산탄 적중을 모아 폭발 탄두 발사';out.detail=incendiary?'보병 한 명이면 화약 원 안을 이동하며 회피해 점화':conductive?'첫 연쇄탄 장전 · 탄착원 밖에서 박격포에 도약':'명중한 무리에서 다음 적으로 탄두 비행';out.link='총 두 개를 합치고 무기 한 칸 회수';out.cost='조율권 1개 사용';
   out.consequence=assemblyConsequence(s,c);
   if(isCapturedTurret(secondary))out.link=`노획 포탑 분해 · ${incendiary?'화약 유폭':'연쇄탄'}으로 전환 · 무장 1칸 회수`;
  }else if(c.kind==='maneuver'){
