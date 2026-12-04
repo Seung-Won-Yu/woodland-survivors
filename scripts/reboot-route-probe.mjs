@@ -39,20 +39,20 @@ function probe(seed,gun,route){
    if(pending.some(h=>distance(h,p)<h.r+24)){const safe=Array.from({length:12},(_,i)=>({x:p.x+Math.cos(i*Math.PI/6)*100,y:p.y+Math.sin(i*Math.PI/6)*100})).filter(g=>free(s,g.x,g.y)&&!pending.some(h=>distance(g,h)<h.r+30));if(safe.length)goal=safe.sort((a,b)=>distance(a,goal)-distance(b,goal))[0];}
   }else if(route==='orbit'||passive)goal={x:800+Math.cos(s.t*.65)*200,y:800+Math.sin(s.t*.65)*190};
   else{
-   const left=s.sites.filter(n=>route==='tour'?n.state==='waiting':n.state!=='done'),limit=route==='one'?1:['all','tour'].includes(route)?99:0;
-   if(sites.size<limit)target=left.find(n=>n.opening)||left.find(n=>n.coastApproach===gun)||left[0];
+   const left=s.sites.filter(n=>route==='tour'?n.state==='waiting':n.state!=='done'),limit=route==='one'?1:['all','tour','truck-first','armory-first'].includes(route)?99:0;
+   if(sites.size<limit)target=(route==='truck-first'?left.find(n=>n.id==='supply-b'):route==='armory-first'?left.find(n=>n.id==='arsenal'):null)||left.find(n=>n.opening)||left.find(n=>n.coastApproach===gun)||left[0];
    if(target){goal=target;if(target.state==='active'){const a=s.t*.8;goal={x:target.x+Math.cos(a)*90,y:target.y+Math.sin(a)*90};}}
    const item=interaction(s);
    if(item?.id==='site-engage'&&item.site.id===target?.id||item?.id==='boss'&&!target){action(s,'interact');continue;}
   }
-  if(!passive){const xp=s.gems.filter(g=>distance(g,p)<140).sort((a,b)=>distance(a,p)-distance(b,p))[0];if(s.stage==='field'&&route!=='tour'&&xp)goal=xp;}
+  if(!passive){const xp=s.gems.filter(g=>distance(g,p)<140).sort((a,b)=>distance(a,p)-distance(b,p))[0];if(s.stage==='field'&&route!=='tour'&&!process.env.RIFT_NO_XP_DETOUR&&xp)goal=xp;}
   goal={x:Math.max(70,Math.min(1530,goal.x)),y:Math.max(70,Math.min(1130,goal.y))};
   const v=passive?{x:0,y:0}:movement(s,goal,ctx,s.stage!=='boss');
   step(s,1/60,v,{w:434.36,h:940});
   if(s.stats.damageTaken&&!firstDamage)firstDamage=Number(s.t.toFixed(2));cells.add(Math.floor(p.x/200)+':'+Math.floor(p.y/200));
   if(s.enemies.some(e=>!e.dead&&distance(p,e)<400)||s.boss.active)quiet=0;else{quiet+=1/60;maxQuiet=Math.max(maxQuiet,quiet);}
  }
- return {seed,gun,route,profile:'oracle: full state, exact per-tick controls; no human pacing claim',t:+s.t.toFixed(2),stage:s.stage,phase:s.phase,hp:+s.player.hp.toFixed(1),damage:s.stats.damageTaken,kills:s.stats.kills,score:s.stats.score,firstBoss,bossStart,firstBuild,level:s.level,completed:s.stats.completedBuild,sites:[...sites],posts:s.sites.map(n=>({id:n.id,state:n.state,alive:s.enemies.filter(e=>!e.dead&&e.siteId===n.id).length,maxDistance:Math.max(0,...s.enemies.filter(e=>!e.dead&&e.siteId===n.id).map(e=>distance(e,n)))})),weapons:s.weapons.map(w=>[w.id,w.level,w.evolved||w.fusion||null]),modules:s.modules,menus,firstDamage,maxQuiet:+maxQuiet.toFixed(2),cells:cells.size,bossHp:s.boss.hp,stalled};
+ return {seed,gun,route,profile:'oracle: full state, exact per-tick controls; no human pacing claim',xpDetours:!process.env.RIFT_NO_XP_DETOUR,t:+s.t.toFixed(2),stage:s.stage,phase:s.phase,hp:+s.player.hp.toFixed(1),damage:s.stats.damageTaken,kills:s.stats.kills,score:s.stats.score,firstBoss,bossStart,firstBuild,level:s.level,completed:s.stats.completedBuild,sites:[...sites],convoyMissed:!!s.stats.coastConvoyMissed,choices:s.stats.choices,posts:s.sites.map(n=>({id:n.id,state:n.state,alive:s.enemies.filter(e=>!e.dead&&e.siteId===n.id).length,maxDistance:Math.max(0,...s.enemies.filter(e=>!e.dead&&e.siteId===n.id).map(e=>distance(e,n)))})),weapons:s.weapons.map(w=>[w.id,w.level,w.evolved||w.fusion||null]),modules:s.modules,menus,firstDamage,maxQuiet:+maxQuiet.toFixed(2),cells:cells.size,bossHp:s.boss.hp,stalled};
 }
-for(const seed of [27,71,109])for(const gun of ['f','r'])for(const route of ['rush','one','all','tour','orbit','idle']){const r=probe(seed,gun,route);reports.push(r);console.log(JSON.stringify(r));}
+for(const seed of [27,71,109])for(const gun of ['f','r'])for(const route of (process.env.RIFT_ROUTES?.split(',')||['rush','one','all','tour','orbit','idle','truck-first','armory-first'])){const r=probe(seed,gun,route);reports.push(r);console.log(JSON.stringify(r));}
 await writeFile(process.argv[2]||'/tmp/rift-route-report.json',JSON.stringify(reports,null,2));

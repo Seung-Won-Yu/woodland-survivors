@@ -1,7 +1,7 @@
 export const RULES = {
   "status": "prototype subset implemented; expansion planned; combat values are tuning hypotheses",
   "ruleset": "reboot-plan-1.1",
-  "balanceRevision": "b92-local-garrisons",
+  "balanceRevision": "b93-moving-coast-supply",
   "levelChoiceSpacing": 3,
   "prototypeWeapons": [
     "h",

@@ -2,6 +2,7 @@ import {environmentProp,prop} from '../mission/art.js';
 import {fieldScene,sitePresentation} from './field-scene.js';
 import {orderTarget,sortieOrder,railGarrison,wireGarrison,relayCrewLeft} from './campaign.js';
 import {FIELD} from './content.js';
+import {coastConvoy} from './coast-convoy.js';
 
 export function paintTerrainMargins(c,index,margin){
  const scene=fieldScene(index);
@@ -564,7 +565,7 @@ export function paintFrontEntry(c,x,y,index,age,reduced){
  }
  c.restore();
 }
-export function paintSite(c,n,s,art,collectedAge=99){
+export function paintSite(c,n,s,art,collectedAge=99,reduced=true){
  const kind=sitePresentation(n).icon,ready=n.state==='ready';if(n.state==='done'){if(art&&kind==='rescue'&&collectedAge<2.2)prop(c,art,2,2,n.x+Math.min(35,collectedAge*25),n.y,32,1-collectedAge/2.2);return;}
  if(kind==='battery'&&n.state==='active')return;
  if(kind==='workshop'){
@@ -580,7 +581,17 @@ export function paintSite(c,n,s,art,collectedAge=99){
  }else if(art&&kind==='battery'){
   if(ready)prop(c,art,2,0,n.x,n.y,48);
   else prop(c,art,3,0,n.x,n.y,82);
- }else if(art){if(kind==='rescue'){prop(c,art,2,1,n.x,n.y,65);prop(c,art,2,0,n.x+39,n.y+7,32);}else if(kind==='truck')prop(c,art,2,3,n.x,n.y,104);else if(kind==='armory'){environmentProp(c,art,3,3,n.x,n.y,112);prop(c,art,2,0,n.x+9,n.y+5,40);}else if(kind==='relay'||kind==='control'){prop(c,art,3,3,n.x,n.y,kind==='control'?90:70);}else{environmentProp(c,art,1,3,n.x-9,n.y,72);prop(c,art,2,0,n.x+16,n.y+4,48);}}
+ }else if(art){if(kind==='rescue'){prop(c,art,2,1,n.x,n.y,65);prop(c,art,2,0,n.x+39,n.y+7,32);}else if(kind==='truck'){
+  const convoy=coastConvoy(s,n);
+  if(convoy){
+   c.save();c.translate(n.x,n.y);c.scale(convoy.direction,1);
+   if(convoy.moving&&!reduced)for(let i=0;i<3;i++){
+    const age=(s.t*4+i*.33)%1;c.fillStyle=`rgba(203,180,135,${.22*(1-age)})`;
+    c.fillRect(-48-age*36,-4-i%2*3,8+age*9,3+age*4);
+   }
+   prop(c,art,2,3,0,convoy.moving&&!reduced?Math.sin(s.t*24)*.7:0,104);c.restore();
+  }else prop(c,art,2,3,n.x,n.y,104);
+ }else if(kind==='armory'){environmentProp(c,art,3,3,n.x,n.y,112);prop(c,art,2,0,n.x+9,n.y+5,40);}else if(kind==='relay'||kind==='control'){prop(c,art,3,3,n.x,n.y,kind==='control'?90:70);}else{environmentProp(c,art,1,3,n.x-9,n.y,72);prop(c,art,2,0,n.x+16,n.y+4,48);}}
  else{c.fillStyle='#7d8966';c.fillRect(n.x-25,n.y-30,50,30);}
  if(ready){c.fillStyle='#f4d386';c.fillRect(n.x-4,n.y-76,8,8);c.fillStyle='#273d34';c.fillRect(n.x-1,n.y-75,2,4);}
 }
@@ -590,6 +601,7 @@ export function paintSiteLabel(c,n,s){
  const dispatch=orderTarget(s)===n?sortieOrder(s.operation.order):null;
  const crew=n.kind==='relay'&&n.state==='active'?relayCrewLeft(s,n):0,garrison=railGarrison(n)||wireGarrison(s,n);
  const label=n.state==='ready'?`${info.name} · 회수`:crew?`${garrison.crew} ${crew}${garrison.unit} · 해킹 차단`:n.kind==='relay'&&n.state==='active'?`해킹 ${Math.round(n.progress/5*100)}%`:n.state==='active'?`${info.name} · 경비 ${guards}`:info.name;
- const text=dispatch?`◇ ${label}`:label;
+ const convoy=coastConvoy(s,n),leaving=convoy?.moving?` · 이탈 ${Math.ceil(convoy.remaining)}초`:'';
+ const text=(dispatch?`◇ ${label}`:label)+leaving;
  c.font='10px Galmuri';const width=c.measureText(text).width+16,x=n.x-width/2,y=n.y+14;c.fillStyle='#1c302de6';c.fillRect(x,y,width,20);c.fillStyle=dispatch?.color||(n.state==='ready'?'#ffdb8e':'#e7dfbb');c.textAlign='center';c.fillText(text,n.x,y+14);
 }

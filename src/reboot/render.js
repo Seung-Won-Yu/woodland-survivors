@@ -1307,7 +1307,7 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     paintLandmark(c,art,e);c.restore();continue;
    }
    if(item.kind==='gate'){if(s.operation)paintGate(c,e,s.holdTime,reduced,gateInk);else if(art)prop(c,art,2,3,e.x,e.y,112);c.restore();continue;}
-   if(item.kind==='site'){paintSite(c,e,s,art,s.t-(siteStates.get(e.id)?.collected??-99));c.restore();continue;}
+   if(item.kind==='site'){paintSite(c,e,s,art,s.t-(siteStates.get(e.id)?.collected??-99),reduced);c.restore();continue;}
    if(item.kind==='relay-defense'){
     if(art)prop(c,art,3,3,e.x,e.y,62);
     else{c.fillStyle='#303a31';c.fillRect(e.x-21,e.y-25,42,25);c.fillStyle='#c6d49e';c.fillRect(e.x-12,e.y-20,18,6);c.fillRect(e.x+14,e.y-39,2,16);}

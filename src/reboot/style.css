@@ -1669,3 +1669,9 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
 @media(max-width:360px){.branch-pattern svg{height:60px}.branch-pattern{margin-top:7px}.branch-confirm{padding:6px;margin-top:7px;font-size:11px}}
 
 .branch-heading h2{word-break:keep-all;overflow-wrap:normal}
+
+/* Supply radio traffic stays smaller than boss and weapon completion events. */
+#banner:is([data-kind="convoy-moving"],[data-kind="convoy-departed"]){top:170px;max-width:min(430px,calc(100% - 24px));padding:8px 11px;background:#1e302ded;border-left:3px solid #ddb979;color:#e6d6ae;font-size:12px;font-weight:400;line-height:1.55;text-align:left;text-shadow:none;word-break:keep-all}
+#banner:is([data-kind="convoy-moving"],[data-kind="convoy-departed"])::before{content:'무전';display:block;margin-bottom:2px;font-size:9px;letter-spacing:.08em;color:#a8b89c}
+@media(min-width:701px){#banner:is([data-kind="convoy-moving"],[data-kind="convoy-departed"]){top:105px}}
+@media(max-height:500px){#banner:is([data-kind="convoy-moving"],[data-kind="convoy-departed"]){top:92px;font-size:10px}}

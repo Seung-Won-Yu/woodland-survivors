@@ -6,6 +6,7 @@ import {RULES,FIELD,MODULES,INFERNO_WAKE,CONDUIT_MORTAR,COAST_FAN,coastFanAngle,
 import {createRun,createOperation,step,choose,action,reroll,banish,banishOptions,skip,pause,resume,finish,snapshot,restore,takeEvents,activeManeuver,assemblyOptions,gatePreparation,railWorkshopPlan,interaction,pickupReach,partPosition,portTurretInSight,portArmorLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,focusPlan,conduitMortarCue,railFanCutCue,armoredRaidPart} from '../src/reboot/model.js';
 import {STORAGE_KEY,buyResearch,emptyProfile,beginProfile,checkpointProfile,settleProfile,createStore,parseProfile,canLaunchOrder,freshSortie} from '../src/reboot/profile.js';
 import {pilot} from './reboot-pilot.mjs';
+import {coastConvoy,convoyRoute,COAST_CONVOY} from '../src/reboot/coast-convoy.js';
 import {choiceDetails,growthForecast,branchBuildPreview,gateContractDetails} from '../src/reboot/choice-details.js';
 import {raidRoute,raidOnNose,raidAhead} from '../src/reboot/raid.js';
 import {COAST_CHARGE,coastChargeLane,coastChargeExits,planCoastCharge} from '../src/reboot/coast-charge.js';
@@ -5539,6 +5540,7 @@ test('a new beach push arrives in two directions, pauses, and resumes from its s
  step(s,dt);step(prior,dt);
  assert.ok(s.enemies.length>prior.enemies.length);
  const firstIds=new Set(s.enemies.map(e=>e.id));
+ takeEvents(s);
  const loaded=restore(snapshot(s));
  tick(s,1.1);tick(loaded,1.1);
  assert.deepEqual(snapshot(loaded),snapshot(s));
@@ -5552,7 +5554,7 @@ test('a new beach push arrives in two directions, pauses, and resumes from its s
 });
 test('coastal exploration drops one early bomb and defers its only magnet across reloads',()=>{
  const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
- s.blocks=[];s.sites.forEach(site=>site.state='done');
+ s.blocks=[];s.sites.forEach(site=>{site.state='done';if(site.id==='supply-b')site.convoyStoppedAt=0;});
  Object.assign(s.player,{x:800,y:800});s.weapons[0].cd=999;s.spawnClock=999;
  const kill=(run,threshold)=>{
   run.stats.kills=threshold-run.seed%7-1;
@@ -5573,7 +5575,7 @@ test('coastal exploration drops one early bomb and defers its only magnet across
 test('coastal capstones stage denser formations with space before the next sweep',()=>{
  for(const kind of ['flame','fusion']){
   const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
-  s.blocks=[];s.enemies=[];s.sites.forEach(site=>site.state='done');s.spawnClock=999;
+  s.blocks=[];s.enemies=[];s.sites.forEach(site=>{site.state='done';if(site.id==='supply-b')site.convoyStoppedAt=0;});s.spawnClock=999;
   Object.assign(s.player,{x:800,y:580,aim:0});
   Object.assign(s.weapons[0],{level:4,branch:'ricochet',cd:999});
   const fused=kind==='fusion';
@@ -5704,7 +5706,7 @@ test('coast and gate preparation can bank an upgrade without consuming XP or mov
 
 test('deferring the first automatic upgrade preserves it without repeating the teaching interruption',()=>{
  const {run:s}=freshSortie(emptyProfile(),71,null,'fio',null,null,null,null,true,null,true,true);
- s.enemies=[];s.blocks=[];s.spawnClock=999;s.weapons[0].cd=999;s.sites.forEach(site=>site.state='done');
+ s.enemies=[];s.blocks=[];s.spawnClock=999;s.weapons[0].cd=999;s.sites.forEach(site=>{site.state='done';if(site.id==='supply-b')site.convoyStoppedAt=0;});
  s.level=2;s.pendingLevels=1;step(s,dt);
  assert.equal(s.choice.type,'level');assert.ok(action(s,'defer-upgrade'));
  const loaded=restore(snapshot(s));tick(loaded,20);
@@ -6313,7 +6315,7 @@ test('each roaming starter teaches one XP choice, then keeps banked levels throu
  for(const gun of ['h','r','f']){
   const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true,gun);
   s.enemies=[];s.blocks=[];s.spawnClock=999;s.weapons[0].cd=999;s.player.invuln=999;
-  s.sites.forEach(site=>site.state='done');
+  s.sites.forEach(site=>{site.state='done';if(site.id==='supply-b')site.convoyStoppedAt=0;});
   s.level=2;s.pendingLevels=1;
   step(s,dt);
   assert.equal(s.choice.type,'level',gun);
@@ -6508,4 +6510,91 @@ test('prior b91 field checkpoints keep their pursuit rules and structural upgrad
  s.t=10;s.level=4;s.pendingLevels=3;s.operation.xpIntroSeen=true;Object.assign(s.player,{x:100,y:1050});assert.ok(action(s,'upgrade'));
  const rank=s.choices.find(c=>c.kind==='rank');assert.ok(rank);delete rank.growthCost;delete rank.growthLevel;
  assert.equal(choose(s,rank.id,{branch:'trail'}),false);
+});
+
+function convoyFixture(seed=27){
+ const {run:s}=freshSortie(emptyProfile(),seed,null,'fio',null,null,null,'standard',true,null,true,true,'f');
+ s.blocks=[];s.enemies=[];s.weapons[0].cd=999;s.player.invuln=999;s.spawnClock=999;s.director.officerClock=999;return s;
+}
+function engageConvoy(s){
+ const site=s.sites.find(n=>n.id==='supply-b');Object.assign(s.player,{x:site.x,y:site.y+140});
+ assert.ok(['site-engage','coast-preempt'].includes(interaction(s)?.id));assert.ok(action(s,'interact'));step(s,dt);
+ assert.equal(site.state,'active');return site;
+}
+test('coastal supply actually crosses the field and resumes the same motion after reload',()=>{
+ const s=convoyFixture(),site=s.sites.find(n=>n.id==='supply-b'),x=site.x;
+ tick(s,2);assert.ok(Math.abs(site.x-x-2*COAST_CONVOY.speed)<.01);
+ takeEvents(s);const loaded=restore(snapshot(s));tick(s,2);tick(loaded,2);assert.deepEqual(snapshot(s),snapshot(loaded));
+ const bad=snapshot(s);bad.sites.find(n=>n.id==='supply-b').x+=20;assert.throws(()=>restore(bad));
+ const before=snapshot(s);pause(s);tick(s,4);assert.equal(s.operation.regionTime,before.operation.regionTime);resume(s);
+});
+test('engaging a moving supply does not park it; defeating its escorts does',()=>{
+ const s=convoyFixture();tick(s,1);const site=engageConvoy(s),x=site.x;
+ const forged=snapshot(s),fake=forged.sites.find(n=>n.id===site.id);fake.state='ready';fake.convoyStoppedAt=s.operation.regionTime;
+ assert.throws(()=>restore(forged));
+ tick(s,1);assert.ok(site.x>x+80);assert.ok(s.enemies.some(e=>e.siteId===site.id&&!e.dead));
+ for(const e of s.enemies.filter(e=>e.siteId===site.id)){e.hp=0;e.dead=true;e.death=.3;}
+ step(s,dt);assert.equal(site.state,'ready');const parked=site.x;
+ assert.equal(s.stats.sitesCleared,1);const score=s.stats.score;
+ assert.doesNotThrow(()=>restore(snapshot(s)));tick(s,2);assert.equal(site.x,parked);assert.equal(s.stats.score,score);
+ Object.assign(s.player,{x:site.x,y:site.y+30});step(s,dt);assert.equal(site.state,'done');assert.equal(s.phase,'choice');
+ assert.equal(s.stats.sitesCleared,1);assert.doesNotThrow(()=>restore(snapshot(s)));
+});
+test('tagging supply then leaving loses only that reward and leaves existing escorts as ordinary enemies',()=>{
+ const s=convoyFixture();tick(s,1);const site=engageConvoy(s),guards=s.enemies.filter(e=>e.siteId===site.id).map(e=>e.id);
+ s.operation.trackedSite=site.id;Object.assign(s.player,{x:800,y:1100});tick(s,convoyRoute(s).seconds+1);
+ assert.equal(s.sites.some(n=>n.id===site.id),false);assert.equal(s.stats.coastConvoyMissed,true);
+ assert.equal(s.stats.sitesCleared,0);assert.equal(s.stats.score,0);assert.equal(s.operation.trackedSite,'boss');
+ assert.ok(guards.every(id=>s.enemies.some(e=>e.id===id&&!e.siteId&&!e.guardHome&&!e.coastRaidShield&&e.cohort==='ambient')));
+ assert.doesNotThrow(()=>restore(snapshot(s)));assert.ok(s.sites.some(n=>n.opening&&n.state==='waiting'));
+});
+test('boss entry does not freeze an unclaimed supply convoy',()=>{
+ const s=convoyFixture();Object.assign(s.player,BOSS_ENTRY);action(s,'interact');assert.ok(choose(s,'coast:break'));
+ assert.equal(s.stage,'boss');tick(s,convoyRoute(s).seconds+1);
+ assert.equal(s.stats.coastConvoyMissed,true);assert.equal(s.sites.some(n=>n.id==='supply-b'),false);
+ assert.doesNotThrow(()=>restore(snapshot(s)));
+});
+test('a last-moment interception remains collectible at either field edge',()=>{
+ for(const seed of [27,109]){
+  const s=convoyFixture(seed),site=engageConvoy(s),route=convoyRoute(s);
+  for(const e of s.enemies.filter(e=>e.siteId===site.id)){e.hp=0;e.dead=true;e.death=.3;}
+  s.t=s.operation.regionTime=route.seconds-.001;site.x=route.x+route.direction*COAST_CONVOY.speed*s.t;
+  Object.assign(s.player,{x:route.direction>0?FIELD.right-16:FIELD.left+16,y:site.y});step(s,dt);
+  assert.equal(site.state,'done');assert.equal(s.phase,'choice');assert.equal(s.stats.coastConvoyMissed,undefined);
+  assert.equal(site.convoyStoppedAt,route.seconds);assert.doesNotThrow(()=>restore(snapshot(s)));
+ }
+});
+test('b92 saves keep their stationary supply and captured history cannot be forged early',()=>{
+ const old=convoyFixture();old.balanceRevision='b92-local-garrisons';tick(old,20);
+ assert.ok(old.sites.some(n=>n.id==='supply-b'));assert.equal(old.stats.coastConvoyMissed,undefined);assert.doesNotThrow(()=>restore(snapshot(old)));
+ const s=convoyFixture(),missing=snapshot(s);missing.sites=missing.sites.filter(n=>n.id!=='supply-b');missing.stats.coastConvoyMissed=true;
+ assert.throws(()=>restore(missing));const parked=snapshot(s),site=parked.sites.find(n=>n.id==='supply-b');site.state='ready';site.convoyStoppedAt=20;
+ assert.throws(()=>restore(parked));
+});
+test('convoy routes cross open horizontal lanes and vary direction across seeds',()=>{
+ const directions=new Set();
+ for(let seed=0;seed<32;seed++){
+  const s=convoyFixture(seed),route=convoyRoute(s);directions.add(route.direction);
+  assert.ok(route.seconds>10&&route.seconds<16);
+  const {blocks}=regionLayout(seed);assert.ok(blocks.every(b=>route.y+20<b.y||route.y-20>b.y+b.h));
+ }
+ assert.equal(directions.size,2);
+});
+
+test('a late convoy ambush stores valid guard posts and advertises its remaining interception window',()=>{
+ for(const seed of [27,109]){
+  const s=convoyFixture(seed),route=convoyRoute(s);tick(s,route.seconds-.4);
+  const site=s.sites.find(n=>n.id==='supply-b');Object.assign(s.player,{x:route.direction>0?FIELD.right-16:FIELD.left+16,y:site.y});
+  assert.match(interaction(s).detail,/이탈 \d+초/);action(s,'interact');step(s,dt);
+  assert.equal(site.state,'active');assert.ok(s.enemies.some(e=>e.siteId===site.id));assert.doesNotThrow(()=>restore(snapshot(s)));
+ }
+ const s=convoyFixture(),armory=s.sites.find(n=>n.id==='arsenal');Object.assign(s.player,{x:armory.x,y:armory.y+90});
+ assert.match(interaction(s).detail,/희귀 이상 25%/);
+});
+test('convoy radio notices do not repeat each frame or after a checkpoint reload',()=>{
+ const s=convoyFixture();step(s,dt);assert.equal(takeEvents(s).filter(e=>e==='convoy-moving').length,1);
+ step(s,dt);assert.equal(takeEvents(s).includes('convoy-moving'),false);
+ const loaded=restore(snapshot(s));tick(loaded,convoyRoute(s).seconds+1);
+ assert.equal(takeEvents(loaded).filter(e=>e==='convoy-departed').length,1);
+ step(loaded,dt);assert.equal(takeEvents(loaded).includes('convoy-departed'),false);
 });
