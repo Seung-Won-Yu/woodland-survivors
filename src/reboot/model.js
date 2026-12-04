@@ -1,4 +1,5 @@
 import {coastCaches,FIELD_KITS,movingReload,validCoastDiscovery} from './coast-discovery.js';
+import {isGrowthDraft,growthBudget,growthCost,milestoneUpgrade,validMilestoneCard} from './growth.js';
 import {REGIONS,RESEARCH,frontTimeLeft,requisitionFront,requisitionStation,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,PORT_AID_INTERCEPT,PORT_TURRET,PORT_BARRAGE,PORT_CENTER,portBarrageAxis,portJamsSweep,portCrossfireCuts,portCrossfireZone,portBarrageRounds,portBarrageMark,portRelayCuts,portSignalCuts,portConductiveSignal,PORT_CONDUCTIVE_SIGNAL,PORT_LANDING,BOSS_ENTRY,railGarrison,wireGarrison,relayCrewLeft,portGantry,portPartStaging,portTacticKeys,FRONT_TACTICS,RAIL_BARRAGE,railDisarmed,railGunOf,railGunLabel,railLaneContains,DEFENSE_ZONE,RELAY_SHELL,relayDefenseRound,SIGNAL_SECONDS,SIGNAL_CARGO_REACH,SIGNAL_ESCORT_COUNT,signalLane,signalPosition,signalCargo,signalEscortPlan,COAST_APPROACHES,COAST_SALVAGE_LEVEL,COAST_PREEMPT_RANGE,COAST_PREEMPT_ESCORT,COAST_RAID_PATROL_DELAY,COAST_SHIELD_BEARING,bracingCoastEscort,shieldFaces,COAST_RESPONSE,coastPreemptSite,coastOpeningGun,isOpeningGun,coastCrossGun,coastTacticalLootAvailable,COAST_WING,COAST_MORTAR,coastMortarWait,COAST_STRIKES,coastStrike,coastStrikeArmed,coastStrikeForSite,claimedCoastLead,coastApproach,coastService,COAST_SERVICE_COST,coastLead,coastalThermalPrep,frontTactic,portBreachFlank,portArmorRound,portArmorOpportunity,portArmorFlank,portCoreWindow,portCoreDisrupted,portCoreReach,portCompressionBand,portTurretShutter,portTurretSide,portWakePoint,portWakeMode,portAidPoint,portAidWindow,portAidCounterRound,portAidCounterReady,portAidCounterTarget,defenseSeconds,holdoutContract,portBatteryPositions,signalCourier,region,regionLayout,mapSeed,frontEntry,frontLayout,railLayoutForSeed,portLayoutForSeed,regionBoss,gatePosition,exitGate,sortieOrder,holdoutTier,holdoutOpeningDelay,holdoutRewardParts,challengeScore,trackedObjective,canAdvanceWithVanguard,vanguardAid,HOLDOUT,railHasRelay,railHasWire,railDecoyReady,railBarrageAim,railBarrageRounds} from './campaign.js';
 import {RULES,VERSION,FIELD,GUNS,MODULES,QUALITY,INFERNO_CORE_DISTANCE,isFocusedInferno,isTrailInferno,INFERNO_WAKE,isConductiveFusion,CONDUIT_MORTAR,EMBER_CHARGE,capstoneName,fusionTitle,makeWeapon,tags,moduleRank,moduleGain,gunEquipLevel,rankChoiceLevel,compatible,canReplaceModule,completionModules,buildPaths,railCalibration,refitWeapons,canEvolve,canFuse,heatSynergyReady,weaponStats,distance,blastContactRadius,clamp,layout,rayBoxDistance,CAPTURED_TURRET,COAST_FAN,coastFanAngle,isCapturedTurret} from './content.js';
 import {raidRoute,raidOnNose,raidCursor} from './raid.js';
@@ -197,7 +198,7 @@ function validCoastService(s,c){
  return s.choice?.type==='supply'&&c.kind==='rank'&&service&&service.weapon.id===c.weapon
   &&c.id===`coast-service:${c.weapon}`&&c.coastLevel===service.level;
 }
-export const canResumeRevision=revision=>[RULES.balanceRevision,'b89-reviewed-sorties','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b66-coast-fan','b65-field-study','b64-harbor-standoff','b63-rail-spares','b62-rail-firing-pad','b61-harbor-formations','b60-raid-salvage','b59-carrier-prep','b58-capstone-formations','b57-rail-fan-cut','b56-relay-growth','b55-workshop-fan','b54-harbor-extraction','b53-harbor-signal','b52-coast-role-rescue','b51-harbor-crossfire','b50-salvage-campaign','b49-coast-preempt-response','b48-coast-preempt','b47-conduit-mortar','b46-inferno-wake-links','b45-harbor-part-staging','b44-coast-weapon-service','b43-rail-relay-signal','b42-harbor-counter-aim','b41-rail-workshop-rebuild','b40-coast-field-replan','b39-harbor-intercept','b38-rocket-salvos','b37-harbor-relay','b36-counterbattery','b35-coast-requisition','b34-harbor-staging','b33-harbor-fire-control','b32-showcase-escort','b31-harbor-counterattack','b30-port-gantry','b29-rail-workshop','b28-research-dispatch','b27-boss-counterplay','b26-rail-gun-lock','b25-convoy-routes','b24-harbor-counterplay','b23-front-approaches','b22-capstone-impact','b21-field-rhythm','b20-harbor-shutter','b19-coast-opening','b18-harbor-parts','b17-vanguard-triage','b16-holdout-draft','b15-front-tactics','b14-coast-approaches','b13-capstone-showcase','b12-fusion-relay','b11-capstone-combat','b10-beach-routes','b09-front-contracts','b08-pursuit-supply','b07-open-gates','b06-swarms'].includes(revision);
+export const canResumeRevision=revision=>[RULES.balanceRevision,'b90-player-timed-upgrades','b89-reviewed-sorties','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b66-coast-fan','b65-field-study','b64-harbor-standoff','b63-rail-spares','b62-rail-firing-pad','b61-harbor-formations','b60-raid-salvage','b59-carrier-prep','b58-capstone-formations','b57-rail-fan-cut','b56-relay-growth','b55-workshop-fan','b54-harbor-extraction','b53-harbor-signal','b52-coast-role-rescue','b51-harbor-crossfire','b50-salvage-campaign','b49-coast-preempt-response','b48-coast-preempt','b47-conduit-mortar','b46-inferno-wake-links','b45-harbor-part-staging','b44-coast-weapon-service','b43-rail-relay-signal','b42-harbor-counter-aim','b41-rail-workshop-rebuild','b40-coast-field-replan','b39-harbor-intercept','b38-rocket-salvos','b37-harbor-relay','b36-counterbattery','b35-coast-requisition','b34-harbor-staging','b33-harbor-fire-control','b32-showcase-escort','b31-harbor-counterattack','b30-port-gantry','b29-rail-workshop','b28-research-dispatch','b27-boss-counterplay','b26-rail-gun-lock','b25-convoy-routes','b24-harbor-counterplay','b23-front-approaches','b22-capstone-impact','b21-field-rhythm','b20-harbor-shutter','b19-coast-opening','b18-harbor-parts','b17-vanguard-triage','b16-holdout-draft','b15-front-tactics','b14-coast-approaches','b13-capstone-showcase','b12-fusion-relay','b11-capstone-combat','b10-beach-routes','b09-front-contracts','b08-pursuit-supply','b07-open-gates','b06-swarms'].includes(revision);
 // Older later-front checkpoints contain site coordinates from before the route change.
 export function canResumeRun(run){
  if(!canResumeRevision(run.balanceRevision))return false;
@@ -216,6 +217,7 @@ export function restore(raw,{allowPrevious=false}={}){
  for(const m of s.modules)if(!MODULES[m.id]||!Number.isInteger(m.rank)||m.rank<1||m.rank>3)throw Error('모듈 저장이 손상됐습니다.');
  if(!Number.isFinite(s.player.hp)||s.player.hp<0||!Number.isFinite(s.player.maxHp)||s.player.maxHp<=0||s.player.hp>s.player.maxHp||!Number.isFinite(s.t)||s.t<0||s.tuning<0||s.rerolls<0||s.banishes<0)throw Error('작전 저장이 손상됐습니다.');
  const fail=()=>{throw Error('전투 체크포인트가 손상됐습니다.');};
+ if(s.operation?.xpIntroSeen!==undefined&&typeof s.operation.xpIntroSeen!=='boolean')fail();
  for(const key of ['frontKills','frontElites']){
   const counts=s.stats[key];
   if(counts!==undefined&&(!Array.isArray(counts)||counts.length!==3||counts.some(n=>!Number.isSafeInteger(n)||n<0)))fail();
@@ -384,7 +386,7 @@ export function restore(raw,{allowPrevious=false}={}){
  const kinds=new Set(['coast-boss','coast-mount','advance','control','rank','module','gun','evolve','fusion','tune','repair','utility','refit','calibrate','resupply','back','stay','extract','maneuver','permit','front-support','cargo','coast-strike']);
  const validRelayRepair=q=>q.extra?.relayRepair===undefined||q.extra.relayRepair===true&&isSalvageCampaign(s)
   &&s.operation.region===1&&s.stage==='field'&&q.type==='supply'&&q.extra.siteId==='rail-relay'&&railHasRelay(s);
- const cardsOk=cards=>Array.isArray(cards)&&cards.length>0&&cards.every(c=>(c.kind!=='resupply'||Number.isFinite(c.heal)&&Number.isFinite(c.charge)&&c.heal>=0&&c.charge>=0)&&typeof c.id==='string'&&kinds.has(c.kind)&&(!c.weapon||GUNS[c.weapon])&&(!c.module||MODULES[c.module])&&(!['rank','gun','evolve'].includes(c.kind)||!!GUNS[c.weapon])&&(!['module','tune'].includes(c.kind)||!!MODULES[c.module])&&(c.kind!=='module'||Number.isInteger(c.rank)&&c.rank>=1&&c.rank<=3));
+ const cardsOk=cards=>Array.isArray(cards)&&cards.length>0&&cards.every(c=>(c.kind!=='resupply'||Number.isFinite(c.heal)&&Number.isFinite(c.charge)&&c.heal>=0&&c.charge>=0)&&typeof c.id==='string'&&kinds.has(c.kind)&&validMilestoneCard(s,c)&&(!c.weapon||GUNS[c.weapon])&&(!c.module||MODULES[c.module])&&(!['rank','gun','evolve'].includes(c.kind)||!!GUNS[c.weapon])&&(!['module','tune'].includes(c.kind)||!!MODULES[c.module])&&(c.kind!=='module'||Number.isInteger(c.rank)&&c.rank>=1&&c.rank<=3));
  if((s.phase==='choice'||s.resumePhase==='choice')&&(!s.choice||!['level','supply','armory','raid-reward','pursuit-reward','assembly','clear','control','rail-workshop','coast-boss','coast-mount'].includes(s.choice.type)||!cardsOk(s.choices)))fail();
  if(s.choices.some(c=>c.id===RESCUE_COIL&&!validRescueCoil(s,c)))fail();
  if(s.choices.some(c=>c.id===WORKSHOP_WIDE&&!validWorkshopWide(s,c)))fail();
@@ -840,7 +842,35 @@ function linkedFieldInvestment(s,rankCard){
   return {...gunCard(missing),label:'H+R 합체 재료'};
  return null;
 }
+function roamingLevelCards(s,previous){
+ const previousIds=new Set(previous.map(c=>c.id));
+ const draw=cards=>pick(s,'supply',cards.some(c=>!previousIds.has(c.id))?cards.filter(c=>!previousIds.has(c.id)):cards);
+ const owned=currentInvestments(s).map(card=>{
+  const weapon=card.kind==='rank'&&s.weapons.find(w=>w.id===card.weapon&&!w.fusion);
+  const milestone=weapon&&milestoneUpgrade(weapon);
+  return milestone?{...card,...milestone,label:'무기 구조 개조',desc:milestone.growthLevel===4?'분화를 선택해 공격 방식을 바꿉니다.':'최대 화력까지 개조합니다. 진화에는 모듈과 조율권이 필요합니다.'}:card;
+ });
+ const guns=owned.filter(c=>c.kind==='rank');
+ const missed=guns.filter(c=>!s.offeredWeapons.slice(-2).some(ids=>ids.includes(c.weapon)));
+ const investment=(guns.length?draw(missed.length?missed:guns):owned.length?draw(owned):null);
+ const freshGuns=s.weapons.length<3?['h','r','f'].filter(id=>!s.excluded.includes(id)
+  &&!s.weapons.some(w=>w.id===id||w.fusion?.secondary===id)).map(id=>newGun(id)):[];
+ const freshModules=s.modules.length<4?modulePool(s).filter(id=>!moduleRank(s,id)).map(id=>moduleCard(id)):[];
+ const opening=s.weapons.length===1&&s.level-s.pendingLevels<=2;
+ const fresh=opening&&freshGuns.length?freshGuns:[...freshGuns,...freshModules];
+ const discovery=fresh.length?draw(fresh):owned.filter(c=>c.id!==investment?.id).length?draw(owned.filter(c=>c.id!==investment?.id)):null;
+ const alternatives=owned.filter(c=>c.id!==investment?.id&&c.id!==discovery?.id);
+ const support=opening&&freshModules.length?draw(freshModules)
+  :s.player.hp/s.player.maxHp<.55?utility('health')
+  :alternatives.length&&rng(s,'supply')<.5?draw(alternatives):utility(s.boosts.pickup<3?'pickup':'charge');
+ const cards=fillCards(s,[investment,discovery,support]);
+ // A locked structural upgrade remains visible, behind choices that can be used now.
+ cards.sort((a,b)=>Number(growthCost(a)>s.pendingLevels+1)-Number(growthCost(b)>s.pendingLevels+1));
+ s.offeredWeapons.push(cards.filter(c=>c.kind==='rank').map(c=>c.weapon));
+ return cards;
+}
 function levelCards(s,previous=[]){
+ if(s.operation?.roaming)return roamingLevelCards(s,previous);
  if(s.operation?.exploration&&s.operation.region===0&&s.weapons.length===1&&s.operation.startingGun){
   const gun=s.weapons[0],rocket=gun.id==='r';
   if(!gun.evolved&&!gun.fusion)return [
@@ -970,14 +1000,15 @@ function deferContactDraft(s){
 }
 function openLevel(s,extra){
  s.pendingLevels--;
+ if(s.operation?.roaming)s.operation.xpIntroSeen=true;
  openChoice(s,'level',levelCards(s),`LEVEL ${s.level-s.pendingLevels}`,extra);
 }
 function nextChoice(s){
  if(s.phase!=='playing')return;
  if(s.queue.length){const item=s.queue.shift();openChoice(s,item.type,item.cards,item.source,item.extra);return;}
  // Teach the first XP choice, then let roaming players choose when to stop.
- // Derive this from spent levels so banking, skipping and restoring need no new save flag.
- if(s.operation?.roaming&&s.level-s.pendingLevels>=2)return;
+ // Keep the acknowledgement when the first offer is banked without spending.
+ if(s.operation?.roaming&&(s.operation.xpIntroSeen||s.level-s.pendingLevels>=2))return;
  if(s.t<(s.levelReadyAt||0)||!canOpenLevel(s)||deferContactDraft(s))return;
  if(isSalvageCampaign(s)&&coastAtShore(s)&&s.stage==='boss'&&s.boss.mode!=='recover')return;
  // Let nearby field objectives take precedence over routine upgrades.
@@ -1014,6 +1045,9 @@ function closeChoice(s,next=false){
 }
 export function choose(s,id,{branch,slot,doctrine,weapon,mountForward=false}={}){
  if(s.phase!=='choice')return false;const c=s.choices.find(c=>c.id===id);if(!c)return false;
+ if(!validMilestoneCard(s,c)||isGrowthDraft(s)&&growthCost(c)>growthBudget(s))return false;
+ const spendingGrowth=isGrowthDraft(s),cost=spendingGrowth?growthCost(c):1;
+ const choosingDoctrine=s.choice.type==='level'&&s.level-s.pendingLevels>=6&&!s.player.branchChosen;
  const reserved=c.id.startsWith('requisition:');
  const wide=c.id===WORKSHOP_WIDE;
  if(wide&&!validWorkshopWide(s,c))return false;
@@ -1050,7 +1084,7 @@ export function choose(s,id,{branch,slot,doctrine,weapon,mountForward=false}={})
   s.stats.choices.push({id:c.id,region:s.operation.region,t:s.t});
   return advanceRegion(s,c);
  }
- if(s.choice.type==='level'&&s.level-s.pendingLevels>=6&&!s.player.branchChosen&&!Object.hasOwn(operatorOf(s).stances,doctrine))return false;
+ if(choosingDoctrine&&!Object.hasOwn(operatorOf(s).stances,doctrine))return false;
  if(c.kind==='rank'){
   const w=s.weapons.find(w=>w.id===c.weapon&&!w.fusion);
   if(!w||w.level>=6||w.evolved)return false;
@@ -1158,8 +1192,9 @@ export function choose(s,id,{branch,slot,doctrine,weapon,mountForward=false}={})
   closeChoice(s);return true;
  }
  else return false;
- if(s.choice.type==='level'&&s.level-s.pendingLevels>=6&&!s.player.branchChosen){if(!Object.hasOwn(operatorOf(s).stances,doctrine))return false;s.player.doctrine=doctrine;s.player.branchChosen=true;}
- s.stats.choices.push({t:Math.round(s.t*10)/10,id,branch:branch||null,weapon:weapon||null,source:s.choice.type,contract:s.choice.contract||null,quality:s.choice.quality||null});if(s.choice.type==='supply')s.supplyCount++;
+ if(spendingGrowth)s.pendingLevels-=cost-1;
+ if(choosingDoctrine){s.player.doctrine=doctrine;s.player.branchChosen=true;}
+ s.stats.choices.push({t:Math.round(s.t*10)/10,id,branch:branch||null,weapon:weapon||null,source:s.choice.type,...(spendingGrowth?{growthCost:cost}:{}),contract:s.choice.contract||null,quality:s.choice.quality||null});if(s.choice.type==='supply')s.supplyCount++;
  if(heatSynergyReady(s))buildCompleted(s,'synergy');
  emit(s,'choose');closeChoice(s,true);return true;
 }
@@ -3159,6 +3194,10 @@ export function action(s,kind,input){
  if(kind==='coast-upgrade'){
   if(s.phase!=='choice'||s.choice?.type!=='coast-boss'||!isSalvageCampaign(s)||s.pendingLevels<1||!atCarrierEntrance(s))return false;
   openLevel(s,{coastPrep:true});return true;
+ }
+ if(kind==='defer-upgrade'){
+  if(s.phase!=='choice'||!isGrowthDraft(s))return false;
+  s.pendingLevels++;s.operation.xpIntroSeen=true;closeChoice(s);return true;
  }
  if(s.phase!=='playing')return false;const p=s.player;
  if(kind==='track'){

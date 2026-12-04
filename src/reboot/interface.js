@@ -9,34 +9,52 @@ import {frontElapsed,replayReference,referenceMatches,tenthsOfSecond,timeDiffere
 import {choiceDetails,HARBOR_PART_ACTION} from './choice-details.js';
 import {RAIL_SALVAGE_ROUTES,frontEntry,mapSeed,railWorkshopEntry,railLayoutForSeed,portLayoutForSeed} from './campaign.js';
 import {railRelayInvestment} from './model.js';
+import {isGrowthDraft,growthBudget} from './growth.js';
 export const escapeHtml=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const e=escapeHtml,n=v=>(Number(v)||0).toLocaleString();
 export const clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const splitClockText=t=>{const tenths=tenthsOfSecond(t);return `${clockText(tenths/10)}.${tenths%10}`;};
 const svg=(body,box='0 0 160 100')=>`<svg viewBox="${box}" aria-hidden="true" focusable="false">${body}</svg>`;
 export function itemArt(id,extra=''){return `<span class="kit-sprite kit-${id} ${extra}" aria-hidden="true"></span>`;}
-export function fieldDraftView(run,canBanish,{previous=null,reduced=false}={}){
- const level=run.level-run.pendingLevels,kit=FIELD_KITS[run.operation.exploration.kit];
+export function branchPatternView(gun,branch){
+ const target=(x,y)=>`<rect x="${x-5}" y="${y-6}" width="10" height="12" rx="1" fill="#9a7960" stroke="#f0d5a5"/>`;
+ const player=(x=20,y=42)=>`<circle cx="${x}" cy="${y}" r="7" fill="#9edbd1" stroke="#223c36" stroke-width="3"/>`;
+ const fire=(x,y)=>`<path d="M${x-7} ${y+5}Q${x-12} ${y-4} ${x} ${y-15}Q${x-2} ${y-5} ${x+5} ${y-9}Q${x+14} ${y+3} ${x+5} ${y+7}Z" fill="#f6a358"/><path d="M${x-2} ${y+5}Q${x-5} ${y-1} ${x+2} ${y-7}L${x+5} ${y+5}Z" fill="#fff0b9"/>`;
+ const patterns={
+  ricochet:`${player()}<path d="M30 42L78 23L119 52L157 25" fill="none" stroke="#efcd83" stroke-width="3"/>${target(78,23)}${target(119,52)}${target(157,25)}`,
+  grenade:`${player()}<path d="M30 42H108" stroke="#efcd83" stroke-width="3" stroke-dasharray="9 5"/><circle cx="133" cy="42" r="23" fill="#f3984533" stroke="#f5bf78" stroke-width="2"/>${target(132,34)}${target(148,50)}<path d="M126 17L131 29M158 29L147 35M128 66L132 54" stroke="#fff0b9" stroke-width="3"/>`,
+  homing:`${player()}<path d="M30 40Q81 65 145 19M30 45Q93 15 154 60" fill="none" stroke="#efcd83" stroke-width="3"/>${target(145,19)}${target(154,60)}`,
+  incendiary:`${player()}<path d="M30 42H106" stroke="#efcd83" stroke-width="3"/><ellipse cx="135" cy="47" rx="29" ry="15" fill="#d7793c44" stroke="#eab573"/>${fire(124,39)}${fire(144,42)}${target(153,43)}`,
+  trail:`<path d="M19 52Q82 64 151 23" fill="none" stroke="#9edbd1" stroke-width="2" stroke-dasharray="5 5"/>${fire(45,48)}${fire(79,43)}${fire(112,34)}${player(151,23)}${target(27,43)}`,
+  focused:`${player()}<path d="M30 42L158 28L158 56Z" fill="#ed94463b" stroke="#f5bf78"/><path d="M30 42H158" stroke="#fff0b9" stroke-width="4"/>${target(137,42)}`
+ };
+ return patterns[branch]?`<div class="branch-pattern" data-pattern="${gun}-${branch}">${svg(patterns[branch],'0 0 180 76')}</div>`:'';
+}
+export function fieldDraftView(run,canBanish,{previous=null,reduced=false,doctrine=''}={}){
+ const level=run.level-run.pendingLevels,kit=run.operation.region===0&&FIELD_KITS[run.operation.exploration?.kit],growth=isGrowthDraft(run);
  const cards=run.choices.map((card,i)=>{
   const info=choiceDetails(run,card);
   const rank=card.kind==='rank'?` L${info.after}`:card.kind==='gun'?' L1':'';
   const benefits={r:'적 무리 광역 폭발',f:'가까운 적을 함께 태움'};
   const effect=card.kind==='gun'?benefits[card.weapon]||info.impact:card.id==='utility:pickup'?'XP 회수 반경 +10':info.impact;
-  const link=card.label==='H+R 합체 재료'||card.module==='coil'&&run.firstNew==='r'&&moduleRank(run,'coil')<2?'H+R 합체 재료'
+  const link=growth?'':card.label==='H+R 합체 재료'||card.module==='coil'&&run.firstNew==='r'&&moduleRank(run,'coil')<2?'H+R 합체 재료'
    :card.module==='catalyst'&&run.firstNew==='f'&&moduleRank(run,'catalyst')<2?'인페르노 재료':'';
   const impact=link?`${effect} · ${link}`:effect;
   const icon=info.art?itemArt(info.art):moduleIcon(card.module||'gear');
   const offer=JSON.stringify([card.id,info.title,rank,impact]);
   const changed=previous&&!previous.has(offer);
-  return `<button data-choice="${e(card.id)}" data-offer="${e(offer)}" class="field-draft-card" aria-keyshortcuts="${i+1}"${changed?' data-refreshed':''}${info.blocked?' disabled':''}>
-   <span class="field-draft-art" aria-hidden="true">${icon}</span><span><strong>${e(info.title+rank)}</strong><small>${e(impact)}</small></span><kbd aria-hidden="true">${i+1}</kbd>
+  const price=info.pointCost??1;
+  const costLabel=info.previewAvailable?`분화 미리보기 · 강화 ${price}개 필요`:info.blockedReason||(info.blocked?'호환 무장 필요':`강화 ${price}개 사용`);
+  return `<button ${info.previewAvailable?'data-preview-choice':'data-choice'}="${e(card.id)}" data-offer="${e(offer)}" class="field-draft-card" aria-keyshortcuts="${i+1}"${changed?' data-refreshed':''}${info.blocked&&!info.previewAvailable?' disabled':''}>
+   <span class="field-draft-art" aria-hidden="true">${icon}</span><span><strong>${e(info.title+rank)}</strong><small>${e(impact)}</small>${growth?`<small class="draft-cost"${info.blocked?' data-locked':''}>${e(costLabel)}</small>`:''}</span><kbd aria-hidden="true">${i+1}</kbd>
   </button>`;
  }).join('');
- const cannotSwitch=!run.firstNew&&run.choices.some(card=>card.kind==='gun')&&run.excluded.some(gun=>gun==='f'||gun==='r');
+ const cannotSwitch=!growth&&!run.firstNew&&run.choices.some(card=>card.kind==='gun')&&run.excluded.some(gun=>gun==='f'||gun==='r');
  return `<section class="sheet field-menu field-draft" role="dialog" aria-modal="true" aria-labelledby="choice-title" data-level="${level}"${reduced?' data-reduced-motion':''}>
-  <header><div><h2 id="choice-title">LV.${level} 개조</h2>${kit?`<small class="field-draft-kit" style="--kit-ink:${kit.color}">${kit.name} 장착 중</small>`:''}</div><span class="paused">Ⅱ 전투 정지</span></header>
+  <header><div><h2 id="choice-title">${growth?'강화 선택':`LV.${level} 개조`}</h2>${growth?`<small class="draft-budget">보유 강화 <b>${growthBudget(run)}</b>개</small>`:''}${kit?`<small class="field-draft-kit" style="--kit-ink:${kit.color}">${kit.name} 장착 중</small>`:''}</div><span class="paused">Ⅱ 전투 정지</span></header>
+  ${doctrine}
   <div class="field-draft-cards">${cards}</div>
-  <footer class="field-draft-actions"><button data-action="reroll"${!run.rerolls||cannotSwitch?' disabled':''}>재추첨 ${run.rerolls}</button>${canBanish?`<button data-action="banish-menu">후보 제외 ${run.banishes}</button>`:''}<button data-action="skip">건너뛰기</button></footer>
+  <footer class="field-draft-actions"><button data-action="reroll"${!run.rerolls||cannotSwitch?' disabled':''}>재추첨 ${run.rerolls}</button>${canBanish?`<button data-action="banish-menu">후보 제외 ${run.banishes}</button>`:''}${growth?`<button class="draft-bank" data-action="defer-upgrade"><b>강화 ${growthBudget(run)}개 보관</b><small>손실 없이 ${run.choice.gatePrep?'게이트로':run.choice.coastPrep?'작전으로':'전투로'}</small></button>`:'<button data-action="skip">건너뛰기</button>'}</footer>
  </section>`;
 }
 export function readyAssemblyView(run,capstones){
