@@ -1,3 +1,4 @@
+import {replacementSlotsView,replacementBranchContext,replacementBranchOutcome} from './weapon-exchange.js';
 import {OPERATORS,operatorOf,operatorId,skillRules,canUseSkill,chargeLabel} from './operator.js';
 import {coastCaches,FIELD_KITS,movingReload,earlyFieldDraft} from './coast-discovery.js';
 import {coastConvoy} from './coast-convoy.js';
@@ -444,6 +445,7 @@ function showRaid(){
  panel(`<section class="sheet compact raid-brief" role="dialog" aria-modal="true" aria-labelledby="raid-title"><header><div><span class="eyebrow">무기고 · 보급 선택</span><h2 id="raid-title">수송대 습격</h2></div><span class="paused">Ⅱ 전투 정지</span></header><button class="raid-keep" data-action="choice-back">${moduleIcon('crate')}<span><strong>현재 ${quality} 상자 열기</strong><small class="raid-keep-stock">${stock.map(esc).join(' / ')} 중 1개</small>${stockBuild?`<small class="raid-keep-build">${esc(stockBuild)}</small>`:''}</span><i aria-hidden="true">›</i></button><p class="raid-stake">습격 실패 · 철수 시 상자 소실. 성공 시 새 보급 추첨.</p><div class="raid-contracts">${contracts}</div><div class="raid-brief-map">${raidPreview(run)}<div class="raid-legend"><span>● 현재 위치</span><span>○ 차량 출발</span><span>▥ 탈출 검문선</span></div></div></section>`);
 }
 function branchOutcome(c,branch,args){
+ if(c.kind==='gun'&&Number.isInteger(args.slot)&&args.slot>=0)return `${branchPatternView(c.weapon,branch)}${replacementBranchOutcome(run,c,args.slot,branch)}`;
  if(isGrowthDraft(run)&&c.growthLevel)return branchPatternView(c.weapon,branch);
  const result=branchBuildPreview(run,c,branch,args);
  const forecast=growthForecast(run,c,{...args,branch});
@@ -454,16 +456,18 @@ function branchOutcome(c,branch,args){
 function showBranches(c,args){
  subpanel={type:'branch',card:c,args};
  const gun=GUNS[c.weapon],rank=c.kind==='rank',current=rank&&run.weapons.find(w=>w.id===c.weapon&&!w.fusion),level=rank?rankChoiceLevel(current,c):gunEquipLevel(run,c,run.weapons[args.slot]);
+ const replacing=c.kind==='gun'&&Number.isInteger(args.slot)&&args.slot>=0;
  const structural=isGrowthDraft(run)&&c.growthLevel,missing=structural?Math.max(0,growthCost(c)-growthBudget(run)):0;
  const branches=Object.entries(gun.branches).map(([id,[name,desc]])=>
   `<button data-branch="${id}" data-branch-style="${id}"${missing?' disabled':''}>
    <strong>${name}</strong><small>${isCapturedTurret(current)&&id==='homing'?'가운데 탄만 추적합니다. 바깥 탄은 부채꼴 사선을 유지합니다.':desc}</small>${branchOutcome(c,id,args)}
-   ${structural?`<span class="branch-confirm"${missing?' data-locked':''}>${missing?`강화 ${missing}개 더 모으면 선택 가능`:`이 분화 선택 · 강화 ${growthCost(c)}개`}</span>`:''}
+   ${replacing?'<span class="branch-confirm">이 분화로 교체 확정</span>':''}${structural?`<span class="branch-confirm"${missing?' data-locked':''}>${missing?`강화 ${missing}개 더 모으면 선택 가능`:`이 분화 선택 · 강화 ${growthCost(c)}개`}</span>`:''}
   </button>`).join('');
- panel(`<section class="sheet branch-sheet" role="dialog" aria-modal="true" aria-labelledby="branch-title">
+ panel(`<section class="sheet branch-sheet${replacing?' replacement-branch':''}" role="dialog" aria-modal="true" aria-labelledby="branch-title">
   <header class="branch-heading">${itemArt(isCapturedTurret(current)?'turret':c.weapon)}<div><span class="eyebrow">${rank?`L${current.level} → L${level}${c.growthLevel?` · 강화 ${growthCost(c)}개 사용`:''}${c.railDonor?' · F 분해':c.coastLevel?` · 조율권 ${COAST_SERVICE_COST}개 사용`:''}`:`개장 · L${level}`}</span><h2 id="branch-title">${isCapturedTurret(current)?COAST_SALVAGE.turretName:gun.name} 분화</h2></div><span class="paused">${missing?'미리보기':'Ⅱ 정비 중'}</span></header>
+  ${replacing?replacementBranchContext(run,c,args.slot):''}
   <div class="branch-list branch-compare">${branches}</div>
-  <footer class="branch-footer"><button data-action="choice-back">← 후보로 돌아가기</button></footer>
+  <footer class="branch-footer"><button data-action="${replacing?'replacement-back':'choice-back'}">${replacing?'← 다른 무장과 비교':'← 후보로 돌아가기'}</button></footer>
  </section>`);
 }
 function showRefits(c){
@@ -480,8 +484,12 @@ function showRefits(c){
  </section>`);
 }
 function showSlots(c){
- subpanel={type:'slots',card:c};const gun=c.kind==='gun';
- panel(`<section class="sheet compact" role="dialog" aria-modal="true" aria-labelledby="slot-title"><span class="eyebrow">LOADOUT / REFIT</span><h2 id="slot-title">${esc(c.title)}</h2><p>${gun?'빈칸에 더하거나 기존 총을 개장합니다.':'한 모듈을 교체합니다. 기존 효과와 강화는 잃습니다.'}</p><div class="branch-list">${gun&&run.weapons.length<3?`<button data-slot="empty"><b>빈 무기 칸에 L${gunEquipLevel(run,c)} 장착</b><small>현재 공격과 투자를 유지합니다.</small></button>`:''}${(gun?run.weapons:run.modules).map((w,i)=>{if(gun&&(w.evolved||w.fusion))return'';const level=gun?(gunEquipLevel(run,c,w)):null;const forecast=gun&&level>=4?null:growthForecast(run,c,{slot:i});const allowed=gun||canReplaceModule(run,c.module,i);return `<button data-slot="${i}" ${allowed?'':'disabled'}><b>${gun?`${GUNS[w.id].name} L${w.level} → ${GUNS[c.weapon].short} L${level}`:`${MODULES[w.id].name} ${w.rank}강화 교체`}</b><small>${gun&&run.refits>0&&run.stage==='field'?'무료 개장 1회 소비 · 분화 재선택':gun?'일부 투자만 이전 · 분화 재선택':allowed?'기존 모듈 효과 소멸':'흡열 코일에 필요한 축전 코일'}</small>${forecast?`<small class="forecast-${forecast.kind}">${esc(forecast.text)}</small>`:''}</button>`;}).join('')}</div><button data-action="choice-back">취소 · 무장 유지</button></section>`);
+ subpanel={type:'slots',card:c};
+ if(c.kind==='gun'){panel(replacementSlotsView(run,c));return;}
+ panel(`<section class="sheet compact" role="dialog" aria-modal="true" aria-labelledby="slot-title"><span class="eyebrow">LOADOUT / REFIT</span><h2 id="slot-title">${esc(c.title)}</h2><p>한 모듈을 교체합니다. 기존 효과와 강화는 잃습니다.</p><div class="branch-list">${run.modules.map((w,i)=>{const allowed=canReplaceModule(run,c.module,i);return `<button data-slot="${i}" ${allowed?'':'disabled'}><b>${MODULES[w.id].name} ${w.rank}강화 교체</b><small>${allowed?'기존 모듈 효과 소멸':'흡열 코일에 필요한 축전 코일'}</small></button>`;}).join('')}</div><button data-action="choice-back">취소 · 무장 유지</button></section>`);
+}
+function backToReplacement(){
+ const {card,args}=subpanel;nextPanelFocus={selector:`[data-slot="${args.slot}"]`};showSlots(card);
 }
 function present(force=false){
  if(mode==='home'){if(force)showHome();return;}
@@ -618,12 +626,17 @@ ui.addEventListener('change',async e=>{
   notice(error.message);
  }finally{setBusy(false);nextPanelFocus={selector:`[data-setting="${key}"]`};showSettings();}
 });
-ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='weapon-plan')closeWeaponPlan();else if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(run?.phase==='choice'&&isGrowthDraft(run))mutate(d=>action(d,'defer-upgrade'));else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
-ui.addEventListener('pointerdown',e=>{panelPointerButton=e.target.closest('button');},true);
-ui.addEventListener('pointercancel',()=>{panelPointerButton=null;},true);
+ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='weapon-plan')closeWeaponPlan();else if(subpanel?.type==='branch'&&subpanel.card.kind==='gun'&&Number.isInteger(subpanel.args.slot)&&subpanel.args.slot>=0)backToReplacement();else if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(run?.phase==='choice'&&isGrowthDraft(run))mutate(d=>action(d,'defer-upgrade'));else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
+function releasePanelPress(){panelPointerButton?.removeAttribute('data-pressed');}
+ui.addEventListener('pointerdown',e=>{
+ releasePanelPress();panelPointerButton=e.target.closest('button');
+ if(panelPointerButton?.matches('.exchange-option,.exchange-empty,.replacement-branch [data-branch]'))panelPointerButton.dataset.pressed='true';
+},true);
+window.addEventListener('pointerup',releasePanelPress,true);
+ui.addEventListener('pointercancel',()=>{releasePanelPress();panelPointerButton=null;},true);
 ui.addEventListener('click',async e=>{
  const button=e.target.closest('button'),startedHere=button===panelPointerButton;
- panelPointerButton=null;
+ releasePanelPress();panelPointerButton=null;
  // A stick release can land on a choice that opened during the gesture.
  if(!button||e.isTrusted&&(e.detail>0||e.pointerType)&&!startedHere||busy||pending&&!['retry','reload-latest'].includes(button.dataset.action))return;
  if(launchPreparation){if(button.dataset.action==='cancel-launch')closePreparation(true);return;}
@@ -742,6 +755,7 @@ ui.addEventListener('click',async e=>{
   });
   return;
  }
+ if(a==='replacement-back'&&subpanel?.type==='branch'){backToReplacement();return;}
  if(a==='choice-back'){nextPanelFocus=choiceOrigin;subpanel=null;present(true);return;}if(a==='raid-menu'){choiceOrigin={scroll:ui.scrollTop,selector:'[data-action="raid-menu"]'};showRaid();return;}
  if(a==='assembly-full'&&run?.choice?.type==='assembly'){showChoices(true);return;}
  if(a==='banish-menu'){choiceOrigin={scroll:ui.scrollTop,selector:'[data-action="banish-menu"]'};subpanel={type:'banish'};const options=banishOptions(run);panel(`<section class="sheet compact" role="dialog" aria-modal="true" aria-labelledby="banish-title"><span class="eyebrow">BANISH / 이번 판에서 제외</span><h2 id="banish-title">보급 후보 하나를 바꾼다</h2><div class="branch-list">${options.map(c=>`<button data-exclude="${esc(c.id)}">${esc(c.title)}${c.module&&moduleRank(run,c.module)?' · 이 상자만 교체':' · 이번 판 후보 제외'}</button>`).join('')}</div><small>${options.length?'미보유 후보는 이번 판에서 제외합니다. 보유 모듈은 이 상자의 후보만 교체하고 기존 투자를 유지합니다.':'현재 제외할 후보가 없습니다. 첫 두 보급의 새 총 기회는 보호됩니다.'}</small><button data-action="choice-back">돌아가기</button></section>`);return;}
@@ -795,7 +809,7 @@ function pauseWhenAway(){
  if(run.phase==='playing')pauseButton();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.suspend();pauseWhenAway();}});
-window.addEventListener('blur',()=>{keys.clear();controls?.reset();pauseWhenAway();});
+window.addEventListener('blur',()=>{releasePanelPress();keys.clear();controls?.reset();pauseWhenAway();});
 function updateMap(lead,entry,gantry,dispatch,reserved,aid,otherCoast,conduit,opening,response,rail,gateInk,partCue){
  const warnings=run.hazards.filter(h=>!h.hit);
  const railLocked=rail?.locked;

@@ -185,7 +185,7 @@ export function choiceDetails(s,c){
    out.cost='화염방사기 소모 · 무기 칸 하나 확보';
   }
  }else if(c.kind==='gun'){
-  out.title=GUNS[c.weapon].name;out.impact=c.weapon==='s'?'근거리 일제 사격 · 보병 밀쳐내기':c.weapon==='r'?'무리째 날리는 광역 폭발':c.weapon==='f'?'가까운 적을 태우는 부채 화염':'끊임없이 쏟는 실탄 연사';out.detail=c.weapon==='s'?'5발 산탄 · 짧은 사거리':c.weapon==='r'?'높은 한 발 피해 · 느린 발사':c.weapon==='f'?'연소를 남겨 폭발 연계를 준비':'도탄 또는 유탄으로 분화';out.link=`L4 · ${Object.values(GUNS[c.weapon].branches).map(b=>b[0]).join(' / ')}`;out.cost=s.weapons.length<3?`새 총 L${1+(s.operation?.region||0)} · 공격 한 칸 사용`:s.refits>0&&s.stage==='field'?'기존 총 교체 · 무료 개장으로 L5까지 유지':'기존 총 교체 · 투자 일부 이전';
+  out.title=GUNS[c.weapon].name;out.impact=c.weapon==='s'?'근거리 일제 사격 · 보병 밀쳐내기':c.weapon==='r'?'무리째 날리는 광역 폭발':c.weapon==='f'?'가까운 적을 태우는 부채 화염':'끊임없이 쏟는 실탄 연사';out.detail=c.weapon==='s'?'산탄 일제 사격 · 짧은 사거리':c.weapon==='r'?'높은 한 발 피해 · 느린 발사':c.weapon==='f'?'연소를 남겨 폭발 연계를 준비':'도탄 또는 유탄으로 분화';out.link=`L4 · ${Object.values(GUNS[c.weapon].branches).map(b=>b[0]).join(' / ')}`;out.cost=s.weapons.length<3?`새 총 L${1+(s.operation?.region||0)} · 공격 한 칸 사용`:s.refits>0&&s.stage==='field'?'기존 총 교체 · 무료 개장으로 L5까지 유지':'기존 총 교체 · 투자 일부 이전';
   if(c.salvageLevel){
    const plan=c.id===`coast-loot:${c.weapon}`?COAST_STRIKES[c.weapon]:null;
    const level=gunEquipLevel(s,c);

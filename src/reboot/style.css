@@ -1707,3 +1707,63 @@ button.weapon:active{background:#4f6248;transform:translateY(1px)}
 
 .quick-start .field-starters:has([data-starter="turret"]){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px) and (max-height:650px){.quick-hangar:has([data-starter]) .quick-portrait{height:44px}}
+
+/* Compare the actual investment before committing a field weapon replacement. */
+.sheet.weapon-exchange{max-width:760px;padding:22px;--exchange-surface:#20342f}
+.weapon-exchange .exchange-heading{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.exchange-heading>.kit-sprite{width:78px;height:60px;filter:none}
+.exchange-heading>div{flex:1;min-width:0}.exchange-heading h2{font-size:23px}.exchange-heading .eyebrow{font-size:10px;color:var(--gold)}
+.exchange-heading p{font-size:12px;line-height:1.6;color:var(--paper);margin:5px 0 0}.exchange-heading .paused{align-self:start;white-space:nowrap}
+.exchange-question{font-size:13px;color:var(--paper);margin:0 0 12px}
+.exchange-options{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.exchange-options>li{min-width:0}.exchange-option{display:block;width:100%;padding:12px 14px;text-align:left;border:1px solid var(--line);background:var(--exchange-surface);color:var(--paper)}
+.exchange-row-head{display:flex;align-items:center;gap:10px}.exchange-row-head>.kit-sprite,.exchange-empty>.kit-sprite,.exchange-locked>.kit-sprite{width:58px;height:44px;filter:none}
+.exchange-row-head>span:not(.kit-sprite){min-width:0;flex:1}.exchange-row-head b{font-size:15px;line-height:1.5}.exchange-row-head small{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.exchange-row-head>strong{font-size:17px;color:var(--gold);white-space:nowrap}
+.exchange-row-body{display:block;margin:6px 0 0 68px}.exchange-row-body>small{display:block;font-size:11px;line-height:1.65;color:var(--muted)}
+.exchange-note[data-state=loss]{color:var(--red)}.exchange-note[data-state=gain]{color:var(--mint)}.exchange-note[data-state=conditional]{color:var(--gold)}
+.exchange-commit{display:block;text-align:right;font-size:11px;line-height:1.5;color:var(--gold);margin-top:6px}
+.exchange-option:focus-visible,.exchange-empty:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.exchange-option:is(:active,[data-pressed]),.exchange-empty:is(:active,[data-pressed]){transform:translateY(2px);border-color:var(--gold);background:#415449;box-shadow:inset 0 0 0 2px var(--gold)}
+.exchange-locked{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px dashed var(--line);color:var(--muted)}
+.exchange-locked>div{flex:1;min-width:0}.exchange-locked b{font-size:14px}.exchange-locked small{display:block;font-size:11px;line-height:1.6}.exchange-locked>span:last-child{font-size:11px}.exchange-locked>.kit-sprite{filter:grayscale(.65);opacity:.6}
+.exchange-empty{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;text-align:left;background:#34483c;border:1px solid var(--mint);color:var(--paper)}
+.exchange-empty>span:nth-child(2){flex:1}.exchange-empty b{font-size:15px}.exchange-empty small{display:block;font-size:11px;line-height:1.6}.exchange-empty>span:last-child{font-size:24px;color:var(--mint)}
+.exchange-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}.exchange-footer>small{font-size:11px;color:var(--muted)}.exchange-footer>button{font-size:12px;min-height:44px;padding:9px 13px}
+.exchange-branch-context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);background:#182d27;color:var(--paper)}
+.exchange-branch-context>span:not(:nth-child(2)){flex:1;min-width:0}.exchange-branch-context b{font-size:14px;line-height:1.5}.exchange-branch-context small{display:block;font-size:11px;line-height:1.7;color:var(--muted)}.exchange-branch-context>span:nth-child(2){color:var(--gold)}
+.exchange-branch-result{display:grid;gap:5px;margin-top:9px}.exchange-branch-result>small{font-size:12px;line-height:1.6}
+.replacement-branch .branch-confirm{display:block;font-size:12px;color:var(--gold);margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+@media(max-width:700px){
+ .sheet.weapon-exchange{padding:16px 12px}.weapon-exchange .exchange-heading{gap:9px;margin-bottom:10px}.exchange-heading>.kit-sprite{width:58px;height:52px}.exchange-heading h2{font-size:19px}.exchange-heading .eyebrow{font-size:9px}.exchange-heading p{font-size:11px}.exchange-heading .paused{font-size:8px}
+ .exchange-options{gap:8px}.exchange-option{padding:10px}.exchange-row-head{gap:7px}.exchange-row-head>.kit-sprite,.exchange-locked>.kit-sprite{width:44px;height:35px}.exchange-row-head b{font-size:13px}.exchange-row-head small{font-size:10px}.exchange-row-head>strong{font-size:15px}.exchange-row-body{margin-left:51px}.exchange-row-body>small,.exchange-commit{font-size:10px}.exchange-question{font-size:12px;margin-bottom:10px}
+ .exchange-locked{padding:8px 10px;gap:7px}.exchange-locked b{font-size:12px}.exchange-locked small{font-size:10px}.exchange-footer{margin-top:12px;gap:8px}.exchange-footer>small{font-size:10px}.exchange-footer>button{font-size:11px;min-height:44px;padding:8px}
+ .exchange-branch-context{padding:10px;gap:8px;margin-bottom:10px}.exchange-branch-context b{font-size:12px}.exchange-branch-context small{font-size:10px}.exchange-branch-result>small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.exchange-option:is(:active,[data-pressed]),.exchange-empty:is(:active,[data-pressed]){transform:none}}
+.weapon-exchange>.exchange-question{margin:0 0 12px}
+.exchange-question>small{display:block;font-size:11px;line-height:1.6;color:var(--muted);margin-top:5px}
+.exchange-branch-context>span:first-child>small{display:none}
+@media(max-width:700px){
+ .exchange-question>small{font-size:10px}.weapon-exchange>.exchange-question{margin-bottom:10px}
+ .replacement-branch .branch-pattern{margin-top:3px}.replacement-branch .branch-pattern svg{height:50px}
+ .replacement-branch .exchange-branch-result{margin-top:3px;gap:3px}.replacement-branch .branch-confirm{margin-top:5px;padding:6px 0 0}
+ .replacement-branch .exchange-branch-context{padding:8px 10px}.replacement-branch .exchange-branch-context small{line-height:1.5}
+}
+@media(max-width:700px) and (max-height:700px){
+ .replacement-branch .branch-pattern svg{height:38px}.replacement-branch .branch-compare>button{padding:8px 9px;gap:3px}
+ .replacement-branch .exchange-branch-result>small{font-size:10px;line-height:1.5}.replacement-branch .branch-confirm{font-size:11px}
+ .replacement-branch .branch-heading>.kit-sprite{height:40px;width:48px}.replacement-branch .branch-footer{margin-top:8px}
+}
+.exchange-row-head small.exchange-inline-action{display:none}
+@media(max-width:700px) and (max-height:700px){
+ .sheet.weapon-exchange{padding-block:12px}.weapon-exchange .exchange-heading{margin-bottom:8px}
+ .exchange-commit{display:none}.exchange-row-head>strong>.exchange-inline-action{display:block;font-size:10px;line-height:1.4;color:var(--paper);font-weight:400;text-align:right}
+ .replacement-branch .branch-compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .replacement-branch .branch-compare small{font-size:10px;line-height:1.5}
+}
+
+.replacement-branch .branch-compare [data-branch][data-pressed]{background:#536047;border-color:#ffe0a0;box-shadow:inset 0 3px #22372e}
+/* Keep loss/permit messages legible on the lighter pressed surface. */
+.exchange-option:is(:active,[data-pressed]),.exchange-empty:is(:active,[data-pressed]),.replacement-branch .branch-compare button:is(:active,[data-pressed]){--red:#ffd2c1;--mint:#d6f6c8;--muted:#ded5b7;--gold:#ffe3a0}
+.replacement-branch .branch-compare button:is(:active,[data-pressed])>small{color:var(--paper)}
