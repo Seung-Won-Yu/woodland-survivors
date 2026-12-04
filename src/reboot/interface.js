@@ -6,7 +6,7 @@ import {canLaunchOrder,canReserveResearch,earnsWireOrder,marcoRecord,orderUnlock
 import {OPERATORS,operatorOf,operatorId} from './operator.js';
 import {COAST_SALVAGE,coastSalvage,coastSalvageWreck,coastRole,coastRoleRank,coastTurretReturned,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,railSortieReturned,sortieFrontCount,coastFanPosition} from './coast-salvage.js';
 import {frontElapsed,replayReference,referenceMatches,tenthsOfSecond,timeDifference,installedCapstones,harborLoadout} from './replay.js';
-import {choiceDetails,HARBOR_PART_ACTION} from './choice-details.js';
+import {choiceDetails,growthForecast,HARBOR_PART_ACTION} from './choice-details.js';
 import {RAIL_SALVAGE_ROUTES,frontEntry,mapSeed,railWorkshopEntry,railLayoutForSeed,portLayoutForSeed} from './campaign.js';
 import {railRelayInvestment} from './model.js';
 import {isGrowthDraft,growthBudget} from './growth.js';
@@ -55,8 +55,10 @@ export function fieldDraftView(run,canBanish,{previous=null,reduced=false,doctri
   const changed=previous&&!previous.has(offer);
   const price=info.pointCost??1;
   const costLabel=info.previewAvailable?`분화 미리보기 · 강화 ${price}개 필요`:info.blockedReason||(info.blocked?'호환 무장 필요':`강화 ${price}개 사용`);
+  const forecast=growth&&!info.blocked?growthForecast(run,card):null;
+  const buildNote=forecast&&(forecast.kind==='ready'||card.kind==='rank'&&info.after===6)?forecast.text:'';
   return `<button ${info.previewAvailable?'data-preview-choice':'data-choice'}="${e(card.id)}" data-offer="${e(offer)}" class="field-draft-card" aria-keyshortcuts="${i+1}"${changed?' data-refreshed':''}${info.blocked&&!info.previewAvailable?' disabled':''}>
-   <span class="field-draft-art" aria-hidden="true">${icon}</span><span><strong>${e(info.title+rank)}</strong><small>${e(impact)}</small>${growth?`<small class="draft-cost"${info.blocked?' data-locked':''}>${e(costLabel)}</small>`:''}</span><kbd aria-hidden="true">${i+1}</kbd>
+   <span class="field-draft-art" aria-hidden="true">${icon}</span><span><strong>${e(info.title+rank)}</strong><small>${e(impact)}</small>${buildNote?`<small class="draft-build">${e(buildNote)}</small>`:''}${growth?`<small class="draft-cost"${info.blocked?' data-locked':''}>${e(costLabel)}</small>`:''}</span><kbd aria-hidden="true">${i+1}</kbd>
   </button>`;
  }).join('');
  const cannotSwitch=!growth&&!run.firstNew&&run.choices.some(card=>card.kind==='gun')&&run.excluded.some(gun=>gun==='f'||gun==='r');

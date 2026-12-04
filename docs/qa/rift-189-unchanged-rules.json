@@ -1,0 +1,650 @@
+{
+  "beforeCommit": "0dc9e4e431c6158a1fdb3799f0ffbe9675ff3481",
+  "profile": "oracle model, fixed 1/60 step, same route and growth policies; not human pacing or fun",
+  "comparedKeys": [
+    "t",
+    "phase",
+    "stage",
+    "hp",
+    "damage",
+    "kills",
+    "score",
+    "firstBuild",
+    "firstBoss",
+    "level",
+    "weapons",
+    "modules",
+    "sites",
+    "convoyMissed"
+  ],
+  "equal": true,
+  "runs": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "truck-first",
+      "t": 32.15,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 78,
+      "score": 3480,
+      "firstBuild": null,
+      "firstBoss": 21.87,
+      "level": 7,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "sites": [
+        [
+          "supply-b",
+          1.78
+        ],
+        [
+          "supply-a",
+          4.42
+        ],
+        [
+          "arsenal",
+          12.43
+        ],
+        [
+          "supply-c",
+          18.98
+        ]
+      ],
+      "convoyMissed": false
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "armory-first",
+      "t": 30.78,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 83,
+      "damage": 32,
+      "kills": 86,
+      "score": 3160,
+      "firstBuild": null,
+      "firstBoss": 22.88,
+      "level": 7,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          11.22
+        ],
+        [
+          "supply-a",
+          17.12
+        ],
+        [
+          "supply-c",
+          19.18
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "truck-first",
+      "t": 32.92,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 71,
+      "score": 3410,
+      "firstBuild": null,
+      "firstBoss": 16.83,
+      "level": 6,
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "sites": [
+        [
+          "supply-b",
+          1.8
+        ],
+        [
+          "supply-a",
+          3.92
+        ],
+        [
+          "supply-c",
+          6.47
+        ],
+        [
+          "arsenal",
+          15.1
+        ]
+      ],
+      "convoyMissed": false
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "armory-first",
+      "t": 38.47,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 67,
+      "damage": 48,
+      "kills": 84,
+      "score": 3140,
+      "firstBuild": null,
+      "firstBoss": 21.45,
+      "level": 7,
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          8.87
+        ],
+        [
+          "supply-a",
+          15.27
+        ],
+        [
+          "supply-c",
+          18.27
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "truck-first",
+      "t": 40.12,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 98,
+      "score": 3680,
+      "firstBuild": null,
+      "firstBoss": 23.33,
+      "level": 8,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "sites": [
+        [
+          "supply-b",
+          4.8
+        ],
+        [
+          "supply-a",
+          6.28
+        ],
+        [
+          "arsenal",
+          15.12
+        ],
+        [
+          "supply-c",
+          19.88
+        ]
+      ],
+      "convoyMissed": false
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "armory-first",
+      "t": 31.87,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 83,
+      "damage": 32,
+      "kills": 72,
+      "score": 3020,
+      "firstBuild": null,
+      "firstBoss": 20.42,
+      "level": 6,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          10.5
+        ],
+        [
+          "supply-a",
+          15.67
+        ],
+        [
+          "supply-c",
+          17.48
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "truck-first",
+      "t": 28.33,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 70,
+      "score": 3400,
+      "firstBuild": null,
+      "firstBoss": 16.23,
+      "level": 7,
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "supply-b",
+          2.38
+        ],
+        [
+          "supply-a",
+          4.73
+        ],
+        [
+          "supply-c",
+          6.72
+        ],
+        [
+          "arsenal",
+          14.48
+        ]
+      ],
+      "convoyMissed": false
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "armory-first",
+      "t": 28.52,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 91,
+      "damage": 24,
+      "kills": 162,
+      "score": 3920,
+      "firstBuild": 13.55,
+      "firstBoss": 23.53,
+      "level": 9,
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          8.12
+        ],
+        [
+          "supply-a",
+          13.27
+        ],
+        [
+          "supply-c",
+          20.45
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "truck-first",
+      "t": 42.7,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 0,
+      "kills": 126,
+      "score": 3560,
+      "firstBuild": null,
+      "firstBoss": 34.95,
+      "level": 9,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "sites": [
+        [
+          "supply-a",
+          22.15
+        ],
+        [
+          "arsenal",
+          28.33
+        ],
+        [
+          "supply-c",
+          31.97
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "armory-first",
+      "t": 31.68,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 91,
+      "damage": 24,
+      "kills": 83,
+      "score": 3130,
+      "firstBuild": 21.43,
+      "firstBoss": 25.13,
+      "level": 7,
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          10.95
+        ],
+        [
+          "supply-a",
+          17.22
+        ],
+        [
+          "supply-c",
+          19.7
+        ]
+      ],
+      "convoyMissed": true
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "truck-first",
+      "t": 27.83,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 100,
+      "damage": 10,
+      "kills": 142,
+      "score": 4120,
+      "firstBuild": 16.22,
+      "firstBoss": 19.4,
+      "level": 8,
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "sites": [
+        [
+          "supply-b",
+          6.9
+        ],
+        [
+          "supply-a",
+          8.7
+        ],
+        [
+          "supply-c",
+          11.58
+        ],
+        [
+          "arsenal",
+          16.37
+        ]
+      ],
+      "convoyMissed": false
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "armory-first",
+      "t": 35.85,
+      "phase": "playing",
+      "stage": "holdout",
+      "hp": 97,
+      "damage": 18,
+      "kills": 92,
+      "score": 3220,
+      "firstBuild": null,
+      "firstBoss": 23.25,
+      "level": 7,
+      "weapons": [
+        [
+          "r",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "sites": [
+        [
+          "arsenal",
+          7
+        ],
+        [
+          "supply-a",
+          14.43
+        ],
+        [
+          "supply-c",
+          17.77
+        ]
+      ],
+      "convoyMissed": true
+    }
+  ]
+}
