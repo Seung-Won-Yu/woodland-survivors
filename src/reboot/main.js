@@ -1,5 +1,6 @@
 import {OPERATORS,operatorOf,operatorId,skillRules,canUseSkill,chargeLabel} from './operator.js';
 import {coastCaches,FIELD_KITS,movingReload,earlyFieldDraft} from './coast-discovery.js';
+import {coastConvoy} from './coast-convoy.js';
 import {isGrowthDraft,growthBudget,growthCost} from './growth.js';
 import {createOperationPlan} from './operation-plan.js';
 import {choiceDetails,growthForecast,branchBuildPreview,isQuickMod,gateContractDetails,gateActiveContract,HARBOR_PART_ACTION} from './choice-details.js';
@@ -1397,10 +1398,13 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
     local=site.kind==='relay'&&guards===0?`중계기 근처 유지 · ${Math.ceil(5-site.progress)}초`:`경비 ${guards}명 남음`;
    }
    const target=trackedObjective(run);
+   const convoy=coastConvoy(run,site&&site.state!=='waiting'?site:target),leaving=convoy?.moving?` · 이탈 ${Math.ceil(convoy.remaining)}초`:'';
+   if(convoy?.moving&&site?.state==='active')local=`무장·부품 · ${local}`;
    const found=coastCaches(run).filter(c=>c.seen&&distance(c,p)<190).sort((a,b)=>distance(a,p)-distance(b,p))[0];
-   objectiveText=site&&site.state!=='waiting'?local
+   objectiveText=site&&site.state!=='waiting'?local+leaving
     :target?`${bearing(p,target.x,target.y)} ${target.id==='boss'?'보스':sitePresentation(target).name} · ${Math.round(distance(p,target)/10)}m`
     :found?`${bearing(p,found.x,found.y)} ${FIELD_KITS[found.kit].name}`:'주변 XP와 보급을 회수하세요';
+   if(target&&(!site||site.state==='waiting'))objectiveText+=leaving;
    if(!conduit&&!cut)threat.textContent='';
   }
  }
@@ -1516,7 +1520,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
   actionButton.style.setProperty('--transfer-ink',shoreTransfer&&gateInk||'');
  }
  $('interact-label').textContent=shoreTransfer?'철도 게이트 열기':interact?.label||'';
- const actionNote=shoreTransfer?.gateNote||(interact?.id==='field-kit'?'이번 판에 한 종류만 장착':'');
+ const actionNote=shoreTransfer?.gateNote||(interact?.id==='field-kit'?'이번 판에 한 종류만 장착':interact?.detail||'');
  actionDetail.hidden=!actionNote;
  if(actionDetail.textContent!==actionNote)actionDetail.textContent=actionNote;
  const skill=skillRules(run),counter=portAidCounterReady(run),counterRound=portAidCounterRound(run),skillButton=$('skill');

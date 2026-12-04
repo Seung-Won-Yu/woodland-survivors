@@ -1,0 +1,8261 @@
+{
+  "profile": "model oracle: full state, fixed 1/60 step, same seed and policy; not human pacing or fun",
+  "beforeCommit": "6b9237dc185c571b6edb6a9a012b823666699597",
+  "before": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 28.88,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 81,
+      "score": 3510,
+      "firstBoss": 21,
+      "bossStart": {
+        "hp": 88,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          2.1
+        ],
+        [
+          "supply-a",
+          4.78
+        ],
+        [
+          "arsenal",
+          12.88
+        ],
+        [
+          "supply-c",
+          18.52
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.1,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.8,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.7,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 13.1,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.5,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 1.78,
+      "maxQuiet": 0.95,
+      "cells": 20,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 41.15,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 83,
+      "damage": 32,
+      "kills": 189,
+      "score": 4590,
+      "firstBoss": 35.72,
+      "bossStart": {
+        "hp": 68,
+        "level": 10,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-b",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            5,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 22.43,
+      "level": 10,
+      "completed": {
+        "kind": "synergy",
+        "t": 22.43333333333334
+      },
+      "sites": [
+        [
+          "arsenal",
+          11.22
+        ],
+        [
+          "supply-a",
+          17.12
+        ],
+        [
+          "supply-b",
+          19.35
+        ],
+        [
+          "supply-c",
+          23.7
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 7.3,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11.2,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 11.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.1,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.4,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 22.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 23.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 27.6,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          5,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "menus": 10,
+      "firstDamage": 6.37,
+      "maxQuiet": 1.9,
+      "cells": 25,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 28.75,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 93,
+      "damage": 22,
+      "kills": 77,
+      "score": 3470,
+      "firstBoss": 17.48,
+      "bossStart": {
+        "hp": 78,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          2.5
+        ],
+        [
+          "supply-a",
+          5.15
+        ],
+        [
+          "supply-c",
+          7.27
+        ],
+        [
+          "arsenal",
+          15.9
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 2.5,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.1,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.5,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.8,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.9,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 18.3,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 10,
+      "firstDamage": 1.58,
+      "maxQuiet": 1.72,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 34.87,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 67,
+      "damage": 48,
+      "kills": 107,
+      "score": 3770,
+      "firstBoss": 25.18,
+      "bossStart": {
+        "hp": 52,
+        "level": 7,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c",
+          "supply-b"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          8.87
+        ],
+        [
+          "supply-a",
+          15.27
+        ],
+        [
+          "supply-c",
+          18.27
+        ],
+        [
+          "supply-b",
+          21.8
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.9,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 9.5,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.3,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.4,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 6.3,
+      "maxQuiet": 2.17,
+      "cells": 26,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 32.65,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 83,
+      "damage": 32,
+      "kills": 81,
+      "score": 3510,
+      "firstBoss": 23.25,
+      "bossStart": {
+        "hp": 68,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            1,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          2.48
+        ],
+        [
+          "supply-a",
+          5.53
+        ],
+        [
+          "arsenal",
+          16.08
+        ],
+        [
+          "supply-c",
+          20.55
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.5,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.1,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 20.4,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 20.6,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 29.9,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 2.27,
+      "maxQuiet": 0.47,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 34.83,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 83,
+      "damage": 32,
+      "kills": 103,
+      "score": 3730,
+      "firstBoss": 28.53,
+      "bossStart": {
+        "hp": 68,
+        "level": 9,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-b",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            6,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "magnet",
+            "rank": 2
+          },
+          {
+            "id": "catalyst",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 9,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          10.5
+        ],
+        [
+          "supply-a",
+          15.67
+        ],
+        [
+          "supply-b",
+          18.5
+        ],
+        [
+          "supply-c",
+          24.08
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 8.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.5,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 10.6,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.5,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 22.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 24.1,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          6,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "magnet",
+          "rank": 2
+        },
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 6.12,
+      "maxQuiet": 1.63,
+      "cells": 24,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 38.98,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 95,
+      "damage": 20,
+      "kills": 97,
+      "score": 3670,
+      "firstBoss": 22.45,
+      "bossStart": {
+        "hp": 80,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          2.47
+        ],
+        [
+          "supply-a",
+          5.58
+        ],
+        [
+          "supply-c",
+          9.98
+        ],
+        [
+          "arsenal",
+          18.73
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.5,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.6,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.1,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11.1,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.1,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 2.13,
+      "maxQuiet": 1.9,
+      "cells": 25,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 31.38,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 91,
+      "damage": 24,
+      "kills": 173,
+      "score": 4430,
+      "firstBoss": 27.17,
+      "bossStart": {
+        "hp": 76,
+        "level": 10,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c",
+          "supply-b"
+        ],
+        "weapons": [
+          [
+            "h",
+            6,
+            true
+          ],
+          [
+            "h",
+            4,
+            null
+          ],
+          [
+            "r",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 13.55,
+      "level": 10,
+      "completed": {
+        "kind": "fusion",
+        "t": 13.550000000000253
+      },
+      "sites": [
+        [
+          "arsenal",
+          8.12
+        ],
+        [
+          "supply-a",
+          13.27
+        ],
+        [
+          "supply-c",
+          20.45
+        ],
+        [
+          "supply-b",
+          23.93
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 5.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.1,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 8.7,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 20.5,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 23.9,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ],
+        [
+          "h",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 11,
+      "firstDamage": 6.42,
+      "maxQuiet": 2.88,
+      "cells": 27,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 32.55,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 75,
+      "score": 3450,
+      "firstBoss": 21.85,
+      "bossStart": {
+        "hp": 100,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          7.63
+        ],
+        [
+          "supply-a",
+          10.18
+        ],
+        [
+          "arsenal",
+          16.62
+        ],
+        [
+          "supply-c",
+          19.18
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 5.4,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.6,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.2,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.3,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.6,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 19,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.2,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 9,
+      "firstDamage": null,
+      "maxQuiet": 1.42,
+      "cells": 25,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 33.58,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 91,
+      "damage": 24,
+      "kills": 112,
+      "score": 3820,
+      "firstBoss": 27.97,
+      "bossStart": {
+        "hp": 76,
+        "level": 9,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-b",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 20.98,
+      "level": 9,
+      "completed": {
+        "kind": "synergy",
+        "t": 20.983333333333423
+      },
+      "sites": [
+        [
+          "arsenal",
+          10.95
+        ],
+        [
+          "supply-a",
+          16.4
+        ],
+        [
+          "supply-b",
+          19.13
+        ],
+        [
+          "supply-c",
+          24.37
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 7.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 12.8,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.4,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.1,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 24.4,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 27.8,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "menus": 10,
+      "firstDamage": 8.13,
+      "maxQuiet": 0.57,
+      "cells": 25,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 23.02,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 132,
+      "score": 4020,
+      "firstBoss": 17.03,
+      "bossStart": {
+        "hp": 100,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "f",
+            1,
+            null
+          ],
+          [
+            "h",
+            6,
+            true
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 16.38,
+      "level": 7,
+      "completed": {
+        "kind": "fusion",
+        "t": 16.383333333333685
+      },
+      "sites": [
+        [
+          "supply-b",
+          5.33
+        ],
+        [
+          "supply-a",
+          8.2
+        ],
+        [
+          "supply-c",
+          10.67
+        ],
+        [
+          "arsenal",
+          14.47
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 4.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.2,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.4,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.5,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 16.4,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.4,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 10,
+      "firstDamage": null,
+      "maxQuiet": 0.82,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 36.27,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 97,
+      "damage": 18,
+      "kills": 100,
+      "score": 3700,
+      "firstBoss": 29.53,
+      "bossStart": {
+        "hp": 82,
+        "level": 7,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c",
+          "supply-b"
+        ],
+        "weapons": [
+          [
+            "r",
+            6,
+            null
+          ],
+          [
+            "f",
+            2,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 8,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          7
+        ],
+        [
+          "supply-a",
+          14.42
+        ],
+        [
+          "supply-c",
+          17.78
+        ],
+        [
+          "supply-b",
+          26.35
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 5.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 14.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.2,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.8,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 26.3,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 30.3,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          6,
+          null
+        ],
+        [
+          "f",
+          2,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 5.43,
+      "maxQuiet": 2.65,
+      "cells": 23,
+      "bossHp": 0,
+      "stalled": null
+    }
+  ],
+  "after": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 32.15,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 78,
+      "score": 3480,
+      "firstBoss": 21.87,
+      "bossStart": {
+        "hp": 100,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          1.78
+        ],
+        [
+          "supply-a",
+          4.42
+        ],
+        [
+          "arsenal",
+          12.43
+        ],
+        [
+          "supply-c",
+          18.98
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 1.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.4,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.5,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.2,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.4,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 15.5,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "menus": 8,
+      "firstDamage": null,
+      "maxQuiet": 3.03,
+      "cells": 20,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 30.78,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 83,
+      "damage": 32,
+      "kills": 86,
+      "score": 3160,
+      "firstBoss": 22.88,
+      "bossStart": {
+        "hp": 68,
+        "level": 7,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            1,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          11.22
+        ],
+        [
+          "supply-a",
+          17.12
+        ],
+        [
+          "supply-c",
+          19.18
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 7.3,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11.2,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 11.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.1,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.2,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 20.6,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 6.37,
+      "maxQuiet": 0.28,
+      "cells": 23,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 32.92,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 71,
+      "score": 3410,
+      "firstBoss": 16.83,
+      "bossStart": {
+        "hp": 100,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 6,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          1.8
+        ],
+        [
+          "supply-a",
+          3.92
+        ],
+        [
+          "supply-c",
+          6.47
+        ],
+        [
+          "arsenal",
+          15.1
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 1.8,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 3.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.5,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.1,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 15.3,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 9,
+      "firstDamage": null,
+      "maxQuiet": 2.23,
+      "cells": 20,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 38.47,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 67,
+      "damage": 48,
+      "kills": 84,
+      "score": 3140,
+      "firstBoss": 21.45,
+      "bossStart": {
+        "hp": 52,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          8.87
+        ],
+        [
+          "supply-a",
+          15.27
+        ],
+        [
+          "supply-c",
+          18.27
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.9,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 9.5,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.3,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.4,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 7,
+      "firstDamage": 6.3,
+      "maxQuiet": 1.35,
+      "cells": 24,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 40.12,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 98,
+      "score": 3680,
+      "firstBoss": 23.33,
+      "bossStart": {
+        "hp": 90,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          },
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 8,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          4.8
+        ],
+        [
+          "supply-a",
+          6.28
+        ],
+        [
+          "arsenal",
+          15.12
+        ],
+        [
+          "supply-c",
+          19.88
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 3.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.3,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.1,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 15.1,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 22.8,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 37,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "menus": 10,
+      "firstDamage": 14.57,
+      "maxQuiet": 0.6,
+      "cells": 18,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 31.87,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 83,
+      "damage": 32,
+      "kills": 72,
+      "score": 3020,
+      "firstBoss": 20.42,
+      "bossStart": {
+        "hp": 68,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 6,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          10.5
+        ],
+        [
+          "supply-a",
+          15.67
+        ],
+        [
+          "supply-c",
+          17.48
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 8.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.5,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 10.6,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.8,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.5,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "menus": 7,
+      "firstDamage": 6.12,
+      "maxQuiet": 1.33,
+      "cells": 23,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 28.33,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 70,
+      "score": 3400,
+      "firstBoss": 16.23,
+      "bossStart": {
+        "hp": 100,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          2.38
+        ],
+        [
+          "supply-a",
+          4.73
+        ],
+        [
+          "supply-c",
+          6.72
+        ],
+        [
+          "arsenal",
+          14.48
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.7,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.5,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 15.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 9,
+      "firstDamage": null,
+      "maxQuiet": 1.53,
+      "cells": 19,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 28.52,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 91,
+      "damage": 24,
+      "kills": 162,
+      "score": 3920,
+      "firstBoss": 23.53,
+      "bossStart": {
+        "hp": 76,
+        "level": 9,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "h",
+            6,
+            true
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 13.55,
+      "level": 9,
+      "completed": {
+        "kind": "fusion",
+        "t": 13.550000000000253
+      },
+      "sites": [
+        [
+          "arsenal",
+          8.12
+        ],
+        [
+          "supply-a",
+          13.27
+        ],
+        [
+          "supply-c",
+          20.45
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 5.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.1,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 8.7,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 20.5,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 10,
+      "firstDamage": 6.42,
+      "maxQuiet": 1.15,
+      "cells": 27,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 42.7,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 126,
+      "score": 3560,
+      "firstBoss": 34.95,
+      "bossStart": {
+        "hp": 100,
+        "level": 9,
+        "sites": [
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 9,
+      "completed": null,
+      "sites": [
+        [
+          "supply-a",
+          22.15
+        ],
+        [
+          "arsenal",
+          28.33
+        ],
+        [
+          "supply-c",
+          31.97
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 2.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 22.2,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 26.4,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 28.3,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 29.4,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 32,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 9,
+      "firstDamage": null,
+      "maxQuiet": 1.45,
+      "cells": 25,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 31.68,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 91,
+      "damage": 24,
+      "kills": 83,
+      "score": 3130,
+      "firstBoss": 25.13,
+      "bossStart": {
+        "hp": 76,
+        "level": 7,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 21.43,
+      "level": 7,
+      "completed": {
+        "kind": "synergy",
+        "t": 21.433333333333398
+      },
+      "sites": [
+        [
+          "arsenal",
+          10.95
+        ],
+        [
+          "supply-a",
+          17.22
+        ],
+        [
+          "supply-c",
+          19.7
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 7.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 12.8,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.2,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.7,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 8.13,
+      "maxQuiet": 1.6,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 27.83,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 142,
+      "score": 4120,
+      "firstBoss": 19.4,
+      "bossStart": {
+        "hp": 90,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "h",
+            6,
+            true
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": 16.22,
+      "level": 8,
+      "completed": {
+        "kind": "fusion",
+        "t": 16.216666666667027
+      },
+      "sites": [
+        [
+          "supply-b",
+          6.9
+        ],
+        [
+          "supply-a",
+          8.7
+        ],
+        [
+          "supply-c",
+          11.58
+        ],
+        [
+          "arsenal",
+          16.37
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 3.3,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.8,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.2,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.2,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.4,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 11,
+      "firstDamage": 16.1,
+      "maxQuiet": 1.75,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "t": 35.85,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 97,
+      "damage": 18,
+      "kills": 92,
+      "score": 3220,
+      "firstBoss": 23.25,
+      "bossStart": {
+        "hp": 82,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "r",
+            6,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          7
+        ],
+        [
+          "supply-a",
+          14.43
+        ],
+        [
+          "supply-c",
+          17.77
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 5.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 14.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.2,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.8,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 7,
+      "firstDamage": 5.43,
+      "maxQuiet": 1.52,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    }
+  ],
+  "reachabilityWithoutXPDetours": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 32.55,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 85,
+      "damage": 30,
+      "kills": 79,
+      "score": 3490,
+      "firstBoss": 22.28,
+      "bossStart": {
+        "hp": 70,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 6,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          1.7
+        ],
+        [
+          "supply-a",
+          3.72
+        ],
+        [
+          "arsenal",
+          14.88
+        ],
+        [
+          "supply-c",
+          19.88
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 1.7,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 3.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.3,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.8,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 19.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 19.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 3.33,
+      "maxQuiet": 0.12,
+      "cells": 21,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 30.92,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 91,
+      "damage": 24,
+      "kills": 63,
+      "score": 2930,
+      "firstBoss": 20.2,
+      "bossStart": {
+        "hp": 76,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            1,
+            null
+          ],
+          [
+            "h",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 6,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          9.87
+        ],
+        [
+          "supply-a",
+          15.07
+        ],
+        [
+          "supply-c",
+          17.05
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 7.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.9,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 9.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.1,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17.1,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 20.5,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "menus": 7,
+      "firstDamage": 8.4,
+      "maxQuiet": 0,
+      "cells": 21,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 39.13,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 82,
+      "score": 3520,
+      "firstBoss": 15.63,
+      "bossStart": {
+        "hp": 90,
+        "level": 4,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 5,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          1.8
+        ],
+        [
+          "supply-a",
+          3.13
+        ],
+        [
+          "supply-c",
+          5.85
+        ],
+        [
+          "arsenal",
+          13.63
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 1.8,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 3.1,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 3.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.8,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 29.2,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 12.2,
+      "maxQuiet": 0.55,
+      "cells": 19,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 38.85,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 78,
+      "score": 3080,
+      "firstBoss": 18.52,
+      "bossStart": {
+        "hp": 88,
+        "level": 5,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "f",
+            1,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 5,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          8.17
+        ],
+        [
+          "supply-a",
+          13.55
+        ],
+        [
+          "supply-c",
+          15.6
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 5.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.2,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 9.6,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.6,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 6,
+      "firstDamage": 7.82,
+      "maxQuiet": 1.52,
+      "cells": 24,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 34.55,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 78,
+      "score": 3480,
+      "firstBoss": 20.28,
+      "bossStart": {
+        "hp": 90,
+        "level": 6,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            3,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          },
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          4.08
+        ],
+        [
+          "supply-a",
+          5.05
+        ],
+        [
+          "arsenal",
+          12.83
+        ],
+        [
+          "supply-c",
+          17.93
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 3.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.1,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.4,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.8,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 17.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 27.5,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 12.68,
+      "maxQuiet": 1.58,
+      "cells": 20,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 32.48,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 63,
+      "damage": 52,
+      "kills": 82,
+      "score": 3120,
+      "firstBoss": 21.53,
+      "bossStart": {
+        "hp": 48,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          11
+        ],
+        [
+          "supply-a",
+          16.72
+        ],
+        [
+          "supply-c",
+          18.53
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 9.3,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 16.7,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.5,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ],
+      "menus": 7,
+      "firstDamage": 5.68,
+      "maxQuiet": 0.83,
+      "cells": 21,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 25.07,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 135,
+      "score": 4050,
+      "firstBoss": 14.78,
+      "bossStart": {
+        "hp": 100,
+        "level": 5,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "h",
+            6,
+            true
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": 12.7,
+      "level": 7,
+      "completed": {
+        "kind": "fusion",
+        "t": 12.70000000000021
+      },
+      "sites": [
+        [
+          "supply-b",
+          2.57
+        ],
+        [
+          "supply-a",
+          3.95
+        ],
+        [
+          "supply-c",
+          6.22
+        ],
+        [
+          "arsenal",
+          12.4
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.6,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 3.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.2,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.7,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.4,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 12.7,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.7,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 23.5,
+          "id": "gun:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ],
+        [
+          "f",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 10,
+      "firstDamage": null,
+      "maxQuiet": 0.55,
+      "cells": 19,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 35.18,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 59,
+      "damage": 56,
+      "kills": 73,
+      "score": 3030,
+      "firstBoss": 19.2,
+      "bossStart": {
+        "hp": 44,
+        "level": 5,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 5,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          9.55
+        ],
+        [
+          "supply-a",
+          14.43
+        ],
+        [
+          "supply-c",
+          16.12
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 8.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "t": 9.8,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.4,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.1,
+          "id": "coast-service:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ],
+      "menus": 6,
+      "firstDamage": 5.68,
+      "maxQuiet": 0,
+      "cells": 23,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 27.13,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 72,
+      "score": 3420,
+      "firstBoss": 20.98,
+      "bossStart": {
+        "hp": 88,
+        "level": 7,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "arsenal",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ],
+          [
+            "r",
+            2,
+            null
+          ],
+          [
+            "h",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 7,
+      "completed": null,
+      "sites": [
+        [
+          "supply-b",
+          6.68
+        ],
+        [
+          "supply-a",
+          9.63
+        ],
+        [
+          "arsenal",
+          15.63
+        ],
+        [
+          "supply-c",
+          18.3
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.8,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.7,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.6,
+          "id": "gun:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.8,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.6,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 17.9,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 6.42,
+      "maxQuiet": 1.67,
+      "cells": 21,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 59.63,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 29,
+      "damage": 116,
+      "kills": 96,
+      "score": 3260,
+      "firstBoss": 23.65,
+      "bossStart": {
+        "hp": 54,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "f",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 2
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 8,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          12.95
+        ],
+        [
+          "supply-a",
+          19.03
+        ],
+        [
+          "supply-c",
+          21.17
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 6.5,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.9,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13,
+          "id": "module:catalyst",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 19,
+          "id": "utility:health",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21.2,
+          "id": "utility:health",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21.8,
+          "id": "utility:health",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 39.1,
+          "id": "utility:health",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 57.9,
+          "id": "utility:health",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "menus": 9,
+      "firstDamage": 5.57,
+      "maxQuiet": 0.23,
+      "cells": 27,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "truck-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 27.32,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 151,
+      "score": 4210,
+      "firstBoss": 19.72,
+      "bossStart": {
+        "hp": 88,
+        "level": 8,
+        "sites": [
+          "supply-b",
+          "supply-a",
+          "supply-c",
+          "arsenal"
+        ],
+        "weapons": [
+          [
+            "h",
+            6,
+            true
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 1
+          }
+        ]
+      },
+      "firstBuild": 16.93,
+      "level": 8,
+      "completed": {
+        "kind": "fusion",
+        "t": 16.933333333333653
+      },
+      "sites": [
+        [
+          "supply-b",
+          7.68
+        ],
+        [
+          "supply-a",
+          10.9
+        ],
+        [
+          "supply-c",
+          13.37
+        ],
+        [
+          "arsenal",
+          17.03
+        ]
+      ],
+      "convoyMissed": false,
+      "choices": [
+        {
+          "t": 2.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.2,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.9,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.4,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.9,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.9,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 16.9,
+          "id": "fusion:h:r",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 17,
+          "id": "module:magnet",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-b",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "menus": 11,
+      "firstDamage": 16.62,
+      "maxQuiet": 0.73,
+      "cells": 22,
+      "bossHp": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "armory-first",
+      "profile": "oracle: full state, exact per-tick controls; no human pacing claim",
+      "xpDetours": false,
+      "t": 29.7,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 8,
+      "kills": 65,
+      "score": 2950,
+      "firstBoss": 17.65,
+      "bossStart": {
+        "hp": 92,
+        "level": 6,
+        "sites": [
+          "arsenal",
+          "supply-a",
+          "supply-c"
+        ],
+        "weapons": [
+          [
+            "r",
+            4,
+            null
+          ]
+        ],
+        "modules": [
+          {
+            "id": "coil",
+            "rank": 3
+          }
+        ]
+      },
+      "firstBuild": null,
+      "level": 6,
+      "completed": null,
+      "sites": [
+        [
+          "arsenal",
+          7
+        ],
+        [
+          "supply-a",
+          12.72
+        ],
+        [
+          "supply-c",
+          14.85
+        ]
+      ],
+      "convoyMissed": true,
+      "choices": [
+        {
+          "t": 5.6,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        },
+        {
+          "t": 12.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 14.9,
+          "id": "coast-service:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 15.7,
+          "id": "module:coil",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 18.7,
+          "id": "gun:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 21.7,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "posts": [
+        {
+          "id": "supply-a",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "arsenal",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        },
+        {
+          "id": "supply-c",
+          "state": "done",
+          "alive": 0,
+          "maxDistance": 0
+        }
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "menus": 8,
+      "firstDamage": 5.43,
+      "maxQuiet": 0,
+      "cells": 21,
+      "bossHp": 0,
+      "stalled": null
+    }
+  ],
+  "otherPolicyChecks": [
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "rush",
+      "t": 35,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 100,
+      "kills": 33,
+      "score": 330,
+      "firstBoss": 3.78,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "one",
+      "t": 28.45,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 100,
+      "kills": 23,
+      "score": 630,
+      "firstBoss": 6.83,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "all",
+      "t": 27.8,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 99,
+      "damage": 16,
+      "kills": 161,
+      "score": 4310,
+      "firstBoss": 22.43,
+      "firstBuild": 11.9,
+      "sites": [
+        [
+          "supply-a",
+          1.88
+        ],
+        [
+          "supply-b",
+          5.7
+        ],
+        [
+          "arsenal",
+          13.07
+        ],
+        [
+          "supply-c",
+          19.98
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          6,
+          true
+        ],
+        [
+          "r",
+          2,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0.08,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "tour",
+      "t": 34.82,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 102,
+      "kills": 45,
+      "score": 850,
+      "firstBoss": 9.83,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "orbit",
+      "t": 82.32,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 314,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 67.15,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 1.38,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "f",
+      "route": "idle",
+      "t": 72.97,
+      "stage": "field",
+      "phase": "result",
+      "hp": 0,
+      "damage": 100,
+      "kills": 241,
+      "score": 2410,
+      "firstBoss": null,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "rush",
+      "t": 60.28,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 99,
+      "damage": 16,
+      "kills": 72,
+      "score": 1720,
+      "firstBoss": 4.73,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ],
+      "maxQuiet": 0.02,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "one",
+      "t": 67.78,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 69,
+      "damage": 52,
+      "kills": 87,
+      "score": 2270,
+      "firstBoss": 7.42,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "all",
+      "t": 27.27,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 74,
+      "score": 3440,
+      "firstBoss": 17.4,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          1.92
+        ],
+        [
+          "supply-c",
+          5.88
+        ],
+        [
+          "supply-b",
+          6.8
+        ],
+        [
+          "arsenal",
+          14.73
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 2.12,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "tour",
+      "t": 51.93,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 88,
+      "score": 3180,
+      "firstBoss": 13.22,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          3.6
+        ],
+        [
+          "supply-b",
+          4.9
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 0.73,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "orbit",
+      "t": 83.22,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 373,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 47.25,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 3.18,
+      "stalled": null
+    },
+    {
+      "seed": 27,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.65,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 100,
+      "kills": 303,
+      "score": 3000,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 2.48,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "rush",
+      "t": 54.25,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 43,
+      "damage": 72,
+      "kills": 59,
+      "score": 1590,
+      "firstBoss": 4.23,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "one",
+      "t": 42.8,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 69,
+      "damage": 52,
+      "kills": 53,
+      "score": 1930,
+      "firstBoss": 6.43,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "all",
+      "t": 24.28,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 68,
+      "score": 3380,
+      "firstBoss": 18.5,
+      "firstBuild": 14.68,
+      "sites": [
+        [
+          "supply-a",
+          2.27
+        ],
+        [
+          "supply-b",
+          4.23
+        ],
+        [
+          "arsenal",
+          10.32
+        ],
+        [
+          "supply-c",
+          14.87
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 1.82,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "tour",
+      "t": 39.17,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 55,
+      "damage": 60,
+      "kills": 60,
+      "score": 2100,
+      "firstBoss": 9.72,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "orbit",
+      "t": 81.63,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 8,
+      "kills": 299,
+      "score": 3990,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          6,
+          null
+        ],
+        [
+          "h",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 2.93,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "f",
+      "route": "idle",
+      "t": 102.8,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 114,
+      "kills": 285,
+      "score": 2850,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "rush",
+      "t": 27.88,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 32,
+      "score": 1320,
+      "firstBoss": 5.25,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "one",
+      "t": 43.93,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 8,
+      "kills": 61,
+      "score": 2010,
+      "firstBoss": 7.48,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0.8,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "all",
+      "t": 25.68,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 8,
+      "kills": 148,
+      "score": 4180,
+      "firstBoss": 20.78,
+      "firstBuild": 14.4,
+      "sites": [
+        [
+          "supply-a",
+          2.25
+        ],
+        [
+          "supply-c",
+          6.37
+        ],
+        [
+          "supply-b",
+          7.9
+        ],
+        [
+          "arsenal",
+          14.4
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 1,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "tour",
+      "t": 30.42,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 57,
+      "score": 2870,
+      "firstBoss": 11.85,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          3.98
+        ],
+        [
+          "supply-b",
+          5.02
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          2,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0.28,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "orbit",
+      "t": 80.33,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 296,
+      "score": 3960,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          6,
+          null
+        ],
+        [
+          "h",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 3.08,
+      "stalled": null
+    },
+    {
+      "seed": 71,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.63,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 110,
+      "kills": 281,
+      "score": 2810,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          1,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 2.48,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "rush",
+      "t": 52.48,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 108,
+      "kills": 56,
+      "score": 560,
+      "firstBoss": 4.7,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "one",
+      "t": 41.78,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 95,
+      "damage": 20,
+      "kills": 51,
+      "score": 1910,
+      "firstBoss": 6.72,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          4,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "all",
+      "t": 25.38,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 95,
+      "damage": 20,
+      "kills": 65,
+      "score": 3350,
+      "firstBoss": 17.42,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          1.93
+        ],
+        [
+          "supply-b",
+          3.87
+        ],
+        [
+          "arsenal",
+          11.52
+        ],
+        [
+          "supply-c",
+          14.68
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ],
+        [
+          "r",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 1.05,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "tour",
+      "t": 35,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 112,
+      "kills": 50,
+      "score": 1300,
+      "firstBoss": 11.45,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          2.18
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "orbit",
+      "t": 83.67,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 287,
+      "score": 3870,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          4,
+          null
+        ],
+        [
+          "h",
+          6,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 1.87,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "f",
+      "route": "idle",
+      "t": 64.65,
+      "stage": "field",
+      "phase": "result",
+      "hp": 0,
+      "damage": 108,
+      "kills": 205,
+      "score": 2050,
+      "firstBoss": null,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "f",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "rush",
+      "t": 63.67,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 95,
+      "damage": 20,
+      "kills": 68,
+      "score": 1680,
+      "firstBoss": 3.57,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "one",
+      "t": 43.52,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 12,
+      "kills": 59,
+      "score": 1990,
+      "firstBoss": 6.7,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "h",
+          1,
+          null
+        ]
+      ],
+      "modules": [],
+      "maxQuiet": 0.97,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "all",
+      "t": 23,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 10,
+      "kills": 64,
+      "score": 3340,
+      "firstBoss": 14.83,
+      "firstBuild": 21.35,
+      "sites": [
+        [
+          "supply-a",
+          2.12
+        ],
+        [
+          "supply-c",
+          6.5
+        ],
+        [
+          "supply-b",
+          7.13
+        ],
+        [
+          "arsenal",
+          11.83
+        ]
+      ],
+      "weapons": [
+        [
+          "f",
+          2,
+          null
+        ],
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 1.92,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "tour",
+      "t": 29.77,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 8,
+      "kills": 54,
+      "score": 3240,
+      "firstBoss": 11.33,
+      "firstBuild": null,
+      "sites": [
+        [
+          "supply-a",
+          2.77
+        ],
+        [
+          "supply-c",
+          5.32
+        ],
+        [
+          "supply-b",
+          8.82
+        ]
+      ],
+      "weapons": [
+        [
+          "r",
+          4,
+          null
+        ],
+        [
+          "f",
+          2,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 0.3,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "orbit",
+      "t": 81.3,
+      "stage": "holdout",
+      "phase": "playing",
+      "hp": 100,
+      "damage": 0,
+      "kills": 358,
+      "score": 4000,
+      "firstBoss": 75.02,
+      "firstBuild": 46.48,
+      "sites": [],
+      "weapons": [
+        [
+          "h",
+          6,
+          true
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 3
+        }
+      ],
+      "maxQuiet": 2.9,
+      "stalled": null
+    },
+    {
+      "seed": 109,
+      "gun": "r",
+      "route": "idle",
+      "t": 92.05,
+      "stage": "boss",
+      "phase": "result",
+      "hp": 0,
+      "damage": 106,
+      "kills": 254,
+      "score": 2540,
+      "firstBoss": 75.02,
+      "firstBuild": null,
+      "sites": [],
+      "weapons": [
+        [
+          "r",
+          1,
+          null
+        ]
+      ],
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 1
+        }
+      ],
+      "maxQuiet": 0,
+      "stalled": null
+    }
+  ]
+}
