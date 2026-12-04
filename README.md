@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.186.0" src="https://img.shields.io/badge/RIFT-0.186.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.187.0" src="https://img.shields.io/badge/RIFT-0.187.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.186은 인페르노의 불꽃·이동 잔불과 전도 격발망의 비행 궤적·착탄 방전·적 붕괴를 서로 다른 표현으로 보여 줍니다. 피해·성장 규칙은 유지합니다. [전후 화면과 남은 개선 항목](docs/RIFT-REFINEMENT.md#0186-완성-무기의-서로-다른-격파-표현).
+0.187은 해안 수비대가 멀리 이탈한 대원을 전 맵까지 추격하지 않고 자기 거점으로 복귀하게 합니다. 피해는 유지되며 미완료 거점은 보스 뒤에도 다시 공략할 수 있습니다. 일반 공세는 계속 추격합니다. [비교 결과와 남은 개선 항목](docs/RIFT-REFINEMENT.md#0187-거점을-떠나고-다시-공략하기).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 

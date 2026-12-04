@@ -6446,3 +6446,66 @@ test('banked XP keeps the first earned field upgrades compact',async()=>{
  s.pendingLevels=2;
  assert.equal(earlyFieldDraft(s),false);
 });
+
+test('coastal garrisons return to their own posts without healing or granting remote loot',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true,'f');
+ s.blocks=[];s.enemies=[];s.spawnClock=999;s.director.officerClock=999;s.weapons[0].cd=999;s.player.invuln=999;
+ const site=s.sites.find(n=>n.opening);Object.assign(s.player,{x:site.x,y:site.y+100});
+ assert.equal(interaction(s)?.id,'site-engage');assert.ok(action(s,'interact'));step(s,dt);
+ const guards=s.enemies.filter(e=>e.siteId===site.id);assert.equal(guards.length,4);assert.ok(guards.every(e=>e.guardHome));
+ const survivor=guards[0];survivor.hp=7;survivor.x+=190;
+ const saved=restore(snapshot(s));assert.deepEqual(saved.enemies.find(e=>e.id===survivor.id).guardHome,survivor.guardHome);
+ Object.assign(s.player,{x:100,y:1050});const score=s.stats.score;
+ for(let i=0;i<10/dt;i++)step(s,dt);
+ assert.ok(guards.every(e=>distance(e,e.guardHome)<8),JSON.stringify(guards));
+ assert.equal(survivor.hp,7);assert.equal(site.state,'active');assert.equal(s.stats.score,score);assert.equal(s.stats.sitesCleared,0);
+ const bad=snapshot(s);bad.enemies.find(e=>e.guardHome).guardHome.x=Infinity;assert.throws(()=>restore(bad));
+ const missing=snapshot(s);delete missing.enemies.find(e=>e.guardHome).guardHome;assert.throws(()=>restore(missing));
+});
+
+test('a starter gun cannot disable a garrison by standing just outside the old short leash',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true,'h');
+ s.blocks=[];s.enemies=[];s.spawnClock=999;s.director.officerClock=999;
+ const site=s.sites.find(n=>n.opening);Object.assign(s.player,{x:site.x,y:site.y+100});action(s,'interact');step(s,dt);
+ const guard=s.enemies.find(e=>e.siteId===site.id);Object.assign(s.player,{x:site.x-296,y:site.y});
+ for(let i=0;i<.5/dt;i++)step(s,dt);
+ assert.ok(distance(guard,guard.guardHome)>10||guard.dead,'guards must advance or die fighting, rather than turn off');
+ // At the actual boundary, a stationary guard is out of reach of every starter.
+ for(const gun of ['h','r','f']){
+  const {run:q}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true,gun);
+  q.blocks=[];q.enemies=[];q.spawnClock=999;q.director.officerClock=999;
+  const post=q.sites.find(n=>n.opening);Object.assign(q.player,{x:post.x,y:post.y+100});action(q,'interact');step(q,dt);
+  Object.assign(q.player,{x:post.x-601,y:post.y});
+  const hp=q.enemies.filter(e=>e.siteId===post.id).reduce((n,e)=>n+e.hp,0);
+  for(let i=0;i<8/dt;i++)step(q,dt);
+  assert.equal(q.enemies.filter(e=>e.siteId===post.id).reduce((n,e)=>n+e.hp,0),hp);
+  assert.equal(post.state,'active');
+ }
+});
+
+test('garrison retreat leaves ambient hordes pursuing and keeps unfinished posts available after the boss',()=>{
+ const {run:s}=freshSortie(emptyProfile(),71,null,'fio',null,null,null,'standard',true,null,true,true,'f');
+ s.blocks=[];s.enemies=[];s.spawnClock=999;s.director.officerClock=999;s.weapons[0].cd=999;s.player.invuln=999;
+ const site=s.sites.find(n=>n.opening);Object.assign(s.player,{x:site.x,y:site.y+100});action(s,'interact');step(s,dt);
+ const guard=s.enemies.find(e=>e.siteId===site.id);
+ const pursuer={...structuredClone(guard),id:'ambient-control',siteId:null,cohort:'ambient',x:800,y:900};delete pursuer.guardHome;
+ s.enemies.push(pursuer);Object.assign(s.player,{x:100,y:1050});const before=distance(pursuer,s.player);
+ for(let i=0;i<3/dt;i++)step(s,dt);
+ assert.ok(distance(pursuer,s.player)<before-100);assert.equal(site.state,'active');
+ Object.assign(s.player,{x:800,y:350});assert.equal(interaction(s)?.id,'boss');action(s,'interact');choose(s,'coast:break');
+ assert.equal(s.stage,'boss');assert.ok(s.enemies.some(e=>e.id===guard.id));
+ s.boss.hp=0;s.boss.dead=true;s.stats.bossKilled=true;step(s,dt);assert.equal(s.stage,'holdout');
+ Object.assign(s.player,{x:site.x,y:site.y+35});s.weapons[0].cd=0;
+ for(let i=0;i<12/dt&&s.phase==='playing';i++)step(s,dt);
+ assert.equal(site.state,'done');assert.equal(s.phase,'choice');assert.equal(s.choice.type,'supply');
+});
+
+test('prior b91 field checkpoints keep their pursuit rules and structural upgrade validation',()=>{
+ const {run:s}=freshSortie(emptyProfile(),109,null,'fio',null,null,null,'standard',true,null,true,true,'f');
+ s.balanceRevision='b91-milestone-investments';s.blocks=[];s.enemies=[];s.spawnClock=999;s.weapons[0].cd=999;
+ const site=s.sites.find(n=>n.opening);Object.assign(s.player,{x:site.x,y:site.y+100});action(s,'interact');step(s,dt);
+ assert.ok(s.enemies.filter(e=>e.siteId===site.id).every(e=>!e.guardHome));assert.doesNotThrow(()=>restore(snapshot(s)));
+ s.t=10;s.level=4;s.pendingLevels=3;s.operation.xpIntroSeen=true;Object.assign(s.player,{x:100,y:1050});assert.ok(action(s,'upgrade'));
+ const rank=s.choices.find(c=>c.kind==='rank');assert.ok(rank);delete rank.growthCost;delete rank.growthLevel;
+ assert.equal(choose(s,rank.id,{branch:'trail'}),false);
+});
