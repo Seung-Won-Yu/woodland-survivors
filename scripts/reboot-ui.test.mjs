@@ -87,7 +87,7 @@ test('field drafts show structural effects, point costs, locks and lossless bank
  const redraft=fieldDraftView(run,true,{previous,reduced:true});
  assert.match(redraft,/data-level="2" data-reduced-motion/);
  assert.ok(redraft.includes('data-refreshed'));
- assert.match(redraft,/data-choice="gun:r"/);
+ assert.match(redraft,/data-choice="gun:s".*근거리 일제 사격 · 밀쳐내기/s);
 });
 test('field assembly leads with the attack, price and alternatives in one short dialog',()=>{
  const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);

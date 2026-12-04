@@ -1,0 +1,474 @@
+{
+  "bossModes": {
+    "aim": {
+      "t": 18.100000000000254,
+      "body": 1.5707963267948966,
+      "aim": 1.4981776188528153,
+      "hp": 56
+    },
+    "windup": {
+      "t": 19.16666666666686,
+      "body": 1.9465704221793239,
+      "aim": 1.9465704221793239,
+      "hp": 56
+    },
+    "charge": {
+      "t": 20.166666666666803,
+      "body": 1.9465704221793239,
+      "aim": 1.9465704221793239,
+      "hp": 56
+    },
+    "recover": {
+      "t": 20.866666666666763,
+      "body": 1.9465704221793239,
+      "aim": -2.0673810822263814,
+      "hp": 56
+    }
+  },
+  "routeMode": "truck-first",
+  "convoyMissed": false,
+  "t": 90.64999999999614,
+  "phase": "result",
+  "result": {
+    "runId": "1:27",
+    "balanceRevision": "b95-scatter-discovery",
+    "won": true,
+    "reason": "prototype-complete",
+    "seed": 27,
+    "seconds": 90.64999999999614,
+    "score": 12430,
+    "level": 10,
+    "weapons": [
+      {
+        "id": "h",
+        "level": 6,
+        "branch": "ricochet",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0.030533333333333353,
+        "shots": 626,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-h0",
+        "targetId": "e-192",
+        "targetUntil": 90.68333333332949
+      },
+      {
+        "id": "s",
+        "level": 6,
+        "branch": "flechette",
+        "evolved": true,
+        "fusion": null,
+        "cd": 0.3186666666666666,
+        "shots": 129,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-31",
+        "targetId": "e-192",
+        "targetUntil": 90.56666666666283
+      }
+    ],
+    "modules": [
+      {
+        "id": "ricochet",
+        "rank": 2
+      }
+    ],
+    "stats": {
+      "kills": 173,
+      "elites": 1,
+      "score": 12430,
+      "damageTaken": 64,
+      "ricochetHits": 734,
+      "coilBursts": 0,
+      "heatBursts": 0,
+      "raidSuccess": 0,
+      "raidFailed": 0,
+      "bestCombo": 66,
+      "completedBuild": {
+        "kind": "single",
+        "t": 88.69999999999625
+      },
+      "bossKilled": true,
+      "challenge": 0,
+      "choices": [
+        {
+          "t": 4.8,
+          "id": "gun:s",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 6.6,
+          "id": "module:ricochet",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 9.6,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 11.4,
+          "id": "module:ricochet",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 12.6,
+          "id": "rank:h",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "id": "advance:breach",
+          "region": 0,
+          "t": 30.549999999999546
+        },
+        {
+          "t": 36.9,
+          "id": "rank:s",
+          "branch": "flechette",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 41.1,
+          "id": "control:supply",
+          "branch": null,
+          "weapon": null,
+          "source": "control",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 41.1,
+          "id": "rank:h",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "id": "advance",
+          "region": 1,
+          "t": 56.93333333333138
+        },
+        {
+          "t": 60.7,
+          "id": "control:jam",
+          "branch": null,
+          "weapon": null,
+          "source": "control",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 88.4,
+          "id": "rank:s",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 88.7,
+          "id": "evolve:s",
+          "branch": null,
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        }
+      ],
+      "moduleDamage": 0,
+      "sitesCleared": 4,
+      "fusionBosses": 0,
+      "flameBosses": 0,
+      "frontKills": [
+        75,
+        40,
+        58
+      ],
+      "xpGenerated": 413,
+      "scatterHits": 813,
+      "coastBombDropped": true,
+      "railFirstSite": "rail-relay",
+      "supportUses": {
+        "1": 102,
+        "2": 1
+      },
+      "railGunsDestroyed": 2,
+      "frontElites": [
+        0,
+        0,
+        1
+      ],
+      "scatterReveal": true,
+      "extractionPaid": true
+    },
+    "operation": {
+      "region": 2,
+      "cleared": 3,
+      "regionTime": 33.716666666666036,
+      "history": [
+        {
+          "region": 0,
+          "time": 30.549999999999546,
+          "pressure": 0,
+          "holdTime": 1.100000000000001,
+          "holdoutKills": 0,
+          "nextSupport": "breach",
+          "sites": 2
+        },
+        {
+          "region": 1,
+          "time": 26.383333333333116,
+          "pressure": 0,
+          "holdTime": 0.36666666666666664,
+          "holdoutKills": 0,
+          "nextSupport": "vanguard",
+          "sites": 1
+        }
+      ],
+      "jammed": true,
+      "coastSalvage": {
+        "fronts": 3,
+        "loadout": "standard",
+        "progress": 3,
+        "parts": [],
+        "work": 0,
+        "turret": "broken",
+        "extracted": true,
+        "plan": "break"
+      },
+      "roaming": true,
+      "exploration": {
+        "caches": [
+          {
+            "x": 500,
+            "y": 742,
+            "kit": "burst",
+            "seen": false
+          },
+          {
+            "x": 1090,
+            "y": 970,
+            "kit": "stride",
+            "seen": true
+          }
+        ],
+        "kit": null
+      },
+      "portLayout": "quay",
+      "trackedSite": "supply-b",
+      "xpIntroSeen": true,
+      "holdoutKills": 0,
+      "support": "vanguard",
+      "challengeTier": 0,
+      "gate": {
+        "x": 867.0234973339116,
+        "y": 293
+      },
+      "extracted": true
+    }
+  },
+  "firstBuild": {
+    "t": 88.93333333332957,
+    "kills": 169
+  },
+  "frames": [
+    {
+      "t": 0.05,
+      "region": 0,
+      "stage": "field",
+      "hp": 100,
+      "kills": 0,
+      "level": 1,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        }
+      ],
+      "modules": []
+    },
+    {
+      "t": 15.183333333333668,
+      "region": 0,
+      "stage": "field",
+      "hp": 56,
+      "kills": 51,
+      "level": 5,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 5,
+          "branch": "ricochet",
+          "evolved": false
+        },
+        {
+          "id": "s",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "ricochet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 30.26666666666623,
+      "region": 0,
+      "stage": "holdout",
+      "hp": 71,
+      "kills": 74,
+      "level": 6,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 5,
+          "branch": "ricochet",
+          "evolved": false
+        },
+        {
+          "id": "s",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "ricochet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 45.38333333333204,
+      "region": 1,
+      "stage": "boss",
+      "hp": 71,
+      "kills": 109,
+      "level": 7,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 6,
+          "branch": "ricochet",
+          "evolved": false
+        },
+        {
+          "id": "s",
+          "level": 4,
+          "branch": "flechette",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "ricochet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 60.59999999999784,
+      "region": 2,
+      "stage": "field",
+      "hp": 100,
+      "kills": 134,
+      "level": 8,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 6,
+          "branch": "ricochet",
+          "evolved": false
+        },
+        {
+          "id": "s",
+          "level": 4,
+          "branch": "flechette",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "ricochet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 75.74999999999699,
+      "region": 2,
+      "stage": "boss",
+      "hp": 80,
+      "kills": 164,
+      "level": 8,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "h",
+          "level": 6,
+          "branch": "ricochet",
+          "evolved": false
+        },
+        {
+          "id": "s",
+          "level": 4,
+          "branch": "flechette",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "ricochet",
+          "rank": 2
+        }
+      ]
+    }
+  ],
+  "menus": 16,
+  "errors": [],
+  "execution": "normal clock mobile CDP touch oracle, seed27/H starter; no time/HP/gear/XP mutation; S discovered from actual offers; rushed four sites; evolution at88.7s, returned90.65s, no 15s observation/relaunch in this first pass"
+}

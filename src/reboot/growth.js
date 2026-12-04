@@ -14,7 +14,7 @@ export function validMilestoneCard(s,card){
  const weapon=s.weapons.find(w=>w.id===card.weapon&&!w.fusion),expected=milestoneUpgrade(weapon);
  if(card.growthLevel===undefined&&card.growthCost===undefined){
   // An already-open offer from an earlier ruleset keeps its original one-point price.
-  return !([RULES.balanceRevision,'b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments'].includes(s.balanceRevision)&&isGrowthDraft(s)&&card.kind==='rank'
+  return !([RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments'].includes(s.balanceRevision)&&isGrowthDraft(s)&&card.kind==='rank'
    &&expected&&card.coastLevel===undefined&&card.railLevel===undefined);
  }
  return isGrowthDraft(s)&&card.kind==='rank'&&card.id===`rank:${card.weapon}`&&!!GUNS[card.weapon]

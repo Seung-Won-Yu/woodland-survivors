@@ -7,7 +7,7 @@ export function weaponPlans(run,index){
  if(!weapon)return [];
  const own=weapon.fusion?`installed:${weapon.uid}`:`evolve:${weapon.id}`;
  return buildPaths(run).filter(path=>path.id===own||!weapon.fusion&&!isCapturedTurret(weapon)
-  &&['h','r'].includes(weapon.id)&&path.id==='fusion:h:r');
+  &&path.id.startsWith('fusion:')&&path.id.split(':').slice(1).includes(weapon.id));
 }
 
 export function weaponPlanView(run,index){

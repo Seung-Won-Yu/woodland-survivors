@@ -6,7 +6,7 @@ export const INFERNO_CORE_DISTANCE=200;
 export const isFocusedInferno=w=>w?.id==='f'&&w.evolved&&w.branch==='focused';
 export const isTrailInferno=w=>w?.id==='f'&&w.evolved&&w.branch==='trail';
 export const INFERNO_WAKE={spacing:96,radius:70,life:2.3,dps:56,limit:4,flashDamage:42};
-export const isConductiveFusion=w=>w?.id==='h'&&w.fusion?.secondary==='r'&&w.fusion.branch==='homing';
+export const isConductiveFusion=w=>['h','s'].includes(w?.id)&&w.fusion?.secondary==='r'&&w.fusion.branch==='homing';
 export const CONDUIT_MORTAR={warning:1.35,radius:52,setback:84,relayReach:370};
 export const EMBER_CHARGE={impactScale:.65,arm:.45,life:3.2,damage:105};
 export const COAST_FAN={count:5,brokenCount:3,step:.19};
@@ -21,15 +21,18 @@ export const isCapturedTurret=w=>w?.id==='r'&&w.capturedTurret===true&&!w.fusion
 export const GUNS={
  h:{name:'기관총 H',short:'H',color:'#ffcf75',branches:{ricochet:['산개 도탄','탄이 다른 적에게 한 번 더 튕깁니다.'],grenade:['유탄 급탄','8번 발사마다 폭발 유탄을 함께 발사합니다.']},evolution:'사중 기관포'},
  r:{name:'로켓 R',short:'R',color:'#ff9567',branches:{homing:['추적 다탄두','탄두가 살아 있는 적을 추적합니다.'],incendiary:['점화 탄두','폭발한 자리에 연소 구역을 남깁니다.']},evolution:'폭풍 발사대'},
- f:{name:'화염방사기 F',short:'F',color:'#ff7148',branches:{trail:['연료 살포','움직인 자리에 화염 지대를 남깁니다.'],focused:['압축 분사','더 멀리, 좁고 강하게 분사합니다.']},evolution:'인페르노'}
+ f:{name:'화염방사기 F',short:'F',color:'#ff7148',branches:{trail:['연료 살포','움직인 자리에 화염 지대를 남깁니다.'],focused:['압축 분사','더 멀리, 좁고 강하게 분사합니다.']},evolution:'인페르노'},
+ s:{name:'샷건 S',short:'S',color:'#f3d6a6',branches:{flechette:['관통 산탄','사거리가 늘고 좁힌 산탄이 적 한 명을 관통합니다.'],dragonsBreath:['소이 산탄','산탄에 맞은 적을 불태워 촉매 연료와 연계합니다.']},evolution:'파쇄 산탄포'}
 };
+export const supportsScatter=s=>!!s.operation?.exploration&&[RULES.balanceRevision,'b95-scatter-discovery'].includes(s.balanceRevision);
+export const gunPoolForRun=s=>supportsScatter(s)?RULES.prototypeWeapons:['h','r','f'];
 export function capstoneName(w){
- if(w.fusion)return fusionName(w.fusion.branch);
+ if(w.fusion)return fusionName(w.fusion.branch,w.id);
  if(isCapturedTurret(w))return CAPTURED_TURRET.evolution;
  return w.id==='f'&&w.branch==='focused'?'압축 인페르노':GUNS[w.id].evolution;
 }
-const fusionName=branch=>branch==='incendiary'?'점화 격발망':branch==='homing'?'전도 격발망':'격발망';
-export const fusionTitle=(primary,secondary,branch)=>`${fusionName(branch)} ${GUNS[primary].short}+${GUNS[secondary].short}`;
+const fusionName=(branch,primary)=>primary==='s'?(branch==='incendiary'?'열압 산탄망':branch==='homing'?'전도 산탄망':'산탄 격발망'):branch==='incendiary'?'점화 격발망':branch==='homing'?'전도 격발망':'격발망';
+export const fusionTitle=(primary,secondary,branch)=>`${fusionName(branch,primary)} ${GUNS[primary].short}+${GUNS[secondary].short}`;
 export const MODULES={
  medic:{name:'응급 주사기',color:'#b9d697',desc:'정예를 처치해 생존을 회수합니다.',detail:()=> '정예 처치 체력+12 · 재사용12초'},
  shrapnel:{name:'분열 수류탄',color:'#ffca88',desc:'포탑·로켓·유탄과 합체 연쇄탄이 작은 파쇄 폭발 3개로 번집니다.',detail:()=> '파쇄 피해20×3 · 재사용0.65초 · 추가 발동 없음'},
@@ -41,8 +44,8 @@ export const MODULES={
  overcharger:{name:'불안정 과급기',color:'#d7b5ff',desc:'전탄 보급 종료 때 강한 방출. 받는 피해 +15%.',detail:()=> '종료 방출 140 · 받는 피해 ×1.15'}
 };
 export const QUALITY={common:'일반',rare:'희귀',prototype:'원형품'};
-export const GUN_BRIEFS={h:'빠른 실탄 연사 · L4: 산개 도탄 / 유탄 급탄',r:'넓은 폭발로 무리 정리 · L4: 추적 다탄두 / 점화 탄두',f:'가까운 무리를 태우는 부채 화염 · L4: 연료 살포 / 압축 분사'};
-export const MODULE_LINKS={medic:'안전성을 얻는 대신 모듈 한 칸 사용',shrapnel:'포탑·로켓·유탄·격발망의 군집 피해 확장',thermal:'연소+전기 → 전탄 보급 순환',ricochet:'H L6 + 도탄2 → 사중 기관포',coil:'H·R 각 L4 + 코일2 → 전도 합체',catalyst:'화염으로 점화 → 유탄·로켓으로 열압 폭발',magnet:'위험한 XP 회수 동선을 짧게',overcharger:'전탄 보급 종료 방출 · 받는 피해 +15%'};
+export const GUN_BRIEFS={h:'빠른 실탄 연사 · L4: 산개 도탄 / 유탄 급탄',r:'넓은 폭발로 무리 정리 · L4: 추적 다탄두 / 점화 탄두',f:'가까운 무리를 태우는 부채 화염 · L4: 연료 살포 / 압축 분사',s:'근거리 일제 사격·밀쳐내기 · L4: 관통 산탄 / 소이 산탄'};
+export const MODULE_LINKS={medic:'안전성을 얻는 대신 모듈 한 칸 사용',shrapnel:'포탑·로켓·유탄·격발망의 군집 피해 확장',thermal:'연소+전기 → 전탄 보급 순환',ricochet:'H·관통 S의 도탄과 단일 진화 재료',coil:'H 또는 S + R 각 L4 · 코일2 → 합체',catalyst:'화염으로 점화 → 유탄·로켓으로 열압 폭발',magnet:'위험한 XP 회수 동선을 짧게',overcharger:'전탄 보급 종료 방출 · 받는 피해 +15%'};
 export function evolutionParts(weapon,branch=weapon.branch){
  const byBranch=RULES.weapons[weapon.id].evolution.moduleByBranch;
  return branch?byBranch[branch]:[...new Set(Object.values(byBranch).flat())];
@@ -119,6 +122,16 @@ export function buildPaths(state){
    available:!!(h&&r&&canFuse(state,h,r)),tuning,blocked
   }));
  }
+ const scatter=weapons.find(w=>w.id==='s'&&!w.fusion);
+ if(scatter){
+  for(const id of ['r',...(weapons.some(w=>w.id==='h'&&w.branch==='grenade'&&!w.fusion)?['h']:[])]){
+   const partner=weapons.find(w=>w.id===id&&!w.fusion),duplicate=partner&&sameFusion(state,scatter,partner);
+   const blocked=duplicate?'같은 분화의 산탄망을 장착 중입니다.':scatter.evolved||partner?.evolved?'단일 진화한 무장은 합체할 수 없습니다.':'';
+   paths.push(recipe(`fusion:s:${id}`,fusionTitle('s',id,partner?.branch),[gunRequirement('s',scatter,4),gunRequirement(id,partner,4),moduleRequirement(state,['coil'],2)],{
+    available:!!(partner&&canFuse(state,scatter,partner)),tuning,blocked
+   }));
+  }
+ }
  const heat=recipe('heat','열압 연계',[...heatPair(state),moduleRequirement(state,['catalyst'],3)],{
   complete:heatSynergyReady(state),available:moduleRank(state,'catalyst')===2&&heatSynergyReady(state,2),tuning
  });
@@ -169,8 +182,9 @@ export function weaponStats(w){
  const d=RULES.weapons[w.id],i=(w.fusion?6:w.level)-1,e=w.evolved&&!w.fusion?d.evolution:null;
  let damage=e?.damage??d.damage[i],interval=e?.interval??d.interval[i],count=e?.count??d.count[i],range=Array.isArray(d.range)?d.range[i]:d.range,cone=d.coneDegrees||0;
  if(w.id==='f'){range+=e?.rangeAdded||0;cone+=e?.coneAdded||0;if(w.branch==='focused'){range+=d.branchB.rangeAdded;cone*=d.branchB.coneMultiplier;damage*=d.branchB.damageMultiplier;}}
+ if(w.id==='s'){cone=d.spreadDegrees;if(w.branch==='flechette'){range=d.branchA.range;cone=d.branchA.spreadDegrees;}}
  if(w.fusion)interval*=1-w.fusion.overflow*.03;
- return{damage,interval,count,range,cone,radius:e?.radius??d.radius?.[i]??0,speed:d.projectileSpeed||0};
+ return{damage,interval,count,range,cone,radius:e?.radius??d.radius?.[i]??0,speed:d.projectileSpeed||0,...(w.id==='s'&&e?{closeRange:e.closeRange,closeMultiplier:e.closeMultiplier}:{})};
 }
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function bearing(p,x,y){

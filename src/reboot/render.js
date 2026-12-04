@@ -4,6 +4,7 @@ import {coastCaches,FIELD_KITS,movingReload} from './coast-discovery.js';
 import {exitGate,BOSS_ENTRY,frontLayout,coastStagingPoint,portPartStaging,portCoreWindow,portCoreDisrupted,portCoreReach,portCrossfireCuts,PORT_SUPPORT,portFlankPoint,portArmorExposed,portTurretShutter,portGantry,portGantryBypass,portTurretSide,portWakePoint,portWakeBreach,portWakeMode,portAidCue,portAidCounterTarget,portAidCounterRound,portEscapeLanes,railGunOf,railLaneLabel,COAST_MORTAR,orderTarget,coastFork,coastLead,coastLeadColor,coastEncounterCue,coastShieldImpact,coastMortarAiming,coastMortarThreatens,activeEntry,railBossGuide,railLaneBounds} from './campaign.js';
 import {actor,prop,vehicle} from '../mission/art.js';
 import {paintCoastVehicle} from './vehicle-art.js';
+import {combatFraming} from './framing.js';
 import {INFERNO_CORE_DISTANCE,distance,blastContactRadius,clamp,coastFanAngle,isCapturedTurret} from './content.js';
 import {activeManeuver,partPosition,pickupReach,xpInReach,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,infernoWakeLinks,conduitMortarCue,railFanCutCue,harborFanCue} from './model.js';
 import {DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_CARGO_REACH,signalRoute,signalCourier,signalCargo,RAIL_BARRAGE,PORT_BARRAGE,RAIL_GUN_COLORS,RAIL_WORKSHOP_FAN,railGunLabel,bracingCoastEscort,shieldFaces,SHIELD_HALF_ANGLE} from './campaign.js';
@@ -868,7 +869,11 @@ function paintInfantryFall(c,e,reduced){
  c.globalAlpha=remaining*(e.deathFlavor ? .9 : .7);
  if(reduced)return;
  c.translate(e.x,e.y);
- if(e.deathFlavor==='fire'){
+ if(Number.isFinite(e.scatterDeathAngle)){
+  const travel=Math.sin(fall*Math.PI/2)*14;
+  c.translate(Math.cos(e.scatterDeathAngle)*travel,Math.sin(e.scatterDeathAngle)*travel);
+  c.rotate(side*fall*.55);c.scale(1,1-fall*.52);
+ }else if(e.deathFlavor==='fire'){
   c.rotate(side*fall*.15);c.scale(1+fall*.12,1-fall*.72);
  }else if(e.deathFlavor==='arc'){
   const snap=Math.min(1,fall*4);
@@ -1136,7 +1141,7 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
  function resize(){size={w:innerWidth,h:innerHeight,dpr:Math.min(devicePixelRatio||1,2)};canvas.width=Math.round(size.w*size.dpr);canvas.height=Math.round(size.h*size.dpr);}
  let friendlyFireKey=null,friendlyFireShown=false,friendlyFireUntil=0,friendlyFireTime=-1;
  function draw(s,reduced=false,approach=activeEntry(s),focus=null,lead=coastFork(s)?.lead||coastLead(s),opening=null,rail=railBossGuide(s,railFanCutCue(s)),gateInk){
-  if(size.w!==innerWidth||size.h!==innerHeight)resize();const mobile=size.w<=700;const baselineWidth=s.operation?.roaming?(mobile?620:1080):mobile?520:960;
+  if(size.w!==innerWidth||size.h!==innerHeight)resize();const mobile=size.w<=700;const {baselineWidth,follow,spawnView:nextSpawnView}=combatFraming(s,size.w,size.h,reduced);
   const guideKey=s.runId??s.seed;
   if(guideKey!==friendlyFireKey||s.t<friendlyFireTime){friendlyFireKey=guideKey;friendlyFireShown=false;friendlyFireUntil=0;}
   friendlyFireTime=s.t;
@@ -1151,10 +1156,8 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
   const guns=lead?.coastApproach==='r'&&lead.state==='active'?s.enemies.filter(e=>!e.dead&&e.siteId===lead.id):[];
   const volley=guns.length===2?coastRocketVolley(s,lead):null;
   const counter=guns.length?coastRocketCounter(s,lead):null;
-  const follow=s.boss.active?1:!reduced&&s.operation&&s.stage==='holdout'?Math.max(0,1-s.holdTime/.65)**2:0;
   // Framing must not change the reinforcement radius used by the simulation.
-  const spawnWidth=baselineWidth+(Math.max(baselineWidth,Math.abs(s.player.x-s.boss.x)*1.2+300)-baselineWidth)*follow;
-  spawnView={w:spawnWidth,h:size.h/(size.w/spawnWidth)};
+  const spawnWidth=nextSpawnView.w;spawnView=nextSpawnView;
   // A tall phone is an action window, rather than an overview of the entire map.
   // Keep the wider tactical frame for active bosses and their warning lanes.
   const closeWidth=s.operation?.roaming&&mobile&&size.h>size.w?Math.min(baselineWidth,size.w/size.h*940):baselineWidth;
@@ -1526,6 +1529,9 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     c.fillStyle='#e8b779';c.fillRect(-9,-3,17,6);
     c.fillStyle='#fff0bd';c.fillRect(2,-2,9,4);
     c.fillStyle='#ea9861';c.fillRect(-13,-6,5,2);c.fillRect(-13,4,5,2);
+   }else if(q.scatter){
+    c.fillStyle=q.scatterBurn?'#db843e':'#a79677';c.fillRect(-10,-2,12,4);
+    c.fillStyle=q.scatterBurn?'#ffe2a0':'#fff1cb';c.fillRect(-5,-1,11,2);
    }else{
     c.fillStyle=q.rocket?'#f69145':'#ffdd87';c.shadowColor=q.rocket?'#ff984a':'#ffdf9e';c.shadowBlur=reduced?0:7;
     c.fillRect(-q.r*2,-q.r*.7,q.r*3,q.r*1.4);c.fillStyle='#fff3c8';c.fillRect(0,-1,q.r+3,2);
@@ -1696,6 +1702,12 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
      if(screen&&a>=left&&a<=right&&length>screen.range)continue;
      c.save();c.translate(Math.cos(a)*length,Math.sin(a)*length);c.rotate(Math.PI/2+a);flame(c,0,r*.35,r*1.7,i+f.age*14);c.restore();
     }
+   }
+   else if(f.type==='shotgun-shot'){
+    c.translate(f.x,f.y);c.rotate(f.angle);
+    const reach=reduced?17:24*(1-t)+7,wide=f.evolved?12:9;
+    c.fillStyle='#f2b66b';c.beginPath();c.moveTo(-3,-4);c.lineTo(reach*.55,-wide);c.lineTo(reach*.45,-3);c.lineTo(reach,0);c.lineTo(reach*.45,3);c.lineTo(reach*.55,wide);c.lineTo(-3,4);c.closePath();c.fill();
+    c.fillStyle='#fff1c5';c.fillRect(-2,-2,reach*.7,4);
    }
    else if(f.type==='shot'||f.type==='rocket-shot'){c.translate(f.x,f.y);c.rotate(f.angle);c.fillStyle='#ffedb0';c.beginPath();c.moveTo(0,-6);c.lineTo(24,0);c.lineTo(0,6);c.closePath();c.fill();}
    else if(f.type==='kill'&&f.flavor){

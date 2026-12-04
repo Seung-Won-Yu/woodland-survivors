@@ -6,6 +6,7 @@ import {RULES,VERSION,FIELD,GUNS,MODULES,QUALITY,INFERNO_CORE_DISTANCE,isFocused
 import {raidRoute,raidOnNose,raidCursor} from './raid.js';
 import {railSpareForFlame} from './content.js';
 import {wireSupplyUnlocked,shieldCovers,RAIL_WORKSHOP_FAN,railWorkshopFan,PORT_CROSSFIRE} from './campaign.js';
+import {gunPoolForRun} from './content.js';
 import {COAST_CHARGE,coastTravel,planCoastCharge,coastChargeLane,atCoastRear} from './coast-charge.js';
 import {OPERATORS,operatorOf,skillRules,canUseSkill,focusLane,aimFromInput,chargeLabel} from './operator.js';
 import {COAST_SALVAGE,coastSalvage,coastAtShore,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,sortieFrontCount,canAdvanceFront,coastTurretOwner,COAST_TURRET_STARTER,COAST_TURRET_RECOVERED,coastRole,coastRoleRank,coastRoleBonus,coastGrowthEnemy,coastTurretLane,coastHullFront,coastSalvageWreck,COAST_FAN_ENTRY,coastFanPosition,coastFanRescue} from './coast-salvage.js';
@@ -199,7 +200,7 @@ function validCoastService(s,c){
  return s.choice?.type==='supply'&&c.kind==='rank'&&service&&service.weapon.id===c.weapon
   &&c.id===`coast-service:${c.weapon}`&&c.coastLevel===service.level;
 }
-export const canResumeRevision=revision=>[RULES.balanceRevision,'b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b90-player-timed-upgrades','b89-reviewed-sorties','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b66-coast-fan','b65-field-study','b64-harbor-standoff','b63-rail-spares','b62-rail-firing-pad','b61-harbor-formations','b60-raid-salvage','b59-carrier-prep','b58-capstone-formations','b57-rail-fan-cut','b56-relay-growth','b55-workshop-fan','b54-harbor-extraction','b53-harbor-signal','b52-coast-role-rescue','b51-harbor-crossfire','b50-salvage-campaign','b49-coast-preempt-response','b48-coast-preempt','b47-conduit-mortar','b46-inferno-wake-links','b45-harbor-part-staging','b44-coast-weapon-service','b43-rail-relay-signal','b42-harbor-counter-aim','b41-rail-workshop-rebuild','b40-coast-field-replan','b39-harbor-intercept','b38-rocket-salvos','b37-harbor-relay','b36-counterbattery','b35-coast-requisition','b34-harbor-staging','b33-harbor-fire-control','b32-showcase-escort','b31-harbor-counterattack','b30-port-gantry','b29-rail-workshop','b28-research-dispatch','b27-boss-counterplay','b26-rail-gun-lock','b25-convoy-routes','b24-harbor-counterplay','b23-front-approaches','b22-capstone-impact','b21-field-rhythm','b20-harbor-shutter','b19-coast-opening','b18-harbor-parts','b17-vanguard-triage','b16-holdout-draft','b15-front-tactics','b14-coast-approaches','b13-capstone-showcase','b12-fusion-relay','b11-capstone-combat','b10-beach-routes','b09-front-contracts','b08-pursuit-supply','b07-open-gates','b06-swarms'].includes(revision);
+export const canResumeRevision=revision=>[RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b90-player-timed-upgrades','b89-reviewed-sorties','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b66-coast-fan','b65-field-study','b64-harbor-standoff','b63-rail-spares','b62-rail-firing-pad','b61-harbor-formations','b60-raid-salvage','b59-carrier-prep','b58-capstone-formations','b57-rail-fan-cut','b56-relay-growth','b55-workshop-fan','b54-harbor-extraction','b53-harbor-signal','b52-coast-role-rescue','b51-harbor-crossfire','b50-salvage-campaign','b49-coast-preempt-response','b48-coast-preempt','b47-conduit-mortar','b46-inferno-wake-links','b45-harbor-part-staging','b44-coast-weapon-service','b43-rail-relay-signal','b42-harbor-counter-aim','b41-rail-workshop-rebuild','b40-coast-field-replan','b39-harbor-intercept','b38-rocket-salvos','b37-harbor-relay','b36-counterbattery','b35-coast-requisition','b34-harbor-staging','b33-harbor-fire-control','b32-showcase-escort','b31-harbor-counterattack','b30-port-gantry','b29-rail-workshop','b28-research-dispatch','b27-boss-counterplay','b26-rail-gun-lock','b25-convoy-routes','b24-harbor-counterplay','b23-front-approaches','b22-capstone-impact','b21-field-rhythm','b20-harbor-shutter','b19-coast-opening','b18-harbor-parts','b17-vanguard-triage','b16-holdout-draft','b15-front-tactics','b14-coast-approaches','b13-capstone-showcase','b12-fusion-relay','b11-capstone-combat','b10-beach-routes','b09-front-contracts','b08-pursuit-supply','b07-open-gates','b06-swarms'].includes(revision);
 // Older later-front checkpoints contain site coordinates from before the route change.
 export function canResumeRun(run){
  if(!canResumeRevision(run.balanceRevision))return false;
@@ -237,6 +238,12 @@ export function restore(raw,{allowPrevious=false}={}){
   ||!Number.isFinite(q.coastFuse?.x)||!Number.isFinite(q.coastFuse?.y))))fail();
  if(s.shots.some(q=>q?.capturedFan!==undefined&&(q.capturedFan!==true||!q.rocket||q.source!=='native'||
   !coastTurretOwner(s,q.owner)||q.speed!==CAPTURED_TURRET.speed)))fail();
+ if(s.shots.some(q=>q?.scatter!==undefined&&(q.scatter!==true||q.rocket||q.source!=='native'
+  ||![q.scatterOrigin?.x,q.scatterOrigin?.y,q.scatterClose,q.scatterMultiplier,q.vx,q.vy].every(Number.isFinite)
+  ||Math.hypot(q.vx,q.vy)===0||typeof q.scatterBurn!=='boolean'
+  ||![0,130].includes(q.scatterClose)||![1,1.4].includes(q.scatterMultiplier))))fail();
+ if(s.enemies.some(e=>e.scatterPushUntil!==undefined&&(!Number.isFinite(e.scatterPushUntil)||e.scatterPushUntil<0)
+  ||e.scatterDeathAngle!==undefined&&(!e.dead||!Number.isFinite(e.scatterDeathAngle)) ))fail();
  const rail=s.operation?.region===1&&carriesCoastSalvage(s);
  const rescueFan=s.operation?.region===0&&coastSalvage(s)?.fanRescue===true;
  if(s.enemies.some(e=>e?.railWing!==undefined&&(!rail||!isRailWorkshopGuard(e)||![0,1].includes(e.railWing))))fail();
@@ -463,7 +470,7 @@ export function restore(raw,{allowPrevious=false}={}){
   if(!pointOk(target)||!Number.isFinite(target.hp)||!Number.isFinite(target.maxHp)||target.maxHp<=0||target.hp<0||target.hp>target.maxHp||!Number.isFinite(target.aim)||!Number.isFinite(target.r)||target.r<=0)fail();
   if(!Object.hasOwn(QUALITY,quality)||!Object.hasOwn(QUALITY,wager?.quality))fail();
   const part=s.raid.part,designated=isSalvageCampaign(s)&&contract==='armored';
-  if(designated&&[RULES.balanceRevision,'b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b61-harbor-formations','b60-raid-salvage'].includes(s.balanceRevision)&&part===undefined)fail();
+  if(designated&&[RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds','b61-harbor-formations','b60-raid-salvage'].includes(s.balanceRevision)&&part===undefined)fail();
   if(part!==undefined&&(!designated||part!==null&&(
    !['coil','catalyst','ricochet'].includes(part?.module)||part.rank!==2&&!(part.module==='catalyst'&&part.rank===3))))fail();
   if(!Array.isArray(route)||route.length<2||!route.every((p,i)=>pointOk(p)&&(!i||distance(p,route[i-1])>0))||segment!=null&&(!Number.isInteger(segment)||segment<0||segment>=route.length-1))fail();
@@ -482,7 +489,7 @@ export function restore(raw,{allowPrevious=false}={}){
  const defense=s.challenge?.type==='defend'?s.challenge:null;
  if(s.challenge?.safeTransmission!==undefined&&(!defense||defense.safeTransmission!==true||s.operation?.region!==1||s.stage!=='holdout'))fail();
  if(defense&&(![defense.progress,defense.duration,defense.strike].every(Number.isFinite)
-  ||[RULES.balanceRevision,'b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds'].includes(s.balanceRevision)&&!defense.safeTransmission))fail();
+  ||[RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply','b92-local-garrisons','b91-milestone-investments','b88-coast-recovery-rhythm','b87-linked-field-drafts','b86-coastal-counterwaves','b85-field-opening-draft','b84-coast-discovery','b82-harbor-quay-layouts','b81-rail-yard-layouts','b80-roaming-capstone-formations','b79-moving-xp-recovery','b78-voluntary-front-missions','b77-voluntary-coastal-missions','b76-roaming-fronts','b75-coast-holdout-parts','b74-inland-patrols','b73-coast-recovery','b72-workshop-wide','b71-coast-specialists','b70-relay-branch','b69-rescue-coil','b68-quad-lanes','b67-turret-builds'].includes(s.balanceRevision)&&!defense.safeTransmission))fail();
  const relayRounds=s.hazards.filter(h=>h?.relayDefense!==undefined);
  const liveDefense=defense?.state==='active'&&!defense.secured||defense?.state==='withdrawn'&&s.phase==='result';
  if(relayRounds.length>1||relayRounds.some(h=>h.relayDefense!==true||!defense?.safeTransmission||h.lane
@@ -612,7 +619,7 @@ function supplyCards(s,site,preempt=false){
  if(site?.coastApproach==='f'&&trial==='thermal'&&signature)return addStrike(fillCards(s,[trialCard(trial),matchingRank,signature]));
  if(site?.coastApproach&&signature&&trial)return addStrike(fillCards(s,[matchingRank,signature,trialCard(trial)]));
  const cards=[matchingRank];
- const unseen=['h','r','f'].filter(id=>!s.weapons.some(w=>w.id===id&&!w.fusion)&&!s.excluded.includes(id)&&!(s.supplyCount<2&&s.seenGuns.includes(id)));
+ const unseen=gunPoolForRun(s).filter(id=>!s.weapons.some(w=>w.id===id&&!w.fusion)&&!s.excluded.includes(id)&&!(s.supplyCount<2&&s.seenGuns.includes(id)));
  if(unseen.length){const id=unseen.includes(site?.gun)?site.gun:pick(s,'supply',unseen);cards.push(newGun(id,id===site?.gun?'이 동선의 주력 무장':'새 무기'));if(!s.seenGuns.includes(id))s.seenGuns.push(id);}
  let favored=pool;
  if(s.supplyCount<2){const focus=s.weapons.find(w=>w.id===s.firstNew)||s.weapons[0],requirements=Object.values(RULES.weapons[focus.id].evolution.moduleByBranch).flat();const useful=pool.filter(id=>requirements.includes(id));if(useful.length)favored=useful;}
@@ -860,7 +867,7 @@ function roamingLevelCards(s,previous){
  const guns=owned.filter(c=>c.kind==='rank');
  const missed=guns.filter(c=>!s.offeredWeapons.slice(-2).some(ids=>ids.includes(c.weapon)));
  const investment=(guns.length?draw(missed.length?missed:guns):owned.length?draw(owned):null);
- const freshGuns=s.weapons.length<3?['h','r','f'].filter(id=>!s.excluded.includes(id)
+ const freshGuns=s.weapons.length<3?gunPoolForRun(s).filter(id=>!s.excluded.includes(id)
   &&!s.weapons.some(w=>w.id===id||w.fusion?.secondary===id)).map(id=>newGun(id)):[];
  const freshModules=s.modules.length<4?modulePool(s).filter(id=>!moduleRank(s,id)).map(id=>moduleCard(id)):[];
  const opening=s.weapons.length===1&&s.level-s.pendingLevels<=2;
@@ -1137,7 +1144,7 @@ export function choose(s,id,{branch,slot,doctrine,weapon,mountForward=false}={})
   buildCompleted(s,'single',{weapon:w.id,captured:isCapturedTurret(w)});
  }
  else if(c.kind==='fusion'){
-  if(!assemblyOptions(s).some(o=>o.id===id))return false;const a=s.weapons.find(w=>w.id===c.primary&&!w.fusion),b=s.weapons.find(w=>w.id===c.secondary&&!w.fusion);a.fusion={secondary:b.id,branch:b.branch,overflow:Math.min(4,a.level+b.level-8)};a.level=6;a.evolved=true;a.payload=RULES.fusion.hitsPerPayload;s.weapons.splice(s.weapons.indexOf(b),1);s.tuning--;buildCompleted(s,'fusion',{incendiary:b.branch==='incendiary'});
+  if(!assemblyOptions(s).some(o=>o.id===id))return false;const a=s.weapons.find(w=>w.id===c.primary&&!w.fusion),b=s.weapons.find(w=>w.id===c.secondary&&!w.fusion);a.fusion={secondary:b.id,branch:b.branch,overflow:Math.min(4,a.level+b.level-8)};a.level=6;a.evolved=true;a.payload=RULES.fusion.hitsPerPayload;s.weapons.splice(s.weapons.indexOf(b),1);s.tuning--;buildCompleted(s,'fusion',{incendiary:b.branch==='incendiary',fusionLabel:capstoneName(a)});
  }else if(c.kind==='maneuver'){if(s.choice.type!=='assembly'||!assemblyOptions(s).some(o=>o.id===id&&o.key===c.key))return false;s.player.maneuver=c.key;s.stats.maneuver=c.key;}
  else if(c.kind==='permit'){if(s.choice.type!=='pursuit-reward'||c.id!=='pursuit:permit'||s.stage!=='holdout'||s.challenge?.state!=='complete'||s.challenge.tier!==1)return false;s.tuning++;}
  else if(c.kind==='front-support'){
@@ -1233,27 +1240,28 @@ export function banish(s,id){const c=banishOptions(s).find(c=>c.id===id);if(!c)r
  if(c.kind==='gun')s.choices=s.choices.filter(card=>!(isCoastTacticalLoot(card)&&card.weapon===target));
  const index=s.choices.indexOf(c);
  const used=new Set([...s.choices.filter(card=>card!==c).map(card=>card.id),c.id]);let replacement;
- if(c.kind==='gun'){const pool=['h','r','f'].filter(g=>!s.excluded.includes(g)&&!s.weapons.some(w=>w.id===g&&!w.fusion)&&!used.has(`gun:${g}`));if(pool.length){const g=pick(s,'supply',pool);replacement={id:`gun:${g}`,kind:'gun',weapon:g,title:`${GUNS[g].name} 확보`,desc:'새 공격을 얻습니다. 빈칸 장착 또는 기존 총 개장.',label:'새 무기'};}}
+ if(c.kind==='gun'){const pool=gunPoolForRun(s).filter(g=>!s.excluded.includes(g)&&!s.weapons.some(w=>w.id===g&&!w.fusion)&&!used.has(`gun:${g}`));if(pool.length){const g=pick(s,'supply',pool);replacement={id:`gun:${g}`,kind:'gun',weapon:g,title:`${GUNS[g].name} 확보`,desc:'새 공격을 얻습니다. 빈칸 장착 또는 기존 총 개장.',label:'새 무기'};}}
  const rank=['armory','raid-reward'].includes(s.choice.type)?({common:1,rare:2,prototype:3})[s.choice.quality]:c.kind==='module'?c.rank:1;
  if(!replacement){let pool=modulePool(s).filter(m=>!used.has(`module:${m}`)),support=false;if(c.support&&!declined){const needed=completionModules(s).filter(m=>pool.includes(m));if(needed.length){pool=needed;support=true;}}if(pool.length)replacement={...moduleCard(pick(s,'supply',pool),rank),...(support?{support:true,label:'장갑 수송대 · 완성 부품'}:{})};}
  if(!replacement)replacement=(['armory','raid-reward'].includes(s.choice.type)?fillCrate([],s.choice.quality):['health','charge','power'].map(utility)).find(card=>!used.has(card.id));s.choices[index]=replacement;return true;
 }
 export function skip(s){if(s.phase!=='choice'||['assembly','clear','pursuit-reward','coast-boss','coast-mount'].includes(s.choice.type))return false;if(s.player.hp<s.player.maxHp)s.player.hp=Math.min(s.player.maxHp,s.player.hp+s.player.maxHp*.05);else s.player.charge=Math.min(100,s.player.charge+5);if(s.choice.type==='supply')s.supplyCount++;closeChoice(s,true);return true;}
 
-function buildCompleted(s,kind,{weapon,incendiary=false,captured=false}={}){
+function buildCompleted(s,kind,{weapon,incendiary=false,captured=false,fusionLabel}={}){
  if(!s.stats.completedBuild)s.stats.completedBuild={kind,t:s.t};
  if(captured)s.stats.turretEvolvedAt=s.t;
- const showcase=kind==='fusion'?'fusion':weapon==='f'?'flame':weapon==='r'?'rocket':weapon==='h'?'quad':null;
- const revealed=showcase==='fusion'?'fusionReveal':showcase==='rocket'?'rocketReveal':showcase==='quad'?'quadReveal':'flameReveal';
+ const showcase=kind==='fusion'?'fusion':weapon==='f'?'flame':weapon==='r'?'rocket':weapon==='h'?'quad':weapon==='s'?'scatter':null;
+ const revealed=showcase==='scatter'?'scatterReveal':showcase==='fusion'?'fusionReveal':showcase==='rocket'?'rocketReveal':showcase==='quad'?'quadReveal':'flameReveal';
  if(showcase&&!s.stats[revealed]){
   s.stats[revealed]=true;
   const coastal=coastalCapstone(s,showcase);
   const remaining=coastal?72:s.powerDone?Math.max(24,s.powerWave?.remaining||0):60;
   s.powerWave={delay:.65,remaining,clock:0,paired:Math.min(4,Math.floor(remaining/8)),showcase};
   s.powerDone=true;
-  const text=showcase==='fusion'?`${incendiary?'점화 격발망':'전도 격발망'} 가동 · 분산 편대 접근`
+  const text=showcase==='fusion'?`${fusionLabel||(incendiary?'점화 격발망':'전도 격발망')} 가동 · 분산 편대 접근`
    :showcase==='rocket'?`${captured?CAPTURED_TURRET.evolution:'폭풍 발사대'} 가동 · 갈라진 편대 접근`
    :showcase==='quad'?`${GUNS.h.evolution} 가동 · 보병 종대 접근`
+   :showcase==='scatter'?`${GUNS.s.evolution} 가동 · 산개 보병 접근`
    :`${capstoneName(s.weapons.find(w=>w.id==='f'&&w.evolved))} 가동 · 밀집 보병 접근`;
   emit(s,'complete',s.player.x,s.player.y,{life:1.2,showcase,text});
  }else if(!s.powerDone){
@@ -1713,7 +1721,7 @@ function advanceCoastRole(s,point,xp,charge=12){
  emit(s,milestone?'complete':'weakpoint',point.x,point.y,{life:1.25,...(!marco?{fioPart:true}:null),roleGain:true,
   text:milestone?`${marco?`관통 피해 +${bonus}%`:`발사 간격 −${bonus}%`}`:`${marco?'약점 확인':'부품 회수'} · XP +${xp}`});
 }
-function damage(s,e,amount,kind='bullet',source='native',owner=null,weight=0,breachLane,coastSignal,ignitedPayload,armorCycle,shieldCovered){
+function damage(s,e,amount,kind='bullet',source='native',owner=null,weight=0,breachLane,coastSignal,ignitedPayload,armorCycle,shieldCovered,scatter=false){
  if(e.hp<=0||e.dead)return;
  const covered=e.type==='shield'&&(shieldCovered??shieldFaces(e,s.player));
  if(coastWeakHit(s,e,source,covered))amount*=1.5;
@@ -1786,7 +1794,7 @@ function damage(s,e,amount,kind='bullet',source='native',owner=null,weight=0,bre
   const p=s.player,gain=Math.min(100-p.charge,RULES.marco.directCharge);
   p.charge+=gain;p.focusChargeAt=s.t+RULES.marco.chargeInterval;s.stats.focusGained=(s.stats.focusGained||0)+gain;
  }
- if(e.cohort!=='port-battery'&&['rifle','shield','mortar','officer'].includes(e.type)){const dx=e.x-s.player.x,dy=e.y-s.player.y,d=Math.hypot(dx,dy)||1,push=(kind==='blast'?RULES.combatFeel.blastPush:RULES.combatFeel.bulletPush)*(e.type==='shield'?RULES.combatFeel.shieldPushMultiplier:1);move(s,e,dx/d*push,dy/d*push,e.r);}
+ if(!scatter&&e.cohort!=='port-battery'&&['rifle','shield','mortar','officer'].includes(e.type)){const dx=e.x-s.player.x,dy=e.y-s.player.y,d=Math.hypot(dx,dy)||1,push=(kind==='blast'?RULES.combatFeel.blastPush:RULES.combatFeel.bulletPush)*(e.type==='shield'?RULES.combatFeel.shieldPushMultiplier:1);move(s,e,dx/d*push,dy/d*push,e.r);}
  if(source==='module')s.stats.moduleDamage+=amount;
  if(kind==='electric'&&e.burn>0&&moduleRank(s,'thermal')&&moduleRank(s,'coil')&&!(s.thermalCd>0)){
   const gain=Math.min(2,100-s.player.charge);
@@ -2044,7 +2052,7 @@ function recordPortEmberIntercept(s,point){
 }
 function fire(s,w,target,a,amount,opts={}){
  if(s.shots.length>=320)return false;const d=weaponStats(w),rocket=opts.rocket??w.id==='r',origin=opts.origin,source=opts.source||'native',evolved=w.evolved&&!w.fusion;
- const speed=rocket?source==='payload'?RULES.fusion.payloadSpeed:opts.capturedFan?d.speed:300:700;
+ const speed=rocket?source==='payload'?RULES.fusion.payloadSpeed:opts.capturedFan?d.speed:300:d.speed||700;
  const breachLane=s.operation?.region===2&&s.operation.support==='breach'?(opts.breachLane??(
   portBreachFlank(s)&&!lineBlocked(s,s.player,partPosition(s,s.boss.parts[0]))
  )):undefined;
@@ -2063,13 +2071,15 @@ function fire(s,w,target,a,amount,opts={}){
   vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:range/speed,damage:amount,r:rocket?7:3,rocket,radius:opts.radius??d.radius,
   source,owner:w.uid,target:target?.id,homing:opts.homing??w.branch==='homing',incendiary:opts.incendiary??w.branch==='incendiary',
   bounces:Math.min(4,(w.branch==='ricochet'?1:0)+moduleRank(s,'ricochet')),hitIds:opts.ignore?[opts.ignore]:[],
+  ...(opts.scatter?{scatter:true,scatterOrigin:{x:s.player.x,y:s.player.y},scatterBurn:w.branch==='dragonsBreath',scatterClose:d.closeRange||0,scatterMultiplier:d.closeMultiplier||1}:{}),
   ...(opts.coastFuse?{coastFuse:opts.coastFuse}:{}),...(opts.coastCounter?{coastCounter:true}:{}),
   ...(opts.coastSignal?{coastSignal:true}:{}),...(breachLane!==undefined?{breachLane}:{}),...(armorCycle!==undefined?{armorCycle}:{}),
   ...(opts.capturedFan?{capturedFan:true,speed,...(opts.crossfire?{crossfire:opts.crossfire}:{})}:{}),
   ...(opts.railFan?{railFan:opts.railFan}:{}),
   ...(opts.rescueFan?{rescueFan:opts.rescueFan}:{}),
   ...(opts.railFanCut?{railFanCut:opts.railFanCut}:{}),
-  ...(payload||(evolved&&!rocket?{pierce:1}:evolved&&w.id==='r'?{salvo:true}:{}))
+  ...(payload||(evolved&&!rocket?{pierce:1}:evolved&&w.id==='r'?{salvo:true}:{})),
+  ...(opts.scatter&&w.branch==='flechette'?{pierce:1}:{})
  });
  return true;
 }
@@ -2237,6 +2247,10 @@ function shoot(s,w,counter){
   emit(s,'flame',p.x,p.y,{angle:a,r:d.range,cone:d.cone,life:.14,evolved:w.evolved,...(screen?{screen}:null),...(focused?{focused:true}:null),...(lance?{coreDistance:distance(p,target)}:null)});
   if(!w.evolved&&w.branch==='trail'&&w.shots%6===0&&p.moving&&s.zones.filter(z=>z.owner===w.uid).length<3&&s.zones.length<RULES.limits.zones)
    s.zones.push({x:p.x,y:p.y,r:50,dps:12,life:2,tick:.25,source:'dot',owner:w.uid});
+ }else if(w.id==='s'){
+  const spread=d.cone*Math.PI/180;
+  for(let i=0;i<d.count;i++)fire(s,w,target,a+(i-(d.count-1)/2)*spread/Math.max(1,d.count-1),d.damage*damageScale,{scatter:true});
+  emit(s,'shotgun-shot',p.x+Math.cos(a)*26,p.y-18+Math.sin(a)*26,{angle:a,life:.14,cone:d.cone,evolved:w.evolved});
  }else if(fan){
   fireCapturedFan(s,w,target,a,d,d.damage*damageScale,crossfire,railCut);
  }else{
@@ -2364,12 +2378,24 @@ function updateShots(s,dt){
    q.hitIds.push(e.id);if(q.rocket){detonate(s,q,e);break;}
    const wasBounce=q.pierce===undefined?q.hitIds.length>1:!!q.reflected;
   const angle=e===s.raid?.target?Math.atan2(-q.vy,-q.vx):null,screened=angle!=null&&raidOnNose(s,angle);
-   const amount=screened?q.damage*RULES.raidContracts.armored.bulletFrontMultiplier:q.damage;
-   const secondTarget=q.pierce===0&&!q.reflected&&q.hitIds.length===2&&q.source==='native';
+   const close=q.scatter&&distance(q.scatterOrigin,e)<=q.scatterClose?q.scatterMultiplier:1;
+   const amount=(screened?q.damage*RULES.raidContracts.armored.bulletFrontMultiplier:q.damage)*close;
+   const secondTarget=!q.scatter&&q.pierce===0&&!q.reflected&&q.hitIds.length===2&&q.source==='native';
    const contact=secondTarget?{x:e.x,y:e.y,hp:e.hp}:null;
    const shieldCovered=e.type==='shield'&&q.source==='native'&&s.operator==='marco'&&coastAtShore(s)&&Math.hypot(q.vx,q.vy)>0
     ?shieldCovers(e,Math.atan2(-q.vy,-q.vx)):undefined;
-   damage(s,e,amount,'bullet',q.source,q.owner,q.hitIds.length>1?.35:1,q.breachLane,undefined,undefined,q.armorCycle,shieldCovered);
+   const hp=e.hp;
+   damage(s,e,amount,'bullet',q.source,q.owner,q.hitIds.length>1?.35:1,q.breachLane,undefined,undefined,q.armorCycle,shieldCovered,q.scatter);
+   if(q.scatter&&e.hp<hp){
+    s.stats.scatterHits=(s.stats.scatterHits||0)+1;
+    if(q.scatterBurn)burn(e);
+    if(e.dead&&Object.hasOwn(RULES.enemies,e.type))e.scatterDeathAngle=Math.atan2(q.vy,q.vx);
+    if(!e.dead&&e.cohort!=='port-battery'&&Object.hasOwn(RULES.enemies,e.type)&&!(e.scatterPushUntil>s.t)){
+     const reach=e.type==='shield'?10:24,dx=q.vx/Math.hypot(q.vx,q.vy),dy=q.vy/Math.hypot(q.vx,q.vy);
+     for(let d=4;d<=reach;d+=4){const x=e.x+dx*4,y=e.y+dy*4;if(blocked(s,x,y,e.r))break;e.x=clamp(x,FIELD.left+e.r,FIELD.right-e.r);e.y=clamp(y,FIELD.top+e.r,FIELD.bottom-e.r);}
+     e.scatterPushUntil=s.t+.12;
+    }
+   }
    if(contact&&e.hp<contact.hp){
     s.stats.quadPierces=(s.stats.quadPierces||0)+1;
     if(!s.effects.some(f=>f.type==='quad-contact'&&f.age<.16))
@@ -2406,7 +2432,7 @@ function separateEnemies(s,dt){
  crowd.forEach((a,i)=>{const cx=Math.floor(a.x/cell),cy=Math.floor(a.y/cell);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)for(const j of cells.get(`${x},${y}`)||[]){if(j<=i)continue;const b=crowd[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),gap=(a.r+b.r)*.9;if(d>=gap)continue;const angle=((i+1)*2.399963+(j+1)*.7),nx=d>.001?dx/d:Math.cos(angle),ny=d>.001?dy/d:Math.sin(angle),push=Math.min(limit,(gap-d)*.5);forces[i].x-=nx*push;forces[i].y-=ny*push;forces[j].x+=nx*push;forces[j].y+=ny*push;}});
  crowd.forEach((e,i)=>{if(e.cohort==='port-battery')return;const f=forces[i],length=Math.hypot(f.x,f.y);if(length)move(s,e,f.x*Math.min(1,limit/length),f.y*Math.min(1,limit/length),e.r);});
 }
-const FORMATION_INGRESS={flame:.65,fusion:1.15,rocket:1.15,quad:1.15};
+const FORMATION_INGRESS={flame:.65,fusion:1.15,rocket:1.15,quad:1.15,scatter:.85};
 function updateEnemies(s,dt){
  const p=s.player;let incoming=null;
  for(const e of s.enemies){if(e.dead){e.death-=dt;continue;}e.spawnAge+=dt;e.hurt=Math.max(0,e.hurt-dt);e.timer-=dt;e.walk+=dt*e.speed*.12;
@@ -2695,7 +2721,7 @@ function railWorkshopSettingUp(s){
 }
 const voluntarySite=(s,site)=>s.operation?.roaming&&(s.operation.region>0||!!site.coastApproach||!!s.operation.exploration);
 const localCoastGarrisons=s=>s.operation?.exploration&&s.operation.region===0
- &&[RULES.balanceRevision,'b93-moving-coast-supply','b92-local-garrisons'].includes(s.balanceRevision);
+ &&[RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply','b92-local-garrisons'].includes(s.balanceRevision);
 const siteEngageLabels={
  'supply-a':'포로 구출 시작','supply-b':'보급차 호위 제압','supply-c':'박격포 진지 제압',
  'rail-cache':'화차 정비대 확보','rail-relay':'중계기 확보 · 조준 유인','rail-ammo':'포대 탄약고 확보',
@@ -2865,6 +2891,7 @@ function arrivalShowcase(s){
  if(s.weapons.some(w=>w.id==='f'&&w.evolved))return 'flame';
  if(s.weapons.some(w=>w.id==='r'&&w.evolved))return 'rocket';
  if(s.weapons.some(w=>w.id==='h'&&w.evolved))return 'quad';
+ if(s.weapons.some(w=>w.id==='s'&&w.evolved))return 'scatter';
  return null;
 }
 function reinforceShowcasePacks(packs,centers,heading,flame,limit,fits,dense){
@@ -2886,7 +2913,7 @@ function reinforceShowcasePacks(packs,centers,heading,flame,limit,fits,dense){
 }
 function spawnShowcaseWave(s,pulse,showcase,remaining,compact=false){
  const p=s.player,crowd=alive(s);
- const flame=showcase==='flame',quad=showcase==='quad';
+ const flame=showcase==='flame',quad=showcase==='quad',scatter=showcase==='scatter';
  const dense=coastalCapstone(s,showcase);
  const focused=flame&&s.operation?.region===2&&s.stage==='field'&&s.weapons.some(isFocusedInferno);
  const fan=showcase==='rocket'&&isSalvageCampaign(s)&&s.weapons.some(w=>w.evolved&&isCapturedTurret(w));
@@ -2895,12 +2922,12 @@ function spawnShowcaseWave(s,pulse,showcase,remaining,compact=false){
   .sort((a,b)=>distance(p,b)-distance(p,a))[0];
  const approach=s.stage==='boss'?Math.atan2(p.y-s.boss.y,p.x-s.boss.x)
   :focused?Math.atan2(BOSS_ENTRY.y-p.y,BOSS_ENTRY.x-p.x):wake?Math.atan2(wake.y-p.y,wake.x-p.x):p.aim;
- const pair=quad?(compact?[[-.11,174],[.11,174]]:[[-.19,174],[.19,174]])
+ const pair=scatter?(compact?[[0,173],[0,243]]:[[-.17,174],[.17,214]]):quad?(compact?[[-.11,174],[.11,174]]:[[-.19,174],[.19,174]])
   :focused?(compact?[[-.18,237],[.18,237]]:[[-.18,248],[.18,248]])
   :compact?(flame?[[0,173],[0,243]]:[[-.27,183],[.27,216]])
   :flame?[[0,190],[0,264]]:fan?[[-.29,218],[.29,218]]:[[-.34,205],[.48,248]];
  const spread=fan?[[-.4,232],[0,232],[.4,232]]:[[-.75,208],[.1,224],[.93,242]];
- const plans=!compact&&!flame&&!quad&&remaining-(pulse-1)*8>=12?[spread,pair]:[pair];
+ const plans=!compact&&!flame&&!quad&&!scatter&&remaining-(pulse-1)*8>=12?[spread,pair]:[pair];
  const canDeployMortar=s.operation&&s.stage==='field'&&showcase==='fusion'&&!s.stats.conduitMortarDeployed&&s.weapons.some(isConductiveFusion);
  const fits=q=>q.x>=65&&q.x<=1535&&q.y>=65&&q.y<=1135&&distance(p,q)>=(compact?147:155)&&!blocked(s,q.x,q.y,22)
   &&!lineBlocked(s,p,q)&&(!s.boss.active||distance(q,s.boss)>=s.boss.r+28)&&!crowd.some(e=>distance(q,e)<32);
@@ -2913,7 +2940,7 @@ function spawnShowcaseWave(s,pulse,showcase,remaining,compact=false){
    const turn=focused?Math.ceil(i/2)*(i%2?1:-1):(i%8)*(directions/8)+Math.floor(i/8);
    const heading=approach+turn*TAU/directions;
    const centers=lanes.map(([offset,reach])=>({x:p.x+Math.cos(heading+offset)*reach,y:p.y+Math.sin(heading+offset)*reach}));
-   const aligned=flame||compact,cos=aligned?Math.cos(heading):1,sin=aligned?Math.sin(heading):0;
+   const aligned=flame||scatter||compact,cos=aligned?Math.cos(heading):1,sin=aligned?Math.sin(heading):0;
    const rows=focused||compact?[[-17,-17],[17,-17],[-17,17],[17,17]]:[[-18,-20],[18,-20],[-18,20],[18,20]];
    const packs=centers.map(({x,y},i)=>{
     if(quad){
