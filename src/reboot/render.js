@@ -1075,12 +1075,12 @@ function paintEscapeChevrons(c,player,lanes){
 }
 export function createRenderer(canvas,art,combatHud={rects:[]}){
  let sweepCue=null;
- const c=canvas.getContext('2d');let size={w:0,h:0,dpr:1},view={w:960,h:540},terrainCache=null,terrainKey='',siteStates=new Map();
+ const c=canvas.getContext('2d');let size={w:0,h:0,dpr:1},view={w:960,h:540},spawnView=view,terrainCache=null,terrainKey='',siteStates=new Map();
  const missileTrails=new WeakMap();
  let showcaseLead=0,coastShiftX=0,coastShiftY=0,previousTime=0;
  function resize(){size={w:innerWidth,h:innerHeight,dpr:Math.min(devicePixelRatio||1,2)};canvas.width=Math.round(size.w*size.dpr);canvas.height=Math.round(size.h*size.dpr);}
  function draw(s,reduced=false,approach=activeEntry(s),focus=null,lead=coastFork(s)?.lead||coastLead(s),opening=null,rail=railBossGuide(s,railFanCutCue(s)),gateInk){
-  if(size.w!==innerWidth||size.h!==innerHeight)resize();const mobile=size.w<=700;let worldWidth=s.operation?.roaming?(mobile?620:1080):mobile?520:960;
+  if(size.w!==innerWidth||size.h!==innerHeight)resize();const mobile=size.w<=700;const baselineWidth=s.operation?.roaming?(mobile?620:1080):mobile?520:960;
   const gate=exitGate(s),aid=portAidCue(s),conduit=conduitMortarCue(s);
   const harborWarnings=s.operation?.region===2&&s.boss.active?s.hazards.filter(h=>!h.lane&&!h.hit):[];
   const portRounds=harborWarnings.filter(h=>h.portRound);
@@ -1093,7 +1093,13 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
   const volley=guns.length===2?coastRocketVolley(s,lead):null;
   const counter=guns.length?coastRocketCounter(s,lead):null;
   const follow=s.boss.active?1:!reduced&&s.operation&&s.stage==='holdout'?Math.max(0,1-s.holdTime/.65)**2:0;
-  worldWidth+=(Math.max(worldWidth,Math.abs(s.player.x-s.boss.x)*1.2+300)-worldWidth)*follow;
+  // Framing must not change the reinforcement radius used by the simulation.
+  const spawnWidth=baselineWidth+(Math.max(baselineWidth,Math.abs(s.player.x-s.boss.x)*1.2+300)-baselineWidth)*follow;
+  spawnView={w:spawnWidth,h:size.h/(size.w/spawnWidth)};
+  // A tall phone is an action window, rather than an overview of the entire map.
+  // Keep the wider tactical frame for active bosses and their warning lanes.
+  const closeWidth=s.operation?.roaming&&mobile&&size.h>size.w?Math.min(baselineWidth,size.w/size.h*940):baselineWidth;
+  const worldWidth=closeWidth+(spawnWidth-closeWidth)*follow;
   const scale=size.w/worldWidth;view={w:worldWidth,h:size.h/scale};
   const rescueLead=mobile&&lead?.opening&&distance(s.player,lead)<300?(lead.x-s.player.x)*.18:0;
   const elapsed=clamp(s.t-previousTime,0,.1);
@@ -1761,5 +1767,5 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
    return coveredCombatPanels(s,combatHud.passive,project,scale);
   }
  }
- return{draw,view:()=>view,resize};
+ return{draw,view:()=>spawnView,resize};
 }

@@ -823,6 +823,38 @@ test('browser terrain caches rebuild per region and physical objects sort around
  }finally{for(const[k,v]of Object.entries(saved))if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
 });
 
+test('portrait action framing enlarges actors without changing reinforcements or boss warning space',async()=>{
+ const {createRenderer}=await import('../src/reboot/render.js');
+ const saved={innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight,devicePixelRatio:globalThis.devicePixelRatio};
+ const gradient=()=>({addColorStop(){}});
+ try{
+  for(const [width,height] of [[320,568],[390,844],[700,1100],[700,1001],[844,390],[1280,800]]){
+   Object.assign(globalThis,{innerWidth:width,innerHeight:height,devicePixelRatio:1});
+   const scales=[],context=new Proxy({scale:(x,y)=>scales.push([x,y]),measureText:t=>({width:t.length*6}),createRadialGradient:gradient,createLinearGradient:gradient},{get:(o,k)=>k in o?o[k]:()=>{}});
+   const renderer=createRenderer({getContext:()=>context},null);
+   const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
+   run.player.x=800;run.player.y=650;
+   const unchanged=structuredClone(run),baseline=width<=700?620:1080;
+   renderer.draw(run,true);
+   assert.deepEqual(run,unchanged,'drawing must not change gameplay state');
+   assert.deepEqual(renderer.view(),{w:baseline,h:height/(width/baseline)},'closer framing must retain the old spawn envelope');
+   const actualScale=scales[0][0];
+   if(width<=700&&height>width){
+    assert.ok(height/actualScale<=940.001,'portrait field shows a local battle, not the full 1200-unit map');
+    assert.ok(64*actualScale>=38,'the player remains large enough to read on the smallest phone');
+   }else assert.equal(actualScale,width/baseline,'landscape and desktop framing stay unchanged');
+   run.boss.active=true;run.stage='boss';scales.length=0;
+   renderer.draw(run,true);
+   assert.equal(scales[0][0],width/baseline,'bosses keep the wider warning frame');
+   assert.deepEqual(renderer.view(),{w:baseline,h:height/(width/baseline)});
+   run.boss.x=1300;scales.length=0;renderer.draw(run,true);
+   const wide=Math.max(baseline,500*1.2+300);
+   assert.equal(scales[0][0],width/wide,'a distant boss retains the existing wider frame');
+   assert.deepEqual(renderer.view(),{w:wide,h:height/(width/wide)});
+  }
+ }finally{for(const[k,v]of Object.entries(saved))if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
+});
+
 import {createOperationPlan} from '../src/reboot/operation-plan.js';
 import {holdoutParts} from '../src/reboot/campaign.js';
 test('a failed launch keeps its briefing, and retry success consumes the plan exactly once',async()=>{
