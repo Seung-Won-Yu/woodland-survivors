@@ -72,7 +72,7 @@ export function freshSortie(p,seed,order=null,operator='fio',requisition=null,re
  if(isOpeningGun(openingGun)&&fullCampaign&&coastLoadout!=='turret'&&!order&&!requisition&&!run.trials.length)run.operation.openingGun=openingGun;
  if(fullCampaign&&roaming){
   run.operation.roaming=true;
-  if(explore&&!order&&!requisition&&!run.operation.openingGun&&!run.trials.length&&coastLoadout!=='turret')
+  if(explore&&!order&&!requisition&&!run.operation.openingGun&&coastLoadout!=='turret')
    run.operation.exploration=coastDiscovery(run.seed);
   const railLayout=railLayoutForSeed(seed);
   if(railLayout)run.operation.railLayout=railLayout;

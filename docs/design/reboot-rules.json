@@ -1,7 +1,7 @@
 {
   "status": "prototype subset implemented; expansion planned; combat values are tuning hypotheses",
   "ruleset": "reboot-plan-1.1",
-  "balanceRevision": "b93-moving-coast-supply",
+  "balanceRevision": "b94-open-research-sorties",
   "levelChoiceSpacing": 3,
   "prototypeWeapons": [
     "h",

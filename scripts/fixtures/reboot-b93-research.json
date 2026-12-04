@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "revision": 0,
+  "sequence": 1,
+  "active": {
+    "version": "reboot-0.1-b01",
+    "sequence": 1,
+    "runId": "1:27",
+    "run": {
+      "version": "reboot-0.1-b01",
+      "balanceRevision": "b93-moving-coast-supply",
+      "seed": 27,
+      "rng": {
+        "map": 27,
+        "supply": 305419875,
+        "combat": 1768687190,
+        "loot": 3737845258
+      },
+      "phase": "playing",
+      "stage": "field",
+      "t": 0,
+      "level": 1,
+      "xp": 0,
+      "pendingLevels": 0,
+      "tuning": 1,
+      "rerolls": 2,
+      "banishes": 1,
+      "refits": 1,
+      "excluded": [],
+      "seenGuns": [],
+      "offeredWeapons": [],
+      "supplyCount": 0,
+      "firstNew": "r",
+      "choice": null,
+      "choices": [],
+      "queue": [],
+      "id": 16,
+      "player": {
+        "x": 800,
+        "y": 1040,
+        "hp": 100,
+        "maxHp": 100,
+        "aim": -1.5707963267948966,
+        "walk": 0,
+        "moving": false,
+        "attack": 0,
+        "hurt": 0,
+        "invuln": 0,
+        "dash": 0,
+        "dashCd": 0,
+        "charge": 60,
+        "overdrive": 0,
+        "skillCd": 0,
+        "doctrine": "reserve",
+        "pickup": 0,
+        "pickupTime": 0
+      },
+      "weapons": [
+        {
+          "id": "r",
+          "level": 1,
+          "branch": null,
+          "evolved": false,
+          "fusion": null,
+          "cd": 0.12,
+          "shots": 0,
+          "payload": 0,
+          "payloadCd": 0,
+          "uid": "w-r0"
+        }
+      ],
+      "modules": [],
+      "boosts": {
+        "power": 0,
+        "vitality": 0,
+        "pickup": 0
+      },
+      "sites": [
+        {
+          "id": "supply-a",
+          "kind": "supply",
+          "name": "전방 구조 보급",
+          "x": 1000,
+          "y": 890,
+          "state": "waiting",
+          "gun": "f",
+          "opening": true
+        },
+        {
+          "id": "supply-b",
+          "kind": "supply",
+          "name": "이동 보급차",
+          "x": 555,
+          "y": 875,
+          "state": "waiting",
+          "coastApproach": "f",
+          "module": "catalyst"
+        },
+        {
+          "id": "arsenal",
+          "kind": "armory",
+          "name": "노획 무기고",
+          "x": 355,
+          "y": 450,
+          "state": "waiting"
+        },
+        {
+          "id": "supply-c",
+          "kind": "supply",
+          "name": "박격포 진지",
+          "x": 1230,
+          "y": 645,
+          "state": "waiting",
+          "coastApproach": "r",
+          "module": "coil",
+          "coastPlan": "split"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "b1",
+          "x": 680,
+          "y": 700,
+          "w": 140,
+          "h": 85,
+          "hp": 240,
+          "maxHp": 240
+        },
+        {
+          "id": "b2",
+          "x": 900,
+          "y": 440,
+          "w": 130,
+          "h": 90,
+          "hp": 240,
+          "maxHp": 240
+        },
+        {
+          "id": "b3",
+          "x": 500,
+          "y": 330,
+          "w": 145,
+          "h": 70,
+          "hp": -1,
+          "maxHp": -1
+        }
+      ],
+      "decorations": [
+        {
+          "x": 117,
+          "y": 147,
+          "row": 0,
+          "col": 0
+        },
+        {
+          "x": 464,
+          "y": 358,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "x": 811,
+          "y": 569,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "x": 1158,
+          "y": 780,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "x": 1505,
+          "y": 991,
+          "row": 0,
+          "col": 0
+        },
+        {
+          "x": 432,
+          "y": 242,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "x": 779,
+          "y": 453,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "x": 1126,
+          "y": 664,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "x": 1473,
+          "y": 875,
+          "row": 0,
+          "col": 0
+        },
+        {
+          "x": 400,
+          "y": 126,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "x": 747,
+          "y": 337,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "x": 1094,
+          "y": 548,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "x": 1441,
+          "y": 759,
+          "row": 0,
+          "col": 0
+        },
+        {
+          "x": 368,
+          "y": 970,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "x": 715,
+          "y": 221,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "x": 1062,
+          "y": 432,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "x": 1409,
+          "y": 643,
+          "row": 0,
+          "col": 0
+        },
+        {
+          "x": 336,
+          "y": 854,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "x": 683,
+          "y": 1065,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "x": 1030,
+          "y": 316,
+          "row": 3,
+          "col": 1
+        }
+      ],
+      "enemies": [
+        {
+          "id": "e-1",
+          "type": "rifle",
+          "x": 637.5003210496801,
+          "y": 741.3465983099422,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 1.1178885749541223,
+          "aim": 1.0724880434890203,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-2",
+          "type": "rifle",
+          "x": 1059.2920941025475,
+          "y": 820.0736261020165,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 2.3829278461635113,
+          "aim": 2.4381561301436343,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-3",
+          "type": "rifle",
+          "x": 472.0093967599076,
+          "y": 1129.566534968147,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 1.189141576178372,
+          "aim": -0.2665770958689152,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-4",
+          "type": "rifle",
+          "x": 1103.4793942964502,
+          "y": 1135,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 1.9793541030958295,
+          "aim": -2.8382194735841844,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-5",
+          "type": "rifle",
+          "x": 519.8179428309841,
+          "y": 847.3915504435532,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 2.321765899192542,
+          "aim": 0.602246835392342,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-6",
+          "type": "rifle",
+          "x": 911.0961220158047,
+          "y": 718.66271353444,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 2.494643540121615,
+          "aim": 1.9036625900908568,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "cohort": "ambient"
+        },
+        {
+          "id": "e-11",
+          "type": "shield",
+          "x": 590,
+          "y": 695,
+          "r": 21,
+          "hp": 90,
+          "maxHp": 90,
+          "speed": 45,
+          "timer": 1.5392497475259006,
+          "aim": 1.0240074859056492,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastArmor": true
+        },
+        {
+          "id": "e-12",
+          "type": "rifle",
+          "x": 1000,
+          "y": 685,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 1.0207053609192371,
+          "aim": 2.0838542362039356,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastCarrier": true
+        },
+        {
+          "id": "e-13",
+          "type": "shield",
+          "x": 563,
+          "y": 635,
+          "r": 21,
+          "hp": 90,
+          "maxHp": 90,
+          "speed": 45,
+          "timer": 1.760862100403756,
+          "aim": 1.0413412994021303,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastArmor": true
+        },
+        {
+          "id": "e-14",
+          "type": "rifle",
+          "x": 1027,
+          "y": 625,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 2.6128666708245873,
+          "aim": 2.071324083863143,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastCarrier": true
+        },
+        {
+          "id": "e-15",
+          "type": "shield",
+          "x": 536,
+          "y": 575,
+          "r": 21,
+          "hp": 90,
+          "maxHp": 90,
+          "speed": 45,
+          "timer": 2.5846681855618954,
+          "aim": 1.0544337822553889,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastArmor": true
+        },
+        {
+          "id": "e-16",
+          "type": "rifle",
+          "x": 1054,
+          "y": 565,
+          "r": 17,
+          "hp": 28,
+          "maxHp": 28,
+          "speed": 68,
+          "timer": 1.3783378694206476,
+          "aim": 2.0618457133330717,
+          "hurt": 0,
+          "walk": 0,
+          "spawnAge": 0,
+          "siteId": null,
+          "dead": false,
+          "death": 0,
+          "burn": 0,
+          "coastCarrier": true
+        }
+      ],
+      "shots": [],
+      "enemyShots": [],
+      "gems": [],
+      "zones": [],
+      "hazards": [],
+      "effects": [],
+      "events": [],
+      "combo": 0,
+      "comboTime": 0,
+      "spawnClock": 1,
+      "pressure": 0,
+      "lastPressure": 0,
+      "coil": 0,
+      "coilCd": 0,
+      "heatCd": 0,
+      "powerWave": null,
+      "powerDone": false,
+      "view": {
+        "w": 880,
+        "h": 500
+      },
+      "stats": {
+        "kills": 0,
+        "elites": 0,
+        "score": 0,
+        "damageTaken": 0,
+        "ricochetHits": 0,
+        "coilBursts": 0,
+        "heatBursts": 0,
+        "raidSuccess": 0,
+        "raidFailed": 0,
+        "bestCombo": 0,
+        "completedBuild": null,
+        "bossKilled": false,
+        "challenge": 0,
+        "choices": [],
+        "moduleDamage": 0,
+        "sitesCleared": 0,
+        "fusionBosses": 0,
+        "flameBosses": 0
+      },
+      "raid": null,
+      "raidUsed": false,
+      "challenge": null,
+      "boss": {
+        "id": "boss",
+        "type": "boss",
+        "x": 800,
+        "y": 180,
+        "hp": 3100,
+        "maxHp": 3100,
+        "r": 65,
+        "active": false,
+        "dead": false,
+        "body": 1.5707963267948966,
+        "aim": 1.5707963267948966,
+        "mode": "aim",
+        "timer": 1.3,
+        "cycle": 0,
+        "spawnClock": 4,
+        "kick": 0,
+        "flash": 0,
+        "parts": [
+          {
+            "id": "part-a",
+            "type": "part",
+            "ox": -60,
+            "hp": 450,
+            "maxHp": 450,
+            "r": 25
+          },
+          {
+            "id": "part-b",
+            "type": "part",
+            "ox": 60,
+            "hp": 0,
+            "maxHp": 450,
+            "r": 25
+          }
+        ]
+      },
+      "holdTime": 0,
+      "result": null,
+      "operation": {
+        "region": 0,
+        "cleared": 0,
+        "regionTime": 0,
+        "history": [],
+        "jammed": false,
+        "trialProof": true,
+        "coastSalvage": {
+          "fronts": 3,
+          "loadout": "standard",
+          "progress": 0,
+          "parts": [],
+          "work": 0,
+          "turret": "aboard",
+          "extracted": false
+        },
+        "roaming": true,
+        "portLayout": "quay",
+        "startingGun": "r"
+      },
+      "research": [
+        "shrapnel"
+      ],
+      "trials": [
+        "shrapnel"
+      ],
+      "trial": "shrapnel",
+      "director": {
+        "pack": 0,
+        "officerClock": 20
+      },
+      "runId": "1:27"
+    }
+  },
+  "records": {
+    "score": 0,
+    "time": null,
+    "challenge": 0,
+    "wins": 0
+  },
+  "recent": [],
+  "recordScope": "b93-moving-coast-supply",
+  "recordArchive": [],
+  "credits": 150,
+  "research": [
+    "shrapnel"
+  ],
+  "trials": [
+    "shrapnel"
+  ],
+  "milestones": {
+    "shrapnel": true
+  },
+  "settled": 0,
+  "settings": {
+    "sound": true,
+    "reduced": false
+  },
+  "migrationNotice": null
+}

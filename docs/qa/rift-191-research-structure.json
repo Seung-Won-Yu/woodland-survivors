@@ -1,0 +1,221 @@
+{
+  "scope": "Same seed, purchased research, selected starter and 500C initial profile. Initialization comparison, not play difficulty or human fun.",
+  "paired": [
+    {
+      "before": {
+        "id": "medic",
+        "seed": 27,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200
+      },
+      "after": {
+        "id": "medic",
+        "seed": 27,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "medic",
+        "seed": 71,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200
+      },
+      "after": {
+        "id": "medic",
+        "seed": 71,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "medic",
+        "seed": 109,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200
+      },
+      "after": {
+        "id": "medic",
+        "seed": 109,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "h",
+        "credits": 200,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "shrapnel",
+        "seed": 27,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150
+      },
+      "after": {
+        "id": "shrapnel",
+        "seed": 27,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "shrapnel",
+        "seed": 71,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150
+      },
+      "after": {
+        "id": "shrapnel",
+        "seed": 71,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "shrapnel",
+        "seed": 109,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150
+      },
+      "after": {
+        "id": "shrapnel",
+        "seed": 109,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "r",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "thermal",
+        "seed": 27,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150
+      },
+      "after": {
+        "id": "thermal",
+        "seed": 27,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "thermal",
+        "seed": 71,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150
+      },
+      "after": {
+        "id": "thermal",
+        "seed": 71,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    },
+    {
+      "before": {
+        "id": "thermal",
+        "seed": 109,
+        "revision": "b93-moving-coast-supply",
+        "exploration": false,
+        "caches": 0,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150
+      },
+      "after": {
+        "id": "thermal",
+        "seed": 109,
+        "revision": "b94-open-research-sorties",
+        "exploration": true,
+        "caches": 2,
+        "trialProof": true,
+        "weapon": "f",
+        "credits": 150,
+        "movingConvoy": true,
+        "preEquippedModules": 0
+      }
+    }
+  ]
+}

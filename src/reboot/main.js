@@ -628,7 +628,7 @@ ui.addEventListener('click',async e=>{
  if(!button||e.isTrusted&&(e.detail>0||e.pointerType)&&!startedHere||busy||pending&&!['retry','reload-latest'].includes(button.dataset.action))return;
  if(launchPreparation){if(button.dataset.action==='cancel-launch')closePreparation(true);return;}
  if(Object.hasOwn(GUNS,button.dataset.fieldStarter)&&mode==='home'){
-  selectedFieldGun=button.dataset.fieldStarter;
+  selectedFieldGun=button.dataset.fieldStarter;selectedStarter='standard';
   nextPanelFocus={selector:`[data-field-starter="${selectedFieldGun}"]`};showHome();return;
  }
  if(button.dataset.action==='mission-details'){
