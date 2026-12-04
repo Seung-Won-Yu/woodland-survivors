@@ -8,26 +8,23 @@ import {aidBearingPosition,coastCuePosition,coveredCombatPanels,visibleSweep} fr
 import {portEscapeLanes,portBuildApproach,frontTactic,portTacticKeys} from '../src/reboot/campaign.js';
 import {makeWeapon} from '../src/reboot/content.js';
 
-test('early field drafts put short card effects and relevant actions in one dialog',()=>{
+test('field drafts show structural effects, point costs, locks and lossless banking',()=>{
  const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
  const cache=run.operation.exploration.caches.find(c=>c.kit==='burst');
  Object.assign(run.player,{x:cache.x,y:cache.y});assert.ok(action(run,'interact'));
  run.level=2;run.pendingLevels=1;assert.ok(action(run,'upgrade'));
- assert.ok(earlyFieldDraft(run));
  const html=fieldDraftView(run,true);
- assert.match(html,/LV\.2 개조.*파열탄 장착 중/s);
- assert.match(html,/data-choice="gun:r".*로켓 R L1.*적 무리 광역 폭발/s);
- assert.match(html,/data-choice="rank:h".*기관총 H L2.*연사 화력 \+17%/s);
- assert.match(html,/data-choice="module:ricochet".*추가 도탄 1회/s);
- assert.match(html,/data-action="reroll".*data-action="banish-menu".*data-action="skip"/s);
- assert.doesNotMatch(html,/L4 분화까지|조율권|보유 무장/);
+ assert.match(html,/강화 선택.*보유 강화 <b>1<\/b>개.*파열탄 장착 중/s);
+ assert.match(html,/data-preview-choice="rank:h".*기관총 H L4.*산개 도탄.*분화 미리보기 · 강화 2개 필요/s);
+ assert.match(html,/강화 1개 사용/);
+ assert.match(html,/data-action="reroll".*data-action="banish-menu".*data-action="defer-upgrade"/s);
+ assert.doesNotMatch(html,/data-action="skip"|H\+R 합체 재료|조율권|보유 무장/);
  const previous=new Set([...html.matchAll(/data-offer="([^"]+)"/g)].map(([,offer])=>offer.replace(/&quot;/g,'"')));
  assert.ok(reroll(run));
  const redraft=fieldDraftView(run,true,{previous,reduced:true});
  assert.match(redraft,/data-level="2" data-reduced-motion/);
- assert.match(redraft,/data-choice="gun:f"[^>]+aria-keyshortcuts="1" data-refreshed/);
- assert.equal(redraft.match(/data-refreshed/g).length,1);
- run.level=6;assert.ok(!earlyFieldDraft(run));
+ assert.ok(redraft.includes('data-refreshed'));
+ assert.match(redraft,/data-choice="gun:r"/);
 });
 test('field assembly leads with the attack, price and alternatives in one short dialog',()=>{
  const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);

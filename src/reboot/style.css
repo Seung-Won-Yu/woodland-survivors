@@ -1619,3 +1619,31 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
 @media(prefers-reduced-motion:no-preference){
  #hud:not([data-reduced-motion]) #field-upgrade:not([hidden]):not(:disabled){animation:upgrade-ready .8s ease-in-out 2}
 }
+
+.field-draft .draft-budget{display:block;margin-top:5px;font-size:12px;color:#d2d9be}
+.field-draft .draft-budget b{color:var(--gold);font-size:16px}
+.field-draft .draft-cost{color:#f3d394;font-size:11px}
+.field-draft .draft-cost[data-locked]{color:#e2baa8}
+.field-draft-card:disabled{opacity:1;background:#28332f;border-color:#626d60;color:#c6c9b0}
+.field-draft-card:disabled .field-draft-art{opacity:.55}
+.field-draft .doctrine{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px;padding:7px;font-size:11px}
+.field-draft .doctrine>b{grid-column:1/-1}
+.field-draft .doctrine label{white-space:normal;min-height:44px;display:flex;align-items:center;padding:4px}
+.field-draft-actions{flex-wrap:wrap}
+
+.branch-pattern{margin-top:10px;border:1px solid #718377;background:#1b302b}
+.branch-pattern svg{display:block;width:100%;height:76px}
+
+.field-draft-card[data-preview-choice]{border-style:dashed;background:#2d3c36}
+.field-draft-actions .draft-bank{background:#3d4e3c;border-color:#d2b476;text-align:left;padding-inline:8px}
+.draft-bank b,.draft-bank small{display:block;font-size:11px;line-height:1.3}
+.draft-bank small{font-size:10px;color:#d9d5b4;margin-top:2px}
+.branch-confirm{display:block;margin-top:10px;padding:8px;border-top:1px solid #87917a;color:#ffdc91;font-size:12px;font-weight:700}
+.branch-confirm[data-locked]{color:#d7c9af}
+.branch-compare button:disabled{opacity:1;filter:none;cursor:default;background:#2c3d37;color:#d6d9bf}
+.branch-compare button:not(:disabled):active{background:#536047;border-color:#ffe0a0;box-shadow:inset 0 3px #22372e}
+.branch-compare button:focus-visible{outline:3px solid #ffe0a0;outline-offset:2px}
+
+@media(max-width:360px){.branch-pattern svg{height:60px}.branch-pattern{margin-top:7px}.branch-confirm{padding:6px;margin-top:7px;font-size:11px}}
+
+.branch-heading h2{word-break:keep-all;overflow-wrap:normal}

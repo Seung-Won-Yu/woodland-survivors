@@ -2312,7 +2312,10 @@ test('roaming sorties let players equip from XP and activate a coastal mission b
  const rescue=s.sites.find(site=>site.opening),battery=s.sites.find(site=>site.coastApproach==='r');
  s.level=2;s.pendingLevels=1;
  assert.ok(action(s,'upgrade'));
- assert.deepEqual(s.choices.map(card=>card.id),['gun:f','gun:r','rank:h']);
+ assert.ok(s.choices.some(c=>c.kind==='gun'));
+ assert.ok(s.choices.some(c=>c.kind==='module'));
+ assert.equal(s.choices.find(c=>c.id==='rank:h').growthCost,2);
+ if(!s.choices.some(c=>c.id==='gun:r'))assert.ok(reroll(s));
  assert.ok(choose(s,'gun:r'));
  Object.assign(s.player,{x:battery.x,y:battery.y});
  step(s,dt);
@@ -2348,10 +2351,12 @@ test('coastal exploration reveals the equipment only nearby and reserves one kit
   assert.notEqual(interaction(run)?.id,'field-kit');
   assert.equal(restore(snapshot(run)).operation.exploration.kit,kit);
  }
- for(const [seed,gun] of [[27,'r'],[39,'f']]){
+ for(const seed of [27,39]){
   const run=start(seed);run.level=2;run.pendingLevels=1;
   assert.ok(action(run,'upgrade'));
-  assert.deepEqual(run.choices.map(c=>c.id),[`gun:${gun}`,'rank:h','utility:pickup']);
+  assert.ok(run.choices.some(c=>c.kind==='gun'&&['f','r'].includes(c.weapon)));
+  assert.ok(run.choices.some(c=>c.kind==='module'));
+  assert.equal(run.choices.find(c=>c.id==='rank:h').growthLevel,4);
  }
  const rescue=start(27),prisoner=rescue.sites[0];
  Object.assign(rescue.player,{x:prisoner.x,y:prisoner.y});
@@ -2362,38 +2367,42 @@ test('coastal exploration reveals the equipment only nearby and reserves one kit
  step(rescue,dt);
  assert.equal(prisoner.state,'active');
 });
-test('exploration lets the pilot wait for the other gun or turn over the offer immediately',()=>{
+test('exploration lets the pilot bank a point for a structural upgrade or reroll a new gun',()=>{
  const start=()=>freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true).run;
- const draw=(s,level)=>{
-  s.t+=3;s.level=level;s.pendingLevels=1;assert.ok(action(s,'upgrade'));
-  return s.choices.find(c=>c.kind==='gun')?.weapon;
- };
- const waiting=start();
- assert.equal(draw(waiting,2),'r');
- assert.ok(choose(waiting,'rank:h'));
- assert.equal(waiting.weapons[0].level,2);
- assert.equal(draw(waiting,3),'f');
+ const waiting=start();waiting.level=2;waiting.pendingLevels=1;
+ assert.ok(action(waiting,'upgrade'));
+ const before=snapshot(waiting);assert.equal(choose(waiting,'rank:h',{branch:'ricochet'}),false);
+ assert.deepEqual(snapshot(waiting),before);
+ assert.ok(action(waiting,'defer-upgrade'));assert.equal(waiting.pendingLevels,1);
+ waiting.level=3;waiting.pendingLevels=2;
+ assert.ok(action(waiting,'upgrade'));
  const saved=restore(snapshot(waiting));
- assert.ok(choose(saved,'gun:f'));
- assert.deepEqual(saved.weapons.map(w=>[w.id,w.level]),[['h',2],['f',1]]);
- assert.equal(saved.rerolls,2);
- const redraw=start();
- assert.equal(draw(redraw,2),'r');
- assert.ok(reroll(redraw));assert.equal(redraw.choices[0].weapon,'f');assert.equal(redraw.rerolls,1);
- assert.ok(reroll(redraw));assert.equal(redraw.choices[0].weapon,'r');assert.equal(redraw.rerolls,0);
- const fixed=start();fixed.excluded=['f'];
- assert.equal(draw(fixed,2),'r');assert.equal(reroll(fixed),false);assert.equal(fixed.rerolls,2);
+ assert.ok(choose(saved,'rank:h',{branch:'ricochet'}));
+ assert.deepEqual(saved.weapons.map(w=>[w.id,w.level,w.branch]),[['h',4,'ricochet']]);
+ assert.equal(saved.pendingLevels,0);assert.equal(saved.rerolls,2);
+ const redraw=start();redraw.level=2;redraw.pendingLevels=1;
+ assert.ok(action(redraw,'upgrade'));
+ const first=redraw.choices.find(c=>c.kind==='gun').weapon;
+ assert.ok(reroll(redraw));assert.notEqual(redraw.choices.find(c=>c.kind==='gun').weapon,first);
+ assert.equal(redraw.rerolls,1);
+ const fixed=start();fixed.excluded=['f'];fixed.level=2;fixed.pendingLevels=1;
+ assert.ok(action(fixed,'upgrade'));
+ assert.equal(fixed.choices.find(c=>c.kind==='gun').weapon,'r');
+ const module=fixed.choices.find(c=>c.kind==='module').id;
+ assert.ok(reroll(fixed));
+ assert.equal(fixed.choices.find(c=>c.kind==='gun').weapon,'r');
+ assert.notEqual(fixed.choices.find(c=>c.kind==='module').id,module);
 });
-test('a discovered kit changes the early supporting offer without locking a weapon into the build',()=>{
- for(const [kit,offer] of [['burst','module:ricochet'],['stride','utility:pickup']]){
+test('discovered equipment keeps its field effect without prescribing an XP recipe',()=>{
+ for(const kit of ['burst','stride']){
   const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
   const cache=run.operation.exploration.caches.find(c=>c.kit===kit);
   Object.assign(run.player,{x:cache.x,y:cache.y});assert.ok(action(run,'interact'));
   run.level=2;run.pendingLevels=1;assert.ok(action(run,'upgrade'));
-  assert.deepEqual(run.choices.map(c=>c.id),['gun:r','rank:h',offer]);
-  assert.ok(choose(run,offer));assert.equal(run.firstNew,null);
-  if(kit==='burst')assert.deepEqual(run.modules,[{id:'ricochet',rank:1}]);
-  else assert.equal(run.boosts.pickup,1);
+  const module=run.choices.find(c=>c.kind==='module');assert.ok(module);
+  assert.ok(choose(run,module.id));assert.equal(run.firstNew,null);
+  assert.equal(run.operation.exploration.kit,kit);
+  assert.equal(run.modules[0].id,module.module);
  }
 });
 test('field equipment rewards close groups or moving XP through distinct live attacks',()=>{
@@ -5608,30 +5617,112 @@ test('crowd payoff accents require a real nearby four-enemy capstone sweep',()=>
 test('ambient population caps do not remove protected encounter targets',()=>{
  const s=directorFixture(2);s.enemies=Array.from({length:158},(_,i)=>enemy(`protected-${i}`,1400,100,'rifle',999));s.enemies.forEach(e=>{e.siteId='guarded';e.cohort='guard';});step(s,dt);assert.equal(s.enemies.filter(e=>e.cohort==='guard').length,158);assert.ok(s.enemies.length<=160);s.sites=[{id:'new-site',kind:'supply',name:'supply',state:'waiting',x:800,y:800}];step(s,dt);assert.equal(s.enemies.filter(e=>e.cohort==='guard').length,158);assert.equal(s.sites[0].state,'waiting');
 });
-test('a standard rocket pilot can draft both coil ranks and assemble without a site reward',()=>{
+test('generic XP discoveries can build a fusion without guaranteeing its missing recipe',()=>{
  const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
  Object.assign(s.weapons[0],{level:4,branch:'ricochet'});
  s.weapons.push({...makeWeapon('r'),uid:'test-rocket',level:4,branch:'homing'});
- s.firstNew='r';s.level=4;s.pendingLevels=1;
- const old=restore({...snapshot(s),balanceRevision:'b86-coastal-counterwaves'});
- assert.ok(action(old,'upgrade'));
- assert.ok(!old.choices.some(c=>c.label==='H+R 합체 재료'));
+ s.firstNew='r';s.level=31;s.pendingLevels=30;
+ let unrelated=0;
+ for(let i=0;i<30&&moduleRank(s,'coil')<2;i++){
+  assert.ok(action(s,'upgrade'));
+  assert.ok(!s.choices.some(c=>['H+R 합체 재료','조립 직전'].includes(c.label)));
+  const coil=s.choices.find(c=>c.id==='module:coil');
+  if(!coil)unrelated++;
+  const card=coil||s.choices.find(c=>c.kind!=='rank');
+  assert.ok(choose(s,card.id,{doctrine:'reserve'}));
+ }
+ assert.ok(unrelated>0);
+ const loaded=restore(snapshot(s));assert.equal(moduleRank(loaded,'coil'),2);
+ assert.ok(action(loaded,'gear'));assert.ok(choose(loaded,'fusion:h:r'));
+ assert.equal(loaded.weapons.find(w=>w.fusion).fusion.branch,'homing');
+ assert.equal(loaded.tuning,0);assert.equal(loaded.powerWave.showcase,'fusion');
+});
+
+test('structural upgrade costs are atomic across a locked card, branch selection and save restore',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.level=2;s.pendingLevels=1;
  assert.ok(action(s,'upgrade'));
- assert.ok(s.choices.some(c=>c.id==='module:coil'&&c.label==='H+R 합체 재료'));
- assert.ok(choose(s,'module:coil'));
- assert.equal(moduleRank(s,'coil'),1);
- assert.ok(!assemblyOptions(s).some(c=>c.id==='fusion:h:r'));
- s.level=6;s.pendingLevels=1;
+ const before=snapshot(s);
+ assert.equal(choose(s,'rank:h',{branch:'ricochet'}),false);
+ assert.deepEqual(snapshot(s),before);
+ const hp=s.player.hp,charge=s.player.charge;
+ assert.ok(action(s,'defer-upgrade'));
+ assert.equal(s.pendingLevels,1);assert.equal(s.player.hp,hp);assert.equal(s.player.charge,charge);
+ s.level=3;s.pendingLevels=2;
  assert.ok(action(s,'upgrade'));
- const loaded=restore(snapshot(s));
- assert.ok(choose(loaded,'module:coil',{doctrine:'reserve'}));
- assert.equal(moduleRank(loaded,'coil'),2);
- assert.ok(action(loaded,'gear'));
- assert.ok(choose(loaded,'fusion:h:r'));
- assert.equal(loaded.weapons.length,1);
- assert.equal(loaded.weapons[0].fusion.branch,'homing');
- assert.equal(loaded.tuning,0);
- assert.equal(loaded.powerWave.showcase,'fusion');
+ const loaded=restore(snapshot(s)),offered=snapshot(loaded);
+ assert.equal(choose(loaded,'rank:h'),false);
+ assert.deepEqual(snapshot(loaded),offered);
+ assert.ok(choose(loaded,'rank:h',{branch:'grenade'}));
+ assert.equal(loaded.weapons[0].level,4);assert.equal(loaded.weapons[0].branch,'grenade');
+ assert.equal(loaded.pendingLevels,0);assert.equal(loaded.stats.choices.at(-1).growthCost,2);
+ const invalid=snapshot(s);invalid.choices.find(c=>c.id==='rank:h').growthCost=1;
+ assert.throws(()=>restore(invalid));
+ const forged=snapshot(s);forged.choices.find(c=>c.id==='rank:h').growthLevel=6;
+ assert.throws(()=>restore(forged));
+ const removed=snapshot(s),card=removed.choices.find(c=>c.id==='rank:h');
+ delete card.growthLevel;delete card.growthCost;
+ assert.throws(()=>restore(removed));
+ removed.choices.find(c=>c.id==='rank:h').id='legacy-rank:h';
+ assert.throws(()=>restore(removed));
+});
+
+test('a b90 already-open one-point offer keeps its price and later draws use structural upgrades',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.level=3;s.pendingLevels=2;assert.ok(action(s,'upgrade'));
+ const old=snapshot(s);old.balanceRevision='b90-player-timed-upgrades';delete old.operation.xpIntroSeen;
+ const card=old.choices.find(c=>c.id==='rank:h');delete card.growthLevel;delete card.growthCost;
+ const loaded=restore(old);
+ assert.ok(choose(loaded,'rank:h'));assert.equal(loaded.weapons[0].level,2);
+ assert.equal(loaded.pendingLevels,1);
+ assert.ok(action(loaded,'upgrade'));
+ assert.equal(loaded.choices.find(c=>c.id==='rank:h').growthLevel,4);
+ assert.equal(loaded.choices.find(c=>c.id==='rank:h').growthCost,2);
+});
+
+test('coast and gate preparation can bank an upgrade without consuming XP or moving time',()=>{
+ const start=()=>freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true).run;
+ const coast=start();Object.assign(coast.player,BOSS_ENTRY);coast.level=3;coast.pendingLevels=2;
+ assert.ok(action(coast,'interact'));assert.equal(coast.choice.type,'coast-boss');
+ assert.ok(action(coast,'coast-upgrade'));assert.equal(coast.pendingLevels,1);
+ const saved=restore(snapshot(coast)),time=saved.t;
+ assert.ok(action(saved,'defer-upgrade'));
+ assert.equal(saved.choice.type,'coast-boss');assert.equal(saved.pendingLevels,2);assert.equal(saved.t,time);
+ const gate=start();gate.pendingLevels=0;gate.blocks=[];gate.enemies=[];gate.spawnClock=999;
+ gate.stage='boss';gate.operation.coastSalvage.plan='break';
+ Object.assign(gate.boss,{active:true,hp:1,x:1000,y:800,timer:999,spawnClock:999});
+ gate.boss.parts.forEach(part=>{part.hp=0;part.dead=true;});
+ Object.assign(gate.player,{x:800,y:800});gate.shots=[bullet(gate,gate.boss)];step(gate,dt);
+ assert.equal(gate.stage,'holdout');Object.assign(gate.player,exitGate(gate));assert.ok(action(gate,'interact'));
+ gate.level=4;gate.pendingLevels=3;
+ assert.ok(action(gate,'gate-upgrade'));assert.equal(gate.pendingLevels,2);
+ const checkpoint=restore(snapshot(gate)),hold=checkpoint.holdTime;
+ assert.ok(action(checkpoint,'defer-upgrade'));
+ assert.equal(checkpoint.choice.type,'clear');assert.equal(checkpoint.pendingLevels,3);
+ assert.equal(checkpoint.holdTime,hold);assert.equal(checkpoint.t,gate.t);
+});
+
+test('deferring the first automatic upgrade preserves it without repeating the teaching interruption',()=>{
+ const {run:s}=freshSortie(emptyProfile(),71,null,'fio',null,null,null,null,true,null,true,true);
+ s.enemies=[];s.blocks=[];s.spawnClock=999;s.weapons[0].cd=999;s.sites.forEach(site=>site.state='done');
+ s.level=2;s.pendingLevels=1;step(s,dt);
+ assert.equal(s.choice.type,'level');assert.ok(action(s,'defer-upgrade'));
+ const loaded=restore(snapshot(s));tick(loaded,20);
+ assert.equal(loaded.phase,'playing');assert.equal(loaded.pendingLevels,1);
+ assert.ok(action(loaded,'upgrade'));assert.equal(loaded.pendingLevels,0);
+ assert.ok(action(loaded,'defer-upgrade'));assert.equal(loaded.pendingLevels,1);
+});
+
+test('a two-point upgrade crossing level six defers the stance to the next visible choice',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.level=10;s.pendingLevels=6;assert.ok(action(s,'upgrade'));
+ assert.equal(s.level-s.pendingLevels,5);
+ assert.ok(choose(s,'rank:h',{branch:'ricochet'}));
+ assert.equal(s.level-s.pendingLevels,6);assert.equal(s.player.branchChosen,undefined);
+ assert.ok(action(s,'upgrade'));
+ const card=s.choices.find(c=>c.kind!=='rank');
+ const before=snapshot(s);assert.equal(choose(s,card.id),false);assert.deepEqual(snapshot(s),before);
+ assert.ok(choose(s,card.id,{doctrine:'quick'}));assert.equal(s.player.doctrine,'quick');
 });
 test('jam reduces the actual mortar pressure and final infantry has a fixed XP value',()=>{
  const probe=jam=>{const s=directorFixture(2);s.operation.jammed=jam;s.stage='boss';s.boss.active=true;s.boss.timer=999;s.boss.spawnClock=0;tick(s,6.1);return s.enemies.filter(e=>e.cohort==='boss');};const jam=probe(true),normal=probe(false);assert.equal(jam.length,normal.length/2);assert.equal(jam.filter(e=>e.type==='mortar').length,1);assert.equal(normal.filter(e=>e.type==='mortar').length,2);
@@ -6226,7 +6317,7 @@ test('each roaming starter teaches one XP choice, then keeps banked levels throu
   s.level=2;s.pendingLevels=1;
   step(s,dt);
   assert.equal(s.choice.type,'level',gun);
-  assert.ok(choose(s,`rank:${gun}`),gun);
+  assert.ok(action(s,'defer-upgrade'),gun);
   s.level=8;s.pendingLevels=6;s.t=61;s.operation.regionTime=61;
   tick(s,20);
   assert.equal(s.stage,'boss',gun);
@@ -6275,7 +6366,7 @@ test('banking XP does not silently choose an operator stance before its sixth up
  s.level=12;s.pendingLevels=10;
  assert.ok(action(s,'upgrade'));
  assert.equal(s.level-s.pendingLevels,3);
- assert.ok(choose(s,'rank:h'));
+ assert.ok(choose(s,'rank:h',{branch:'ricochet'}));
  assert.equal(s.player.branchChosen,undefined);
  s.pendingLevels=7;
  assert.ok(action(s,'upgrade'));

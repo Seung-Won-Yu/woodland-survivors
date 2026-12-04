@@ -1,12 +1,13 @@
 import {OPERATORS,operatorOf,operatorId,skillRules,canUseSkill,chargeLabel} from './operator.js';
 import {coastCaches,FIELD_KITS,movingReload,earlyFieldDraft} from './coast-discovery.js';
+import {isGrowthDraft,growthBudget,growthCost} from './growth.js';
 import {createOperationPlan} from './operation-plan.js';
 import {choiceDetails,growthForecast,branchBuildPreview,isQuickMod,gateContractDetails,gateActiveContract,HARBOR_PART_ACTION} from './choice-details.js';
 import {terrainSvg,siteSymbol,sitePresentation,gateSymbol,entryRouteSvg,escapeRouteSvg,orderPinSvg,raidRouteSvg,raidPreview,coastOpeningGuide,railSalvagePreview} from './field-scene.js';
 import {RAID_MARKS,raidSeconds,raidTimeLeft,raidAhead,raidOnNose} from './raid.js';
 import {coastChargeLane} from './coast-charge.js';
 import {COAST_SALVAGE,coastSalvage,coastAtShore,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,sortieFrontCount,canAdvanceFront,coastRole,coastRoleRank,coastRoleBonus,coastRoleTarget,coastTurretLane,coastHullFront,coastSalvageWreck,coastTurretReturned} from './coast-salvage.js';
-import {lobbyView,reportView,replayBriefingView,isReport,gatePace,loadoutChips,itemArt,moduleIcon,coastRescueReward,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView} from './interface.js';
+import {lobbyView,reportView,replayBriefingView,isReport,gatePace,loadoutChips,itemArt,moduleIcon,coastRescueReward,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView,branchPatternView} from './interface.js';
 import {REGIONS,BOSS_ENTRY,frontLayout,HOLDOUT,frontTimeLeft,COUNTERBATTERY_CREDITS,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,PORT_AID_INTERCEPT,FRONT_TACTICS,RESEARCH,RESEARCH_PROOF_CREDITS,completedResearchProofs,researchProofProgress,requisitionSite,CARGO_CREDITS,DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_SECONDS,SIGNAL_CARGO_REACH,signalCargo,signalGuardCount,signalEscortPlan,signalRoute,signalLane,signalLaneLabel,sortieOrder,orderTarget,COAST_APPROACHES,COAST_SALVAGE_LEVEL,coastFork,coastPreemptSite,isOpeningGun,coastResponseCue,coastCrossGun,coastTacticalLootAvailable,coastStagingPoint,coastStrike,coastStrikeArmed,coastStrikeForSite,claimedCoastLead,coastApproach,coastService,COAST_SERVICE_COST,activeEntry,entryWaypoint,railGarrison,wireGarrison,relayCrewLeft,coastLead,coastalThermalPrep,coastLeadColor,coastEncounterCue,frontTactic,railDisarmed,railGunOf,railGunLabel,railLaneLabel,portBreachFlank,portArmorExposed,portFlankPoint,portCoreWindow,portCoreDisrupted,portCoreReach,portCompressionBand,portCompressionRange,portWakeBreach,portWakeMode,portTurretShutter,portGantry,portPartStaging,portSideName,portTacticKeys,portBuildApproach,portGantryBypass,portTurretSide,portBarrageAxis,portAuxiliaryRound,portCrossfireCuts,portCrossfireZone,portJamsSweep,portRelayCuts,portSignalCuts,portConductiveSignal,portAidCue,portAidCounterReady,portAidCounterRound,portEscapeLanes,holdoutRewardParts,challengeScore,trackedObjective,canAdvanceWithVanguard,beachRoute,supportTactic,defenseSeconds,holdoutContract,signalCourier,exitGate,groundXp,holdoutTiming,holdoutOpeningDelay,portBatteryPositions,portBatterySide,portBatteries,region,operationCredits,operationPayout,railLaneBounds,railBossGuide,railHasRelay,railHasWire,RAIL_GUN_COLORS} from './campaign.js';
 import {GUNS,MODULES,QUALITY,RULES,INFERNO_CORE_DISTANCE,isFocusedInferno,isTrailInferno,isConductiveFusion,buildPaths,bearing,distance,blastContactRadius,gunEquipLevel,rankChoiceLevel,heatSynergyReady,moduleRank,moduleGain,compatible,railCalibration,refitWeapons,weaponStats,capstoneName,fusionTitle,isCapturedTurret,coastFanAngle} from './content.js';
 import {restore,snapshot,step,choose,action,reroll,banish,banishOptions,skip,pause,resume,finish,assemblyOptions,gatePreparation,railWorkshopPlan,railRelayInvestment,fieldResearchTrial,infernoControlRank,canOpenLevel,activeManeuver,interaction,focusPlan,xpNeeded,takeEvents,infernoCoreLine,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,canStartChallenge,canCallGateChallenge,conduitMortarCue,railFanCutCue,armoredRaidPart} from './model.js';
@@ -273,11 +274,11 @@ function holdoutClock(tier,wait){
  return tier===HOLDOUT.maxTier?`공세 ${tier}/${HOLDOUT.maxTier} · 최대`:`공세 ${tier}/${HOLDOUT.maxTier} · 강화까지 ${wait}초`;
 }
 function showChoices(fullAssembly=false){
- if(earlyFieldDraft(run)){
+ if(isGrowthDraft(run)||earlyFieldDraft(run)){
   const level=run.level-run.pendingLevels;
   const prior=ui.querySelector(`.field-draft[data-level="${level}"]`);
   const previous=prior?new Set([...prior.querySelectorAll('[data-offer]')].map(card=>card.dataset.offer)):null;
-  panel(fieldDraftView(run,banishOptions(run).length>0,{previous,reduced:store.settings().reduced}));
+  panel(fieldDraftView(run,banishOptions(run).length>0,{previous,reduced:store.settings().reduced,doctrine:doctrineChoices()}));
   return;
  }
  if(!fullAssembly&&run.choice.type==='assembly'&&run.operation?.exploration&&!run.choice.gatePrep){
@@ -429,6 +430,7 @@ function showRaid(){
  panel(`<section class="sheet compact raid-brief" role="dialog" aria-modal="true" aria-labelledby="raid-title"><header><div><span class="eyebrow">무기고 · 보급 선택</span><h2 id="raid-title">수송대 습격</h2></div><span class="paused">Ⅱ 전투 정지</span></header><button class="raid-keep" data-action="choice-back">${moduleIcon('crate')}<span><strong>현재 ${quality} 상자 열기</strong><small class="raid-keep-stock">${stock.map(esc).join(' / ')} 중 1개</small>${stockBuild?`<small class="raid-keep-build">${esc(stockBuild)}</small>`:''}</span><i aria-hidden="true">›</i></button><p class="raid-stake">습격 실패 · 철수 시 상자 소실. 성공 시 새 보급 추첨.</p><div class="raid-contracts">${contracts}</div><div class="raid-brief-map">${raidPreview(run)}<div class="raid-legend"><span>● 현재 위치</span><span>○ 차량 출발</span><span>▥ 탈출 검문선</span></div></div></section>`);
 }
 function branchOutcome(c,branch,args){
+ if(isGrowthDraft(run)&&c.growthLevel)return branchPatternView(c.weapon,branch);
  const result=branchBuildPreview(run,c,branch,args);
  const forecast=growthForecast(run,c,{...args,branch});
  const showForecast=forecast&&(forecast.kind==='cost'||forecast.ids?.includes('heat')||forecast.text.startsWith('열압 연계 발동'));
@@ -438,12 +440,14 @@ function branchOutcome(c,branch,args){
 function showBranches(c,args){
  subpanel={type:'branch',card:c,args};
  const gun=GUNS[c.weapon],rank=c.kind==='rank',current=rank&&run.weapons.find(w=>w.id===c.weapon&&!w.fusion),level=rank?rankChoiceLevel(current,c):gunEquipLevel(run,c,run.weapons[args.slot]);
+ const structural=isGrowthDraft(run)&&c.growthLevel,missing=structural?Math.max(0,growthCost(c)-growthBudget(run)):0;
  const branches=Object.entries(gun.branches).map(([id,[name,desc]])=>
-  `<button data-branch="${id}" data-branch-style="${id}">
+  `<button data-branch="${id}" data-branch-style="${id}"${missing?' disabled':''}>
    <strong>${name}</strong><small>${isCapturedTurret(current)&&id==='homing'?'가운데 탄만 추적합니다. 바깥 탄은 부채꼴 사선을 유지합니다.':desc}</small>${branchOutcome(c,id,args)}
+   ${structural?`<span class="branch-confirm"${missing?' data-locked':''}>${missing?`강화 ${missing}개 더 모으면 선택 가능`:`이 분화 선택 · 강화 ${growthCost(c)}개`}</span>`:''}
   </button>`).join('');
  panel(`<section class="sheet branch-sheet" role="dialog" aria-modal="true" aria-labelledby="branch-title">
-  <header class="branch-heading">${itemArt(isCapturedTurret(current)?'turret':c.weapon)}<div><span class="eyebrow">${rank?`L${current.level} → L${level}${c.railDonor?' · F 분해':c.coastLevel?` · 조율권 ${COAST_SERVICE_COST}개 사용`:''}`:`개장 · L${level}`}</span><h2 id="branch-title">${isCapturedTurret(current)?COAST_SALVAGE.turretName:gun.name} 분화</h2></div><span class="paused">Ⅱ 정비 중</span></header>
+  <header class="branch-heading">${itemArt(isCapturedTurret(current)?'turret':c.weapon)}<div><span class="eyebrow">${rank?`L${current.level} → L${level}${c.growthLevel?` · 강화 ${growthCost(c)}개 사용`:''}${c.railDonor?' · F 분해':c.coastLevel?` · 조율권 ${COAST_SERVICE_COST}개 사용`:''}`:`개장 · L${level}`}</span><h2 id="branch-title">${isCapturedTurret(current)?COAST_SALVAGE.turretName:gun.name} 분화</h2></div><span class="paused">${missing?'미리보기':'Ⅱ 정비 중'}</span></header>
   <div class="branch-list branch-compare">${branches}</div>
   <footer class="branch-footer"><button data-action="choice-back">← 후보로 돌아가기</button></footer>
  </section>`);
@@ -564,7 +568,7 @@ async function launch(source,seed=operationPlan.seed,order=source.dataset.sortie
  renderer=createRenderer($('world'),art,combatHud);
  await commitDraft(draft,next,art?'art':'fallback');
 }
-async function selectCard(id,args={}){const c=run.choices.find(c=>c.id===id);if(!c)return;const details=choiceDetails(run,c);if(details.blocked)return;if(!subpanel)choiceOrigin={scroll:ui.scrollTop,selector:`[data-choice="${CSS.escape(c.id)}"]`};
+async function selectCard(id,args={}){const c=run.choices.find(c=>c.id===id);if(!c)return;const details=choiceDetails(run,c);if(!subpanel)choiceOrigin={scroll:ui.scrollTop,selector:`[data-choice="${CSS.escape(c.id)}"],[data-preview-choice="${CSS.escape(c.id)}"]`};if(details.blocked){if(details.previewAvailable)showBranches(c,args);return;}
  if(c.kind==='refit'&&!args.weapon){showRefits(c);return;}
  const ranked=c.kind==='rank'&&run.weapons.find(w=>w.id===c.weapon&&!w.fusion);
  if(ranked&&rankChoiceLevel(ranked,c)===4&&!args.branch){showBranches(c,args);return;}
@@ -575,7 +579,10 @@ async function selectCard(id,args={}){const c=run.choices.find(c=>c.id===id);if(
  unlockSound();
  const mountForward=c.kind==='coast-mount'&&run.choice.gatePrep===true;
  await mutate(d=>choose(d,id,{...args,doctrine:selectedDoctrine,mountForward}));
- if(run.stats.choices.length>before&&!pending)equippedFeedback(c,details,openingGun,!hadHeat&&heatSynergyReady(run));
+ if(run.stats.choices.length>before&&!pending){
+  if(args.branch&&c.kind==='rank')details.impact=GUNS[c.weapon].branches[args.branch][0];
+  equippedFeedback(c,details,openingGun,!hadHeat&&heatSynergyReady(run));
+ }
 }
 ui.addEventListener('change',async e=>{
  if(e.target.name==='doctrine'){selectedDoctrine=e.target.value;return;}
@@ -597,7 +604,7 @@ ui.addEventListener('change',async e=>{
   notice(error.message);
  }finally{setBusy(false);nextPanelFocus={selector:`[data-setting="${key}"]`};showSettings();}
 });
-ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
+ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(run?.phase==='choice'&&isGrowthDraft(run))mutate(d=>action(d,'defer-upgrade'));else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
 ui.addEventListener('pointerdown',e=>{panelPointerButton=e.target.closest('button');},true);
 ui.addEventListener('pointercancel',()=>{panelPointerButton=null;},true);
 ui.addEventListener('click',async e=>{
@@ -662,6 +669,7 @@ ui.addEventListener('click',async e=>{
   }catch(error){notice(error.message);}finally{setBusy(false);}
   return;
  }
+ if(button.dataset.previewChoice){await selectCard(button.dataset.previewChoice);return;}
  if(button.dataset.choice){await selectCard(button.dataset.choice);return;}
  if(button.dataset.refit){const w=refitWeapons(run).find(w=>w.id===button.dataset.refit);if(w)await selectCard(subpanel.card.id,{weapon:w.id,branch:Object.keys(GUNS[w.id].branches).find(id=>id!==w.branch)});return;}
  if(button.dataset.branch){const {card,args}=subpanel;await selectCard(card.id,{...args,branch:button.dataset.branch});return;}
@@ -723,14 +731,14 @@ ui.addEventListener('click',async e=>{
  if(a==='reroll'){
   await mutate(d=>{
    if(!reroll(d))return false;
-   if(earlyFieldDraft(d))nextPanelFocus={scroll:ui.scrollTop,selector:d.rerolls
+   if(isGrowthDraft(d)||earlyFieldDraft(d))nextPanelFocus={scroll:ui.scrollTop,selector:d.rerolls
     ?'[data-action="reroll"]:not(:disabled)':'.field-draft-card[data-refreshed]:not(:disabled)'};
    return true;
   });
   return;
  }
- if(['continue','withdraw','challenge','skip'].includes(a))unlockSound();
- await mutate(d=>{if(a==='continue'){resume(d);return true;}if(a==='skip')return skip(d);if(['gate-assemble','gate-upgrade','gate-mount','gate-mount-advance','coast-upgrade'].includes(a))return action(d,a);if(a==='withdraw'){const ok=action(d,'withdraw');if(ok)resume(d);return ok;}if(a==='challenge'){resume(d);return action(d,a);return ok;}if(a?.startsWith('raid:'))return action(d,a);return false;});
+ if(['continue','withdraw','challenge','skip','defer-upgrade'].includes(a))unlockSound();
+ await mutate(d=>{if(a==='continue'){resume(d);return true;}if(a==='skip')return skip(d);if(a==='defer-upgrade')return action(d,a);if(['gate-assemble','gate-upgrade','gate-mount','gate-mount-advance','coast-upgrade'].includes(a))return action(d,a);if(a==='withdraw'){const ok=action(d,'withdraw');if(ok)resume(d);return ok;}if(a==='challenge'){resume(d);return action(d,a);return ok;}if(a?.startsWith('raid:'))return action(d,a);return false;});
 });
 async function pauseButton(){if(!run||mode!=='battle'||pending)return;if(busy){if(committingPlay||run.phase==='playing')pauseQueued=true;return;}if(run.phase==='paused')unlockSound();await mutate(d=>{if(d.phase==='paused')resume(d);else pause(d);return true;});}
 async function callGateChallenge(){unlockSound();await mutate(d=>action(d,'gate-challenge'));}
@@ -1469,7 +1477,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  if(!upgrade.hidden){
   const count=String(run.pendingLevels),badge=$('field-upgrade-count');
   if(badge.textContent!==count)badge.textContent=count;
-  const label=`레벨업 · 강화 선택 ${count}회${upgrade.disabled?' 대기':' 가능 · 선택 중 전투 정지'}`;
+  const label=`레벨업 · 강화 ${count}개${upgrade.disabled?' 대기':' 가능 · 선택 중 전투 정지'}`;
   if(upgrade.getAttribute('aria-label')!==label)upgrade.setAttribute('aria-label',label);
  }
  const gear=$('gear');

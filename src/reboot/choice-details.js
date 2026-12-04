@@ -3,6 +3,7 @@ import {canAdvanceFront,isSalvageCampaign,carriesCoastSalvage,RESCUE_COIL} from 
 import {REGIONS,RESEARCH,RESEARCH_PROOFS,RESEARCH_PROOF_CREDITS,requisitionStation,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,FRONT_TACTICS,CARGO_CREDITS,COUNTERBATTERY_CREDITS,COAST_APPROACHES,COAST_STRIKES,COAST_SALVAGE_LEVEL,coastApproach,coastService,COAST_SERVICE_COST,coastCrossGun,HOLDOUT,holdoutRewardParts,challengeScore,canAdvanceWithVanguard,vanguardAid,holdoutContract,groundXp,holdoutTier,supportTactic,portCompressionRange,regionBoss,portTurretSide,portSideName,signalLane,signalLaneLabel,defenseSeconds,SIGNAL_SECONDS,SIGNAL_ESCORT_COUNT,signalCargo,signalGuardCount} from './campaign.js';
 import {choose,snapshot,railInfernoPlan,railWorkshopPlan,WORKSHOP_WIDE} from './model.js';
 import {chargeLabel} from './operator.js';
+import {isGrowthDraft,growthBudget,growthCost} from './growth.js';
 const pct=(a,b)=>Math.round((b/a-1)*100),num=n=>Number(n.toFixed(2));
 export const HARBOR_PART_ACTION={
  breach:'보조포 선제 사격',
@@ -162,6 +163,7 @@ export function choiceDetails(s,c){
   const a=weaponStats(w),b=weaponStats({...w,level:rankChoiceLevel(w,c)});out.before=w.level;out.after=rankChoiceLevel(w,c);out.title=isCapturedTurret(w)?CAPTURED_TURRET.name:GUNS[w.id].name;
   if(isCapturedTurret(w))out.art='turret';
   const rate=pct(a.damage*a.count/a.interval,b.damage*b.count/b.interval);out.impact=out.after===4?'발사 방식 분화':b.count>a.count?`동시 사격 ${a.count} → ${b.count}발`:b.radius>a.radius?`폭발 반경 +${pct(a.radius,b.radius)}%`:b.range>a.range?`사거리 ${a.range} → ${b.range}`:b.cone>a.cone?`분사각 ${num(a.cone)}° → ${num(b.cone)}°`:rate?`연사 화력 +${rate}%`:'발사 성능 개조';
+  if(c.growthLevel)out.impact=out.after===4?Object.values(GUNS[w.id].branches).map(([name])=>name).join(' / '):`${GUNS[w.id].short} 최대 화력 · ${b.count>a.count?`${b.count}발 동시 사격`:'진화 준비'}`;
   out.detail=c.desc||'';const hp=RULES.enemies.rifle.hp*(s.operation?[1,1.35,1.8][s.operation.region]:1)*1.05**Math.min(s.pressure,12),power=1+s.boosts.power*.01,before=Math.ceil(hp/(a.damage*power)),after=Math.ceil(hp/(b.damage*power));
   if(w.id==='h'&&before!==after&&!(s.operation&&s.stage==='holdout'&&holdoutTier(s.holdTime)))out.detail=`일반병 직격 ${before} → ${after}발 · 피해 ${num(a.damage)} → ${num(b.damage)}`;
   const modules=evolutionParts(w).map(id=>`${MODULES[id].name}2`).join(' 또는 ');
@@ -349,6 +351,14 @@ export function choiceDetails(s,c){
  else if(c.kind==='coast-mount'){out.detail=c.detail;out.link='철도 정비대에서 양쪽 대열을 함께 공격';out.cost='이번 판 무장 변경';}
  else if(c.kind==='back'){out.impact='장비를 유지하고 전투 계속';out.detail='';out.cost='조율권 소비 없음';}
  else if(c.kind==='extract'){out.impact='이번 작전을 정산';out.detail=c.desc||'';out.link=s.raid?.state==='active'?'진행 중인 습격 철수 · 건 상자 소실':signalCargo(s)?'잔해의 미회수 화물을 두고 귀환':s.challenge?.state==='active'?'진행 중인 잔류 도전 종료':'크레딧·연구·기록 유지';out.cost='다음 판은 해안 · LV.1에서 시작';}
+ if(isGrowthDraft(s)){
+  out.pointCost=growthCost(c);
+  out.cost=`강화 ${out.pointCost}개 사용 · ${out.cost}`;
+  if(out.pointCost>growthBudget(s)){
+   out.blocked=true;out.blockedReason=`강화 ${out.pointCost}개 필요 · 현재 ${growthBudget(s)}개`;
+   out.previewAvailable=c.growthLevel===4;
+  }
+ }
  return out;
 }
 export const isQuickMod=s=>s.choice.type==='level'&&s.level<4&&s.weapons.length<=2&&!s.modules.length;
