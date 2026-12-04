@@ -6205,7 +6205,7 @@ test('field starters preserve the chosen gun, recipe options and tracked target 
  }
 });
 
-test('after the first field weapon automatic drafts wait for combat while manual upgrades remain available',()=>{
+test('after the first roaming XP choice banked upgrades never force another combat pause',()=>{
  const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
  s.enemies=[];s.spawnClock=999;s.weapons[0].cd=999;
  s.level=3;s.pendingLevels=2;
@@ -6216,6 +6216,78 @@ test('after the first field weapon automatic drafts wait for combat while manual
  assert.equal(s.phase,'playing');
  assert.equal(s.pendingLevels,1);
  assert.ok(action(s,'upgrade'));
+});
+
+test('each roaming starter teaches one XP choice, then keeps banked levels through the boss arrival',()=>{
+ for(const gun of ['h','r','f']){
+  const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true,gun);
+  s.enemies=[];s.blocks=[];s.spawnClock=999;s.weapons[0].cd=999;s.player.invuln=999;
+  s.sites.forEach(site=>site.state='done');
+  s.level=2;s.pendingLevels=1;
+  step(s,dt);
+  assert.equal(s.choice.type,'level',gun);
+  assert.ok(choose(s,`rank:${gun}`),gun);
+  s.level=8;s.pendingLevels=6;s.t=61;s.operation.regionTime=61;
+  tick(s,20);
+  assert.equal(s.stage,'boss',gun);
+  assert.equal(s.phase,'playing',gun);
+  assert.equal(s.pendingLevels,6,gun);
+  const loaded=restore(snapshot(s));
+  tick(loaded,4);
+  assert.equal(loaded.phase,'playing',gun);
+  assert.equal(loaded.pendingLevels,6,gun);
+  assert.ok(action(loaded,'upgrade'),gun);
+  assert.equal(loaded.choice.type,'level',gun);
+  assert.equal(loaded.pendingLevels,5,gun);
+ }
+});
+
+test('skipping the teaching choice does not bring back automatic roaming upgrades',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.enemies=[];s.spawnClock=999;s.weapons[0].cd=999;
+ s.level=2;s.pendingLevels=1;step(s,dt);
+ assert.ok(skip(s));
+ s.level=4;s.pendingLevels=2;
+ tick(s,16);
+ assert.equal(s.phase,'playing');assert.equal(s.pendingLevels,2);
+ assert.ok(action(s,'upgrade'));
+ assert.ok(skip(s));
+ assert.equal(s.phase,'playing');assert.equal(s.pendingLevels,1);
+});
+
+test('a v0.181 active roaming save resumes with banked XP and player-timed upgrades',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.enemies=[];s.spawnClock=999;s.weapons[0].cd=999;
+ Object.assign(s,{balanceRevision:'b89-reviewed-sorties',level:5,pendingLevels:3});
+ const p=beginProfile({...emptyProfile(),recordScope:s.balanceRevision,credits:120},s);
+ const profile=parseProfile(JSON.stringify(p)),loaded=profile.active.run;
+ assert.equal(loaded.runId,s.runId);
+ assert.equal(profile.credits,120);
+ assert.equal(profile.migrationNotice,null);
+ assert.equal(loaded.pendingLevels,3);
+ tick(loaded,15);
+ assert.equal(loaded.phase,'playing');assert.equal(loaded.pendingLevels,3);
+ assert.ok(action(loaded,'upgrade'));assert.equal(loaded.pendingLevels,2);
+});
+
+test('banking XP does not silently choose an operator stance before its sixth upgrade',()=>{
+ const {run:s}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,null,true,null,true,true);
+ s.level=12;s.pendingLevels=10;
+ assert.ok(action(s,'upgrade'));
+ assert.equal(s.level-s.pendingLevels,3);
+ assert.ok(choose(s,'rank:h'));
+ assert.equal(s.player.branchChosen,undefined);
+ s.pendingLevels=7;
+ assert.ok(action(s,'upgrade'));
+ assert.equal(s.level-s.pendingLevels,6);
+ const card=s.choices.find(c=>c.kind==='module')||s.choices[0];
+ assert.ok(card);
+ const before=snapshot(s);
+ assert.equal(choose(s,card.id),false);
+ assert.deepEqual(snapshot(s),before);
+ assert.ok(choose(s,card.id,{doctrine:'quick'}));
+ assert.equal(s.player.branchChosen,true);
+ assert.equal(s.player.doctrine,'quick');
 });
 
 test('scores reward each front boss and restart the elite allowance per front',()=>{
