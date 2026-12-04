@@ -1,0 +1,118 @@
+{
+  "profile": "prepared frozen boss states from seed27 R armory-first model route; synthetic mixed warning and load test; not human fun or difficulty",
+  "states": [
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "windup",
+      "ui": "옆으로 회피 · 0.9초\n장갑 수송차\n포탑 우선 조준 · 5발 사격\n엄폐 충돌 예상 · 후면 반격 준비",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "charge",
+      "ui": "돌진 중 · 진행선 밖으로\n장갑 수송차\n포탑 우선 조준 · 5발 사격",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    }
+  ],
+  "mixedWarning": [
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "windup",
+      "ui": "옆으로 회피 · 0.9초\n장갑 수송차\n포탑 우선 조준 · 5발 사격\n엄폐 충돌 예상 · 후면 반격 준비",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "charge",
+      "ui": "돌진 중 · 진행선 밖으로\n장갑 수송차\n포탑 우선 조준 · 5발 사격",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    }
+  ],
+  "performance": [
+    {
+      "inputAfterStress": {
+        "phase": "playing",
+        "dash": 1.8666666666666671,
+        "notice": "",
+        "ui": ""
+      }
+    },
+    {
+      "proof": "synthetic-mobile-frame, mixed capstone effects",
+      "mode": "before",
+      "cpuSlowdown": 4,
+      "frames": 94,
+      "median": 16.700000000000045,
+      "p95": 33.40000000000009,
+      "worst": 183.30000000000007,
+      "enemies": 160,
+      "shots": 320,
+      "effects": 180,
+      "t": 47.316666666666535,
+      "errors": []
+    },
+    {
+      "inputAfterStress": {
+        "phase": "playing",
+        "dash": 1.8833333333333337,
+        "notice": "",
+        "ui": ""
+      }
+    },
+    {
+      "proof": "synthetic-mobile-frame, mixed capstone effects",
+      "mode": "after",
+      "cpuSlowdown": 4,
+      "frames": 105,
+      "median": 16.700000000000045,
+      "p95": 33.39999999999998,
+      "worst": 49.89999999999998,
+      "enemies": 160,
+      "shots": 320,
+      "effects": 180,
+      "t": 47.49999999999986,
+      "errors": []
+    }
+  ],
+  "stressCounts": {
+    "enemies": 160,
+    "shots": 320,
+    "effects": 180,
+    "friendlyZones": 12
+  },
+  "cpuSlowdown": 4,
+  "measurementMilliseconds": 2400,
+  "actualPhone": false
+}

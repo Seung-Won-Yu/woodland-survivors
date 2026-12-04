@@ -7,7 +7,7 @@ import {INFERNO_CORE_DISTANCE,distance,blastContactRadius,clamp,coastFanAngle,is
 import {activeManeuver,partPosition,pickupReach,xpInReach,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,infernoWakeLinks,conduitMortarCue,railFanCutCue,harborFanCue} from './model.js';
 import {DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_CARGO_REACH,signalRoute,signalCourier,signalCargo,RAIL_BARRAGE,PORT_BARRAGE,RAIL_GUN_COLORS,RAIL_WORKSHOP_FAN,railGunLabel,bracingCoastEscort,shieldFaces,SHIELD_HALF_ANGLE} from './campaign.js';
 import {RAID_MARKS,raidAhead,raidOnNose} from './raid.js';
-import {COAST_CHARGE,coastChargeLane,coastChargeExits} from './coast-charge.js';
+import {COAST_CHARGE,coastChargeLane,coastChargeExits,coastRearCue} from './coast-charge.js';
 import {operatorOf,focusLane,canUseSkill} from './operator.js';
 import {COAST_SALVAGE,coastSalvage,coastRoleTarget,coastTurretLane,coastSalvageWreck} from './coast-salvage.js';
 const TAU=Math.PI*2;
@@ -124,15 +124,16 @@ function paintStaging(c,s,point){
  c.restore();
 }
 function paintCoastRear(c,s){
- const b=s.boss;
- if(s.operation?.region>0||!b.active||b.dead||b.mode!=='recover')return;
- const rear=b.body+Math.PI,half=Math.acos(-COAST_CHARGE.rearDot),reach=b.r+13,ready=coastFlameLine(s)==='ready';
- const x=b.x+Math.cos(rear)*reach,y=b.y+Math.sin(rear)*reach;
+ const b=s.boss,cue=coastRearCue(s);if(!cue)return;
+ const {angle,half,r,x,y,inRear}=cue;
  c.save();
- c.beginPath();c.arc(b.x,b.y,reach,rear-half,rear+half);c.strokeStyle='#513425';c.lineWidth=6;c.stroke();
- c.strokeStyle=ready?'#ffdf9e':'#f9bc74';c.lineWidth=ready?4:3;c.stroke();
- c.translate(x,y);c.rotate(rear);c.fillStyle='#ffe1ac';
- for(const sy of [-10,5])c.fillRect(-5,sy,10,5);
+ c.beginPath();c.arc(b.x,b.y,r,angle-half,angle+half);c.strokeStyle='#1c3434';c.lineWidth=7;c.stroke();
+ c.strokeStyle=inRear?'#d6fff0':'#8fd8cb';c.lineWidth=3;c.setLineDash([14,7]);c.stroke();c.setLineDash([]);
+ // A vent at the rear of the hull names the opportunity without painting a safe floor zone.
+ c.translate(x,y);c.rotate(b.body);c.fillStyle='#142d2e';c.fillRect(-12,-18,24,36);
+ c.strokeStyle='#a1e4d0';c.lineWidth=2;c.strokeRect(-12,-18,24,36);
+ c.fillStyle=inRear?'#dcfff1':'#8ed9c7';
+ for(let i=0;i<4;i++)c.fillRect(-8,-13+i*8,16,3);
  c.restore();
 }
 function paintEscapeLane(c,path,color,dashes,visible){
@@ -313,6 +314,20 @@ function clearBearingPosition(size,target,width,blocked,hh){
   if(gap<nearest){nearest=gap;position={x:px,y:py};}
  }
  return position;
+}
+function combatLabelObstacles(s,project,scale,hud){
+ const pilot=project(s.player.x,s.player.y);
+ const lane=coastChargeLane(s),charge=[];
+ if(lane){const start=project(lane.x,lane.y),end=project(lane.endX,lane.endY),r=lane.r*scale;charge.push({left:Math.min(start.x,end.x)-r,right:Math.max(start.x,end.x)+r,top:Math.min(start.y,end.y)-r,bottom:Math.max(start.y,end.y)+r});}
+ return [...hud,...charge,{left:pilot.x-25*scale,right:pilot.x+25*scale,top:pilot.y-68*scale,bottom:pilot.y+14*scale},
+  ...s.hazards.filter(h=>!h.hit&&h.timer>0).map(h=>{
+   if(h.lane){const top=project(h.x,0),bottom=project(h.x,1200),half=h.w*scale/2;return {left:top.x-half,right:top.x+half,top:top.y,bottom:bottom.y};}
+   const at=project(h.x,h.y),r=blastContactRadius(h)*scale;
+   return {left:at.x-r,right:at.x+r,top:at.y-r,bottom:at.y+r};
+  }),...s.enemyShots.filter(q=>!q.dead).map(q=>{
+   const at=project(q.x,q.y-18),r=(q.r+10)*scale;
+   return {left:at.x-r,right:at.x+r,top:at.y-r,bottom:at.y+r};
+  })];
 }
 export function coastCuePosition(size,target,width,hud,warnings,lift,halfHeight=13){
  const anchor=bearingObscured(size,target,12,hud)?target:{x:target.x,y:target.y-lift};
@@ -536,6 +551,23 @@ function paintWake(c,z,time,reduced){
   c.fillStyle='#ed893d';c.fillRect(x-5,y-2,10,3);
   const height=reduced?16:21+Math.sin(time*10+i*2)*5;
   flame(c,x,y,height,reduced?i:time*11+i);
+ }
+ c.restore();
+}
+function paintFriendlyFire(c,z,time,reduced){
+ c.save();c.globalAlpha=Math.min(1,z.life/.25);
+ // Ragged scorch and embers, rather than the closed rings used for incoming hazards.
+ c.beginPath();
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12,r=z.r*(.81+.09*Math.sin(i*2.4+z.x));
+  const x=z.x+Math.cos(a)*r,y=z.y+Math.sin(a)*r;
+  if(i)c.lineTo(x,y);else c.moveTo(x,y);
+ }
+ c.closePath();c.fillStyle='#382b2675';c.fill();
+ for(let i=0;i<6;i++){
+  const a=i*2.4+z.x,r=z.r*(.21+(i%3)*.21),x=z.x+Math.cos(a)*r,y=z.y+Math.sin(a)*r;
+  c.fillStyle='#d87b3b';c.fillRect(x-5,y-2,10,3);
+  flame(c,x,y,reduced?16:16+Math.sin(time*10+i)*3,reduced?i:time*9+i);
  }
  c.restore();
 }
@@ -1101,8 +1133,12 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
  const missileTrails=new WeakMap();
  let showcaseLead=0,coastShiftX=0,coastShiftY=0,previousTime=0;
  function resize(){size={w:innerWidth,h:innerHeight,dpr:Math.min(devicePixelRatio||1,2)};canvas.width=Math.round(size.w*size.dpr);canvas.height=Math.round(size.h*size.dpr);}
+ let friendlyFireKey=null,friendlyFireShown=false,friendlyFireUntil=0,friendlyFireTime=-1;
  function draw(s,reduced=false,approach=activeEntry(s),focus=null,lead=coastFork(s)?.lead||coastLead(s),opening=null,rail=railBossGuide(s,railFanCutCue(s)),gateInk){
   if(size.w!==innerWidth||size.h!==innerHeight)resize();const mobile=size.w<=700;const baselineWidth=s.operation?.roaming?(mobile?620:1080):mobile?520:960;
+  const guideKey=s.runId??s.seed;
+  if(guideKey!==friendlyFireKey||s.t<friendlyFireTime){friendlyFireKey=guideKey;friendlyFireShown=false;friendlyFireUntil=0;}
+  friendlyFireTime=s.t;
   const gate=exitGate(s),aid=portAidCue(s),conduit=conduitMortarCue(s);
   const harborWarnings=s.operation?.region===2&&s.boss.active?s.hazards.filter(h=>!h.lane&&!h.hit):[];
   const portRounds=harborWarnings.filter(h=>h.portRound);
@@ -1242,8 +1278,7 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
    if(!visible(z.x,z.y,z.r+25))continue;
    if(z.source==='wake'){paintWake(c,z,s.t,reduced);continue;}
    if(z.source==='ember-charge'){paintEmberCharge(c,s,z);continue;}
-   circle(c,z.x,z.y,z.r,'#552f282d','#cb753769',1);circle(c,z.x,z.y,z.r*.75,'#e7a05a30');
-   for(let i=0;i<5;i++){const a=i*2.4+z.x,r=z.r*(.25+(i%3)*.22);flame(c,z.x+Math.cos(a)*r,z.y+Math.sin(a)*r,14+(reduced?0:Math.sin(s.t*12+i)*4),s.t*9+i);}
+   paintFriendlyFire(c,z,s.t,reduced);
   }
   const reach=pickupReach(s);
   const signal=signalCourier(s);
@@ -1735,6 +1770,35 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
   paintEscapeChevrons(c,s.player,escapeLanes);
   c.setTransform(size.dpr,0,0,size.dpr,0,0);const vignette=c.createRadialGradient(size.w/2,size.h/2,size.h*.2,size.w/2,size.h/2,size.w*.75);vignette.addColorStop(0,'#12232c00');vignette.addColorStop(1,'#12232c65');c.fillStyle=vignette;c.fillRect(0,0,size.w,size.h);
   const project=(x,y)=>({x:size.w/2+(x-cx+shake)*scale,y:size.h/2+(y-cy)*scale});
+  const rearCue=coastRearCue(s);
+  let rearTagBox=null;
+  if(rearCue){
+   const anchor=project(rearCue.x,rearCue.y);
+   const engineBox={left:anchor.x-16,right:anchor.x+16,top:anchor.y-16,bottom:anchor.y+16};
+   const desired={x:anchor.x+Math.cos(rearCue.angle)*42,y:anchor.y+Math.sin(rearCue.angle)*42};
+   const at=clearBearingPosition(size,desired,56,[...combatLabelObstacles(s,project,scale,combatHud.rects),engineBox],12);
+   if(at&&anchor.x>=0&&anchor.x<=size.w&&anchor.y>=0&&anchor.y<=size.h&&Math.hypot(at.x-anchor.x,at.y-anchor.y)<120){
+    c.save();c.strokeStyle='#9cdeca';c.lineWidth=1.5;c.beginPath();c.moveTo(anchor.x,anchor.y);c.lineTo(at.x,at.y);c.stroke();
+    c.fillStyle='#1a3431f2';c.fillRect(at.x-28,at.y-12,56,24);c.strokeStyle='#8ed8c3';c.strokeRect(at.x-28,at.y-12,56,24);
+    c.font='bold 12px Galmuri';c.textAlign='center';c.fillStyle='#d8fff0';c.fillText(`×${rearCue.multiplier}`,at.x,at.y+4);c.restore();
+    rearTagBox={left:at.x-28,right:at.x+28,top:at.y-12,bottom:at.y+12};
+   }
+  }
+  // At most 2.5s, and only while a visible friendly fire zone still exists.
+  // Never leave an orphan ground marker after the fire itself has disappeared.
+  if(!friendlyFireShown||s.t<friendlyFireUntil){
+   const zone=s.zones.filter(z=>z.source!=='ember-charge'&&visible(z.x,z.y,z.r)).sort((a,b)=>distance(a,s.player)-distance(b,s.player))[0];
+   if(zone){
+    const anchor=project(zone.x,zone.y),blocked=combatLabelObstacles(s,project,scale,combatHud.rects);
+    if(rearTagBox)blocked.push(rearTagBox);
+    const at=clearBearingPosition(size,{x:anchor.x,y:anchor.y+zone.r*scale+15},64,blocked,11);
+    if(at&&Math.hypot(at.x-anchor.x,at.y-anchor.y)<100){
+     if(!friendlyFireShown){friendlyFireShown=true;friendlyFireUntil=s.t+2.5;}
+     c.save();c.strokeStyle='#c9945e';c.lineWidth=1;c.beginPath();c.moveTo(anchor.x,anchor.y);c.lineTo(at.x,at.y);c.stroke();
+     c.fillStyle='#30332af0';c.fillRect(at.x-32,at.y-11,64,22);c.fillStyle='#f3d4a0';c.font='11px Galmuri';c.textAlign='center';c.fillText('내 화염',at.x,at.y+4);c.restore();
+    }
+   }
+  }
   const evade=s.effects.findLast(f=>f.type==='boss-evade');
   if(evade){
    const point=project(evade.x,evade.y-62);

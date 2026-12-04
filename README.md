@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.189.0" src="https://img.shields.io/badge/RIFT-0.189.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.190.0" src="https://img.shields.io/badge/RIFT-0.190.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.189은 전장의 무기 칸에서 진화·합체 도면을 바로 확인할 수 있습니다. 보유량과 부족한 재료를 보고 강화 후보 또는 조립 선택으로 이어집니다. L6 강화 후보에도 남은 진화 조건을 표시합니다. [실제 조작과 남은 개선 항목](docs/RIFT-REFINEMENT.md#0189-무기에서-이어지는-진화합체-도면).
+0.190은 해안 보스의 후면 반격을 청록 통풍구·배율 표식으로 구분하고, 아군 잔불의 원형 경고선을 그을음으로 바꿉니다. 아군 화염을 처음 볼 때만 짧게 안내해 적의 위험 예고와 구분합니다. [같은 장면 비교와 남은 개선 항목](docs/RIFT-REFINEMENT.md#0190-적의-위험과-내-화염-후면-반격-구분).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 

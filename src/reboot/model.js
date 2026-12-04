@@ -6,7 +6,7 @@ import {RULES,VERSION,FIELD,GUNS,MODULES,QUALITY,INFERNO_CORE_DISTANCE,isFocused
 import {raidRoute,raidOnNose,raidCursor} from './raid.js';
 import {railSpareForFlame} from './content.js';
 import {wireSupplyUnlocked,shieldCovers,RAIL_WORKSHOP_FAN,railWorkshopFan,PORT_CROSSFIRE} from './campaign.js';
-import {COAST_CHARGE,coastTravel,planCoastCharge,coastChargeLane} from './coast-charge.js';
+import {COAST_CHARGE,coastTravel,planCoastCharge,coastChargeLane,atCoastRear} from './coast-charge.js';
 import {OPERATORS,operatorOf,skillRules,canUseSkill,focusLane,aimFromInput,chargeLabel} from './operator.js';
 import {COAST_SALVAGE,coastSalvage,coastAtShore,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,sortieFrontCount,canAdvanceFront,coastTurretOwner,COAST_TURRET_STARTER,COAST_TURRET_RECOVERED,coastRole,coastRoleRank,coastRoleBonus,coastGrowthEnemy,coastTurretLane,coastHullFront,coastSalvageWreck,COAST_FAN_ENTRY,coastFanPosition,coastFanRescue} from './coast-salvage.js';
 import {RESCUE_COIL,coastRoleSite} from './coast-salvage.js';
@@ -1372,7 +1372,6 @@ export function coastSignalPlan(s){
  if(rocketTerrainBlocked(s,{x:p.x+dx*22,y:p.y+dy*22},dx,dy,gap-b.r-22))return {state:'blocked'};
  return {state:'ready',weapon,angle:Math.atan2(dy,dx)};
 }
-const atCoastRear=(p,b)=>Math.cos(Math.atan2(p.y-b.y,p.x-b.x)-b.body)<COAST_CHARGE.rearDot;
 export function coastFlameLine(s){
  const {boss:b,player:p}=s;
  if(!coastStrike(s)||s.operation.coastStrike!=='f'||s.operation.coastStrikeUsed||!b.active||b.dead||b.mode!=='recover')return null;
@@ -1761,13 +1760,13 @@ function damage(s,e,amount,kind='bullet',source='native',owner=null,weight=0,bre
   }
  }
  if(e.type==='boss'){
-  const b=s.boss,a=Math.atan2(s.player.y-b.y,s.player.x-b.x),rear=Math.cos(a-b.body)<COAST_CHARGE.rearDot;
+  const b=s.boss,a=Math.atan2(s.player.y-b.y,s.player.x-b.x),rear=atCoastRear(s.player,b);
   const recover=b.mode==='recover',armored=b.parts.some(p=>p.hp>0);
   if(s.operation?.region===2){
    if(!recover)amount*=armored?.65:1.15;
    else if(source!=='support'&&(!armored||portCoreDisrupted(s)))amount*=1.6;
   }else if(s.operation?.region===1)amount*=armored?.5:recover?1.5:1;
-  else amount*=recover&&rear?1.5:coastAtShore(s)?.plan==='capture'&&coastHullFront(s)?.46:Math.cos(a-b.body)>.35?.65:1;
+  else amount*=recover&&rear?COAST_CHARGE.rearDamage:coastAtShore(s)?.plan==='capture'&&coastHullFront(s)?.46:Math.cos(a-b.body)>.35?.65:1;
  }
  const railSignal=s.operation?.region===1&&s.operation.tactic==='signal';
  if(s.boss.active&&(s.boss.mode==='recover'||railSignal)&&(e.type==='boss'||e.type==='part')){
@@ -3171,8 +3170,7 @@ function focusWeakPoint(s,target){
  if(target.type==='part')return true;
  if(target!==b)return false;
  if(front>0)return b.parts.every(p=>p.hp<=0)||portCoreDisrupted(s);
- const angle=Math.atan2(s.player.y-b.y,s.player.x-b.x);
- return Math.cos(angle-b.body)<COAST_CHARGE.rearDot;
+ return atCoastRear(s.player,b);
 }
 export function focusStudyAvailable(s){
  const front=s.operation?.region;

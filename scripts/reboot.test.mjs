@@ -9,7 +9,7 @@ import {pilot} from './reboot-pilot.mjs';
 import {coastConvoy,convoyRoute,COAST_CONVOY} from '../src/reboot/coast-convoy.js';
 import {choiceDetails,growthForecast,branchBuildPreview,gateContractDetails} from '../src/reboot/choice-details.js';
 import {raidRoute,raidOnNose,raidAhead} from '../src/reboot/raid.js';
-import {COAST_CHARGE,coastChargeLane,coastChargeExits,planCoastCharge} from '../src/reboot/coast-charge.js';
+import {COAST_CHARGE,coastChargeLane,coastChargeExits,planCoastCharge,coastRearCue,atCoastRear} from '../src/reboot/coast-charge.js';
 import {selectRiftAudioEvents} from '../src/reboot/sound.js';
 import {coastRoleTarget,coastRoleRank,coastFanPosition,COAST_TURRET_RECOVERED} from '../src/reboot/coast-salvage.js';
 import {coastOpeningBrief,coastOpeningGuide} from '../src/reboot/field-scene.js';
@@ -22,6 +22,22 @@ function supply(s,id='supply-a'){const n=s.sites.find(n=>n.id===id);n.state='rea
 function enemy(id,x,y,type='rifle',hp=100){const d=RULES.enemies[type];return{id,type,x,y,r:17,hp,maxHp:hp,speed:0,timer:999,aim:0,hurt:0,walk:0,spawnAge:1,dead:false,death:0,burn:0};}
 function bullet(s,e,damage=100){return{x:e.x,y:e.y,vx:0,vy:0,life:1,damage,r:3,rocket:false,radius:0,source:'native',owner:s.weapons[0].uid,target:e.id,homing:false,incendiary:false,bounces:0,hitIds:[]};}
 function memory(){const values=new Map();let fail=false;return{values,getItem:k=>values.get(k)||null,setItem(k,v){if(fail)throw Error('quota');values.set(k,v);},setFail:v=>{fail=v;}};}
+
+test('coast rear opportunity opens only during recovery and follows the actual rear firing condition',()=>{
+ const s=quiet(),b=s.boss;Object.assign(b,{active:true,dead:false,mode:'recover',x:800,y:600,body:0});s.player.x=650;s.player.y=600;
+ const before=JSON.stringify(s),rear=coastRearCue(s);assert.equal(rear.inRear,true);assert.equal(rear.multiplier,1.5);assert.equal(rear.x,b.x-b.r*.72);assert.equal(JSON.stringify(s),before);
+ for(const body of [0,.7,Math.PI,-2])for(const offset of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+  b.body=body;Object.assign(s.player,{x:b.x+Math.cos(body+offset)*150,y:b.y+Math.sin(body+offset)*150});assert.equal(coastRearCue(s).inRear,offset===Math.PI);assert.equal(atCoastRear(s.player,b),offset===Math.PI);
+ }
+ for(const mode of ['aim','windup','charge']){b.mode=mode;assert.equal(coastRearCue(s),null);}
+ b.mode='recover';b.dead=true;assert.equal(coastRearCue(s),null);b.dead=false;s.operation={region:1};assert.equal(coastRearCue(s),null);
+});
+
+test('rear opportunity multiplier matches real native boss hits and own fire does not hurt the pilot',()=>{
+ const hit=(angle,mode)=>{const s=quiet(),b=s.boss;Object.assign(b,{active:true,dead:false,x:800,y:600,body:0,mode,timer:5,hp:1000,maxHp:1000});s.stage='boss';b.parts.forEach(p=>p.hp=0);Object.assign(s.player,{x:800+Math.cos(angle)*150,y:600+Math.sin(angle)*150});s.shots.push(bullet(s,b,100));step(s,dt);return 1000-b.hp;};
+ assert.equal(hit(Math.PI,'recover'),150);assert.equal(hit(Math.PI/2,'recover'),100);assert.equal(hit(0,'recover'),65);assert.equal(hit(Math.PI,'aim'),100);
+ const s=quiet();s.zones=[{x:s.player.x,y:s.player.y,r:50,dps:12,life:2,tick:.25,source:'dot',owner:s.weapons[0].uid}];const hp=s.player.hp;tick(s,.5);assert.equal(s.player.hp,hp);
+});
 
 test('coastal operators earn different progression by attacking or collecting',()=>{
  const marco=freshSortie(emptyProfile(),17,null,'marco',null,null,null,'standard').run;
