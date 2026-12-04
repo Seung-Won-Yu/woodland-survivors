@@ -1,0 +1,329 @@
+{
+  "bossModes": {
+    "aim": {
+      "t": 29.349999999999614,
+      "body": 1.5707963267948966,
+      "aim": 1.498073724124028,
+      "hp": 76
+    },
+    "windup": {
+      "t": 30.549999999999546,
+      "body": 1.8761670001200046,
+      "aim": 1.8761670001200046,
+      "hp": 76
+    },
+    "charge": {
+      "t": 31.416666666666163,
+      "body": 1.8761670001200046,
+      "aim": 1.8761670001200046,
+      "hp": 76
+    },
+    "recover": {
+      "t": 32.316666666666116,
+      "body": 1.8761670001200046,
+      "aim": -1.5051460694895198,
+      "hp": 60
+    }
+  },
+  "routeMode": "armory-first",
+  "convoyMissed": true,
+  "t": 92.53333333332937,
+  "phase": "result",
+  "firstBuild": {
+    "t": 70.18333333333064,
+    "kills": 156,
+    "after15": {
+      "t": 85.28333333332978,
+      "kills": 99,
+      "hp": 76
+    }
+  },
+  "frames": [
+    {
+      "t": 0.05,
+      "region": 0,
+      "stage": "field",
+      "hp": 100,
+      "kills": 0,
+      "level": 1,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        }
+      ],
+      "modules": []
+    },
+    {
+      "t": 15.266666666667005,
+      "region": 0,
+      "stage": "field",
+      "hp": 76,
+      "kills": 35,
+      "level": 6,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "branch": "trail",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "t": 30.549999999999546,
+      "region": 0,
+      "stage": "boss",
+      "hp": 76,
+      "kills": 95,
+      "level": 7,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "branch": "trail",
+          "evolved": false
+        },
+        {
+          "id": "r",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        },
+        {
+          "id": "h",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "t": 45.64999999999869,
+      "region": 1,
+      "stage": "field",
+      "hp": 75,
+      "kills": 122,
+      "level": 8,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "branch": "trail",
+          "evolved": false
+        },
+        {
+          "id": "r",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        },
+        {
+          "id": "h",
+          "level": 4,
+          "branch": "ricochet",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "t": 60.84999999999783,
+      "region": 1,
+      "stage": "boss",
+      "hp": 75,
+      "kills": 141,
+      "level": 9,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "branch": "trail",
+          "evolved": false
+        },
+        {
+          "id": "r",
+          "level": 1,
+          "branch": null,
+          "evolved": false
+        },
+        {
+          "id": "h",
+          "level": 4,
+          "branch": "ricochet",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "t": 76.01666666666364,
+      "region": 2,
+      "stage": "field",
+      "hp": 86,
+      "kills": 229,
+      "level": 13,
+      "pending": 1,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 6,
+          "branch": "trail",
+          "evolved": true
+        },
+        {
+          "id": "r",
+          "level": 4,
+          "branch": "homing",
+          "evolved": false
+        },
+        {
+          "id": "h",
+          "level": 4,
+          "branch": "ricochet",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "t": 91.09999999999611,
+      "region": 2,
+      "stage": "holdout",
+      "hp": 76,
+      "kills": 259,
+      "level": 14,
+      "pending": 0,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 6,
+          "branch": "trail",
+          "evolved": true
+        },
+        {
+          "id": "r",
+          "level": 6,
+          "branch": "homing",
+          "evolved": false
+        },
+        {
+          "id": "h",
+          "level": 4,
+          "branch": "ricochet",
+          "evolved": false
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        }
+      ]
+    }
+  ],
+  "menus": 17,
+  "errors": [],
+  "execution": {
+    "speed": "normal browser animation clock",
+    "input": "native touch stick and actual menus, full-state/A* oracle",
+    "viewport": [
+      390,
+      844
+    ],
+    "initial": "fresh F1 sortie, seed27 forced only",
+    "mutations": "no HP, gear, XP, currency or time injection",
+    "scope": "uncached art candidate; final cache does not reach gameplay rules; not human fun or physical-device validation"
+  },
+  "result": {
+    "seed": 27,
+    "won": true,
+    "seconds": 92.53333333332937,
+    "score": 13410,
+    "weapons": [
+      {
+        "id": "f",
+        "level": 6,
+        "branch": "trail",
+        "evolved": true,
+        "fusion": null,
+        "cd": 0,
+        "shots": 600,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-f0",
+        "targetId": null,
+        "targetUntil": 92.68333333332937
+      },
+      {
+        "id": "r",
+        "level": 6,
+        "branch": "homing",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0,
+        "shots": 100,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-73",
+        "targetId": null,
+        "targetUntil": 92.68333333332937
+      },
+      {
+        "id": "h",
+        "level": 4,
+        "branch": "ricochet",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0,
+        "shots": 472,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-87",
+        "targetId": null,
+        "targetUntil": 92.68333333332937
+      }
+    ],
+    "modules": [
+      {
+        "id": "catalyst",
+        "rank": 3
+      }
+    ]
+  },
+  "credits": 907
+}

@@ -1,0 +1,19 @@
+{
+  "tool": "built-in imagegen",
+  "intent": "versioned replacement for rotating top-down enemy tank; characters preserved",
+  "asset": "coast-armor-v192.png",
+  "runtime": "coast-armor-v192.webp",
+  "source": "exec-ab9d5b6d-fcdb-42e5-b108-66bd72fd9faf.png",
+  "references": [
+    "vehicle-layers-v015.webp",
+    "operators.webp"
+  ],
+  "layout": "4x4: hull E SE S SW / W NW N NE / matching turret rows",
+  "runtimeCorrection": "Generated SW/NE hulls repeated SE/NW; runtime mirrors the correct SE/NW silhouettes. Turret rows use all eight views. Hand-inspected ring pivots and alpha foot bounds live in src/reboot/vehicle-art.js.",
+  "encoding": "cwebp -lossless; original PNG and generated alpha preserved",
+  "prompt": "Use case: precise-object-edit / game sprite production.\nAsset type: transparent 4-column by 4-row square sprite atlas, exactly 16 equal cells.\nInput image 1: EDIT TARGET / identity reference. Existing olive-green and rusty-red enemy tank chassis and separate turret in its bottom row. Preserve this enemy vehicle's armored plates, heavy tracks, chunky rivets, warm metal highlights, round mounting ring, olive/rust-red palette. Do NOT include the silver friendly tank.\nInput image 2: STYLE AND CAMERA REFERENCE only. Keep these characters untouched; match their crisp hand-pixeled arcade military style, warm outlined clusters, and visible upright volume.\nPrimary request: replace the flat overhead enemy tank art with genuinely three-quarter 2.5D directional CHASSIS and TURRET layers. Fixed camera looking north at about 35 degrees above the ground. All sixteen views share the SAME fixed world camera, upper-left light, scale and pixel density. Yaw rotates the OBJECT in 45 degree increments, never rotate a flat top-view sticker in the picture. Show real vertical armored side walls and broad heavy tread contact bottoms, so it stands on the same ground as an upright sprite. Roof should NOT dominate like an overhead diagram.\nLayout (4 equal columns, 4 equal rows, no cell dividers):\nrow 1 CHASSIS ONLY headings: EAST, SOUTHEAST, SOUTH (front faces viewer), SOUTHWEST.\nrow 2 CHASSIS ONLY headings: WEST, NORTHWEST, NORTH (rear faces viewer), NORTHEAST.\nrow 3 TURRET ONLY headings: EAST, SOUTHEAST, SOUTH (barrel towards viewer), SOUTHWEST.\nrow 4 TURRET ONLY headings: WEST, NORTHWEST, NORTH (barrel away from viewer), NORTHEAST.\nChassis: exactly same turretless tank hull in each cell, two heavy visible track assemblies, empty dark circular mounting ring. NO turret or cannon on any chassis. Every mounting ring's projected center is at the exact center of its cell. Entire hull and tracks fit inside 82% of the cell with generous transparent margin.\nTurret: exactly the matching separate round armored turret with single long heavy cannon. NO hull or tracks. The turret rotation pivot, center of circular base, is exactly at cell center. All cannon tips fit inside their cells; generous transparent margin. Designed to overlay the ring of the matching chassis in the first two rows at the same center. The circular base must have visible vertical sides.\nFixed lamp from upper-left for every direction; lit top plates, warmer midtone side walls, dark contact tread bottoms. Sharp black-brown contour, cohesive limited palette, readable chunky pixels at small game size. Not a 3D render, not smooth concept painting.\nBackground: actual alpha transparency everywhere outside each individual part. No ground planes, no baked shadows, no pedestal, no labels or letters or text, no directional arrows, no borders, no muzzle flash or smoke. Do not draw complete tanks in turret rows. Exact 4x4 layout, equal cell sizes, all parts isolated.",
+  "sha256": {
+    "coast-armor-v192.png": "344051f1c860bc0afacf39bb092967168d0e477587636d94801c7cde178f7599",
+    "coast-armor-v192.webp": "5d508344cc4fd311376e169ca8e460532e021fb2d20671e136a10ddf919b3f2b"
+  }
+}

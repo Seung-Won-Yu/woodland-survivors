@@ -1,0 +1,159 @@
+{
+  "build": "0.192.0",
+  "scope": "coast boss and armored raid vehicles; fixed 2.5D yaw sprites, original characters unchanged",
+  "rulesRevision": "b94-open-research-sorties",
+  "fixedFrames": [
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "windup",
+      "ui": "옆으로 회피 · 0.9초\n장갑 수송차\n포탑 우선 조준 · 5발 사격\n엄폐 충돌 예상 · 후면 반격 준비",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "charge",
+      "ui": "돌진 중 · 진행선 밖으로\n장갑 수송차\n포탑 우선 조준 · 5발 사격",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "phase": "recover",
+      "ui": "차체 후면 · 피해 ×1.5\n장갑 수송차\n포탑 파괴 · 3발 사격",
+      "errors": []
+    }
+  ],
+  "headings": "eight hull/turret headings and original Fio at fixed size; synthetic display, not gameplay outcomes",
+  "review": {
+    "firstCandidate": "layered original top-down silhouette rejected as a thick board token; erased from source",
+    "directionalCandidate": "volume and shared character style improved; small contact shadow still requested",
+    "final": "actual alpha foot strip, 3px cast; independent frame review closed contact finding",
+    "code": "no actionable finding; image-isolated weak cache, 24 tile cap, canvas state/fallback preserved"
+  },
+  "cachePixelComparison": [
+    {
+      "phase": "windup",
+      "width": 390,
+      "changedPixels": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "phase": "charge",
+      "width": 390,
+      "changedPixels": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "phase": "recover",
+      "width": 390,
+      "changedPixels": 0,
+      "maxChannelDelta": 0
+    },
+    {
+      "phase": "recover",
+      "width": 320,
+      "changedPixels": 0,
+      "maxChannelDelta": 0
+    }
+  ],
+  "performance": {
+    "execution": "headless Chromium, 390x844, CPU x4; same valid active boss with 160 enemies, 320 shots, 180 effects, 12 zones; 300ms warmup then 2.4s sample",
+    "uncachedRejected": [
+      {
+        "mode": "before",
+        "cpuSlowdown": 4,
+        "frames": 55,
+        "median": 50,
+        "p95": 50,
+        "worst": 50.100000000000136,
+        "enemies": 160,
+        "shots": 320,
+        "effects": 180,
+        "t": 47.84999999999984,
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "cpuSlowdown": 4,
+        "frames": 48,
+        "median": 50,
+        "p95": 66.69999999999982,
+        "worst": 66.70000000000005,
+        "enemies": 160,
+        "shots": 320,
+        "effects": 180,
+        "t": 47.749999999999844,
+        "errors": []
+      }
+    ],
+    "final": [
+      {
+        "mode": "before",
+        "cpuSlowdown": 4,
+        "frames": 57,
+        "median": 49.899999999999864,
+        "p95": 50.09999999999991,
+        "worst": 50.100000000000136,
+        "enemies": 160,
+        "shots": 320,
+        "effects": 180,
+        "t": 47.783333333333175,
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "cpuSlowdown": 4,
+        "frames": 95,
+        "median": 33.200000000000045,
+        "p95": 33.40000000000009,
+        "worst": 33.40000000000009,
+        "enemies": 160,
+        "shots": 320,
+        "effects": 180,
+        "t": 47.64999999999985,
+        "errors": []
+      }
+    ],
+    "scope": "single paired synthetic burst; not physical-device performance or a general speedup claim"
+  },
+  "fallback": [
+    {
+      "missing": false,
+      "usedDirectional": true,
+      "usedFallback": false,
+      "errors": []
+    },
+    {
+      "missing": true,
+      "usedDirectional": false,
+      "usedFallback": true,
+      "errors": []
+    }
+  ],
+  "iab": {
+    "viewport": [
+      390,
+      844
+    ],
+    "fixture": "prepared valid b94 windup checkpoint; starts paused, then ordinary simulation",
+    "input": "ESC, right 600ms, pause; resume, right 500ms, pause",
+    "observed": "player moved right; boss stopped at cover then showed rear opportunity; HP52 remained; no console errors",
+    "limitations": "short prepared input check, not a natural win or human fun evidence; screenshots viewed but not exported",
+    "excluded": "prior test origin4198 opened an old prepared profile as another-rules error; browser storage was unavailable to inspect, so its cause is not established; clean4199 used a restore/parse-validated current-revision fixture"
+  },
+  "excludedStress": "first active-boss fixture lacked coast break/capture plan and failed restore; corrected before collecting valid samples",
+  "remaining": [
+    "rail and harbor whole art projection",
+    "whole-tour balance and replay desire",
+    "physical phone GPU and speaker experience"
+  ]
+}
