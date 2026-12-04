@@ -1,12 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lobbyView,reportView,replayBriefingView,gatePace,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView} from '../src/reboot/interface.js';
+import {lobbyView,reportView,replayBriefingView,gatePace,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView,fieldObjectiveView} from '../src/reboot/interface.js';
 import {emptyProfile,beginProfile,settleProfile,createStore,freshSortie,buyResearch,parseProfile} from '../src/reboot/profile.js';
 import {action,createOperation,finish,reroll} from '../src/reboot/model.js';
 import {earlyFieldDraft} from '../src/reboot/coast-discovery.js';
 import {aidBearingPosition,coastCuePosition,coveredCombatPanels,visibleSweep} from '../src/reboot/render.js';
 import {portEscapeLanes,portBuildApproach,frontTactic,portTacticKeys} from '../src/reboot/campaign.js';
-import {makeWeapon} from '../src/reboot/content.js';
+import {makeWeapon,bearing} from '../src/reboot/content.js';
+
+test('objective arrows keep the actual eight target bearings and name their direction',()=>{
+ const origin={x:100,y:100};
+ const targets=[[100,0,0,'위'],[200,0,45,'오른쪽 위'],[200,100,90,'오른쪽'],[200,200,135,'오른쪽 아래'],[100,200,180,'아래'],[0,200,225,'왼쪽 아래'],[0,100,270,'왼쪽'],[0,0,315,'왼쪽 위']];
+ for(const[x,y,angle,label]of targets){
+  const html=fieldObjectiveView(`${bearing(origin,x,y)} 포로 구출 · 10m`);
+  assert.ok(html.includes(`aria-label="${label} 방향"`));
+  assert.ok(html.includes(`rotate(${angle} 12 12)`));
+  assert.match(html,/>포로 구출 · 10m<\/span>/);
+ }
+ assert.equal(fieldObjectiveView('경비 3명 남음'),'경비 3명 남음');
+ assert.equal(fieldObjectiveView('게이트 개방'),'게이트 개방');
+ assert.match(fieldObjectiveView('↖ <보급>'),/&lt;보급&gt;/);
+});
 
 test('field drafts show structural effects, point costs, locks and lossless banking',()=>{
  const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
@@ -834,6 +848,8 @@ test('portrait action framing enlarges actors without changing reinforcements or
    const renderer=createRenderer({getContext:()=>context},null);
    const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
    run.player.x=800;run.player.y=650;
+   run.gems=[{x:830,y:665,value:1,age:.2},{x:850,y:650,value:9,age:.3,salvage:true}];
+   run.effects=[{type:'xp-pickup',x:800,y:650,value:4,age:.1,life:.65}];
    const unchanged=structuredClone(run),baseline=width<=700?620:1080;
    renderer.draw(run,true);
    assert.deepEqual(run,unchanged,'drawing must not change gameplay state');

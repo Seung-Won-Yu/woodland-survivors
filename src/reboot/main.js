@@ -7,7 +7,7 @@ import {terrainSvg,siteSymbol,sitePresentation,gateSymbol,entryRouteSvg,escapeRo
 import {RAID_MARKS,raidSeconds,raidTimeLeft,raidAhead,raidOnNose} from './raid.js';
 import {coastChargeLane} from './coast-charge.js';
 import {COAST_SALVAGE,coastSalvage,coastAtShore,isCoastRailSortie,isSalvageCampaign,carriesCoastSalvage,sortieFrontCount,canAdvanceFront,coastRole,coastRoleRank,coastRoleBonus,coastRoleTarget,coastTurretLane,coastHullFront,coastSalvageWreck,coastTurretReturned} from './coast-salvage.js';
-import {lobbyView,reportView,replayBriefingView,isReport,gatePace,loadoutChips,itemArt,moduleIcon,coastRescueReward,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView,branchPatternView} from './interface.js';
+import {lobbyView,reportView,replayBriefingView,isReport,gatePace,loadoutChips,itemArt,moduleIcon,coastRescueReward,railHandoff,railTransferBrief,railArrivalKit,fieldDraftView,readyAssemblyView,branchPatternView,fieldObjectiveView} from './interface.js';
 import {REGIONS,BOSS_ENTRY,frontLayout,HOLDOUT,frontTimeLeft,COUNTERBATTERY_CREDITS,MANEUVERS,FRONT_SUPPORTS,PORT_SUPPORT,PORT_AID_INTERCEPT,FRONT_TACTICS,RESEARCH,RESEARCH_PROOF_CREDITS,completedResearchProofs,researchProofProgress,requisitionSite,CARGO_CREDITS,DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_SECONDS,SIGNAL_CARGO_REACH,signalCargo,signalGuardCount,signalEscortPlan,signalRoute,signalLane,signalLaneLabel,sortieOrder,orderTarget,COAST_APPROACHES,COAST_SALVAGE_LEVEL,coastFork,coastPreemptSite,isOpeningGun,coastResponseCue,coastCrossGun,coastTacticalLootAvailable,coastStagingPoint,coastStrike,coastStrikeArmed,coastStrikeForSite,claimedCoastLead,coastApproach,coastService,COAST_SERVICE_COST,activeEntry,entryWaypoint,railGarrison,wireGarrison,relayCrewLeft,coastLead,coastalThermalPrep,coastLeadColor,coastEncounterCue,frontTactic,railDisarmed,railGunOf,railGunLabel,railLaneLabel,portBreachFlank,portArmorExposed,portFlankPoint,portCoreWindow,portCoreDisrupted,portCoreReach,portCompressionBand,portCompressionRange,portWakeBreach,portWakeMode,portTurretShutter,portGantry,portPartStaging,portSideName,portTacticKeys,portBuildApproach,portGantryBypass,portTurretSide,portBarrageAxis,portAuxiliaryRound,portCrossfireCuts,portCrossfireZone,portJamsSweep,portRelayCuts,portSignalCuts,portConductiveSignal,portAidCue,portAidCounterReady,portAidCounterRound,portEscapeLanes,holdoutRewardParts,challengeScore,trackedObjective,canAdvanceWithVanguard,beachRoute,supportTactic,defenseSeconds,holdoutContract,signalCourier,exitGate,groundXp,holdoutTiming,holdoutOpeningDelay,portBatteryPositions,portBatterySide,portBatteries,region,operationCredits,operationPayout,railLaneBounds,railBossGuide,railHasRelay,railHasWire,RAIL_GUN_COLORS} from './campaign.js';
 import {GUNS,MODULES,QUALITY,RULES,INFERNO_CORE_DISTANCE,isFocusedInferno,isTrailInferno,isConductiveFusion,buildPaths,bearing,distance,blastContactRadius,gunEquipLevel,rankChoiceLevel,heatSynergyReady,moduleRank,moduleGain,compatible,railCalibration,refitWeapons,weaponStats,capstoneName,fusionTitle,isCapturedTurret,coastFanAngle} from './content.js';
 import {restore,snapshot,step,choose,action,reroll,banish,banishOptions,skip,pause,resume,finish,assemblyOptions,gatePreparation,railWorkshopPlan,railRelayInvestment,fieldResearchTrial,infernoControlRank,canOpenLevel,activeManeuver,interaction,focusPlan,xpNeeded,takeEvents,infernoCoreLine,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,canStartChallenge,canCallGateChallenge,conduitMortarCue,railFanCutCue,armoredRaidPart} from './model.js';
@@ -1010,6 +1010,7 @@ function railForkRows(routes,pilot){
 }
 function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  const battle=mode==='battle'&&renderer&&run;$('hud').hidden=!battle;$('hud').inert=!!battle&&run.phase!=='playing';$('controls').hidden=!battle||run.phase!=='playing'||!!pending;if(!battle){$('field-feedback').hidden=true;return;}
+ let objectiveText=$('objective').dataset.label||$('objective').textContent;
  const {primary:primaryCoast,fork,lead:coastSite,opening}=coast;
  const roaming=run.operation?.roaming;
  document.body.classList.toggle('roaming-field',!!roaming);
@@ -1040,6 +1041,10 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  document.body.classList.toggle('coast-warning',run.operation?.region===0&&run.hazards.some(h=>h.coastMortar&&!h.hit));
  $('operator-name').textContent=actor.short;$('level').textContent=`LV.${run.level}`;$('hp').textContent=`${Math.ceil(p.hp)} / ${p.maxHp}`;document.body.classList.toggle('low-hp',p.hp/p.maxHp<.3);$('hp-fill').style.width=`${p.hp/p.maxHp*100}%`;$('charge').textContent=p.overdrive>0?`전탄 보급 ${p.overdrive.toFixed(1)}초`:`${actor.meter} ${Math.floor(p.charge)}%`;
  $('kills').textContent=`${run.stats.kills} K.O.`;$('score').textContent=`${run.stats.score.toLocaleString()}점 · 확보 ${operationCredits({operation:run.operation,stats:run.stats,won:false})}C`;$('xp-fill').style.width=`${run.xp/xpNeeded(run)*100}%`;
+ const xpMeter=$('xp-meter'),xpMax=xpNeeded(run);
+ xpMeter.setAttribute('aria-valuenow',run.xp);xpMeter.setAttribute('aria-valuemax',xpMax);
+ xpMeter.setAttribute('aria-valuetext',`${run.xp} / ${xpMax} XP · 다음 레벨 ${run.level+1}`);
+ xpMeter.toggleAttribute('data-collecting',p.pickupTime>0);
  const front=run.operation?.region;
  const harborBuild=front===2&&run.stage==='field'?portBuildApproach(run):null;
  const workshop=entry?.routes.find(route=>route.site==='rail-cache');
@@ -1137,7 +1142,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  const detour=next===preempt&&trackedRoute?.recommended&&waypoint!==trackedRoute.path.at(-1);
  const goalRange=detour?Math.hypot(p.x-waypoint[0],p.y-waypoint[1]):distance(p,next);
  const fanReady=fanGap<=RAIL_WORKSHOP_FAN.position;
- $('objective').textContent=fan&&(front!==1||railFanContact)?(fanReady?'포탑 사격 위치 · 양쪽 대열':`${bearing(p,fan.x,fan.y)} 포탑 사격 위치 · ${Math.ceil(fanGap/10)}m`)
+ objectiveText=fan&&(front!==1||railFanContact)?(fanReady?'포탑 사격 위치 · 양쪽 대열':`${bearing(p,fan.x,fan.y)} 포탑 사격 위치 · ${Math.ceil(fanGap/10)}m`)
   :choosingEntry?(front===1?'철도 진입 경로'
   :front===2&&harborBuild?capstoneName(harborBuild.weapon):front===2&&showcaseGun?`항구 · ${capstoneName(showcaseGun)}`:entry.routes.length===1?'남은 선택 경로':'하역장 갈림길'):`${direction} ${detour?`${GUNS[preempt.coastApproach].short} 기습 · 우회 지점`:objectiveName} · ${Math.round(goalRange/10)}m`;
  const guards=next.state==='active'?run.enemies.filter(e=>!e.dead&&e.siteId===next.id).length:0;
@@ -1347,7 +1352,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
   const target=defending?DEFENSE_ZONE:cargo||courier||battery||quarry;
   const targetName=defending?'중앙 중계기':cargo?'통신 화물':courier?'통신 차량':battery?`${portBatterySide(battery)} 포대`:'지휘관';
   const gatePrompt=shoreTransfer?'철도 전진로 개방':isSalvageCampaign(run)&&front===1?'게이트 · 귀환 또는 전진':finalFront?'게이트 · 귀환 또는 잔류':'게이트 · 전진 또는 잔류';
-  $('objective').textContent=defending&&(relayGap<=DEFENSE_ZONE.r||relayComplete)?`중계기 송신 · ${relayTime}`:target?`${bearing(p,target.x,target.y)} ${targetName} · ${Math.round(distance(p,target)/10)}m`:nearGate?gatePrompt:`${direction} ${gate.name} · ${Math.round(distance(p,gate)/10)}m`;
+  objectiveText=defending&&(relayGap<=DEFENSE_ZONE.r||relayComplete)?`중계기 송신 · ${relayTime}`:target?`${bearing(p,target.x,target.y)} ${targetName} · ${Math.round(distance(p,target)/10)}m`:nearGate?gatePrompt:`${direction} ${gate.name} · ${Math.round(distance(p,gate)/10)}m`;
   const reserveAt=active&&challenge.reserveAt<holdoutOpeningDelay(run)?challenge.reserveAt:null;
   $('threat').textContent=relayRound&&(relayInterrupted||relayComplete)?`착탄까지 ${(Math.ceil(relayRound.timer*10)/10).toFixed(1)}초`:reserveAt>run.holdTime?`${defending?'중계기':'지휘부'} 역습까지 ${Math.ceil(reserveAt-run.holdTime)}초`:holdoutClock(tier,nextWave);
   const steps=$('holdout-steps');
@@ -1368,7 +1373,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
    :!points?'점수 보상 완료 · 잔류 기록 도전':`완료 +${points.toLocaleString()}점${portHoldout&&run.stats.holdoutCargo?` · 화물 +${CARGO_CREDITS}C 확보`:''}`;
   $('pursuit-label').textContent=pursuit.disabled?'도전 대기 · 적 밀집':`D${contractTier} · ${contract.name}`;
   if(roaming&&!active){
-   $('objective').textContent=nearGate?'게이트 개방':`${direction} 게이트 ${Math.round(distance(p,gate)/10)}m`;
+   objectiveText=nearGate?'게이트 개방':`${direction} 게이트 ${Math.round(distance(p,gate)/10)}m`;
    $('threat').textContent=`바닥 XP ${xp} · ${holdoutClock(tier,nextWave)}`;
   }
   if(showHoldoutPreview){
@@ -1393,7 +1398,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
    }
    const target=trackedObjective(run);
    const found=coastCaches(run).filter(c=>c.seen&&distance(c,p)<190).sort((a,b)=>distance(a,p)-distance(b,p))[0];
-   $('objective').textContent=site&&site.state!=='waiting'?local
+   objectiveText=site&&site.state!=='waiting'?local
     :target?`${bearing(p,target.x,target.y)} ${target.id==='boss'?'보스':sitePresentation(target).name} · ${Math.round(distance(p,target)/10)}m`
     :found?`${bearing(p,found.x,found.y)} ${FIELD_KITS[found.kit].name}`:'주변 XP와 보급을 회수하세요';
    if(!conduit&&!cut)threat.textContent='';
@@ -1422,18 +1427,18 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
    $('support-status').textContent=FIELD_KITS[kit].name+(movingReload(run)?' · 연사':'');
   }
   if(roleTarget&&!isSalvageCampaign(run)){
-   $('objective').textContent=`${bearing(p,roleTarget.x,roleTarget.y)} ${roleTarget.name} · ${Math.round(distance(p,roleTarget)/10)}m`;
+   objectiveText=`${bearing(p,roleTarget.x,roleTarget.y)} ${roleTarget.name} · ${Math.round(distance(p,roleTarget)/10)}m`;
    fieldIntel.hidden=false;
    fieldIntel.textContent=run.operator==='marco'?'측면으로 돌아 방패 뒤를 쏘세요.':salvage.parts.length?'떨어진 부품에 다가가 회수하세요.':'수송 호위를 제압해 부품을 떨구세요.';
   }
   if(coastAtShore(run)&&run.stage==='boss'){
-   $('objective').textContent=coastTurretLane(run)?`포탑 우선 조준 · HP ${Math.ceil(turret.hp/turret.maxHp*100)}%`:'차체 조준 · 측후면 공략';
+   objectiveText=coastTurretLane(run)?`포탑 우선 조준 · HP ${Math.ceil(turret.hp/turret.maxHp*100)}%`:'차체 조준 · 측후면 공략';
    fieldIntel.hidden=false;
    fieldIntel.textContent=coastTurretLane(run)?'포탑 파괴 시 재장전 탄막 약화':turret.hp>0?coastHullFront(run)?'포탑 보존 중 · 측면으로 돌아 장갑 우회':'포탑 보존 중 · 재장전 때 약점 공략':'포탑 파괴 · 재장전 탄막 약화';
   }
   if(gate&&(!isSalvageCampaign(run)||wreck)){
    pursuit.hidden=true;
-   $('objective').textContent=wreck?(recoveringTurret?'포탑 분리 중':`${bearing(p,wreck.x,wreck.y)} 수송차 잔해 · 포탑 분리`):
+   objectiveText=wreck?(recoveringTurret?'포탑 분리 중':`${bearing(p,wreck.x,wreck.y)} 수송차 잔해 · 포탑 분리`):
     `${bearing(p,gate.x,gate.y)} ${gate.name} · ${Math.round(distance(p,gate)/10)}m`;
    $('pursuit-goal').textContent=wreck?'포탑 노획':canAdvanceFront(run)?salvage.turret==='secured'?'포탑 확보':'철도 전진 가능':'귀환 가능';
    $('pursuit-intel').textContent=wreck?salvage.turret==='intact'?'잔해에서 행동 · 증원 속 5초 분리':'잔해 가까이에서 분리 진행':canAdvanceFront(run)?'전진 게이트에서 철도로 이동하세요.':'귀환 게이트에서 생존 귀환을 확정하세요.';
@@ -1812,6 +1817,8 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
    }
   }
  }
+ const objective=$('objective');
+ if(objective.dataset.label!==objectiveText){objective.dataset.label=objectiveText;objective.innerHTML=fieldObjectiveView(objectiveText);}
 }
 const bannerPriority=['gate-open','port-hatch','region-entry'];
 function processEvents(){
