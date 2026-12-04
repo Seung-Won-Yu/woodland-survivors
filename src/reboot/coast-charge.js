@@ -1,7 +1,16 @@
 import {FIELD,clamp,rayBoxDistance} from './content.js';
 
-export const COAST_CHARGE={warning:.9,duration:.8,distance:300,recover:2.4,trackBonus:.6,impactBonus:.6,rearDot:-.35};
+export const COAST_CHARGE={warning:.9,duration:.8,distance:300,recover:2.4,trackBonus:.6,impactBonus:.6,rearDot:-.35,rearDamage:1.5};
 const CLEARANCE=.04;
+export const atCoastRear=(p,b)=>Math.cos(Math.atan2(p.y-b.y,p.x-b.x)-b.body)<COAST_CHARGE.rearDot;
+export function coastRearCue(s){
+ const b=s.boss;
+ if(s.operation?.region>0||!b.active||b.dead||b.mode!=='recover')return null;
+ const angle=b.body+Math.PI,engineReach=b.r*.72;
+ return {angle,half:Math.acos(-COAST_CHARGE.rearDot),r:b.r+13,
+  x:b.x+Math.cos(angle)*engineReach,y:b.y+Math.sin(angle)*engineReach,
+  inRear:atCoastRear(s.player,b),multiplier:COAST_CHARGE.rearDamage};
+}
 
 // The first fifth ramps up the tracks. The full .8 seconds still covers 300.
 export function coastTravel(elapsed,linear=false){
