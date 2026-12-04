@@ -23,6 +23,43 @@ function enemy(id,x,y,type='rifle',hp=100){const d=RULES.enemies[type];return{id
 function bullet(s,e,damage=100){return{x:e.x,y:e.y,vx:0,vy:0,life:1,damage,r:3,rocket:false,radius:0,source:'native',owner:s.weapons[0].uid,target:e.id,homing:false,incendiary:false,bounces:0,hitIds:[]};}
 function memory(){const values=new Map();let fail=false;return{values,getItem:k=>values.get(k)||null,setItem(k,v){if(fail)throw Error('quota');values.set(k,v);},setFail:v=>{fail=v;}};}
 
+test('new research keeps ordinary full sorties in the same open coast with optional missions',()=>{
+ for(const [id,gun] of [['medic','h'],['shrapnel','r'],['thermal','f']])for(const seed of [27,71,109]){
+  const p=emptyProfile();p.credits=500;p.milestones[id]=true;const bought=buyResearch(p,id);
+  const {run:s}=freshSortie(bought,seed,null,'fio',null,null,null,'standard',true,null,true,true,gun);
+  assert.equal(s.operation.trialProof,true);assert.ok(s.operation.exploration);assert.equal(s.operation.exploration.caches.length,2);assert.deepEqual(s.trials,[id]);assert.equal(s.modules.length,0);
+  const control=freshSortie(emptyProfile(),seed,null,'fio',null,null,null,'standard',true,null,true,true,gun).run;
+  assert.deepEqual(s.operation.exploration,control.operation.exploration);assert.equal(s.operation.trackedSite,control.operation.trackedSite);
+  assert.deepEqual(s.sites,control.sites);assert.equal(coastConvoy(s).moving,true);assert.equal(restore(snapshot(s)).balanceRevision,RULES.balanceRevision);
+  const opening=s.sites.find(n=>n.opening);Object.assign(s.player,{x:opening.x+80,y:opening.y});step(s,dt);
+  assert.equal(opening.state,'waiting');assert.equal(interaction(s)?.id,'site-engage');
+ }
+});
+
+test('open research offers require compatible gear and the accepted trial earns proof before it clears',()=>{
+ const p=emptyProfile();p.credits=500;p.milestones.shrapnel=true;const {run:s,next}=freshSortie(buyResearch(p,'shrapnel'),27,null,'fio',null,null,null,'standard',true,null,true,true,'r');
+ const armory=s.sites.find(n=>n.kind==='armory');Object.assign(s.player,{x:armory.x+70,y:armory.y});
+ assert.match(interaction(s)?.detail||'',/현 장비 호환 · 분열 수류탄/);
+ armory.state='ready';Object.assign(s.player,{x:armory.x,y:armory.y});step(s,dt);
+ assert.ok(s.choices.some(c=>c.id==='module:shrapnel'&&c.trial));assert.ok(choose(s,'module:shrapnel'));
+ assert.deepEqual(checkpointProfile(next,s).trials,['shrapnel']);assert.deepEqual(s.trials,[]);
+ s.blocks=[];s.enemies=Array.from({length:12},(_,i)=>enemy('proof-'+i,s.player.x+(i%4)*12,s.player.y-100-Math.floor(i/4)*12,'rifle',10000));s.spawnClock=999;s.weapons[0].cd=0;
+ tick(s,3);assert.ok(s.stats.shrapnelHits>=8);finish(s,false,'retreat');const paid=settleProfile(next,s);assert.deepEqual(paid.trials,[]);assert.deepEqual(paid.research,['shrapnel']);assert.deepEqual(paid.recent[0].researchProven,['shrapnel']);assert.equal(paid.recent[0].creditBreakdown.trial,120);
+ assert.deepEqual(settleProfile(paid,s),paid);
+ const fresh=freshSortie(paid,71,null,'fio',null,null,null,'standard',true,null,true,true,'r').run;assert.ok(fresh.operation.exploration);assert.deepEqual(fresh.trials,[]);assert.deepEqual(fresh.modules,[]);
+ const t=freshSortie({...emptyProfile(),research:['thermal'],trials:['thermal']},27,null,'fio',null,null,null,'standard',true,null,true,true,'f').run;
+ const crate=t.sites.find(n=>n.kind==='armory');Object.assign(t.player,{x:crate.x+70,y:crate.y});assert.doesNotMatch(interaction(t)?.detail||'',/흡열 코일/);
+ t.modules.push({id:'coil',rank:1});assert.match(interaction(t)?.detail||'',/현 장비 호환 · 흡열 코일/);
+ const fitting=restore(snapshot(t));t.modules=[];assert.doesNotMatch(interaction(t)?.detail||'',/흡열 코일/);crate.state='ready';Object.assign(t.player,{x:crate.x,y:crate.y});step(t,dt);assert.ok(!t.choices.some(c=>c.id==='module:thermal'));
+ const compatibleCrate=fitting.sites.find(n=>n.kind==='armory');compatibleCrate.state='ready';Object.assign(fitting.player,{x:compatibleCrate.x,y:compatibleCrate.y});step(fitting,dt);assert.ok(fitting.choices.some(c=>c.id==='module:thermal'&&c.trial));
+});
+
+test('a real b93 pending research checkpoint resumes with its old coast and trial proof rules',async()=>{
+ const raw=await readFile(new URL('./fixtures/reboot-b93-research.json',import.meta.url),'utf8');const p=parseProfile(raw),s=p.active.run;
+ assert.equal(s.balanceRevision,'b93-moving-coast-supply');assert.equal(s.operation.exploration,undefined);assert.deepEqual(s.trials,['shrapnel']);assert.equal(s.operation.trialProof,true);assert.equal(s.weapons[0].id,'r');
+ assert.deepEqual(restore(snapshot(s)),s);
+});
+
 test('coast rear opportunity opens only during recovery and follows the actual rear firing condition',()=>{
  const s=quiet(),b=s.boss;Object.assign(b,{active:true,dead:false,mode:'recover',x:800,y:600,body:0});s.player.x=650;s.player.y=600;
  const before=JSON.stringify(s),rear=coastRearCue(s);assert.equal(rear.inRear,true);assert.equal(rear.multiplier,1.5);assert.equal(rear.x,b.x-b.r*.72);assert.equal(JSON.stringify(s),before);

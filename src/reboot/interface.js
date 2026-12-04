@@ -326,6 +326,11 @@ export function isReport(r){return !!(r&&Number.isSafeInteger(r.seed)&&r.seed>=0
 function archivePanel(p){const marco=marcoRecord(p);const reports=p.recent.map((r,index)=>({r,index})).filter(({r})=>isReport(r));const priorScore=Math.max(0,...(p.recordArchive||[]).map(entry=>Number(entry?.records?.score)||0));return `<section class="lobby-page"><header class="page-heading"><div><span class="section-index">전투 기록실</span><h1>다음 판에는 무엇을 바꿀까</h1><p>최근 열 번의 작전과 완성한 빌드를 비교하세요.</p></div></header><div class="archive-records"><div><b>${n(p.records.score)}</b><span>피오 완주 최고점</span></div><div><b>${p.records.time===null?'—':clockText(p.records.time)}</b><span>피오 최단 완주</span></div><div><b>D${p.records.challenge}</b><span>피오 최고 잔류</span></div><div><b>${p.records.wins}</b><span>누적 완주</span></div></div>${marco?`<p class="operator-record"><b>마르코</b><span>완주 최고 ${n(marco.score)}점</span><span>최단 ${marco.time===null?'—':clockText(marco.time)}</span><span>잔류 D${marco.challenge}</span></p>`:''}${priorScore?`<p class="inline-note">이전 규칙 최고 점수 ${n(priorScore)}점</p>`:''}${p.recent.length!==reports.length?'<p class="inline-note">읽을 수 없는 이전 보고서는 표시하지 않습니다. 크레딧과 연구는 유지됩니다.</p>':''}${reports.length?`<div class="report-list">${reports.map(({r,index})=>`<article class="report-row"><span class="report-stamp ${r.won?'won':r.reason==='prototype-failed'?'lost':''}">${r.won?'완주':r.reason==='prototype-failed'?'전사':'귀환'}</span><div><h2>작전 ${r.sequence?`#${r.sequence}`:'보고'} · ${operatorOf(r).name} <small>${r.operation?`${r.operation.cleared}/${sortieFrontCount(r)} 돌파 · `:''}${clockText(r.seconds)}</small></h2><p>${r.weapons.map(w=>`${w.fusion?`${w.id.toUpperCase()}+${w.fusion.secondary.toUpperCase()}`:w.id.toUpperCase()} L${w.level}`).join(' / ')}${sortieOrder(r.operation?.order)?` · ${sortieOrder(r.operation.order).name}`:''}${r.balanceRevision!==p.recordScope?' · 이전 규칙 기록':''}</p></div><div class="report-numbers"><b>${n(r.score)}점</b>${hasPayout(r)?`<small>+${n(r.credits)}C</small>`:''}</div><button data-report="${index}">보고서</button></article>`).join('')}</div>`:'<div class="empty-archive">'+moduleIcon('archive')+'<h2>첫 보고서를 기다립니다.</h2><p>출격해 노획한 무기와 이번 선택을 기록하세요.</p><button class="primary" data-tab="mission">출격 준비</button></div>'}</section>`;}
 function quickSortie(p,operator,loadout,startingGun){
  const actor=OPERATORS[operator],turret=p.milestones.coastTurret&&loadout==='turret';
+ const pending=sortieResearchTrials(p),researchHint=pending.length===1?{
+  medic:'회복 시험 · 정예 처치로 회복',
+  shrapnel:'분열 시험 · 로켓·유탄·포탑 연계',
+  thermal:'흡열 시험 · 화염 + 축전 코일'
+ }[pending[0]]:pending.length?`연구 ${pending.length}종 · 보급에서 골라 시험`:null;
  return `<section class="quick-sortie">
   <div class="quick-portrait"><canvas class="portrait" id="portrait" aria-label="${actor.name}"></canvas></div>
   <div class="quick-command">
@@ -333,10 +338,9 @@ function quickSortie(p,operator,loadout,startingGun){
    <p>${operator==='marco'?'약점을 노려 관통 사격':'부품을 모아 연사 강화'}</p>
    ${operatorSelector(operator)}
    <div class="quick-start">
-    ${!turret?`<div class="field-starters" role="group" aria-label="시작 무장">${[['h','기관총','빠른 연사'],['r','로켓','원거리 폭발'],['f','화염','근거리 제압']].map(([id,name,hint])=>`<button data-field-starter="${id}" aria-pressed="${startingGun===id}">${itemArt(id)}<b>${name}</b><small>${hint}</small></button>`).join('')}</div>`:''}
-    <p class="quick-goal">해안에서 성장 → 보스 격파 → 다음 전선</p>
+    <div class="field-starters" role="group" aria-label="시작 무장">${[['h','기관총','빠른 연사'],['r','로켓',p.milestones.coastTurret?'광역 폭발':'원거리 폭발'],['f','화염',p.milestones.coastTurret?'근접 제압':'근거리 제압']].map(([id,name,hint])=>`<button data-field-starter="${id}" aria-pressed="${!turret&&startingGun===id}">${itemArt(id)}<b>${name}</b><small>${hint}</small></button>`).join('')}${p.milestones.coastTurret?`<button data-starter="turret" aria-pressed="${turret}">${itemArt('turret')}<b>포탑</b><small>부채꼴</small></button>`:''}</div>
+    <p class="quick-goal">${researchHint||'해안에서 성장 → 보스 격파 → 다음 전선'}</p>
     <p class="quick-controls"><span class="desktop-control">WASD 이동 · SPACE 회피</span><span class="touch-control">왼쪽 스틱 이동 · 오른쪽 회피</span> · 자동 사격</p>
-    ${p.milestones.coastTurret?starterSelector(p,operator,turret?'turret':'standard'):''}
     <div class="launch-dock"><button class="primary launch-button" data-action="launch"${turret?' data-coast-loadout="turret"':''}>출격 <span aria-hidden="true">▶</span></button></div>
     <button class="quick-details" data-action="mission-details">작전 상세</button>
     ${p.active?'<button class="quick-details" data-action="end-saved">이전 작전 정산</button>':''}

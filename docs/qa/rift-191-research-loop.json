@@ -1,0 +1,289 @@
+{
+  "build": "0.191.0",
+  "revision": "b94-open-research-sorties",
+  "execution": {
+    "engine": "installed Playwright Chromium headless shell",
+    "viewport": [
+      390,
+      844
+    ],
+    "speed": "real animation loop, normal speed",
+    "input": "actual touch stick, field actions and menu choices; full-state/A* oracle",
+    "instrumentation": "initial seed forced to 27; read-only run observer",
+    "firstRun": "fresh F starter, no currency, gear, HP, XP or time injection",
+    "persistence": "earned settled browser profile exported and restored unchanged into a second isolated browser context",
+    "limitations": [
+      "not a human playtest or physical mobile device",
+      "route and choices use full state and instant decisions",
+      "not a controlled before/after combat balance test",
+      "scripted seed source makes next seed 27 after seed 28; proves consecutive different seed, not random distribution"
+    ]
+  },
+  "earn": {
+    "seed": 27,
+    "won": true,
+    "seconds": 94.73333333332924,
+    "score": 13900,
+    "credits": 901,
+    "milestones": {
+      "medic": true,
+      "thermal": true
+    },
+    "menus": 17,
+    "errors": []
+  },
+  "purchase": {
+    "id": "thermal",
+    "cost": 350,
+    "creditsBefore": 901,
+    "creditsAfter": 551
+  },
+  "researchRun": {
+    "seed": 28,
+    "won": true,
+    "seconds": 87.59999999999631,
+    "score": 12900,
+    "firstTrial": {
+      "t": 16.000000000000373,
+      "modules": [
+        {
+          "id": "coil",
+          "rank": 1
+        },
+        {
+          "id": "thermal",
+          "rank": 1
+        }
+      ],
+      "weapons": [
+        [
+          "f",
+          4
+        ],
+        [
+          "r",
+          1
+        ],
+        [
+          "h",
+          4
+        ]
+      ]
+    },
+    "proofAt": {
+      "t": 31.78333333333281,
+      "charge": 6.535166666667832,
+      "recovered": 8
+    },
+    "convoyMissed": true,
+    "choices": [
+      {
+        "t": 2.6,
+        "id": "gun:r",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 5.3,
+        "id": "gun:h",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 1,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 8.4,
+        "id": "rank:h",
+        "branch": "ricochet",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 11,
+        "id": "module:coil",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 11.8,
+        "id": "rank:f",
+        "branch": "trail",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 15.8,
+        "id": "module:thermal",
+        "branch": null,
+        "weapon": null,
+        "source": "armory",
+        "contract": null,
+        "quality": "rare"
+      },
+      {
+        "t": 34,
+        "id": "rank:r",
+        "branch": "homing",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "id": "advance:breach",
+        "region": 0,
+        "t": 34.24999999999934
+      },
+      {
+        "t": 43.1,
+        "id": "control:heat",
+        "branch": null,
+        "weapon": null,
+        "source": "control",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "id": "advance",
+        "region": 1,
+        "t": 60.433333333331184
+      },
+      {
+        "t": 63.9,
+        "id": "control:heat",
+        "branch": null,
+        "weapon": null,
+        "source": "control",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 87.1,
+        "id": "rank:r",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      }
+    ],
+    "paid": {
+      "credits": 1403,
+      "proofs": [
+        "thermal"
+      ],
+      "payout": {
+        "fronts": 390,
+        "extraction": 120,
+        "combat": 22,
+        "supply": 200,
+        "raids": 0,
+        "holdout": 0,
+        "cargo": 0,
+        "firstClear": 0,
+        "order": 0,
+        "trial": 120
+      }
+    },
+    "menus": 14,
+    "errors": [],
+    "relaunch": {
+      "seed": 27,
+      "gun": "f"
+    }
+  },
+  "responsive": [
+    {
+      "width": 320,
+      "height": 568,
+      "ids": [
+        "thermal"
+      ],
+      "turret": false,
+      "ui": {
+        "scroll": 0,
+        "hint": "흡열 시험 · 화염 + 축전 코일",
+        "launchBottom": 492.765625,
+        "viewport": 568
+      },
+      "errors": [],
+      "switchedFromTurret": false
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "ids": [
+        "medic",
+        "shrapnel",
+        "thermal"
+      ],
+      "turret": true,
+      "ui": {
+        "scroll": 0,
+        "hint": "연구 3종 · 보급에서 골라 시험",
+        "launchBottom": 492.765625,
+        "viewport": 568
+      },
+      "errors": [],
+      "switchedFromTurret": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ids": [
+        "shrapnel"
+      ],
+      "turret": false,
+      "ui": {
+        "scroll": 0,
+        "hint": "분열 시험 · 로켓·유탄·포탑 연계",
+        "launchBottom": 579.765625,
+        "viewport": 844
+      },
+      "errors": [],
+      "switchedFromTurret": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "ids": [
+        "medic"
+      ],
+      "turret": false,
+      "ui": {
+        "scroll": 0,
+        "hint": "회복 시험 · 정예 처치로 회복",
+        "launchBottom": 605.5625,
+        "viewport": 800
+      },
+      "errors": [],
+      "switchedFromTurret": false
+    }
+  ],
+  "iab": {
+    "viewport": [
+      320,
+      568
+    ],
+    "selected": "r",
+    "scroll": 0,
+    "launchBottom": 492.765625,
+    "scope": "direct click and screenshot only, existing local profile, no campaign claim"
+  }
+}

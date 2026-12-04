@@ -1572,11 +1572,12 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
 
 /* The deployment card shows the immediate actions and the chosen starting range. */
 .field-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.field-starters button{display:grid;justify-items:center;gap:3px;min-height:78px;padding:7px 3px;background:#203632;color:#e1e5c8;border:1px solid #748679}
+.field-starters button{position:relative;display:grid;justify-items:center;gap:3px;min-height:78px;padding:7px 3px;background:#203632;color:#e1e5c8;border:1px solid #748679}
 .field-starters .kit-sprite{width:42px;height:26px}
 .field-starters b{font-size:13px}
 .field-starters small{font-size:10px;font-weight:normal;line-height:1.35}
 .field-starters button[aria-pressed="true"]{background:#efd28a;color:#20312b;border-color:#ffedb0}
+.field-starters button[aria-pressed="true"]::after{content:"✓";position:absolute;top:2px;right:3px;font:700 11px/1 sans-serif;pointer-events:none}
 .field-starters button:active{transform:translateY(1px)}
 .field-starters button:focus-visible,#field-target:focus-visible{outline:3px solid #fff2b6;outline-offset:3px}
 .quick-goal{font-size:12px;color:#f1d69a;margin:10px 0 5px}
@@ -1703,3 +1704,6 @@ button.weapon:active{background:#4f6248;transform:translateY(1px)}
 .weapon-plan footer button{flex:1;min-height:44px;font-size:12px;white-space:nowrap}
 .field-draft-card .draft-build{color:#ffda91;font-size:11px;line-height:1.45;word-break:keep-all}
 @media(max-width:360px){.weapon-plan{padding:14px}.weapon-plan-heading h2{font-size:19px}.weapon-plan-heading>.kit-sprite{width:46px;height:46px}.weapon-plan-recipe{padding:10px}.weapon-plan-recipe h3{font-size:16px}.weapon-plan-recipes{gap:9px}.weapon-plan footer{margin-top:10px}.weapon-plan footer button{font-size:11px}}
+
+.quick-start .field-starters:has([data-starter="turret"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px) and (max-height:650px){.quick-hangar:has([data-starter]) .quick-portrait{height:44px}}
