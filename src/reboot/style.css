@@ -1602,3 +1602,20 @@ body.roaming-field .arsenal #support-status:not([hidden]):not([data-field-kit]){
  .quick-goal{margin-top:6px}
  .quick-command .launch-button{min-height:48px;height:48px}
 }
+
+/* Banked XP is a deliberate combat pause, visible without opening a menu. */
+.roaming-field #field-upgrade:not([hidden]):not(:disabled){
+ min-height:48px;padding:7px 10px;gap:10px;background:var(--gold);color:#202e29;
+ border-color:#ffe6ae;box-shadow:inset 3px 0 #fff0be,0 2px #111a1c;
+}
+#field-upgrade .upgrade-copy{display:grid;gap:2px;text-align:left}
+#field-upgrade .upgrade-copy b{font-size:12px;line-height:1.25}
+#field-upgrade .upgrade-copy small{font-size:11px;font-weight:400;line-height:1.25}
+.roaming-field #field-upgrade strong{background:#293d35;color:#fff0bf;min-width:22px;height:24px;font-size:13px}
+.roaming-field #field-upgrade kbd{color:#293d35;border:1px solid currentColor;padding:2px 4px}
+.roaming-field #field-upgrade:not(:disabled):active{background:#fff0be;box-shadow:inset 0 2px #a18a57}
+.roaming-field #field-upgrade:focus-visible{outline:3px solid #fff5d9;outline-offset:3px}
+@keyframes upgrade-ready{50%{box-shadow:inset 3px 0 #fff0be,0 0 0 3px #e8c78166}}
+@media(prefers-reduced-motion:no-preference){
+ #hud:not([data-reduced-motion]) #field-upgrade:not([hidden]):not(:disabled){animation:upgrade-ready .8s ease-in-out 2}
+}

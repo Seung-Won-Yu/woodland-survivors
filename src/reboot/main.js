@@ -91,7 +91,7 @@ function showHome(){mode='home';subpanel=null;stamp='home';document.body.dataset
  }
  drawPortrait();}
 function doctrineChoices(){
- if(run.choice.type!=='level'||run.level<6||run.player.branchChosen)return '';
+ if(run.choice.type!=='level'||run.level-run.pendingLevels<6||run.player.branchChosen)return '';
  const actor=operatorOf(run);
  return `<div class="doctrine" role="group" aria-label="${actor.name} 운용"><b>${actor.name} 운용</b>${Object.entries(actor.stances).map(([id,[name,detail]])=>`<label><input type="radio" name="doctrine" value="${id}" ${selectedDoctrine===id?'checked':''}> ${name} · ${detail}</label>`).join('')}</div>`;
 }
@@ -1469,7 +1469,7 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  if(!upgrade.hidden){
   const count=String(run.pendingLevels),badge=$('field-upgrade-count');
   if(badge.textContent!==count)badge.textContent=count;
-  const label=`XP 개조 ${count}회${upgrade.disabled?' 대기':' 사용 가능'}`;
+  const label=`레벨업 · 강화 선택 ${count}회${upgrade.disabled?' 대기':' 가능 · 선택 중 전투 정지'}`;
   if(upgrade.getAttribute('aria-label')!==label)upgrade.setAttribute('aria-label',label);
  }
  const gear=$('gear');
