@@ -84,7 +84,7 @@ function recipe(id,title,requirements,{complete=false,available=false,tuning=1,b
  const remaining=requirements.reduce((count,item)=>count+item.remaining,0);
  const ready=available&&tuning>0&&!complete&&!blocked;
  const status=complete?'active':ready?'ready':blocked?'blocked':available?'permit':'progress';
- return {id,title,ready,complete,status,remaining,
+ return {id,title,ready,complete,status,remaining,requirements:requirements.map(item=>({...item})),
   detail:blocked||requirements.map(item=>item.detail).join(' · '),
   missing:status==='permit'?'조율권 1개':requirements.filter(item=>item.remaining>0).map(item=>item.missing).join(' · ')};
 }

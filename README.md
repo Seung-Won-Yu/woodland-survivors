@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.188.0" src="https://img.shields.io/badge/RIFT-0.188.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.189.0" src="https://img.shields.io/badge/RIFT-0.189.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.188은 해안 보급차가 실제로 이동하고 이탈하게 합니다. 먼저 추격해 호위를 제압하거나, 무기고를 먼저 골라 다른 성장을 준비할 수 있습니다. 놓친 보급차만 떠나며 다른 거점·XP·보스는 계속 공략할 수 있습니다. [방문 순서 비교와 남은 개선 항목](docs/RIFT-REFINEMENT.md#0188-이동-보급차와-방문-순서).
+0.189은 전장의 무기 칸에서 진화·합체 도면을 바로 확인할 수 있습니다. 보유량과 부족한 재료를 보고 강화 후보 또는 조립 선택으로 이어집니다. L6 강화 후보에도 남은 진화 조건을 표시합니다. [실제 조작과 남은 개선 항목](docs/RIFT-REFINEMENT.md#0189-무기에서-이어지는-진화합체-도면).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 

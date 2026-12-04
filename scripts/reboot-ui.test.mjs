@@ -7,6 +7,30 @@ import {earlyFieldDraft} from '../src/reboot/coast-discovery.js';
 import {aidBearingPosition,coastCuePosition,coveredCombatPanels,visibleSweep} from '../src/reboot/render.js';
 import {portEscapeLanes,portBuildApproach,frontTactic,portTacticKeys} from '../src/reboot/campaign.js';
 import {makeWeapon,bearing} from '../src/reboot/content.js';
+import {weaponPlans,weaponPlanView} from '../src/reboot/weapon-plan.js';
+
+test('owned weapon plans reveal missing materials, permits and both H/R routes without spending resources',()=>{
+ const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
+ run.weapons=[{...makeWeapon('f'),uid:'plan-f',level:6,branch:'trail'}];run.modules=[{id:'catalyst',rank:1}];run.tuning=1;
+ const before=JSON.stringify(run),missing=weaponPlanView(run,0);
+ assert.match(missing,/촉매 연료 1\/2/);assert.match(missing,/재료 수집 중/);assert.doesNotMatch(missing,/data-action="plan-assemble"/);
+ assert.equal(JSON.stringify(run),before);assert.equal(weaponPlans(run,0).length,1);assert.equal(weaponPlanView(run,9),'');
+ run.openingFireUntil=run.t+2;run.pendingLevels=2;assert.match(weaponPlanView(run,0),/data-action="plan-upgrade" disabled/);assert.match(weaponPlanView(run,0),/교전 후 강화 가능/);delete run.openingFireUntil;
+ run.modules[0].rank=2;assert.match(weaponPlanView(run,0),/data-action="plan-assemble"/);
+ run.tuning=0;const permit=weaponPlanView(run,0);assert.match(permit,/조율권 필요/);assert.doesNotMatch(permit,/data-action="plan-assemble"/);
+ run.weapons=[{...makeWeapon('h'),uid:'plan-h',level:4,branch:'ricochet'},{...makeWeapon('r'),uid:'plan-r',level:4,branch:'homing'}];run.modules=[{id:'coil',rank:2}];run.tuning=1;
+ const pair=weaponPlanView(run,0);assert.match(pair,/단일 진화/);assert.match(pair,/두 무기 합체/);assert.match(pair,/H L4\/6/);assert.match(pair,/H L4\/4/);assert.match(pair,/R L4\/4/);assert.match(pair,/합체 선택 화면/);
+ run.weapons[0].level=6;run.weapons[0].evolved=true;assert.match(weaponPlanView(run,0),/장착 완료/);assert.match(weaponPlanView(run,0),/단일 진화 완료/);
+ run.weapons=[{...makeWeapon('r'),uid:'plan-turret',level:4,branch:'homing',capturedTurret:true}];assert.equal(weaponPlans(run,0).length,1);assert.match(weaponPlanView(run,0),/노획 포탑/);
+});
+
+test('maximum-rank growth offers say what still prevents evolution',()=>{
+ const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);
+ run.weapons=[{...makeWeapon('f'),uid:'plan-f',level:4,branch:'trail'}];run.modules=[{id:'catalyst',rank:1}];run.level=8;run.pendingLevels=2;
+ assert.ok(action(run,'upgrade'));
+ run.choices=[{id:'rank:f',kind:'rank',weapon:'f',growthLevel:6,growthCost:2,title:'화염방사기 F',desc:'',label:''}];
+ const html=fieldDraftView(run,false);assert.match(html,/class="draft-build"/);assert.match(html,/인페르노까지 촉매 연료 2/);
+});
 
 test('objective arrows keep the actual eight target bearings and name their direction',()=>{
  const origin={x:100,y:100};

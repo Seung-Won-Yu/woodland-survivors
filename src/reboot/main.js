@@ -1,6 +1,7 @@
 import {OPERATORS,operatorOf,operatorId,skillRules,canUseSkill,chargeLabel} from './operator.js';
 import {coastCaches,FIELD_KITS,movingReload,earlyFieldDraft} from './coast-discovery.js';
 import {coastConvoy} from './coast-convoy.js';
+import {weaponPlans,weaponPlanView} from './weapon-plan.js';
 import {isGrowthDraft,growthBudget,growthCost} from './growth.js';
 import {createOperationPlan} from './operation-plan.js';
 import {choiceDetails,growthForecast,branchBuildPreview,isQuickMod,gateContractDetails,gateActiveContract,HARBOR_PART_ACTION} from './choice-details.js';
@@ -359,6 +360,18 @@ function showPause(){
  <div class="pause-secondary">${run.raid?.state==='active'?'<button data-action="withdraw">습격 철수 · 건 상자 소실</button>':''}${run.stage==='holdout'&&(!coastSalvage(run)||isSalvageCampaign(run))&&(!run.challenge||run.operation&&['complete','failed'].includes(run.challenge.state))?`<button data-action="challenge">${holdoutContract(run).name} · D ${(run.operation?.challengeTier||0)+1}</button>`:''}
  ${workshop}<button class="text-button" data-action="settings-menu">환경 설정</button></div></section>`);
 }
+async function openWeaponPlan(index){
+ if(mode!=='battle'||run?.phase!=='playing'||busy||pending||!run.weapons[index])return;
+ await mutate(d=>{pause(d);return true;});
+ if(run.phase!=='paused'||pending)return;
+ subpanel={type:'weapon-plan',index};panel(weaponPlanView(run,index));
+}
+async function closeWeaponPlan(actionName=null){
+ if(subpanel?.type!=='weapon-plan'||run?.phase!=='paused')return;
+ const index=subpanel.index;
+ await mutate(d=>{resume(d);return actionName?action(d,actionName):true;});
+ if(run.phase==='playing')requestAnimationFrame(()=>$('weapons').querySelector(`[data-weapon-plan="${index}"]`)?.focus({preventScroll:true}));
+}
 function showResult(r=run.result,archived=false){
  const p=profile();
  if(!archived&&r?.runId)r=p.recent.find(x=>x?.runId===r.runId&&isReport(x))||r;
@@ -605,7 +618,7 @@ ui.addEventListener('change',async e=>{
   notice(error.message);
  }finally{setBusy(false);nextPanelFocus={selector:`[data-setting="${key}"]`};showSettings();}
 });
-ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(run?.phase==='choice'&&isGrowthDraft(run))mutate(d=>action(d,'defer-upgrade'));else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
+ui.addEventListener('keydown',e=>{const dialog=ui.querySelector('[role="dialog"],[role="alertdialog"]');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(launchPreparation){closePreparation(true);return;}if(busy||pending)return;if(subpanel?.type==='weapon-plan')closeWeaponPlan();else if(subpanel?.type==='settings')closeSettings();else if(subpanel?.type==='replay-briefing')closeReplayBriefing();else if(subpanel?.type==='retreat'){if(subpanel.fromHome)showHome();else present(true);}else if(subpanel){nextPanelFocus=choiceOrigin;subpanel=null;present(true);}else if(run?.phase==='choice'&&run.choice.type==='assembly')selectCard('back');else if(run?.phase==='choice'&&isGrowthDraft(run))mutate(d=>action(d,'defer-upgrade'));else if(mode==='report')closeArchivedReport();else if(run?.phase==='result'){lobbyTab='mission';showHome();}else if(run?.phase==='paused')pauseButton();return;}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(n=>n.getClientRects().length);if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}}});
 ui.addEventListener('pointerdown',e=>{panelPointerButton=e.target.closest('button');},true);
 ui.addEventListener('pointercancel',()=>{panelPointerButton=null;},true);
 ui.addEventListener('click',async e=>{
@@ -703,6 +716,9 @@ ui.addEventListener('click',async e=>{
    subpanel.options.starter=briefStarter;refreshReplayBriefing(`[data-brief-starter="${briefStarter}"]`);return;
   }
  }
+ if(a==='plan-close'){await closeWeaponPlan();return;}
+ if(a==='plan-upgrade'){await closeWeaponPlan('upgrade');return;}
+ if(a==='plan-assemble'){await closeWeaponPlan('gear');return;}
  if(a==='replay-brief'){openReplayBriefing(button);return;}
  if(a==='replay-brief-back'){closeReplayBriefing();return;}
  if(a==='fresh-report'){
@@ -746,6 +762,7 @@ async function callGateChallenge(){unlockSound();await mutate(d=>action(d,'gate-
 $('field-target').addEventListener('click',()=>{if(run?.phase==='playing')mutate(d=>action(d,'track'));});
 $('pause').addEventListener('click',pauseButton);$('gear').addEventListener('click',()=>mutate(d=>action(d,'gear')));
 $('field-upgrade').addEventListener('click',()=>mutate(d=>action(d,'upgrade')));
+$('weapons').addEventListener('click',e=>{const button=e.target.closest('[data-weapon-plan]');if(button)openWeaponPlan(Number(button.dataset.weaponPlan));});
 $('pursuit').addEventListener('click',()=>mutate(d=>action(d,'challenge')));
 const movementInput=()=>({x:(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touch.x,y:(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+touch.y});
 window.addEventListener('keydown',e=>{
@@ -1454,11 +1471,14 @@ function updateHud(entry,focus=null,coast={},rail=null,handoff=null,gateInk){
  const key=JSON.stringify([roaming,run.weapons.map(w=>[w.id,w.level,w.branch,w.evolved,w.fusion,isCapturedTurret(w)]),run.modules,run.tuning]);
  if(key!==inventoryStamp){
   inventoryStamp=key;
-  $('weapons').innerHTML=run.weapons.map(w=>{
+  $('weapons').innerHTML=run.weapons.map((w,index)=>{
    const captured=isCapturedTurret(w);
    const label=w.fusion?`${GUNS[w.id].short}+${GUNS[w.fusion.secondary].short}`:captured?w.evolved?'광각':'포탑':GUNS[w.id].short;
    const detail=captured?`${weaponStats(w).count}발 부채꼴`:w.evolved?capstoneName(w):`L${w.level}/6 ${w.branch?GUNS[w.id].branches[w.branch][0]:''}`;
-   return `<div class="weapon ${w.evolved?'evolved':''}" data-weapon-id="${w.id}"${captured?' data-captured':''}>${itemArt(captured?'turret':w.id)}<b>${label}</b><small>${roaming&&!w.evolved?`L${w.level}`:detail}</small></div>`;
+   const plan=roaming?weaponPlans(run,index):[],ready=plan.some(p=>p.ready),maxed=!w.evolved&&!w.fusion&&w.level>=6;
+   const hint=ready?'조립 가능':maxed?'재료 확인':'도면';
+   const name=captured?'노획 포탑':w.fusion?fusionTitle(w.id,w.fusion.secondary,w.fusion.branch):GUNS[w.id].name;
+   return `<${roaming?'button':'div'} class="weapon ${w.evolved?'evolved':''}" data-weapon-id="${w.id}"${captured?' data-captured':''}${roaming?` data-weapon-plan="${index}" data-plan-ready="${ready}" aria-label="${esc(name)} · ${w.evolved?'완성':`L${w.level}`} · ${hint} 보기"`:''}>${itemArt(captured?'turret':w.id)}<b>${label}</b><small>${roaming&&!w.evolved?`L${w.level}`:detail}</small>${roaming?`<span class="weapon-plan-hint">${hint}</span>`:''}</${roaming?'button':'div'}>`;
   }).join('')+Array.from({length:3-run.weapons.length},()=>'<div class="weapon empty"><b>＋</b><small>미확보</small></div>').join('');
   $('modules').innerHTML=run.modules.map(m=>`<span class="module">${MODULES[m.id].name} ${m.rank}</span>`).join('');
  }
