@@ -1,0 +1,379 @@
+{
+  "release": "0.194.0",
+  "deployedCommit": "a5db463ccd8336952bf8bc08b6770124e0135ffe",
+  "url": "https://seung-won-yu.github.io/woodland-survivors/",
+  "pr": "https://github.com/Seung-Won-Yu/woodland-survivors/pull/37",
+  "ci": "https://github.com/Seung-Won-Yu/woodland-survivors/actions/runs/47295786881",
+  "deployment": "https://github.com/Seung-Won-Yu/woodland-survivors/actions/runs/47295923383",
+  "entryVersion": "a5db463ccd83",
+  "transitiveExchangeVersionMatches": true,
+  "noQaHookShipped": true,
+  "smoke": [
+    {
+      "proof": "published moving convoy",
+      "width": 390,
+      "gun": "r",
+      "delta": 57
+    },
+    {
+      "proof": "published weapon recipe pauses and returns",
+      "width": 390,
+      "gun": "r"
+    },
+    {
+      "proof": "layout-tracking-return-relaunch",
+      "gun": "r",
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "scroll": 0,
+        "launchBottom": 579.765625,
+        "h": 844
+      },
+      "seedChanged": true
+    },
+    {
+      "proof": "published moving convoy",
+      "width": 320,
+      "gun": "h",
+      "delta": 61.5
+    },
+    {
+      "proof": "published moving convoy",
+      "width": 390,
+      "gun": "f",
+      "delta": 58.5
+    },
+    {
+      "proof": "published moving convoy",
+      "width": 1280,
+      "gun": "h",
+      "delta": 58.5
+    },
+    {
+      "proof": "published weapon recipe pauses and returns",
+      "width": 390,
+      "gun": "f"
+    },
+    {
+      "proof": "published weapon recipe pauses and returns",
+      "width": 1280,
+      "gun": "h"
+    },
+    {
+      "proof": "layout-tracking-return-relaunch",
+      "gun": "f",
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "scroll": 0,
+        "launchBottom": 579.765625,
+        "h": 844
+      },
+      "seedChanged": true
+    },
+    {
+      "proof": "layout-tracking-return-relaunch",
+      "gun": "h",
+      "width": 1280,
+      "height": 800,
+      "initial": {
+        "scroll": 0,
+        "launchBottom": 605.5625,
+        "h": 800
+      },
+      "seedChanged": true
+    },
+    {
+      "proof": "published weapon recipe pauses and returns",
+      "width": 320,
+      "gun": "h"
+    },
+    {
+      "proof": "published native rescue engagement creates garrison posts",
+      "width": 320,
+      "guards": 4
+    },
+    {
+      "proof": "layout-tracking-return-relaunch",
+      "gun": "h",
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "scroll": 0,
+        "launchBottom": 492.765625,
+        "h": 568
+      },
+      "seedChanged": true
+    }
+  ],
+  "preparedExchange": {
+    "base": "https://seung-won-yu.github.io/woodland-survivors/",
+    "scope": "prepared real supply offer. Browser inputs only after loading fixture. No natural-play/fun claim.",
+    "rows": [
+      {
+        "mode": "before",
+        "kind": "standard",
+        "width": 320,
+        "height": 568,
+        "metrics": {
+          "top": 31.5,
+          "bottom": 536.5,
+          "scroll": 0,
+          "width": 296,
+          "text": "LOADOUT / REFIT\n샷건 S 확보\n\n빈칸에 더하거나 기존 총을 개장합니다.\n\n기관총 H L6 → S L5\n무료 개장 1회 소비 · 분화 재선택\n로켓 R L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n화염방사기 F L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n취소 · 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "before",
+        "kind": "standard",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 169.5,
+          "bottom": 674.5,
+          "scroll": 0,
+          "width": 366,
+          "text": "LOADOUT / REFIT\n샷건 S 확보\n\n빈칸에 더하거나 기존 총을 개장합니다.\n\n기관총 H L6 → S L5\n무료 개장 1회 소비 · 분화 재선택\n로켓 R L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n화염방사기 F L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n취소 · 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "before",
+        "kind": "standard",
+        "width": 1440,
+        "height": 900,
+        "metrics": {
+          "top": 230.703125,
+          "bottom": 669.28125,
+          "scroll": 0,
+          "width": 620,
+          "text": "LOADOUT / REFIT\n샷건 S 확보\n\n빈칸에 더하거나 기존 총을 개장합니다.\n\n기관총 H L6 → S L5\n무료 개장 1회 소비 · 분화 재선택\n로켓 R L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n화염방사기 F L4 → S L4\n무료 개장 1회 소비 · 분화 재선택\n취소 · 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "standard",
+        "width": 320,
+        "height": 568,
+        "metrics": {
+          "top": 15.953125,
+          "bottom": 552.03125,
+          "scroll": 0,
+          "width": 296,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L5\n분화 선택\n준비 해제 · H 진화 / H+R 합체\n조립 가능 · S+R 합체\n로켓 R L4\n추적 다탄두\n→ S L4\n분화 선택\n준비 해제 · H+R 합체\n열압 연계 해제\n화염방사기 F L4\n연료 살포\n→ S L4\n분화 선택\n조립 가능 · S+R 합체\n관통: 열압 해제 · 소이: 유지\n모듈·조율권 유지\n취소 · 현재 무장 유지",
+          "press": {
+            "background": "rgb(65, 84, 73)",
+            "transform": "none"
+          },
+          "branch": {
+            "top": 72.5,
+            "bottom": 495.5,
+            "scroll": 0,
+            "children": [
+              {
+                "tag": "",
+                "h": 21,
+                "margin": "0px"
+              },
+              {
+                "tag": "",
+                "h": 45,
+                "margin": "0px"
+              },
+              {
+                "tag": "branch-pattern",
+                "h": 40,
+                "margin": "3px 0px 0px"
+              },
+              {
+                "tag": "exchange-branch-result",
+                "h": 33,
+                "margin": "3px 0px 0px"
+              },
+              {
+                "tag": "branch-confirm",
+                "h": 23.5,
+                "margin": "5px 0px 0px"
+              }
+            ]
+          }
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "standard",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 117.453125,
+          "bottom": 726.53125,
+          "scroll": 0,
+          "width": 366,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L5\n준비 해제 · H 진화 / H+R 합체\n조립 가능 · S+R 합체\n분화를 고른 뒤 교체\n로켓 R L4\n추적 다탄두\n→ S L4\n준비 해제 · H+R 합체\n열압 연계 해제\n분화를 고른 뒤 교체\n화염방사기 F L4\n연료 살포\n→ S L4\n조립 가능 · S+R 합체\n관통: 열압 해제 · 소이: 유지\n분화를 고른 뒤 교체\n모듈·조율권 유지\n취소 · 현재 무장 유지",
+          "press": {
+            "background": "rgb(65, 84, 73)",
+            "transform": "matrix(1, 0, 0, 1, 0, 2)"
+          },
+          "branch": {
+            "top": 106.3125,
+            "bottom": 737.6875,
+            "scroll": 0,
+            "children": [
+              {
+                "tag": "",
+                "h": 21,
+                "margin": "0px"
+              },
+              {
+                "tag": "",
+                "h": 16.5,
+                "margin": "0px"
+              },
+              {
+                "tag": "branch-pattern",
+                "h": 52,
+                "margin": "3px 0px 0px"
+              },
+              {
+                "tag": "exchange-branch-result",
+                "h": 38.1875,
+                "margin": "3px 0px 0px"
+              },
+              {
+                "tag": "branch-confirm",
+                "h": 25,
+                "margin": "5px 0px 0px"
+              }
+            ]
+          }
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "standard",
+        "width": 1440,
+        "height": 900,
+        "metrics": {
+          "top": 109.53125,
+          "bottom": 790.453125,
+          "scroll": 0,
+          "width": 760,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L5\n준비 해제 · H 진화 / H+R 합체\n조립 가능 · S+R 합체\n분화를 고른 뒤 교체\n로켓 R L4\n추적 다탄두\n→ S L4\n준비 해제 · H+R 합체\n열압 연계 해제\n분화를 고른 뒤 교체\n화염방사기 F L4\n연료 살포\n→ S L4\n조립 가능 · S+R 합체\n관통: 열압 해제 · 소이: 유지\n분화를 고른 뒤 교체\n모듈·조율권 유지\n취소 · 현재 무장 유지",
+          "focus": {
+            "active": true,
+            "outline": "3px"
+          },
+          "branch": {
+            "top": 176.21875,
+            "bottom": 723.78125,
+            "scroll": 0,
+            "children": [
+              {
+                "tag": "",
+                "h": 24,
+                "margin": "0px"
+              },
+              {
+                "tag": "",
+                "h": 16.5,
+                "margin": "0px"
+              },
+              {
+                "tag": "branch-pattern",
+                "h": 78,
+                "margin": "10px 0px 0px"
+              },
+              {
+                "tag": "exchange-branch-result",
+                "h": 43.375,
+                "margin": "9px 0px 0px"
+              },
+              {
+                "tag": "branch-confirm",
+                "h": 36,
+                "margin": "12px 0px 0px"
+              }
+            ]
+          }
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "no-refit",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 133.953125,
+          "bottom": 710.03125,
+          "scroll": 0,
+          "width": 366,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 투자 일부 이전 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L3\n준비 해제 · H 진화 / H+R 합체\n이 무장과 교체\n로켓 R L4\n추적 다탄두\n→ S L2\n준비 해제 · H+R 합체\n열압 연계 해제\n이 무장과 교체\n화염방사기 F L4\n연료 살포\n→ S L2\n열압 연계 해제\n이 무장과 교체\n모듈·조율권 유지\n취소 · 현재 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "locked",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 190.703125,
+          "bottom": 653.28125,
+          "scroll": 0,
+          "width": 366,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n사중 기관포\n완성 무장 · 교체 불가\n유지\n로켓 R L4\n추적 다탄두\n→ S L4\n열압 연계 해제\n분화를 고른 뒤 교체\n인페르노\n완성 무장 · 교체 불가\n유지\n모듈·조율권 유지\n취소 · 현재 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "empty",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 141.953125,
+          "bottom": 702.03125,
+          "scroll": 0,
+          "width": 366,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n빈칸에 추가하거나 무장을 바꾸세요.\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n빈칸에 S L1 추가\n현재 무장과 투자를 모두 유지\n＋\n기관총 H L6\n산개 도탄\n→ S L5\n준비 해제 · H 진화 / H+R 합체\n조립 가능 · S+R 합체\n분화별로 조립 결과 다름\n분화를 고른 뒤 교체\n로켓 R L4\n추적 다탄두\n→ S L4\n준비 해제 · H+R 합체\n분화를 고른 뒤 교체\n모듈·조율권 유지\n취소 · 현재 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "permit",
+        "width": 320,
+        "height": 568,
+        "metrics": {
+          "top": 15.953125,
+          "bottom": 552.03125,
+          "scroll": 0,
+          "width": 296,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L5\n분화 선택\n준비 해제 · H 진화 / H+R 합체\n조율권 필요 · S+R 합체\n로켓 R L4\n추적 다탄두\n→ S L4\n분화 선택\n준비 해제 · H+R 합체\n열압 연계 해제\n화염방사기 F L4\n연료 살포\n→ S L4\n분화 선택\n조율권 필요 · S+R 합체\n관통: 열압 해제 · 소이: 유지\n모듈·조율권 유지\n취소 · 현재 무장 유지"
+        },
+        "errors": []
+      },
+      {
+        "mode": "after",
+        "kind": "heat-ready",
+        "width": 390,
+        "height": 844,
+        "metrics": {
+          "top": 117.453125,
+          "bottom": 726.53125,
+          "scroll": 0,
+          "width": 366,
+          "text": "현장 노획\n샷건 S 확보\n\n근거리 일제 사격·밀쳐내기\n\nⅡ 전투 정지\n\n어느 무장을 바꿀까요?\n교체 시 무료 개장 1회 사용 · 기존 분화 해제\n\n기관총 H L6\n산개 도탄\n→ S L5\n준비 해제 · H 진화 / H+R 합체\n조립 가능 · S+R 합체\n분화를 고른 뒤 교체\n로켓 R L4\n추적 다탄두\n→ S L4\n준비 해제 · H+R 합체\n열압 조립 준비 해제\n분화를 고른 뒤 교체\n화염방사기 F L4\n연료 살포\n→ S L4\n조립 가능 · S+R 합체\n관통: 열압 준비 해제 · 소이: 유지\n분화를 고른 뒤 교체\n모듈·조율권 유지\n취소 · 현재 무장 유지"
+        },
+        "errors": []
+      }
+    ]
+  },
+  "limits": "Public smoke includes retreat/debrief and fresh launch, not three-boss completion. Exchange cases inject prepared real supply offers; ordinary UI input follows. No natural-run, human comprehension/fun or physical phone verdict."
+}
