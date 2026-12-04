@@ -8,6 +8,31 @@ import {aidBearingPosition,coastCuePosition,coveredCombatPanels,visibleSweep} fr
 import {portEscapeLanes,portBuildApproach,frontTactic,portTacticKeys} from '../src/reboot/campaign.js';
 import {makeWeapon,bearing} from '../src/reboot/content.js';
 import {weaponPlans,weaponPlanView} from '../src/reboot/weapon-plan.js';
+import {paintCoastVehicle,vehicleDirection} from '../src/reboot/vehicle-art.js';
+
+test('directional armor keeps separate yaw, valid atlas crops and render-only recoil',()=>{
+ const image=Object.freeze({width:1254,height:1254}),stack=[],draws=[],moves=[];
+ const c={globalAlpha:1,filter:'none',save(){stack.push([this.globalAlpha,this.filter]);},restore(){assert.ok(stack.length);[this.globalAlpha,this.filter]=stack.pop();},scale(){},rotate(){},translate(...args){moves.push(args);},drawImage(im,...args){assert.equal(im,image);assert.ok(args.every(Number.isFinite));const [sx,sy,w,h]=args;assert.ok(sx>=0&&sy>=0&&w>0&&h>0&&sx+w<=im.width&&sy+h<=im.height);draws.push(args);},beginPath(){},moveTo(){},lineTo(){},fill(){}};
+ for(let body=0;body<8;body++)for(let turret=0;turret<8;turret++){
+  const a=body*Math.PI/4,b=turret*Math.PI/4;
+  for(const turn of [-4,0,6])assert.equal(vehicleDirection(a+turn*Math.PI*2),body);
+  const options=Object.freeze({x:800,y:400,body:a,turret:b,width:185,kick:1,moving:true,tread:37,reduced:true,damaged:true});
+  const before=JSON.stringify(options);draws.length=0;moves.length=0;paintCoastVehicle(c,image,options);
+  assert.equal(JSON.stringify(options),before);assert.equal(stack.length,0);assert.equal(c.filter,'none');assert.equal(c.globalAlpha,1);
+  assert.ok(draws.some(([,sy])=>sy>=627),'a live turret is drawn from the turret rows');
+  const reduced=structuredClone(moves);moves.length=0;paintCoastVehicle(c,image,{...options,tread:100,kick:0});assert.deepEqual(moves,reduced,'reduced motion does not bob or recoil');
+  draws.length=0;paintCoastVehicle(c,image,{...options,turretRemoved:true});assert.ok(draws.every(([,sy])=>sy<627),'a captured or broken turret must leave an empty chassis');
+ }
+});
+
+test('repeated armor frames reuse filtered pixels and isolate a newly loaded atlas',()=>{
+ let allocations=0,filters=0;const image=()=>({width:1254,height:1254,ownerDocument:{createElement(){allocations++;return {width:0,height:0,getContext:()=>({drawImage(){filters++;}})};}}});
+ const c=new Proxy({globalAlpha:1,save(){},restore(){},drawImage(){},scale(){},translate(){}},{get:(o,k)=>k in o?o[k]:()=>{}}),im=image(),options={x:0,y:0,body:0,turret:Math.PI/2,damaged:true};
+ paintCoastVehicle(c,im,options);const first={allocations,filters};assert.ok(first.filters>0);
+ for(let i=0;i<120;i++)paintCoastVehicle(c,im,options);
+ assert.deepEqual({allocations,filters},first,'steady rendering must not allocate or filter each frame');
+ paintCoastVehicle(c,image(),options);assert.ok(allocations>first.allocations,'another image must not reuse the previous atlas pixels');
+});
 
 test('owned weapon plans reveal missing materials, permits and both H/R routes without spending resources',()=>{
  const {run}=freshSortie(emptyProfile(),27,null,'fio',null,null,null,'standard',true,null,true,true);

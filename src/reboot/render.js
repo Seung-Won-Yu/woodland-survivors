@@ -3,6 +3,7 @@ import {fieldScene} from './field-scene.js';
 import {coastCaches,FIELD_KITS,movingReload} from './coast-discovery.js';
 import {exitGate,BOSS_ENTRY,frontLayout,coastStagingPoint,portPartStaging,portCoreWindow,portCoreDisrupted,portCoreReach,portCrossfireCuts,PORT_SUPPORT,portFlankPoint,portArmorExposed,portTurretShutter,portGantry,portGantryBypass,portTurretSide,portWakePoint,portWakeBreach,portWakeMode,portAidCue,portAidCounterTarget,portAidCounterRound,portEscapeLanes,railGunOf,railLaneLabel,COAST_MORTAR,orderTarget,coastFork,coastLead,coastLeadColor,coastEncounterCue,coastShieldImpact,coastMortarAiming,coastMortarThreatens,activeEntry,railBossGuide,railLaneBounds} from './campaign.js';
 import {actor,prop,vehicle} from '../mission/art.js';
+import {paintCoastVehicle} from './vehicle-art.js';
 import {INFERNO_CORE_DISTANCE,distance,blastContactRadius,clamp,coastFanAngle,isCapturedTurret} from './content.js';
 import {activeManeuver,partPosition,pickupReach,xpInReach,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,infernoWakeLinks,conduitMortarCue,railFanCutCue,harborFanCue} from './model.js';
 import {DEFENSE_ZONE,relayDefenseRound,SIGNAL_COLOR,SIGNAL_CARGO_REACH,signalRoute,signalCourier,signalCargo,RAIL_BARRAGE,PORT_BARRAGE,RAIL_GUN_COLORS,RAIL_WORKSHOP_FAN,railGunLabel,bracingCoastEscort,shieldFaces,SHIELD_HALF_ANGLE} from './campaign.js';
@@ -1434,7 +1435,8 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     c.fillStyle='#f4d894';c.fillRect(e.x-15,e.y-18,30,3);c.fillRect(e.x-3,e.y-23,6,20);
    }else if(item.kind==='courier'){
     const armored=e===raid?.target&&raid.contract==='armored',color=e===raid?.target?RAID_MARKS[raid.contract].color:SIGNAL_COLOR;
-    if(art&&armored)vehicle(c,art,{x:e.x,y:e.y,width:108,enemy:true,body:e.aim,turret:e.aim,tread:raid.progress,moving:true,damaged:e.hp<e.maxHp*.5,reduced});
+    if(art?.coastArmor&&armored)paintCoastVehicle(c,art.coastArmor,{x:e.x,y:e.y,width:108,body:e.aim,turret:e.aim,tread:raid.progress,moving:true,damaged:e.hp<e.maxHp*.5,reduced});
+    else if(art&&armored)vehicle(c,art,{x:e.x,y:e.y,width:108,enemy:true,body:e.aim,turret:e.aim,tread:raid.progress,moving:true,damaged:e.hp<e.maxHp*.5,reduced});
     else if(art){c.save();c.translate(e.x,e.y);c.rotate(e.aim);prop(c,art,2,3,0,15,115);c.restore();}
     else{c.fillStyle='#81927c';c.fillRect(e.x-40,e.y-25,80,45);}
     if(armored){
@@ -1450,7 +1452,8 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
      const pitch=chargeLane?(moving?.035:-.025):0;
      const harbor=index===2;
      const turretRemoved=index===0&&!!salvage&&(e.parts[0].hp<=0||salvage.turret==='secured');
-     vehicle(c,art,{x:e.x,y:e.y,width:harbor?225:185,enemy:true,body:e.body,turret:e.aim,kick:e.kick,tread,moving,pitch,flash:e.dead?0:e.flash,
+     if(!harbor&&art.coastArmor)paintCoastVehicle(c,art.coastArmor,{x:e.x,y:e.y,width:185,body:e.body,turret:e.aim,kick:e.kick,tread,moving,flash:e.dead?0:e.flash,damaged:e.hp<e.maxHp*.5,wreck:e.dead,reduced,turretRemoved});
+     else vehicle(c,art,{x:e.x,y:e.y,width:harbor?225:185,enemy:true,body:e.body,turret:e.aim,kick:e.kick,tread,moving,pitch,flash:e.dead?0:e.flash,
       damaged:e.hp<e.maxHp*.5,wreck:e.dead,reduced,hull:harbor?art.portBoss:null,turretDisabled:harbor&&e.parts[0].hp<=0,turretRemoved});
     }
     else{c.save();c.translate(e.x,e.y);c.rotate(e.body);c.fillStyle=e.dead?'#384747':'#667263';c.fillRect(-70,-45,140,90);c.restore();}

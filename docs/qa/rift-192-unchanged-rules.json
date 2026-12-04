@@ -1,0 +1,23 @@
+{
+  "beforeCommit": "53907b3e30658d1b4111fe04d0a9a9ea9e88cb69",
+  "scope": "fixed-step oracle, identical seeds and policies; not a human pacing/fun test",
+  "pairs": 12,
+  "comparedKeys": [
+    "t",
+    "phase",
+    "stage",
+    "hp",
+    "damage",
+    "kills",
+    "score",
+    "firstBuild",
+    "firstBoss",
+    "level",
+    "weapons",
+    "modules",
+    "sites",
+    "convoyMissed"
+  ],
+  "equal": true,
+  "differences": []
+}

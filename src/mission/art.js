@@ -1,5 +1,5 @@
 const artNames=['operators','enemies','vehicles','environment-v014','vehicle-layers-v015'];
-const fieldArtNames=['front-terrain-v178','rail-boxcar-v120','rail-artillery-v120','port-command-v120'];
+const fieldArtNames=['front-terrain-v178','rail-boxcar-v120','rail-artillery-v120','port-command-v120','coast-armor-v192'];
 export const missionImageUrl=name=>new URL(`../../art/mission/${name}.webp`,import.meta.url).href;
 export const FIELD_ART_COUNT=artNames.length+fieldArtNames.length;
 async function image(name,priority){
@@ -40,12 +40,12 @@ export async function loadMissionArt({priority='auto',onProgress}={}){
  return {operators,enemies,vehicles,environment,vehicleLayers};
 }
 export async function loadFieldArt(priority,onProgress){
- const [materials,railWagon,railBoss,portBoss]=await Promise.all(fieldArtNames.map(async name=>{
+ const [materials,railWagon,railBoss,portBoss,coastArmor]=await Promise.all(fieldArtNames.map(async name=>{
   const art=await image(name,priority).catch(()=>null);
   onProgress?.();
   return art;
  }));
- return {materials,railWagon,railBoss,portBoss};
+ return {materials,railWagon,railBoss,portBoss,coastArmor};
 }
 export async function loadFioPortrait(){
  const atlas=sheet(await image('fio-hangar-v033','high'),1);

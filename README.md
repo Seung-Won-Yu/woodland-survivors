@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.191.0" src="https://img.shields.io/badge/RIFT-0.191.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.192.0" src="https://img.shields.io/badge/RIFT-0.192.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.191은 새 연구를 구매한 뒤에도 자유 탐색·현장 장비·이동 보급차가 있는 같은 전장에 출격하도록 고칩니다. 시험품은 호환 장비를 갖춰 보급에서 직접 선택하고, 실제 효과를 내면 실증 수당을 받습니다. 작은 로비에서는 시작 무장 네 종류를 한 줄로 모았습니다. [연구·재출격 검증과 남은 개선 항목](docs/RIFT-REFINEMENT.md#0191-연구해도-이어지는-자유-탐색).
+0.192는 해안 전차와 장갑 수송대에 방향별 입체 원화를 적용합니다. 대원 원화는 유지하고 차체·포탑이 각자 방향을 바꾸며, 궤도 하단의 짧은 그림자로 바닥 접점을 맞췄습니다. [같은 보스 장면의 전후 비교와 남은 개선 항목](docs/RIFT-REFINEMENT.md#0192-대원과-같은-전장에-놓인-해안-전차).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 
