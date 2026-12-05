@@ -502,29 +502,53 @@
 .raid-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;color:#d3dbc1;font-size:10px}
 .raid-contracts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .raid-contracts>.raid-contract{display:grid;align-content:start;gap:4px;text-align:left;min-height:116px;padding:10px;border-top:3px solid var(--route-ink);background:#30443b;color:#eff0d8}
-.raid-contract strong{color:var(--route-ink);font-size:15px}
-.raid-contract strong::before{content:'';display:inline-block;width:22px;margin-right:5px;vertical-align:middle;border-top:2px dashed currentColor}
-.raid-contract[data-action="raid:armored"] strong::before{border-top-style:dotted}
-.raid-contract[data-action="raid:armored"]{background:#3e3531}
-.raid-contracts>.raid-contract:is(:hover,:focus-visible){border-color:var(--route-ink);background:#435047}
+.raid-contract h3{color:var(--route-ink);font-size:15px}
+.raid-contract h3::before{content:'';display:inline-block;width:22px;margin-right:5px;vertical-align:middle;border-top:2px dashed currentColor}
+.raid-contract[data-contract="armored"] h3::before{border-top-style:dotted}
+.raid-contract[data-contract="armored"]{background:#3e3531}
 .raid-contract span{font-size:11px}
 .raid-contract small{font-size:10px;color:#dae5c9}
 .raid-contract .raid-risk{color:#c9d6bf}
 .raid-prize{margin-top:2px;padding-top:4px;border-top:1px solid #c6c8ae50;color:var(--route-ink);font-size:12px;line-height:1.35}
 .raid-contract .raid-goal{color:#f1dcb2;line-height:1.35}
 .raid-contract .raid-stock-match{color:#c1e1c3}
+.raid-contract .raid-start{display:flex;justify-content:space-between;align-items:center;align-self:end;gap:8px;width:100%;margin-top:4px;padding:8px;background:var(--route-ink);color:var(--ink);border-color:var(--route-ink);font-size:12px;font-weight:700}
+.raid-start i{font-size:20px;font-style:normal;line-height:1}
+.sheet.compact.raid-cargo-brief{max-width:480px;padding:20px}
+.raid-cargo-brief>header{margin-bottom:8px}
+.raid-cargo-brief h2{font-size:22px}
+.raid-cargo-risk{font-size:12px;color:var(--red);line-height:1.5}
+.raid-cargo-brief>.raid-stake{margin:5px 0 12px;color:var(--paper);font-size:11px;line-height:1.5}
+.raid-cargo-options{display:grid;gap:6px}
+.raid-cargo-options button{display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:center;gap:8px;padding:8px;text-align:left;min-height:56px;font-size:12px;background:var(--ink);border-color:var(--line);box-shadow:none}
+.raid-cargo-options button>span>span,.raid-cargo-options button small{display:block;margin-top:3px;font-size:11px;line-height:1.4}
+.raid-cargo-icon svg{width:24px;height:24px;color:var(--gold)}
+.raid-cargo-options b{font-weight:400}
+.raid-cargo-options i{font-style:normal;color:var(--muted)}
+.raid-cargo-options small{color:var(--muted);font-size:10px}
+.raid-cargo-options [aria-pressed="true"]{border-color:var(--gold);background:#51472f;color:#ffe7ad;box-shadow:inset 3px 0 var(--gold)}
+.raid-cargo-options [aria-pressed="true"] i,.raid-cargo-options [aria-pressed="true"] small{color:#ffe7ad}
+.raid-cargo-destination{margin:8px 0;font-size:11px;line-height:1.4;color:var(--gold)}
+.raid-cargo-brief>footer{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.raid-cargo-brief>footer button{min-height:48px;padding:8px;font-size:12px}
+.raid-map-details{border-top:1px solid var(--line);font-size:11px}
+.raid-map-details>summary{padding:12px 0;cursor:pointer;min-height:44px;color:var(--muted);touch-action:manipulation}
+.raid-brief button:is(:active,[data-pressed]),.raid-cargo-brief button:is(:active,[data-pressed]){box-shadow:inset 0 0 0 2px var(--gold);filter:brightness(1.15)}
+.raid-brief button:focus-visible,.raid-cargo-brief button:focus-visible,.raid-map-details>summary:focus-visible{outline:3px solid #9de6e1;outline-offset:2px}
 #raid-hud>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 #raid-time{white-space:nowrap}
 #raid-angle{color:#e7cf9c;font-size:10px}
 #raid-angle[data-raid-nose]{color:#ffbe9b}
 @media(max-width:700px){
  .raid-brief>.raid-stake{margin:6px 0}
+ .sheet.compact.raid-cargo-brief{padding:12px}
  .raid-contracts{margin:8px 0}
  .raid-contracts>.raid-contract{padding:7px}
- .raid-contract strong{font-size:13px}
- .raid-contract strong::before{width:10px;margin-right:4px}
- .raid-contract span{font-size:10px}
- .raid-contract small{font-size:9px;line-height:1.4}
+ .raid-contract h3{font-size:13px}
+ .raid-contract h3::before{width:10px;margin-right:4px}
+ .raid-contract span{font-size:11px;line-height:1.4}
+ .raid-contract small{font-size:10px;line-height:1.4}
+ .raid-contract .raid-start{font-size:11px}
  .raid-preview{height:clamp(96px,20vh,168px)}
  .raid-active .field-stack{left:auto;right:12px;top:112px}
  .raid-active .field-stack #map-panel{display:block}

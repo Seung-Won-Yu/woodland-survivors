@@ -1,0 +1,2223 @@
+{
+  "base": "http://127.0.0.1:4200/",
+  "cargo": "coil",
+  "seed": 71,
+  "scope": "fresh 390x844 normal-clock CDP touch; full-state oracle; no HP/gear/XP/time mutations; same intention policy, wall-clock inputs not identical",
+  "armory": {
+    "t": 18.833333333333545,
+    "hp": 100,
+    "weapons": [
+      {
+        "id": "f",
+        "level": 1,
+        "branch": null,
+        "evolved": false,
+        "fusion": null,
+        "cd": 0,
+        "shots": 56,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-f0",
+        "targetId": null,
+        "targetUntil": 18.983333333333544
+      },
+      {
+        "id": "r",
+        "level": 2,
+        "branch": null,
+        "evolved": false,
+        "fusion": null,
+        "cd": 0.047999999999999154,
+        "shots": 20,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-25",
+        "targetId": "e-73",
+        "targetUntil": 18.233333333333587
+      },
+      {
+        "id": "h",
+        "level": 6,
+        "branch": "ricochet",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0,
+        "shots": 66,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-35",
+        "targetId": null,
+        "targetUntil": 18.983333333333544
+      }
+    ],
+    "modules": [
+      {
+        "id": "catalyst",
+        "rank": 1
+      }
+    ],
+    "parts": [
+      {
+        "module": "ricochet",
+        "rank": 2,
+        "closes": true,
+        "remaining": 0,
+        "goal": "사중 기관포",
+        "path": "evolve:h",
+        "permit": false,
+        "replace": false
+      },
+      {
+        "module": "coil",
+        "rank": 2,
+        "closes": false,
+        "remaining": 2,
+        "goal": "격발망 H+R",
+        "path": "fusion:h:r",
+        "permit": false,
+        "replace": false
+      },
+      {
+        "module": "catalyst",
+        "rank": 2,
+        "closes": false,
+        "remaining": 4,
+        "goal": "폭풍 발사대",
+        "path": "evolve:r",
+        "permit": false,
+        "replace": false
+      }
+    ]
+  },
+  "plan": {
+    "module": "coil",
+    "rank": 2,
+    "closes": false,
+    "remaining": 2,
+    "goal": "격발망 H+R",
+    "path": "fusion:h:r",
+    "permit": false,
+    "replace": false
+  },
+  "secured": true,
+  "completed": {
+    "t": 40.98333333333229,
+    "kills": 133,
+    "hp": 100,
+    "after15": {
+      "t": 56.0999999999981,
+      "kills": 147,
+      "hp": 100
+    }
+  },
+  "stages": [
+    {
+      "stage": "0:field",
+      "t": 0.03333333333333333,
+      "hp": 100
+    },
+    {
+      "stage": "0:boss",
+      "t": 35.083333333332625,
+      "hp": 100
+    },
+    {
+      "stage": "0:holdout",
+      "t": 40.266666666665664,
+      "hp": 100
+    },
+    {
+      "stage": "1:field",
+      "t": 56.383333333331414,
+      "hp": 100
+    },
+    {
+      "stage": "1:boss",
+      "t": 102.29999999999548,
+      "hp": 100
+    },
+    {
+      "stage": "1:holdout",
+      "t": 107.26666666666186,
+      "hp": 100
+    },
+    {
+      "stage": "2:field",
+      "t": 107.54999999999518,
+      "hp": 100
+    },
+    {
+      "stage": "2:boss",
+      "t": 128.03333333332736,
+      "hp": 90
+    },
+    {
+      "stage": "2:holdout",
+      "t": 134.53333333333254,
+      "hp": 80
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.03333333333333333,
+      "hp": 100,
+      "stage": "0:field",
+      "level": 1,
+      "kills": 0,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": []
+    },
+    {
+      "t": 15.183333333333668,
+      "hp": 100,
+      "stage": "0:field",
+      "level": 6,
+      "kills": 51,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "r",
+          "level": 2,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "t": 30.133333333332903,
+      "hp": 100,
+      "stage": "0:field",
+      "level": 7,
+      "kills": 111,
+      "raid": "active",
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "r",
+          "level": 2,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "t": 45.166666666665385,
+      "hp": 100,
+      "stage": "0:holdout",
+      "level": 9,
+      "kills": 202,
+      "raid": "success",
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 60.349999999997856,
+      "hp": 100,
+      "stage": "1:field",
+      "level": 9,
+      "kills": 316,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 2
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 75.19999999999702,
+      "hp": 100,
+      "stage": "1:field",
+      "level": 10,
+      "kills": 398,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 1,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 90.16666666666283,
+      "hp": 100,
+      "stage": "1:field",
+      "level": 11,
+      "kills": 465,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        },
+        {
+          "id": "r",
+          "level": 2,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 105.09999999999532,
+      "hp": 100,
+      "stage": "1:boss",
+      "level": 12,
+      "kills": 523,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 4,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        },
+        {
+          "id": "r",
+          "level": 2,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 120.0833333333278,
+      "hp": 90,
+      "stage": "2:field",
+      "level": 15,
+      "kills": 646,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 6,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        },
+        {
+          "id": "r",
+          "level": 5,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "coil",
+          "rank": 2
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "t": 135.03333333333293,
+      "hp": 80,
+      "stage": "2:holdout",
+      "level": 16,
+      "kills": 685,
+      "weapons": [
+        {
+          "id": "f",
+          "level": 6,
+          "evolved": false,
+          "fusion": null
+        },
+        {
+          "id": "h",
+          "level": 6,
+          "evolved": true,
+          "fusion": {
+            "secondary": "r",
+            "branch": "homing",
+            "overflow": 2
+          }
+        },
+        {
+          "id": "r",
+          "level": 5,
+          "evolved": false,
+          "fusion": null
+        }
+      ],
+      "modules": [
+        {
+          "id": "catalyst",
+          "rank": 3
+        },
+        {
+          "id": "coil",
+          "rank": 3
+        },
+        {
+          "id": "magnet",
+          "rank": 2
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "t": 3.26666666666666,
+      "type": "supply",
+      "id": "gun:r"
+    },
+    {
+      "t": 4.19999999999999,
+      "type": "supply",
+      "id": "module:catalyst"
+    },
+    {
+      "t": 5.933333333333318,
+      "type": "level",
+      "id": "gun:h"
+    },
+    {
+      "t": 8.933333333333357,
+      "type": "level",
+      "id": "rank:h"
+    },
+    {
+      "t": 10.266666666666756,
+      "type": "supply",
+      "id": "rank:r"
+    },
+    {
+      "t": 13.716666666666928,
+      "type": "level",
+      "id": "rank:h"
+    },
+    {
+      "t": 32.5666666666661,
+      "type": "raid-reward",
+      "id": "module:coil"
+    },
+    {
+      "t": 33.63333333333271,
+      "type": "level",
+      "id": "module:catalyst"
+    },
+    {
+      "t": 34.9499999999993,
+      "type": "coast-boss",
+      "id": "coast:break"
+    },
+    {
+      "t": 40.66666666666564,
+      "type": "level",
+      "id": "rank:r"
+    },
+    {
+      "t": 40.849999999998964,
+      "type": "assembly",
+      "id": "fusion:h:r"
+    },
+    {
+      "t": 56.24999999999809,
+      "type": "clear",
+      "id": "advance:breach"
+    },
+    {
+      "t": 67.68333333333078,
+      "type": "rail-workshop",
+      "id": "module:catalyst"
+    },
+    {
+      "t": 81.89999999999664,
+      "type": "control",
+      "id": "control:heat"
+    },
+    {
+      "t": 83.41666666666322,
+      "type": "level",
+      "id": "rank:f"
+    },
+    {
+      "t": 88.94999999999624,
+      "type": "supply",
+      "id": "gun:r"
+    },
+    {
+      "t": 98.53333333332903,
+      "type": "armory",
+      "id": "module:magnet"
+    },
+    {
+      "t": 107.41666666666185,
+      "type": "clear",
+      "id": "advance"
+    },
+    {
+      "t": 107.6833333333285,
+      "type": "level",
+      "id": "rank:f"
+    },
+    {
+      "t": 115.34999999999474,
+      "type": "level",
+      "id": "rank:r"
+    },
+    {
+      "t": 116.81666666666132,
+      "type": "control",
+      "id": "control:heat"
+    },
+    {
+      "t": 119.51666666666117,
+      "type": "supply",
+      "id": "rank:r"
+    },
+    {
+      "t": 125.09999999999418,
+      "type": "armory",
+      "id": "module:coil"
+    },
+    {
+      "t": 135.55,
+      "type": "clear",
+      "id": "extract"
+    }
+  ],
+  "unexpectedPlans": 0,
+  "errors": [],
+  "result": {
+    "runId": "1:71",
+    "balanceRevision": "b95-scatter-discovery",
+    "won": true,
+    "reason": "prototype-complete",
+    "seed": 71,
+    "seconds": 135.55,
+    "score": 21750,
+    "level": 16,
+    "weapons": [
+      {
+        "id": "f",
+        "level": 6,
+        "branch": "trail",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0,
+        "shots": 467,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-f0",
+        "targetId": null,
+        "targetUntil": 135.70000000000002
+      },
+      {
+        "id": "h",
+        "level": 6,
+        "branch": "ricochet",
+        "evolved": true,
+        "fusion": {
+          "secondary": "r",
+          "branch": "homing",
+          "overflow": 2
+        },
+        "cd": 0.07633600000000001,
+        "shots": 870,
+        "payload": 7,
+        "payloadCd": 0,
+        "uid": "w-35",
+        "targetId": "e-721",
+        "targetUntil": 135.51666666666654
+      },
+      {
+        "id": "r",
+        "level": 5,
+        "branch": "homing",
+        "evolved": false,
+        "fusion": null,
+        "cd": 0.6053333333333332,
+        "shots": 65,
+        "payload": 0,
+        "payloadCd": 0,
+        "uid": "w-482",
+        "targetId": "e-721",
+        "targetUntil": 135.6333333333333
+      }
+    ],
+    "modules": [
+      {
+        "id": "catalyst",
+        "rank": 3
+      },
+      {
+        "id": "coil",
+        "rank": 3
+      },
+      {
+        "id": "magnet",
+        "rank": 2
+      }
+    ],
+    "stats": {
+      "kills": 685,
+      "elites": 8,
+      "score": 21750,
+      "damageTaken": 20,
+      "ricochetHits": 511,
+      "coilBursts": 73,
+      "heatBursts": 48,
+      "raidSuccess": 1,
+      "raidFailed": 0,
+      "bestCombo": 246,
+      "completedBuild": {
+        "kind": "fusion",
+        "t": 40.849999999998964
+      },
+      "bossKilled": true,
+      "challenge": 0,
+      "choices": [
+        {
+          "t": 3.3,
+          "id": "gun:r",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 4.2,
+          "id": "module:catalyst",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 5.9,
+          "id": "gun:h",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 8.9,
+          "id": "rank:h",
+          "branch": "ricochet",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 10.3,
+          "id": "rank:r",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 13.7,
+          "id": "rank:h",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 32.6,
+          "id": "module:coil",
+          "branch": null,
+          "weapon": null,
+          "source": "raid-reward",
+          "contract": "armored",
+          "quality": "rare"
+        },
+        {
+          "t": 33.6,
+          "id": "module:catalyst",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 1,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 40.7,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 40.8,
+          "id": "fusion:h:r",
+          "branch": null,
+          "weapon": null,
+          "source": "assembly",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "id": "advance:breach",
+          "region": 0,
+          "t": 56.24999999999809
+        },
+        {
+          "t": 67.7,
+          "id": "module:catalyst",
+          "branch": null,
+          "weapon": null,
+          "source": "rail-workshop",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 81.9,
+          "id": "control:heat",
+          "branch": null,
+          "weapon": null,
+          "source": "control",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 83.4,
+          "id": "rank:f",
+          "branch": "trail",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 88.9,
+          "id": "gun:r",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 98.5,
+          "id": "module:magnet",
+          "branch": null,
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "rare"
+        },
+        {
+          "id": "advance",
+          "region": 1,
+          "t": 107.41666666666185
+        },
+        {
+          "t": 107.7,
+          "id": "rank:f",
+          "branch": null,
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 115.3,
+          "id": "rank:r",
+          "branch": "homing",
+          "weapon": null,
+          "source": "level",
+          "growthCost": 2,
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 116.8,
+          "id": "control:heat",
+          "branch": null,
+          "weapon": null,
+          "source": "control",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 119.5,
+          "id": "rank:r",
+          "branch": null,
+          "weapon": null,
+          "source": "supply",
+          "contract": null,
+          "quality": null
+        },
+        {
+          "t": 125.1,
+          "id": "module:coil",
+          "branch": null,
+          "weapon": null,
+          "source": "armory",
+          "contract": null,
+          "quality": "common"
+        }
+      ],
+      "moduleDamage": 8708.374,
+      "sitesCleared": 12,
+      "fusionBosses": 2,
+      "flameBosses": 0,
+      "frontKills": [
+        282,
+        242,
+        161
+      ],
+      "xpGenerated": 1154,
+      "coastBombDropped": true,
+      "fieldKitBursts": 80,
+      "frontElites": [
+        2,
+        3,
+        3
+      ],
+      "coastMagnetDropped": true,
+      "fusionReveal": true,
+      "payloadBursts": 72,
+      "payloadKills": 190,
+      "holdoutDefeated": 75,
+      "payloadRelays": 17,
+      "conduitMortarDeployed": true,
+      "conduitMortarCuts": 1,
+      "railFirstSite": "rail-cache",
+      "directorSpawns": {
+        "rifle": 0,
+        "shield": 0,
+        "mortar": 0,
+        "officer": 3
+      },
+      "supportUses": {
+        "1": 36,
+        "2": 1
+      },
+      "railGunsDestroyed": 2,
+      "frontTactics": {
+        "2": 1
+      },
+      "extractionPaid": true
+    },
+    "operation": {
+      "region": 2,
+      "cleared": 3,
+      "regionTime": 28.133333333333017,
+      "history": [
+        {
+          "region": 0,
+          "time": 56.24999999999809,
+          "pressure": 2,
+          "holdTime": 16.01666666666704,
+          "holdoutKills": 75,
+          "nextSupport": "breach",
+          "sites": 4
+        },
+        {
+          "region": 1,
+          "time": 51.166666666665044,
+          "pressure": 0,
+          "holdTime": 0.21666666666666665,
+          "holdoutKills": 0,
+          "nextSupport": "vanguard",
+          "sites": 4
+        }
+      ],
+      "jammed": false,
+      "coastSalvage": {
+        "fronts": 3,
+        "loadout": "standard",
+        "progress": 5,
+        "parts": [],
+        "work": 0,
+        "turret": "broken",
+        "extracted": true,
+        "plan": "break"
+      },
+      "roaming": true,
+      "exploration": {
+        "caches": [
+          {
+            "x": 510,
+            "y": 970,
+            "kit": "stride",
+            "seen": false
+          },
+          {
+            "x": 1232,
+            "y": 932,
+            "kit": "burst",
+            "seen": true
+          }
+        ],
+        "kit": "burst",
+        "until": 133.39999999999787
+      },
+      "railLayout": "yard",
+      "trackedSite": "supply-a",
+      "startingGun": "f",
+      "xpIntroSeen": true,
+      "holdoutKills": 0,
+      "support": "vanguard",
+      "challengeTier": 0,
+      "portDock": true,
+      "tactic": "heat",
+      "gate": {
+        "x": 836.2329565234832,
+        "y": 293
+      },
+      "extracted": true
+    }
+  },
+  "t": 135.55,
+  "hp": 80,
+  "stats": {
+    "kills": 685,
+    "elites": 8,
+    "score": 21750,
+    "damageTaken": 20,
+    "ricochetHits": 511,
+    "coilBursts": 73,
+    "heatBursts": 48,
+    "raidSuccess": 1,
+    "raidFailed": 0,
+    "bestCombo": 246,
+    "completedBuild": {
+      "kind": "fusion",
+      "t": 40.849999999998964
+    },
+    "bossKilled": true,
+    "challenge": 0,
+    "choices": [
+      {
+        "t": 3.3,
+        "id": "gun:r",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 4.2,
+        "id": "module:catalyst",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 5.9,
+        "id": "gun:h",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 1,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 8.9,
+        "id": "rank:h",
+        "branch": "ricochet",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 10.3,
+        "id": "rank:r",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 13.7,
+        "id": "rank:h",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 32.6,
+        "id": "module:coil",
+        "branch": null,
+        "weapon": null,
+        "source": "raid-reward",
+        "contract": "armored",
+        "quality": "rare"
+      },
+      {
+        "t": 33.6,
+        "id": "module:catalyst",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 1,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 40.7,
+        "id": "rank:r",
+        "branch": "homing",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 40.8,
+        "id": "fusion:h:r",
+        "branch": null,
+        "weapon": null,
+        "source": "assembly",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "id": "advance:breach",
+        "region": 0,
+        "t": 56.24999999999809
+      },
+      {
+        "t": 67.7,
+        "id": "module:catalyst",
+        "branch": null,
+        "weapon": null,
+        "source": "rail-workshop",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 81.9,
+        "id": "control:heat",
+        "branch": null,
+        "weapon": null,
+        "source": "control",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 83.4,
+        "id": "rank:f",
+        "branch": "trail",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 88.9,
+        "id": "gun:r",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 98.5,
+        "id": "module:magnet",
+        "branch": null,
+        "weapon": null,
+        "source": "armory",
+        "contract": null,
+        "quality": "rare"
+      },
+      {
+        "id": "advance",
+        "region": 1,
+        "t": 107.41666666666185
+      },
+      {
+        "t": 107.7,
+        "id": "rank:f",
+        "branch": null,
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 115.3,
+        "id": "rank:r",
+        "branch": "homing",
+        "weapon": null,
+        "source": "level",
+        "growthCost": 2,
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 116.8,
+        "id": "control:heat",
+        "branch": null,
+        "weapon": null,
+        "source": "control",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 119.5,
+        "id": "rank:r",
+        "branch": null,
+        "weapon": null,
+        "source": "supply",
+        "contract": null,
+        "quality": null
+      },
+      {
+        "t": 125.1,
+        "id": "module:coil",
+        "branch": null,
+        "weapon": null,
+        "source": "armory",
+        "contract": null,
+        "quality": "common"
+      }
+    ],
+    "moduleDamage": 8708.374,
+    "sitesCleared": 12,
+    "fusionBosses": 2,
+    "flameBosses": 0,
+    "frontKills": [
+      282,
+      242,
+      161
+    ],
+    "xpGenerated": 1154,
+    "coastBombDropped": true,
+    "fieldKitBursts": 80,
+    "frontElites": [
+      2,
+      3,
+      3
+    ],
+    "coastMagnetDropped": true,
+    "fusionReveal": true,
+    "payloadBursts": 72,
+    "payloadKills": 190,
+    "holdoutDefeated": 75,
+    "payloadRelays": 17,
+    "conduitMortarDeployed": true,
+    "conduitMortarCuts": 1,
+    "railFirstSite": "rail-cache",
+    "directorSpawns": {
+      "rifle": 0,
+      "shield": 0,
+      "mortar": 0,
+      "officer": 3
+    },
+    "supportUses": {
+      "1": 36,
+      "2": 1
+    },
+    "railGunsDestroyed": 2,
+    "frontTactics": {
+      "2": 1
+    },
+    "extractionPaid": true
+  },
+  "settled": {
+    "version": 1,
+    "revision": 86,
+    "sequence": 1,
+    "active": null,
+    "records": {
+      "score": 21750,
+      "time": 135.55,
+      "challenge": 0,
+      "wins": 1
+    },
+    "recent": [
+      {
+        "runId": "1:71",
+        "balanceRevision": "b95-scatter-discovery",
+        "won": true,
+        "reason": "prototype-complete",
+        "seed": 71,
+        "seconds": 135.55,
+        "score": 21750,
+        "level": 16,
+        "weapons": [
+          {
+            "id": "f",
+            "level": 6,
+            "branch": "trail",
+            "evolved": false,
+            "fusion": null,
+            "cd": 0,
+            "shots": 467,
+            "payload": 0,
+            "payloadCd": 0,
+            "uid": "w-f0",
+            "targetId": null,
+            "targetUntil": 135.70000000000002
+          },
+          {
+            "id": "h",
+            "level": 6,
+            "branch": "ricochet",
+            "evolved": true,
+            "fusion": {
+              "secondary": "r",
+              "branch": "homing",
+              "overflow": 2
+            },
+            "cd": 0.07633600000000001,
+            "shots": 870,
+            "payload": 7,
+            "payloadCd": 0,
+            "uid": "w-35",
+            "targetId": "e-721",
+            "targetUntil": 135.51666666666654
+          },
+          {
+            "id": "r",
+            "level": 5,
+            "branch": "homing",
+            "evolved": false,
+            "fusion": null,
+            "cd": 0.6053333333333332,
+            "shots": 65,
+            "payload": 0,
+            "payloadCd": 0,
+            "uid": "w-482",
+            "targetId": "e-721",
+            "targetUntil": 135.6333333333333
+          }
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          },
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ],
+        "stats": {
+          "kills": 685,
+          "elites": 8,
+          "score": 21750,
+          "damageTaken": 20,
+          "ricochetHits": 511,
+          "coilBursts": 73,
+          "heatBursts": 48,
+          "raidSuccess": 1,
+          "raidFailed": 0,
+          "bestCombo": 246,
+          "completedBuild": {
+            "kind": "fusion",
+            "t": 40.849999999998964
+          },
+          "bossKilled": true,
+          "challenge": 0,
+          "choices": [
+            {
+              "t": 3.3,
+              "id": "gun:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 4.2,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 5.9,
+              "id": "gun:h",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 1,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 8.9,
+              "id": "rank:h",
+              "branch": "ricochet",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 10.3,
+              "id": "rank:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 13.7,
+              "id": "rank:h",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 32.6,
+              "id": "module:coil",
+              "branch": null,
+              "weapon": null,
+              "source": "raid-reward",
+              "contract": "armored",
+              "quality": "rare"
+            },
+            {
+              "t": 33.6,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 1,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 40.7,
+              "id": "rank:r",
+              "branch": "homing",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 40.8,
+              "id": "fusion:h:r",
+              "branch": null,
+              "weapon": null,
+              "source": "assembly",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "id": "advance:breach",
+              "region": 0,
+              "t": 56.24999999999809
+            },
+            {
+              "t": 67.7,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "rail-workshop",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 81.9,
+              "id": "control:heat",
+              "branch": null,
+              "weapon": null,
+              "source": "control",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 83.4,
+              "id": "rank:f",
+              "branch": "trail",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 88.9,
+              "id": "gun:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 98.5,
+              "id": "module:magnet",
+              "branch": null,
+              "weapon": null,
+              "source": "armory",
+              "contract": null,
+              "quality": "rare"
+            },
+            {
+              "id": "advance",
+              "region": 1,
+              "t": 107.41666666666185
+            },
+            {
+              "t": 107.7,
+              "id": "rank:f",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 115.3,
+              "id": "rank:r",
+              "branch": "homing",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 116.8,
+              "id": "control:heat",
+              "branch": null,
+              "weapon": null,
+              "source": "control",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 119.5,
+              "id": "rank:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 125.1,
+              "id": "module:coil",
+              "branch": null,
+              "weapon": null,
+              "source": "armory",
+              "contract": null,
+              "quality": "common"
+            }
+          ],
+          "moduleDamage": 8708.374,
+          "sitesCleared": 12,
+          "fusionBosses": 2,
+          "flameBosses": 0,
+          "frontKills": [
+            282,
+            242,
+            161
+          ],
+          "xpGenerated": 1154,
+          "coastBombDropped": true,
+          "fieldKitBursts": 80,
+          "frontElites": [
+            2,
+            3,
+            3
+          ],
+          "coastMagnetDropped": true,
+          "fusionReveal": true,
+          "payloadBursts": 72,
+          "payloadKills": 190,
+          "holdoutDefeated": 75,
+          "payloadRelays": 17,
+          "conduitMortarDeployed": true,
+          "conduitMortarCuts": 1,
+          "railFirstSite": "rail-cache",
+          "directorSpawns": {
+            "rifle": 0,
+            "shield": 0,
+            "mortar": 0,
+            "officer": 3
+          },
+          "supportUses": {
+            "1": 36,
+            "2": 1
+          },
+          "railGunsDestroyed": 2,
+          "frontTactics": {
+            "2": 1
+          },
+          "extractionPaid": true
+        },
+        "operation": {
+          "region": 2,
+          "cleared": 3,
+          "regionTime": 28.133333333333017,
+          "history": [
+            {
+              "region": 0,
+              "time": 56.24999999999809,
+              "pressure": 2,
+              "holdTime": 16.01666666666704,
+              "holdoutKills": 75,
+              "nextSupport": "breach",
+              "sites": 4
+            },
+            {
+              "region": 1,
+              "time": 51.166666666665044,
+              "pressure": 0,
+              "holdTime": 0.21666666666666665,
+              "holdoutKills": 0,
+              "nextSupport": "vanguard",
+              "sites": 4
+            }
+          ],
+          "jammed": false,
+          "coastSalvage": {
+            "fronts": 3,
+            "loadout": "standard",
+            "progress": 5,
+            "parts": [],
+            "work": 0,
+            "turret": "broken",
+            "extracted": true,
+            "plan": "break"
+          },
+          "roaming": true,
+          "exploration": {
+            "caches": [
+              {
+                "x": 510,
+                "y": 970,
+                "kit": "stride",
+                "seen": false
+              },
+              {
+                "x": 1232,
+                "y": 932,
+                "kit": "burst",
+                "seen": true
+              }
+            ],
+            "kit": "burst",
+            "until": 133.39999999999787
+          },
+          "railLayout": "yard",
+          "trackedSite": "supply-a",
+          "startingGun": "f",
+          "xpIntroSeen": true,
+          "holdoutKills": 0,
+          "support": "vanguard",
+          "challengeTier": 0,
+          "portDock": true,
+          "tactic": "heat",
+          "gate": {
+            "x": 836.2329565234832,
+            "y": 293
+          },
+          "extracted": true
+        },
+        "credits": 1115,
+        "creditBreakdown": {
+          "fronts": 390,
+          "extraction": 120,
+          "combat": 125,
+          "supply": 240,
+          "raids": 40,
+          "holdout": 0,
+          "cargo": 0,
+          "firstClear": 200,
+          "order": 0
+        },
+        "newScore": true,
+        "newTime": true,
+        "researchUnlocked": [
+          "medic",
+          "shrapnel"
+        ],
+        "sequence": 1
+      }
+    ],
+    "recordScope": "b95-scatter-discovery",
+    "recordArchive": [],
+    "credits": 1115,
+    "research": [],
+    "trials": [],
+    "milestones": {
+      "medic": true,
+      "shrapnel": true
+    },
+    "settled": 1,
+    "settings": {
+      "sound": true,
+      "reduced": false
+    },
+    "migrationNotice": null
+  },
+  "purchased": {
+    "version": 1,
+    "revision": 87,
+    "sequence": 1,
+    "active": null,
+    "records": {
+      "score": 21750,
+      "time": 135.55,
+      "challenge": 0,
+      "wins": 1
+    },
+    "recent": [
+      {
+        "runId": "1:71",
+        "balanceRevision": "b95-scatter-discovery",
+        "won": true,
+        "reason": "prototype-complete",
+        "seed": 71,
+        "seconds": 135.55,
+        "score": 21750,
+        "level": 16,
+        "weapons": [
+          {
+            "id": "f",
+            "level": 6,
+            "branch": "trail",
+            "evolved": false,
+            "fusion": null,
+            "cd": 0,
+            "shots": 467,
+            "payload": 0,
+            "payloadCd": 0,
+            "uid": "w-f0",
+            "targetId": null,
+            "targetUntil": 135.70000000000002
+          },
+          {
+            "id": "h",
+            "level": 6,
+            "branch": "ricochet",
+            "evolved": true,
+            "fusion": {
+              "secondary": "r",
+              "branch": "homing",
+              "overflow": 2
+            },
+            "cd": 0.07633600000000001,
+            "shots": 870,
+            "payload": 7,
+            "payloadCd": 0,
+            "uid": "w-35",
+            "targetId": "e-721",
+            "targetUntil": 135.51666666666654
+          },
+          {
+            "id": "r",
+            "level": 5,
+            "branch": "homing",
+            "evolved": false,
+            "fusion": null,
+            "cd": 0.6053333333333332,
+            "shots": 65,
+            "payload": 0,
+            "payloadCd": 0,
+            "uid": "w-482",
+            "targetId": "e-721",
+            "targetUntil": 135.6333333333333
+          }
+        ],
+        "modules": [
+          {
+            "id": "catalyst",
+            "rank": 3
+          },
+          {
+            "id": "coil",
+            "rank": 3
+          },
+          {
+            "id": "magnet",
+            "rank": 2
+          }
+        ],
+        "stats": {
+          "kills": 685,
+          "elites": 8,
+          "score": 21750,
+          "damageTaken": 20,
+          "ricochetHits": 511,
+          "coilBursts": 73,
+          "heatBursts": 48,
+          "raidSuccess": 1,
+          "raidFailed": 0,
+          "bestCombo": 246,
+          "completedBuild": {
+            "kind": "fusion",
+            "t": 40.849999999998964
+          },
+          "bossKilled": true,
+          "challenge": 0,
+          "choices": [
+            {
+              "t": 3.3,
+              "id": "gun:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 4.2,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 5.9,
+              "id": "gun:h",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 1,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 8.9,
+              "id": "rank:h",
+              "branch": "ricochet",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 10.3,
+              "id": "rank:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 13.7,
+              "id": "rank:h",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 32.6,
+              "id": "module:coil",
+              "branch": null,
+              "weapon": null,
+              "source": "raid-reward",
+              "contract": "armored",
+              "quality": "rare"
+            },
+            {
+              "t": 33.6,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 1,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 40.7,
+              "id": "rank:r",
+              "branch": "homing",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 40.8,
+              "id": "fusion:h:r",
+              "branch": null,
+              "weapon": null,
+              "source": "assembly",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "id": "advance:breach",
+              "region": 0,
+              "t": 56.24999999999809
+            },
+            {
+              "t": 67.7,
+              "id": "module:catalyst",
+              "branch": null,
+              "weapon": null,
+              "source": "rail-workshop",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 81.9,
+              "id": "control:heat",
+              "branch": null,
+              "weapon": null,
+              "source": "control",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 83.4,
+              "id": "rank:f",
+              "branch": "trail",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 88.9,
+              "id": "gun:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 98.5,
+              "id": "module:magnet",
+              "branch": null,
+              "weapon": null,
+              "source": "armory",
+              "contract": null,
+              "quality": "rare"
+            },
+            {
+              "id": "advance",
+              "region": 1,
+              "t": 107.41666666666185
+            },
+            {
+              "t": 107.7,
+              "id": "rank:f",
+              "branch": null,
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 115.3,
+              "id": "rank:r",
+              "branch": "homing",
+              "weapon": null,
+              "source": "level",
+              "growthCost": 2,
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 116.8,
+              "id": "control:heat",
+              "branch": null,
+              "weapon": null,
+              "source": "control",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 119.5,
+              "id": "rank:r",
+              "branch": null,
+              "weapon": null,
+              "source": "supply",
+              "contract": null,
+              "quality": null
+            },
+            {
+              "t": 125.1,
+              "id": "module:coil",
+              "branch": null,
+              "weapon": null,
+              "source": "armory",
+              "contract": null,
+              "quality": "common"
+            }
+          ],
+          "moduleDamage": 8708.374,
+          "sitesCleared": 12,
+          "fusionBosses": 2,
+          "flameBosses": 0,
+          "frontKills": [
+            282,
+            242,
+            161
+          ],
+          "xpGenerated": 1154,
+          "coastBombDropped": true,
+          "fieldKitBursts": 80,
+          "frontElites": [
+            2,
+            3,
+            3
+          ],
+          "coastMagnetDropped": true,
+          "fusionReveal": true,
+          "payloadBursts": 72,
+          "payloadKills": 190,
+          "holdoutDefeated": 75,
+          "payloadRelays": 17,
+          "conduitMortarDeployed": true,
+          "conduitMortarCuts": 1,
+          "railFirstSite": "rail-cache",
+          "directorSpawns": {
+            "rifle": 0,
+            "shield": 0,
+            "mortar": 0,
+            "officer": 3
+          },
+          "supportUses": {
+            "1": 36,
+            "2": 1
+          },
+          "railGunsDestroyed": 2,
+          "frontTactics": {
+            "2": 1
+          },
+          "extractionPaid": true
+        },
+        "operation": {
+          "region": 2,
+          "cleared": 3,
+          "regionTime": 28.133333333333017,
+          "history": [
+            {
+              "region": 0,
+              "time": 56.24999999999809,
+              "pressure": 2,
+              "holdTime": 16.01666666666704,
+              "holdoutKills": 75,
+              "nextSupport": "breach",
+              "sites": 4
+            },
+            {
+              "region": 1,
+              "time": 51.166666666665044,
+              "pressure": 0,
+              "holdTime": 0.21666666666666665,
+              "holdoutKills": 0,
+              "nextSupport": "vanguard",
+              "sites": 4
+            }
+          ],
+          "jammed": false,
+          "coastSalvage": {
+            "fronts": 3,
+            "loadout": "standard",
+            "progress": 5,
+            "parts": [],
+            "work": 0,
+            "turret": "broken",
+            "extracted": true,
+            "plan": "break"
+          },
+          "roaming": true,
+          "exploration": {
+            "caches": [
+              {
+                "x": 510,
+                "y": 970,
+                "kit": "stride",
+                "seen": false
+              },
+              {
+                "x": 1232,
+                "y": 932,
+                "kit": "burst",
+                "seen": true
+              }
+            ],
+            "kit": "burst",
+            "until": 133.39999999999787
+          },
+          "railLayout": "yard",
+          "trackedSite": "supply-a",
+          "startingGun": "f",
+          "xpIntroSeen": true,
+          "holdoutKills": 0,
+          "support": "vanguard",
+          "challengeTier": 0,
+          "portDock": true,
+          "tactic": "heat",
+          "gate": {
+            "x": 836.2329565234832,
+            "y": 293
+          },
+          "extracted": true
+        },
+        "credits": 1115,
+        "creditBreakdown": {
+          "fronts": 390,
+          "extraction": 120,
+          "combat": 125,
+          "supply": 240,
+          "raids": 40,
+          "holdout": 0,
+          "cargo": 0,
+          "firstClear": 200,
+          "order": 0
+        },
+        "newScore": true,
+        "newTime": true,
+        "researchUnlocked": [
+          "medic",
+          "shrapnel"
+        ],
+        "sequence": 1
+      }
+    ],
+    "recordScope": "b95-scatter-discovery",
+    "recordArchive": [],
+    "credits": 765,
+    "research": [
+      "shrapnel"
+    ],
+    "trials": [
+      "shrapnel"
+    ],
+    "milestones": {
+      "medic": true,
+      "shrapnel": true
+    },
+    "settled": 1,
+    "settings": {
+      "sound": true,
+      "reduced": false
+    },
+    "migrationNotice": null
+  },
+  "relaunch": {
+    "seed": 72,
+    "trials": [
+      "shrapnel"
+    ],
+    "exploration": true,
+    "weapons": [
+      "f"
+    ],
+    "modules": []
+  }
+}

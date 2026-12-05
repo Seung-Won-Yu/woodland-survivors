@@ -6,16 +6,16 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.194.0" src="https://img.shields.io/badge/RIFT-0.194.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.195.0" src="https://img.shields.io/badge/RIFT-0.195.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
 
 ![격납고·작전 지도·피오·출격 준비가 연결된 RIFT 작전실](docs/images/rift-lobby-desktop.png)
 
-피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
+피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F/S와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.194는 **무기 교체 전에 남는 투자와 바뀌는 조립 조건**을 비교합니다. H를 S로 옮길 때의 레벨 이전, 기존 진화·합체 준비 해제, 소이/관통 분화별 열압 연계와 조율권 부족을 실제 결과로 표시합니다. 320×568에서도 두 분화를 한 화면에서 고릅니다. [비교 화면과 검증 기록](docs/design/weapon-exchange-v194.md).
+0.195는 **수송대를 쫓기 전에 노획 부품과 완성할 빌드를 고릅니다.** 코일로 합체를, 촉매로 연소 무기 진화를, 도탄기로 실탄 진화를 노릴 수 있습니다. 현재 상자에도 있는 재료, 부족한 무기 레벨과 조율권, 실패 시 잃는 상자를 비교합니다. 작은 화면에서는 보급 종류와 부품 선택을 나눴습니다. [선택 화면·같은 시드 비교·검증 범위](docs/design/cargo-commitments-v195.md).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 
