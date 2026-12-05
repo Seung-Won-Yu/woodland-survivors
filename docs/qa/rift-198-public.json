@@ -1,0 +1,69 @@
+{
+  "base": "https://seung-won-yu.github.io/woodland-survivors/",
+  "expected": "3dd5adb95104c49c69e3c33a7a07259b76a03c17",
+  "scope": "published exact merge version; 320px natural mobile touch movement/retreat/relaunch plus frozen actual fire-equipped state with controlled warning at390px. Public renderer/model version and screenshots checked; not a public full-campaign completion.",
+  "rows": [
+    {
+      "width": 320,
+      "height": 568,
+      "prepared": false,
+      "version": "3dd5adb95104",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 568
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/model.js?v=3dd5adb95104",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "seed": 28
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "prepared": true,
+      "version": "3dd5adb95104",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 844
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/model.js?v=3dd5adb95104",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "revision": "b97-sustained-formations",
+        "zones": [
+          {
+            "source": "wake",
+            "r": 70
+          },
+          {
+            "source": "wake",
+            "r": 70
+          },
+          {
+            "source": "wake",
+            "r": 70
+          }
+        ],
+        "hazards": [
+          {
+            "hit": false,
+            "timer": 0.55
+          }
+        ],
+        "friendlyImpacts": 2,
+        "scope": "frozen actual equipped state plus one controlled enemy warning; no main step"
+      },
+      "errors": []
+    }
+  ]
+}
