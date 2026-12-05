@@ -1,0 +1,65 @@
+{
+  "scope": "six same-state opaque actual full-frame PNG pairs; RGB difference, not subjective legibility or gameplay",
+  "rows": [
+    {
+      "case": "impact-390",
+      "size": [
+        390,
+        844
+      ],
+      "changedChannels": 0,
+      "max": 0,
+      "meanChannelDifference": 0.0
+    },
+    {
+      "case": "impact-390-reduced",
+      "size": [
+        390,
+        844
+      ],
+      "changedChannels": 0,
+      "max": 0,
+      "meanChannelDifference": 0.0
+    },
+    {
+      "case": "fire-390",
+      "size": [
+        390,
+        844
+      ],
+      "changedChannels": 1703,
+      "max": 1,
+      "meanChannelDifference": 0.0017245918904686677
+    },
+    {
+      "case": "warning-390",
+      "size": [
+        390,
+        844
+      ],
+      "changedChannels": 1703,
+      "max": 1,
+      "meanChannelDifference": 0.0017245918904686677
+    },
+    {
+      "case": "warning-320",
+      "size": [
+        320,
+        568
+      ],
+      "changedChannels": 794,
+      "max": 1,
+      "meanChannelDifference": 0.0014561326291079812
+    },
+    {
+      "case": "warning-320-reduced",
+      "size": [
+        320,
+        568
+      ],
+      "changedChannels": 788,
+      "max": 1,
+      "meanChannelDifference": 0.0014451291079812206
+    }
+  ]
+}

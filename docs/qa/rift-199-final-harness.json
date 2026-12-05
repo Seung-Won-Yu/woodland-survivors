@@ -1,0 +1,52 @@
+{
+  "base": "http://127.0.0.1:5200/",
+  "fixtureRevision": "b97-sustained-formations",
+  "cpuRate": 4,
+  "scope": "prepared mature field,390x844; model held until actual touch vector(32,-6.4) is set, then900 normal-clock steps=15game seconds; start/end state hashes, excluding only runId ownership identity, must match each pair; no repeated full-state reads/PNG/video in measurement; alternating trial order; not natural growth, physical phone/GPU or human difficulty evidence",
+  "rows": [
+    {
+      "trial": 1,
+      "variant": "before",
+      "startHash": "d72237d6d27da543cf4108c4d47cb59f443aa788ad489cfdfd2546d7a89a37e5",
+      "endHash": "d3996eef5613bb9dcc3c6f405992dd1b40d3a52213a4be17df78875d7528e02e",
+      "start": {
+        "t": 109.61666666666173,
+        "x": 382.47075127928645,
+        "y": 801.6539277426638
+      },
+      "end": {
+        "t": 124.61666666666088,
+        "x": 1544,
+        "y": 336.14758551537636,
+        "hp": 86,
+        "kills": 617
+      },
+      "frames": 687,
+      "median": 16.699999999999818,
+      "p95": 50.09999999999991,
+      "errors": []
+    },
+    {
+      "trial": 1,
+      "variant": "after",
+      "startHash": "d72237d6d27da543cf4108c4d47cb59f443aa788ad489cfdfd2546d7a89a37e5",
+      "endHash": "d3996eef5613bb9dcc3c6f405992dd1b40d3a52213a4be17df78875d7528e02e",
+      "start": {
+        "t": 109.61666666666173,
+        "x": 382.47075127928645,
+        "y": 801.6539277426638
+      },
+      "end": {
+        "t": 124.61666666666088,
+        "x": 1544,
+        "y": 336.14758551537636,
+        "hp": 86,
+        "kills": 617
+      },
+      "frames": 898,
+      "median": 16.699999999999818,
+      "p95": 16.799999999999272,
+      "errors": []
+    }
+  ]
+}

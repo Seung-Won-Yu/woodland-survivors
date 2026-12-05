@@ -1,0 +1,43 @@
+{
+  "scope": "diagnostic ablation, before=shipping actor filters, after=actor filters disabled; same mature field,390x844,4x CPU,15 game seconds; one held actual touch movement; no recurring full-state RPC, PNG or video work inside measured interval; in-page rAF timestamps only; each variant once, not physical phone or GPU equivalence",
+  "rows": [
+    {
+      "variant": "before",
+      "start": {
+        "t": 109.94999999999504,
+        "x": 408.1472453259446,
+        "y": 796.5186093437218
+      },
+      "end": {
+        "t": 124.96666666666086,
+        "x": 1544,
+        "y": 332.2242022585815,
+        "hp": 86,
+        "kills": 616
+      },
+      "frames": 690,
+      "median": 16.699999999999818,
+      "p95": 50.099999999998545,
+      "errors": []
+    },
+    {
+      "variant": "after",
+      "start": {
+        "t": 109.79999999999505,
+        "x": 387.6060500886181,
+        "y": 800.6268640628754
+      },
+      "end": {
+        "t": 124.81666666666086,
+        "x": 1544,
+        "y": 336.871665409623,
+        "hp": 86,
+        "kills": 611
+      },
+      "frames": 899,
+      "median": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "errors": []
+    }
+  ]
+}
