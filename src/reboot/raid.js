@@ -1,4 +1,4 @@
-import {RULES,distance} from './content.js';
+import {RULES,distance,bearing} from './content.js';
 
 export const RAID_MARKS={
  light:{name:'보급차',color:'#efd093',move:'뒤쫓아 엄호병과 함께 제압',reward:'분화 개장 · 무기 강화'},
@@ -23,9 +23,23 @@ const QUAY_CONTROL={
  armored:[[1335,905],[1390,905],[1390,680],[1090,680],[1090,425],[1010,397],[910,110]]
 };
 
+export const interceptsCoastLight=s=>s.operation?.region===0&&!!s.operation.exploration
+ &&[RULES.balanceRevision,'b96-light-interception'].includes(s.balanceRevision);
+
+export function raidMoveBrief(s,contract){
+ if(contract!=='light'||!interceptsCoastLight(s))return RAID_MARKS[contract].move;
+ const start=raidRoute(s,contract)[0];
+ return `가로채기 · ${bearing(s.player,start.x,start.y)} ${Math.round(distance(s.player,start)/10)}m`;
+}
+
 export function raidRoute(s,contract){
  const armory=s.sites.find(site=>site.id==='arsenal'),front=s.operation?.region||0;
  if(front===0){
+  if(contract==='light'&&interceptsCoastLight(s)){
+   // Clear both coast layouts' actual cover, including the vehicle's visible width.
+   const shoulder=s.seed%2===0?850:880,passing=s.seed%2===0?900:820;
+   return [[800,1050],[shoulder,850],[shoulder,620],[passing,590],[passing,350],[800,100]].map(([x,y])=>({x,y}));
+  }
   const {x,y}=armory,outside=x+(x<800?-145:145);
   const points=contract==='light'?[[x,y+125],[x,865],[800,1060],[800,1100]]:[[outside,y+135],[outside,220],[x,110],[800,100]];
   return points.map(([x,y])=>({x,y}));

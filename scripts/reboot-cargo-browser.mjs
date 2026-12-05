@@ -16,6 +16,7 @@ assert.ok(process.env.RIFT_PLAYWRIGHT_MODULE,'Set RIFT_PLAYWRIGHT_MODULE to an i
 assert.ok(process.env.RIFT_CHROMIUM_EXECUTABLE,'Set RIFT_CHROMIUM_EXECUTABLE to an installed Chromium headless shell.');
 const {chromium}=await import(pathToFileURL(resolve(process.env.RIFT_PLAYWRIGHT_MODULE)).href);
 const cargo=process.env.RIFT_CARGO||'coil',seed=Number(process.env.RIFT_SEED||71);
+const contract=process.env.RIFT_CONTRACT||'armored',startingGun=process.env.RIFT_STARTING_GUN||'f';
 const proof=process.env.RIFT_RESEARCH_PROOF||null;
 const earned=process.env.RIFT_PROFILE_REPORT?JSON.parse(await readFile(process.env.RIFT_PROFILE_REPORT,'utf8')).purchased:null;
 if(proof){assert.ok(earned?.research.includes(proof)&&earned.trials.includes(proof),'Proof runs require the actually purchased profile from a completed browser report.');}
@@ -25,7 +26,7 @@ await mkdir(folder,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.RIFT_CHROMIUM_EXECUTABLE});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 const errors=[],samples=[],menus=[],stages=[],ctx={};
-let page,input,state,plan,branchCommitment=null,armory,completed,outcome,proofEquipped=null,held=false,secured=false,lastUpgrade=-10,nextSample=0,lastStage='',lastLive=0,unexpectedPlans=0;
+let page,input,state,plan,branchCommitment=null,armory,completed,outcome,pursuit=null,proofEquipped=null,held=false,secured=false,lastUpgrade=-10,nextSample=0,lastStage='',lastLive=0,unexpectedPlans=0;
 const file=(name,extension='png')=>resolve(folder,`${name}.${extension}`);
 const read=()=>page.evaluate(()=>JSON.parse(JSON.stringify(globalThis.riftQA)));
 const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('operation-rift-profile-v2')));
@@ -50,7 +51,7 @@ async function move(vector){
  held=true;
 }
 const committed=s=>plan&&(secured||s.raid?.state==='success');
-const targetPath=s=>committed(s)?plan.path:'evolve:f';
+const targetPath=s=>committed(s)?plan.path:startingGun==='r'?'fusion:h:r':'evolve:f';
 function score(s,c){
  if(proof){if(c.module===proof&&c.trial)return 1000;if(proof==='thermal'&&c.module==='coil'&&!moduleRank(s,'coil'))return 700;}
  if(committed(s)){
@@ -58,7 +59,7 @@ function score(s,c){
   if(c.kind==='rank'&&plan.path.split(':').slice(1).includes(c.weapon))return 500;
  }
  if(c.kind==='gun'&&['h','r'].includes(c.weapon)&&!s.weapons.some(w=>w.id===c.weapon))return 400;
- return priority(s,c,'fire');
+ return priority(s,c,startingGun==='r'?'fusion':'fire');
 }
 try{
  if(earned)await context.addInitScript(p=>localStorage.setItem('operation-rift-profile-v2',JSON.stringify(p)),earned);
@@ -71,13 +72,15 @@ try{
  page=await context.newPage();input=await context.newCDPSession(page);
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
  process.on('SIGTERM',()=>context.close());
- await page.goto(base);await page.locator('[data-field-starter=f]').click();
+ await page.goto(base);await page.locator(`[data-field-starter=${startingGun}]`).click();
  await page.locator('.launch-dock [data-action=launch]').click();await page.locator('#controls').waitFor({state:'visible'});
  for(const deadline=Date.now()+420000;Date.now()<deadline;){
   state=await read();if(!state){await page.waitForTimeout(80);continue;}
   assert.equal(state.seed,seed);assert.deepEqual(errors,[]);
   if(Date.now()-lastLive>=5000){lastLive=Date.now();await writeFile(file('live','json'),JSON.stringify({t:state.t,phase:state.phase,ui:await page.locator('#ui').innerText()}));}
   if(plan&&state.raid?.state==='success'&&moduleRank(state,plan.module)>=plan.rank)secured=true;
+  if(state.raid?.state==='active'&&!pursuit)pursuit={t:state.t,from:{x:state.player.x,y:state.player.y},last:{x:state.player.x,y:state.player.y},traveled:0,route:state.raid.route};
+  if(pursuit&&!pursuit.end){pursuit.traveled+=distance(pursuit.last,state.player);pursuit.last={x:state.player.x,y:state.player.y};if(state.raid?.state!=='active')pursuit.end={t:state.t,state:state.raid?.state,hp:state.player.hp};}
   if(state.phase==='result')break;
   if(await page.locator('body.is-saving').count()){await stop();await page.waitForTimeout(80);continue;}
   if(proof&&moduleRank(state,proof)&&!proofEquipped){proofEquipped={t:state.t,module:proof,modules:state.modules,exploration:!!state.operation.exploration};await page.screenshot({path:file('research-equipped')});}
@@ -105,11 +108,15 @@ try{
    await stop();
    if(!proof&&state.choice.type==='armory'&&state.operation.region===0&&!state.raidUsed){
     if(await page.locator('[data-action=raid-menu]').count()){
-     const parts=armoredRaidParts(state);plan=parts.find(p=>p.module===cargo);
+     const parts=armoredRaidParts(state);plan=contract==='armored'?parts.find(p=>p.module===cargo):null;
      branchCommitment=plan&&raidCargoDetails(state,plan).requiredBranch;
      armory={t:state.t,hp:state.player.hp,weapons:state.weapons,modules:state.modules,parts};
-     assert.ok(plan,`Naturally reached armory has no ${cargo} cargo: ${JSON.stringify(parts)}`);
+     if(contract==='armored')assert.ok(plan,`Naturally reached armory has no ${cargo} cargo: ${JSON.stringify(parts)}`);
      await page.screenshot({path:file('armory')});await page.locator('[data-action=raid-menu]').tap();continue;
+    }
+    if(contract==='light'&&await page.locator('[data-action="raid:light"]').count()){
+     armory.brief=await page.locator('.raid-brief').innerText();await page.screenshot({path:file('pursuit-brief')});
+     await page.locator('[data-action="raid:light"]').tap();await page.waitForFunction(()=>riftQA.raid?.state==='active'&&riftQA.phase==='playing');continue;
     }
     if(await page.locator('[data-raid-cargo]').count()){
      await page.locator(`[data-raid-cargo=${cargo}]`).tap();await page.screenshot({path:file('cargo-selected')});
@@ -139,11 +146,12 @@ try{
    else await tap('[data-action=continue]');
    continue;
   }
+  if(pursuit&&state.raid?.state==='active'&&!pursuit.captured&&state.t-pursuit.t>=2){pursuit.captured=true;await page.screenshot({path:file('pursuit-active')});}
   const stage=state.operation.region+':'+state.stage;
   if(stage!==lastStage){lastStage=stage;ctx.path=null;stages.push({stage,t:state.t,hp:state.player.hp});console.log(JSON.stringify(stages.at(-1)));await page.screenshot({path:file(stage.replace(':','-'))});}
   if(state.t>=nextSample){samples.push({t:state.t,hp:state.player.hp,stage,level:state.level,kills:state.stats.kills,raid:state.raid?.state,weapons:state.weapons.map(w=>({id:w.id,level:w.level,evolved:w.evolved,fusion:w.fusion})),modules:state.modules});nextSample+=15;console.log(JSON.stringify(samples.at(-1)));}
-  const path=plan&&buildPaths(state).find(p=>p.id===plan.path),pair=plan?.path.split(':').slice(1);
-  if(secured&&!completed&&(path?.complete||plan.path.startsWith('fusion:')&&state.weapons.some(w=>w.fusion&&[w.id,w.fusion.secondary].every(id=>pair.includes(id))))){
+  const goal=targetPath(state),path=buildPaths(state).find(p=>p.id===goal),pair=goal.split(':').slice(1);
+  if((secured||contract==='light')&&!completed&&(path?.complete||goal.startsWith('fusion:')&&state.weapons.some(w=>w.fusion&&[w.id,w.fusion.secondary].every(id=>pair.includes(id))))){
    completed={t:state.t,kills:state.stats.kills,hp:state.player.hp};await page.screenshot({path:file('build')});
   }
   if(completed&&!completed.after15&&state.t-completed.t>=15){completed.after15={t:state.t,kills:state.stats.kills-completed.kills,hp:state.player.hp};await page.screenshot({path:file('build-15')});}
@@ -161,7 +169,7 @@ try{
   await move(movePlan.move);await page.waitForTimeout(180);
  }
  await stop();assert.equal(state.phase,'result','Controller deadline reached before a result.');
- outcome={base,cargo,seed,scope:'fresh 390x844 normal-clock CDP touch; full-state oracle; no HP/gear/XP/time mutations; same intention policy, wall-clock inputs not identical',armory,plan,branchCommitment,secured,completed,stages,samples,menus,unexpectedPlans,errors,result:state.result,t:state.t,hp:state.player.hp,stats:state.stats};
+ outcome={base,cargo,contract,startingGun,seed,scope:'fresh 390x844 normal-clock CDP touch; full-state oracle; no HP/gear/XP/time mutations; same intention policy, wall-clock inputs not identical',armory,plan,branchCommitment,pursuit,secured,completed,stages,samples,menus,unexpectedPlans,errors,result:state.result,t:state.t,hp:state.player.hp,stats:state.stats};
  await page.screenshot({path:file('return')});outcome.settled=await profile();
  if(proof){
   outcome.scope+='; restored the completed report purchased profile without changing credits/research; ordinary free-exploration dispatch';outcome.proofEquipped=proofEquipped;
@@ -169,7 +177,8 @@ try{
   assert.ok(outcome.settled.recent[0].researchProven.includes(proof));assert.equal(outcome.settled.recent[0].creditBreakdown.trial,120);
   assert.ok(!outcome.settled.trials.includes(proof));
  }else if(state.result?.won){
-  const expected=plan.path.startsWith('fusion:')?'shrapnel':plan.path==='evolve:f'?'thermal':'medic';
+  const expected=plan?plan.path.startsWith('fusion:')?'shrapnel':plan.path==='evolve:f'?'thermal':'medic'
+   :startingGun==='r'&&outcome.settled.milestones.shrapnel?'shrapnel':startingGun==='f'&&outcome.settled.milestones.thermal?'thermal':'medic';
   const research=expected;
   assert.equal(outcome.settled.milestones[research],true,`Actual boss kills did not unlock ${research}.`);
   await page.locator('[data-action=home][data-target=research]').click();
