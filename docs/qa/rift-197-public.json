@@ -1,0 +1,58 @@
+{
+  "base": "https://seung-won-yu.github.io/woodland-survivors/",
+  "expected": "77b5104c8464231c625a086c75effee68ea8f201",
+  "scope": "published exact merge version; natural mobile touch movement/retreat/relaunch plus prepared completed field paired ordinary packets and persisted pause. Not a public full-campaign completion.",
+  "rows": [
+    {
+      "width": 320,
+      "height": 568,
+      "prepared": false,
+      "version": "77b5104c8464",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 568
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/model.js?v=77b5104c8464",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "seed": 28
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "prepared": true,
+      "version": "77b5104c8464",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 844
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/model.js?v=77b5104c8464",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "revision": "b97-sustained-formations",
+        "ordinary": 13,
+        "packets": [
+          224
+        ],
+        "paused": "paused"
+      },
+      "errors": []
+    }
+  ],
+  "inApp": {
+    "version": "77b5104c8464",
+    "lobby": true,
+    "scroll": 0,
+    "profile": "read-only; existing user profile untouched"
+  }
+}
