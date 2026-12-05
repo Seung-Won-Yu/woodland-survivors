@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.195.0" src="https://img.shields.io/badge/RIFT-0.195.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.196.0" src="https://img.shields.io/badge/RIFT-0.196.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F/S와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.195는 **수송대를 쫓기 전에 노획 부품과 완성할 빌드를 고릅니다.** 코일로 합체를, 촉매로 연소 무기 진화를, 도탄기로 실탄 진화를 노릴 수 있습니다. 현재 상자에도 있는 재료, 부족한 무기 레벨과 조율권, 실패 시 잃는 상자를 비교합니다. 작은 화면에서는 보급 종류와 부품 선택을 나눴습니다. [선택 화면·같은 시드 비교·검증 범위](docs/design/cargo-commitments-v195.md).
+0.196은 **해안 보급차를 도로에서 가로채는 동선으로 바꿨습니다.** 현재 상자를 안전하게 받을지, 표시된 방향·거리의 차량을 향해 이동할지 고릅니다. 내구·보상은 유지하고 같은 짧은 탈출 기한 안에 더 긴 도로를 달립니다. 장갑 수송대는 기존처럼 필요한 노획 부품을 지정할 수 있습니다. [동선·정상 속도 귀환·검증 범위](docs/design/light-interception-v196.md).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 

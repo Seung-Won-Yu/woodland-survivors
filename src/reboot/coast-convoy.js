@@ -3,7 +3,7 @@ import {RULES} from './content.js';
 
 export const COAST_CONVOY={speed:90,exitInset:70,pickup:140};
 export const movingCoastSupply=s=>!!s.operation?.exploration&&s.operation.region===0
- &&[RULES.balanceRevision,'b94-open-research-sorties','b93-moving-coast-supply'].includes(s.balanceRevision);
+ &&[RULES.balanceRevision,'b95-scatter-discovery','b94-open-research-sorties','b93-moving-coast-supply'].includes(s.balanceRevision);
 export function convoyRoute(s){
  const start=regionLayout(s.seed).sites.find(n=>n.id==='supply-b');
  const direction=start.x<800?1:-1,exitX=direction>0?1600+COAST_CONVOY.exitInset:-COAST_CONVOY.exitInset;

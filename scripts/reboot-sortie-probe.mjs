@@ -15,7 +15,7 @@ import {raidCargoDetails} from '../src/reboot/raid-cargo.js';
 const DT=1/60,MAX=360,SCREEN={w:390,h:844};
 const CONFIG={precise:{observe:DT,reaction:0,act:DT,position:0,lapse:0,angle:0,reorient:0,jitter:0},'human-limited':{observe:.25,reaction:.2,act:.3,position:8,lapse:.12,angle:.07,reorient:.35,jitter:.05}};
 const round=(n,p=100)=>Math.round(n*p)/p;
-function visible(s,cfg){
+export function visible(s,cfg){
  const frame=combatFraming(s,SCREEN.w,SCREEN.h),boss=s.boss.active;
  const w=boss?frame.spawnView.w:Math.min(frame.baselineWidth,SCREEN.w/SCREEN.h*940),h=w*SCREEN.h/SCREEN.w;
  const center={x:s.player.x+(s.boss.x-s.player.x)*.35*Number(boss),y:s.player.y+(s.boss.y-s.player.y)*.35*Number(boss)};
@@ -67,7 +67,7 @@ export function intent(s,route,done,ctx,careful){
  goal=danger(s,goal,careful);goal={x:Math.max(70,Math.min(1530,goal.x)),y:Math.max(70,Math.min(1130,goal.y))};
  return {goal,target,move:movement(s,goal,ctx,s.stage!=='boss')};
 }
-export function run(seed,gun,route,profile,{raid='keep',capture=false}={}){
+export function run(seed,gun,route,profile,{raid='keep',capture=false,stopAtArmory=false}={}){
  const cfg=CONFIG[profile],{run:s,next}=freshSortie(emptyProfile(),seed,null,'fio',null,null,null,'standard',true,null,true,true,gun),ctx={},policy=gun==='f'?'fire':'fusion';
  let wall=0,nextObserve=0,nextAction=0,lastUpgrade=-3,region=0,lastStage='field',input={x:0,y:0},seen,seenWall=0,lastDecision=null,menuSince=null,noise=seed>>>0,firstBuild=null,firstCapstone=null;
  const timing={decisions:0,minDecisionGap:null,minObservationAge:null,maxObservationAge:0};
@@ -91,6 +91,7 @@ export function run(seed,gun,route,profile,{raid='keep',capture=false}={}){
    if(s.choice.type==='armory'&&s.operation.region===0&&!s.raidUsed&&!firstArmory){
     const candidates=armoredRaidParts(s);
     firstArmory={t:round(s.t),hp:round(s.player.hp),level:s.level,tuning:s.tuning,weapons:structuredClone(s.weapons),modules:structuredClone(s.modules),cards:structuredClone(s.choices),automaticPart:armoredRaidPart(s),alternativePlans:candidates,...(capture?{snapshot:snapshot(s)}:{})};
+    if(stopAtArmory)return {seed,gun,route,profile,scope:'capture only; no run outcome',firstArmory};
     if(raid!=='keep'){
      cargoPlan=selectedCargo?candidates.find(p=>p.module===selectedCargo):armoredRaidPart(s);
      cargoBranch=cargoPlan&&raidCargoDetails(s,cargoPlan).requiredBranch;
