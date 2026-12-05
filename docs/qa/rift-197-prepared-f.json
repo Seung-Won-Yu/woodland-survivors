@@ -1,0 +1,3904 @@
+{
+  "base": "http://127.0.0.1:5200/",
+  "rows": [
+    {
+      "variant": "before",
+      "revision": "b96-light-interception",
+      "start": 109.64999999999506,
+      "scope": "prepared equipped field after initial showcase, 15s normal clock real touch vector(1,-.2), full state only measurement; last rendered camera used for kill projection, no HUD occlusion test; same intention not identical wall timing; not natural growth or human play",
+      "samples": [
+        {
+          "t": 109.66666666666173,
+          "kills": 443,
+          "live": 9,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 109.84999999999505,
+          "kills": 443,
+          "live": 9,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 109.98333333332837,
+          "kills": 443,
+          "live": 9,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.08333333332837,
+          "kills": 445,
+          "live": 7,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.19999999999503,
+          "kills": 445,
+          "live": 7,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.29999999999502,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.41666666666168,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.51666666666168,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.63333333332834,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.749999999995,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.86666666666166,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.03333333332832,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.13333333332831,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.24999999999497,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.34999999999496,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.46666666666162,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.58333333332828,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.68333333332828,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.79999999999494,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.89999999999493,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.01666666666159,
+          "kills": 452,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.19999999999492,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.29999999999491,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.41666666666157,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.51666666666156,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.63333333332822,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.73333333332822,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.84999999999488,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.94999999999487,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.06666666666153,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.16666666666153,
+          "kills": 461,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.34999999999485,
+          "kills": 461,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.44999999999484,
+          "kills": 461,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.5666666666615,
+          "kills": 461,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.6666666666615,
+          "kills": 461,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.78333333332816,
+          "kills": 461,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.88333333332815,
+          "kills": 462,
+          "live": 8,
+          "on": 8,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.99999999999481,
+          "kills": 463,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.11666666666147,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.21666666666147,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.33333333332813,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.51666666666145,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.61666666666144,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.7333333333281,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.8333333333281,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.9333333333281,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.04999999999475,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.16666666666141,
+          "kills": 470,
+          "live": 6,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.26666666666141,
+          "kills": 470,
+          "live": 6,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.38333333332807,
+          "kills": 470,
+          "live": 6,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.48333333332806,
+          "kills": 472,
+          "live": 5,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.66666666666138,
+          "kills": 474,
+          "live": 3,
+          "on": 2,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.76666666666138,
+          "kills": 475,
+          "live": 2,
+          "on": 2,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.88333333332804,
+          "kills": 475,
+          "live": 2,
+          "on": 2,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.9999999999947,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.11666666666136,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.21666666666135,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.33333333332801,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.43333333332801,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.54999999999467,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.64999999999466,
+          "kills": 476,
+          "live": 1,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.83333333332799,
+          "kills": 476,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.93333333332798,
+          "kills": 476,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.04999999999464,
+          "kills": 476,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.14999999999463,
+          "kills": 476,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.2666666666613,
+          "kills": 476,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.36666666666129,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.48333333332795,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.59999999999461,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.6999999999946,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.81666666666126,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.99999999999459,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.09999999999458,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.21666666666124,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.31666666666123,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.4333333333279,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.53333333332789,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.64999999999455,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.74999999999454,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.8666666666612,
+          "kills": 486,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.9666666666612,
+          "kills": 486,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.13333333332785,
+          "kills": 486,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.24999999999451,
+          "kills": 486,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.34999999999451,
+          "kills": 486,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.48333333332783,
+          "kills": 486,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.58333333332783,
+          "kills": 488,
+          "live": 8,
+          "on": 8,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.69999999999449,
+          "kills": 489,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.81666666666115,
+          "kills": 490,
+          "live": 6,
+          "on": 6,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.91666666666114,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.0333333333278,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.1333333333278,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.31666666666112,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.43333333332778,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.53333333332777,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.64999999999444,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.74999999999443,
+          "kills": 496,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.86666666666109,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.96666666666108,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.08333333332774,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.18333333332774,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.2999999999944,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.46666666666106,
+          "kills": 496,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.58333333332772,
+          "kills": 498,
+          "live": 5,
+          "on": 5,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.69999999999438,
+          "kills": 498,
+          "live": 5,
+          "on": 5,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.79999999999437,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.91666666666103,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.03333333332769,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.13333333332768,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.24999999999434,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.34999999999434,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.466666666661,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.64999999999432,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.74999999999432,
+          "kills": 503,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.86666666666098,
+          "kills": 503,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.96666666666097,
+          "kills": 503,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.08333333332763,
+          "kills": 503,
+          "live": 10,
+          "on": 10,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.18333333332762,
+          "kills": 504,
+          "live": 9,
+          "on": 9,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.29999999999428,
+          "kills": 505,
+          "live": 8,
+          "on": 8,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.41666666666094,
+          "kills": 505,
+          "live": 8,
+          "on": 8,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.51666666666094,
+          "kills": 506,
+          "live": 7,
+          "on": 7,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.6333333333276,
+          "kills": 507,
+          "live": 6,
+          "on": 6,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.81666666666092,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.91666666666092,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.03333333332758,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.14999999999424,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.24999999999423,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.36666666666089,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.46666666666088,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.58333333332754,
+          "kills": 513,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        }
+      ],
+      "kills": [
+        {
+          "t": 110.0166666666617,
+          "x": -58.12965072398265,
+          "y": 255.93153106251728,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.03333333332837,
+          "x": -78.49853595789364,
+          "y": 276.589916067509,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.2166666666617,
+          "x": -122.7900323034558,
+          "y": 259.05060666731265,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.2166666666617,
+          "x": -103.77658426104455,
+          "y": 238.72112545759654,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -56.81906996194596,
+          "y": 250.42679530195872,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -109.71534251179418,
+          "y": 306.0444169254379,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -38.154199784095084,
+          "y": 229.31097834836703,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -80.21726952108037,
+          "y": 229.29684382789353,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -61.290619349566384,
+          "y": 208.20443531077618,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 112.03333333332826,
+          "x": 157.26635995236694,
+          "y": 132.04791324338777,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.14999999999492,
+          "x": 167.33722703691248,
+          "y": 143.0602457991564,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 113.7170341853571,
+          "y": 130.21065297509574,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 85.67766106057691,
+          "y": 129.01941653688414,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 88.92678162209454,
+          "y": 106.5241857647759,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 116.31741140417218,
+          "y": 107.77182306395724,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 143.62138185373192,
+          "y": 109.53356753203929,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 58.30691576648894,
+          "y": 135.49549731862646,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.16666666666158,
+          "x": 170.12248703134424,
+          "y": 109.01721595504426,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 113.84999999999482,
+          "x": 241.38900202702686,
+          "y": 682.8788454405319,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 113.89999999999482,
+          "x": 209.875989843921,
+          "y": 693.317819441151,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.01666666666148,
+          "x": 231.18119885360144,
+          "y": 711.0807667241185,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 159.16126640387571,
+          "y": 694.5485440011419,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 233.14545356158112,
+          "y": 674.2428516498135,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 132.581624121571,
+          "y": 703.496044865251,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 197.3022717393669,
+          "y": 722.6279487937063,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 169.3076388590766,
+          "y": 720.1967656077857,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 114.06666666666148,
+          "x": 143.12316739281448,
+          "y": 729.8861578423691,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.48333333332806,
+          "x": 414.35194676538515,
+          "y": 496.3231372215147,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 115.48333333332806,
+          "x": 419.8837332254433,
+          "y": 469.7800916898499,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 115.5166666666614,
+          "x": 410.52640746006256,
+          "y": 524.9869306575963,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 115.59999999999472,
+          "x": 383.41677304247673,
+          "y": 549.2931469692618,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.76666666666138,
+          "x": 341.6665712003026,
+          "y": 576.2034479047784,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.93333333332804,
+          "x": 343.2913278914703,
+          "y": 586.9556448167584,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.81666666666132,
+          "x": 320.4570414018614,
+          "y": 723.1557899506248,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 215.3765105315881,
+          "y": 706.2331126970662,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 241.87263153276555,
+          "y": 715.0890594920609,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 188.86485090805235,
+          "y": 697.4528705753964,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 268.42641141203353,
+          "y": 724.0449356294046,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 162.267445960138,
+          "y": 688.7205594817235,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 205.26552002101207,
+          "y": 735.9835471210645,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 179.73127489954737,
+          "y": 724.6833294563287,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 231.98121027680025,
+          "y": 744.9144055662059,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 153.13861552440176,
+          "y": 715.9303200391735,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.31666666666129,
+          "x": 258.72903623465095,
+          "y": 753.9070856108686,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.4999999999945,
+          "x": 267.92378617594085,
+          "y": 116.03809823536119,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.58333333332783,
+          "x": 295.36838981341657,
+          "y": 115.9562966642294,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.64999999999449,
+          "x": 288.82175985114804,
+          "y": 87.49854694340422,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.74999999999449,
+          "x": 262.53138237038297,
+          "y": 99.24928685934259,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 246.6328038186422,
+          "y": 144.60051863114984,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 223.20325140953253,
+          "y": 160.48144551040235,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 323.78389293388716,
+          "y": 135.83965440200961,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 238.2974420367924,
+          "y": 113.93306838456704,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 317.11045317300074,
+          "y": 105.30748651096741,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 119.83333333332781,
+          "x": 214.89605240114054,
+          "y": 130.36712334082318,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.53333333332772,
+          "x": 108.86126142551967,
+          "y": 574.8513140772009,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.53333333332772,
+          "x": 91.10006080164077,
+          "y": 553.5772401677866,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.71666666666104,
+          "x": 71.6983571530205,
+          "y": 570.2602275208741,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.71666666666104,
+          "x": 89.56500371089518,
+          "y": 591.6594687556114,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.7333333333277,
+          "x": 138.7665118254528,
+          "y": 582.7136456123249,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.7333333333277,
+          "x": 88.92091928671391,
+          "y": 522.9408973705599,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.7333333333277,
+          "x": 67.02285184887818,
+          "y": 541.495837674074,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.18333333332762,
+          "x": 110.54157283916994,
+          "y": 536.5895298743005,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 123.19999999999429,
+          "x": 87.80181610679048,
+          "y": 553.4203410984721,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.44999999999428,
+          "x": 100.68102615573413,
+          "y": 510.4224203803941,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.56666666666094,
+          "x": 89.40698583169281,
+          "y": 484.40039509532824,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 145.84789684862136,
+          "y": 537.8361611850729,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 84.31969105224952,
+          "y": 456.00857314663347,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 81.69719469540182,
+          "y": 525.0007758671362,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 63.58745642285277,
+          "y": 503.46231618835077,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 60.26091072489024,
+          "y": 474.19824738955583,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 123.74999999999426,
+          "x": 119.64835281596201,
+          "y": 558.5199243072323,
+          "visible": true,
+          "source": "native"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "variant": "after",
+      "revision": "b97-sustained-formations",
+      "start": 109.6333333333284,
+      "scope": "prepared equipped field after initial showcase, 15s normal clock real touch vector(1,-.2), full state only measurement; last rendered camera used for kill projection, no HUD occlusion test; same intention not identical wall timing; not natural growth or human play",
+      "samples": [
+        {
+          "t": 109.66666666666173,
+          "kills": 443,
+          "live": 9,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 109.86666666666171,
+          "kills": 443,
+          "live": 9,
+          "on": 1,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 109.96666666666171,
+          "kills": 443,
+          "live": 9,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.08333333332837,
+          "kills": 445,
+          "live": 7,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.18333333332836,
+          "kills": 445,
+          "live": 7,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.29999999999502,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.41666666666168,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.53333333332834,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.63333333332834,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.73333333332833,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 110.84999999999499,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.03333333332832,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.13333333332831,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.24999999999497,
+          "kills": 452,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.3833333333283,
+          "kills": 461,
+          "live": 9,
+          "on": 6,
+          "showcase": 6,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.64999999999495,
+          "kills": 468,
+          "live": 2,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.8166666666616,
+          "kills": 468,
+          "live": 2,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 111.9166666666616,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.03333333332826,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.13333333332825,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.24999999999491,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.43333333332824,
+          "kills": 470,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.5499999999949,
+          "kills": 470,
+          "live": 18,
+          "on": 12,
+          "showcase": 12,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.66666666666156,
+          "kills": 470,
+          "live": 18,
+          "on": 11,
+          "showcase": 11,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.78333333332822,
+          "kills": 472,
+          "live": 16,
+          "on": 8,
+          "showcase": 8,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 112.89999999999488,
+          "kills": 480,
+          "live": 8,
+          "on": 2,
+          "showcase": 2,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.0333333333282,
+          "kills": 484,
+          "live": 4,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.16666666666153,
+          "kills": 488,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.28333333332819,
+          "kills": 488,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.38333333332818,
+          "kills": 488,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.49999999999484,
+          "kills": 488,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.6666666666615,
+          "kills": 488,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.78333333332816,
+          "kills": 488,
+          "live": 9,
+          "on": 5,
+          "showcase": 5,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 113.91666666666148,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.03333333332814,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.1499999999948,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.2499999999948,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.36666666666146,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.46666666666145,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.58333333332811,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.68333333332811,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.86666666666143,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 114.96666666666142,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.08333333332808,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.18333333332808,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.29999999999474,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.39999999999473,
+          "kills": 497,
+          "live": 0,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.5166666666614,
+          "kills": 497,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.61666666666139,
+          "kills": 497,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 115.74999999999471,
+          "kills": 505,
+          "live": 13,
+          "on": 7,
+          "showcase": 7,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.03333333332803,
+          "kills": 517,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.24999999999469,
+          "kills": 517,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.36666666666135,
+          "kills": 517,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.483333333328,
+          "kills": 517,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.583333333328,
+          "kills": 517,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.71666666666133,
+          "kills": 517,
+          "live": 21,
+          "on": 20,
+          "showcase": 20,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 116.98333333332798,
+          "kills": 532,
+          "live": 6,
+          "on": 5,
+          "showcase": 5,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.23333333332796,
+          "kills": 535,
+          "live": 3,
+          "on": 2,
+          "showcase": 2,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.34999999999462,
+          "kills": 536,
+          "live": 2,
+          "on": 1,
+          "showcase": 1,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.46666666666128,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.58333333332794,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.76666666666127,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.86666666666126,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 117.98333333332792,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.08333333332791,
+          "kills": 537,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.19999999999457,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.31666666666123,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.41666666666123,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.53333333332789,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.63333333332788,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.74999999999454,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 118.93333333332787,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.03333333332786,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.14999999999452,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.24999999999451,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.36666666666117,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.48333333332783,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.58333333332783,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.69999999999449,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.79999999999448,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 119.91666666666114,
+          "kills": 547,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.11666666666113,
+          "kills": 547,
+          "live": 21,
+          "on": 20,
+          "showcase": 20,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.38333333332778,
+          "kills": 564,
+          "live": 4,
+          "on": 3,
+          "showcase": 3,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.59999999999444,
+          "kills": 567,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.7166666666611,
+          "kills": 567,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.83333333332776,
+          "kills": 567,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 120.93333333332775,
+          "kills": 567,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.04999999999441,
+          "kills": 567,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.1999999999944,
+          "kills": 567,
+          "live": 21,
+          "on": 20,
+          "showcase": 20,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.46666666666106,
+          "kills": 581,
+          "live": 7,
+          "on": 6,
+          "showcase": 6,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.7333333333277,
+          "kills": 587,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 121.91666666666103,
+          "kills": 587,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.01666666666102,
+          "kills": 587,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.13333333332768,
+          "kills": 587,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.24999999999434,
+          "kills": 587,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.366666666661,
+          "kills": 587,
+          "live": 11,
+          "on": 10,
+          "showcase": 10,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.48333333332766,
+          "kills": 595,
+          "live": 3,
+          "on": 2,
+          "showcase": 2,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.61666666666099,
+          "kills": 595,
+          "live": 3,
+          "on": 2,
+          "showcase": 2,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.74999999999432,
+          "kills": 595,
+          "live": 3,
+          "on": 2,
+          "showcase": 2,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.86666666666098,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 122.98333333332764,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.16666666666096,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.26666666666095,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.38333333332761,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.49999999999427,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.61666666666093,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.71666666666093,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.83333333332759,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 123.94999999999425,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.04999999999424,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.1666666666609,
+          "kills": 597,
+          "live": 1,
+          "on": 0,
+          "showcase": 0,
+          "hp": 86,
+          "stage": "field"
+        },
+        {
+          "t": 124.49999999999422,
+          "kills": 612,
+          "live": 6,
+          "on": 5,
+          "showcase": 5,
+          "hp": 86,
+          "stage": "field"
+        }
+      ],
+      "kills": [
+        {
+          "t": 110.0166666666617,
+          "x": -55.79128770753181,
+          "y": 255.93153106251728,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.03333333332837,
+          "x": -78.49853595789364,
+          "y": 276.589916067509,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.2166666666617,
+          "x": -120.45166928700502,
+          "y": 259.05060666731265,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.2166666666617,
+          "x": -101.43822124459382,
+          "y": 238.72112545759654,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -56.81906996194596,
+          "y": 250.42679530195872,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -109.71534251179418,
+          "y": 306.0444169254379,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -38.154199784095084,
+          "y": 229.31097834836703,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -80.21726952108037,
+          "y": 229.29684382789353,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 110.23333333332836,
+          "x": -61.290619349566384,
+          "y": 208.20443531077618,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -1.3502773905995014,
+          "y": 475.111041911874,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -8.686560785339253,
+          "y": 438.4297979066168,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -32.93114281608311,
+          "y": 481.348437425171,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -40.23711555759144,
+          "y": 444.8187459714329,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": 30.389337952252276,
+          "y": 468.9142032389471,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": 22.99493340878456,
+          "y": 431.94235486037945,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": 26.699074961083653,
+          "y": 501.3100711923415,
+          "visible": true,
+          "source": "wake"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -62.57096969431797,
+          "y": 486.93501329460787,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 111.36666666666163,
+          "x": -69.74562745686211,
+          "y": 451.0618936396611,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": 52.800374088291164,
+          "y": 316.1552102763344,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": 31.957767612884254,
+          "y": 347.57439768901037,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": 1.158101673793965,
+          "y": 365.14033866908255,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": 25.852125712407513,
+          "y": 298.29273092178346,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": 5.152242420383743,
+          "y": 329.45227068049775,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": -0.005545836457088171,
+          "y": 281.07944049877324,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 111.43333333332829,
+          "x": -20.66607793287156,
+          "y": 312.1339499125179,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 111.88333333332827,
+          "x": -77.19689302418072,
+          "y": 273.59544390782355,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 111.88333333332827,
+          "x": -97.6116508335445,
+          "y": 304.64770200915603,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 112.78333333332822,
+          "x": 47.33445800110337,
+          "y": 305.2987790055834,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.78333333332822,
+          "x": 26.621490550040647,
+          "y": 336.73603581097296,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.79999999999488,
+          "x": 305.5433327151054,
+          "y": 355.31987598198526,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 299.67329464646684,
+          "y": 395.41654962898406,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 321.4382533220756,
+          "y": 423.6852839488644,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 331.3547392392328,
+          "y": 388.8347384107792,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 327.59800343642354,
+          "y": 350.729752260281,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 357.1470528149829,
+          "y": 345.34733331359195,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.86666666666154,
+          "x": 364.4865761741562,
+          "y": 382.0447770646268,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.89999999999488,
+          "x": 4.818696077207136,
+          "y": 291.4713636458439,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.94999999999487,
+          "x": 372.5795222152815,
+          "y": 342.28580342451664,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.94999999999487,
+          "x": 379.90943839987574,
+          "y": 378.9352115291655,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 112.99999999999487,
+          "x": -30.79541945651428,
+          "y": 364.78952475952536,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 112.99999999999487,
+          "x": -25.366394543685402,
+          "y": 329.43381444337433,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 113.11666666666153,
+          "x": -86.77096503605878,
+          "y": 302.7323879519971,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 113.11666666666153,
+          "x": -46.49200632431243,
+          "y": 285.97431660059976,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 113.11666666666153,
+          "x": -69.07040363485442,
+          "y": 270.2781787445251,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 113.11666666666153,
+          "x": -64.63704670563277,
+          "y": 319.15033914079663,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": 2.220495812168309,
+          "y": 454.49897682832835,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": -5.119274487328113,
+          "y": 417.8002983814932,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": -29.911667439741223,
+          "y": 460.83563892927054,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": -37.21689879930878,
+          "y": 424.30965436775176,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": 33.96141745991781,
+          "y": 448.30572389051997,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": 26.562046390895574,
+          "y": 411.309043001271,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": 24.58276900195051,
+          "y": 482.5873800067661,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": -59.548913473596684,
+          "y": 466.4357379056622,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 113.83333333332816,
+          "x": -66.72822960011331,
+          "y": 430.5393265406791,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": 4.321156238420059,
+          "y": 454.08192246520446,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": -3.0197985674766414,
+          "y": 417.37732151429975,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": -29.16762976143778,
+          "y": 460.663027225565,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": -36.4637059017887,
+          "y": 424.18281854427875,
+          "visible": false,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": 36.062526439997185,
+          "y": 447.88989321878387,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": 28.661465707539065,
+          "y": 410.88476405219507,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": 26.68665436584908,
+          "y": 482.1755887077591,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.73333333332805,
+          "x": 6.819957746598732,
+          "y": 382.842574011014,
+          "visible": true,
+          "source": "wake-flash"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 60.72955352156555,
+          "y": 295.0959633684549,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 39.842739383304206,
+          "y": 326.5245590206386,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 9.014478683141164,
+          "y": 344.1188891754281,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 33.763791623638156,
+          "y": 277.2555796444192,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 13.032822592076684,
+          "y": 308.42090723720185,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": 6.954414657696418,
+          "y": 259.44728999444897,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.78333333332805,
+          "x": -13.703597115152292,
+          "y": 290.4741948744003,
+          "visible": false,
+          "source": "native"
+        },
+        {
+          "t": 115.88333333332804,
+          "x": 55.815257620954156,
+          "y": 266.29886145834746,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 115.91666666666137,
+          "x": -72.34429848397053,
+          "y": 469.01168018458594,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 115.91666666666137,
+          "x": -79.53009664241523,
+          "y": 433.08285881279426,
+          "visible": false,
+          "source": "wake"
+        },
+        {
+          "t": 116.03333333332803,
+          "x": -61.188496878660544,
+          "y": 289.3929368293893,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 116.03333333332803,
+          "x": -41.91265676607591,
+          "y": 258.28200904215373,
+          "visible": false,
+          "source": "module"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 150.8507175315783,
+          "y": 298.11893652229674,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 130.00811105617072,
+          "y": 329.53812393497265,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 110.8046536283127,
+          "y": 413.78195324035073,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 118.31504442058046,
+          "y": 451.3337301282998,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 99.20844511708044,
+          "y": 347.1040649150445,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 88.95530107500404,
+          "y": 385.34269346313226,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 123.90246915569465,
+          "y": 280.2564571677455,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 103.20258586367025,
+          "y": 311.41599692645974,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 81.80737783399195,
+          "y": 420.0430834924303,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 89.14021102794543,
+          "y": 456.7070765751039,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 98.04479760683,
+          "y": 263.0431667447351,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 77.38426551041532,
+          "y": 294.0976761584796,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 47.8556823786175,
+          "y": 426.69204613179636,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.84999999999465,
+          "x": 55.24290368284014,
+          "y": 463.6279784835013,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 116.88333333332798,
+          "x": 110.52691342948444,
+          "y": 486.62535912932907,
+          "visible": true,
+          "source": "wake"
+        },
+        {
+          "t": 117.01666666666131,
+          "x": 163.138432742959,
+          "y": 273.6611748910365,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.14999999999463,
+          "x": 33.261549943997125,
+          "y": 476.2069213958463,
+          "visible": true,
+          "source": "wake"
+        },
+        {
+          "t": 117.14999999999463,
+          "x": 25.96469478334086,
+          "y": 439.72233094409,
+          "visible": true,
+          "source": "wake"
+        },
+        {
+          "t": 117.29999999999463,
+          "x": 87.35091734275568,
+          "y": 269.96736925517575,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 117.44999999999462,
+          "x": 61.67364597911836,
+          "y": 303.465202003131,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 170.54516337670256,
+          "y": 500.0261176391842,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 182.87689142127968,
+          "y": 451.5212974689766,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 153.89763898261793,
+          "y": 465.8919353783167,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 199.61685248459338,
+          "y": 521.9422686515423,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 154.52722313225303,
+          "y": 429.49022653682306,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 139.79684085636714,
+          "y": 514.8463648866725,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 113.01973245859476,
+          "y": 527.5704279353725,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 123.28797469031178,
+          "y": 480.99648827482997,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 96.7751217563067,
+          "y": 494.26238228590876,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 118.09999999999458,
+          "x": 199.71133855778726,
+          "y": 486.0387472240084,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 189.5161409211644,
+          "y": 348.4272507693354,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 181.4439152074764,
+          "y": 385.36965849053064,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 196.6137404463044,
+          "y": 469.9114281970811,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 217.01266938222346,
+          "y": 501.72641460695485,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 159.11459700085067,
+          "y": 413.02717996727444,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 166.0466090952127,
+          "y": 451.6911828929212,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 157.8983987727005,
+          "y": 341.6423355588325,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 149.88812694731197,
+          "y": 378.26065822428137,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 169.4588525424095,
+          "y": 487.4709518586925,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 189.67731828711865,
+          "y": 519.017632950137,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 119.5472653649088,
+          "y": 371.5308825584673,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 124.85019046481483,
+          "y": 334.50141200027326,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 143.321372832389,
+          "y": 504.269576798195,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.1833333333278,
+          "x": 163.4672802899548,
+          "y": 535.7155635005221,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.34999999999445,
+          "x": 229.55681067465656,
+          "y": 536.9079976492602,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.34999999999445,
+          "x": 91.96273789160276,
+          "y": 370.58070915350174,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.34999999999445,
+          "x": 102.00564971706103,
+          "y": 334.8073897897523,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.43333333332778,
+          "x": 195.13522304543042,
+          "y": 322.57006502894984,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.51666666666111,
+          "x": 127.81049058866927,
+          "y": 520.1196466770598,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 120.51666666666111,
+          "x": 147.7960068800557,
+          "y": 551.250836492127,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 190.91593727277498,
+          "y": 317.75731078565695,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 181.89076131262905,
+          "y": 354.4792984100234,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 194.86980678870643,
+          "y": 439.3866054794163,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 214.4398176320419,
+          "y": 471.71876758243644,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 158.85366478556566,
+          "y": 381.5506019993607,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 164.78370262124452,
+          "y": 420.38149493281065,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 159.48414526058534,
+          "y": 310.15721925747334,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 150.52937653038475,
+          "y": 346.55661391415276,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 167.26983791701107,
+          "y": 456.2378359707043,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 186.66618094715892,
+          "y": 488.2970284468754,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 126.6316022691718,
+          "y": 302.1641835812144,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 117.72831450360488,
+          "y": 338.3320526409183,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 140.70665985366094,
+          "y": 472.3548059169616,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.33333333332773,
+          "x": 160.03292332112648,
+          "y": 504.31143969088134,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.49999999999439,
+          "x": 226.20678623920145,
+          "y": 502.0729858142514,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.49999999999439,
+          "x": 95.05999669032121,
+          "y": 332.79167160959895,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.58333333332772,
+          "x": 197.34418867855638,
+          "y": 286.58697583798664,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.58333333332772,
+          "x": 108.85364609164058,
+          "y": 297.9764642078818,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.66666666666104,
+          "x": 144.5856456553434,
+          "y": 513.6811229896147,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 121.66666666666104,
+          "x": 122.09690106921943,
+          "y": 483.92699227751604,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 204.10542804275414,
+          "y": 424.5476857096299,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 227.52626410761457,
+          "y": 454.20596144611727,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 171.89912234846554,
+          "y": 409.417619342532,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 234.73471133364365,
+          "y": 489.01127198573295,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 178.8057768495122,
+          "y": 444.6887764589714,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 202.02150184569348,
+          "y": 474.097940352385,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 154.443690959241,
+          "y": 463.97247718976456,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.48333333332766,
+          "x": 177.57791680869198,
+          "y": 493.2885294611025,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.78333333332765,
+          "x": 158.98156390456995,
+          "y": 508.3105972445196,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 122.78333333332765,
+          "x": 135.79198040847197,
+          "y": 478.99263172848214,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 186.62407942684587,
+          "y": 244.79408260213617,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 180.81101631190214,
+          "y": 282.15688325196766,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 201.08582426963946,
+          "y": 365.61786735178595,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 223.37782571901113,
+          "y": 396.13467313325253,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 160.20263426709636,
+          "y": 311.1184818745721,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 169.4695152248277,
+          "y": 349.2888480880876,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 154.6527550011561,
+          "y": 239.9416123974354,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 148.88169781011044,
+          "y": 276.97769842279934,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 175.04779034857535,
+          "y": 384.7947334679943,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 197.14386504789627,
+          "y": 415.054831250719,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 118.18808620541351,
+          "y": 272.10319421082727,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 121.23193025674983,
+          "y": 234.8208121473637,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 149.9025481270547,
+          "y": 403.22233022523324,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.39999999999422,
+          "x": 171.99683546560078,
+          "y": 433.3141326026445,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.48333333332755,
+          "x": 93.66606397115599,
+          "y": 230.6578605385093,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.54999999999421,
+          "x": 154.87134347758555,
+          "y": 445.4525718590006,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 124.54999999999421,
+          "x": 236.28363091144135,
+          "y": 426.16279555931186,
+          "visible": true,
+          "source": "module"
+        },
+        {
+          "t": 124.56666666666088,
+          "x": 185.84055886551673,
+          "y": 212.5200760711343,
+          "visible": true,
+          "source": "native"
+        },
+        {
+          "t": 124.56666666666088,
+          "x": 90.2843085478807,
+          "y": 267.6959100210522,
+          "visible": true,
+          "source": "native"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

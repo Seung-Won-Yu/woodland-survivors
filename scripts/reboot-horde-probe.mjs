@@ -1,0 +1,12 @@
+// Seeded engagement probe: radii are contact opportunities, not viewport visibility or fun.
+import{writeFile}from'node:fs/promises';import{run}from'./reboot-sortie-probe.mjs';import{distance}from'../src/reboot/content.js';
+const rows=[];for(const profile of['precise','human-limited'])for(const seed of[27,71,109])for(const gun of['f','r'])for(const route of['all','orbit']){
+ const samples=[],segments={},seenKills=new WeakSet();let next=0,completedAt;
+ const r=run(seed,gun,route,profile,{observe(s,{dt}){
+  if(completedAt===undefined&&s.weapons.some(w=>w.evolved||w.fusion))completedAt=s.t;const complete=completedAt,age=complete===undefined?null:s.t-complete;
+  const live=s.enemies.filter(e=>!e.dead),close=live.filter(e=>distance(e,s.player)<=240),near=live.filter(e=>distance(e,s.player)<=360),kills=s.effects.filter(f=>f.type==='kill'&&!seenKills.has(f));kills.forEach(f=>seenKills.add(f));
+  const keys=[s.stage,`r${s.operation.region}:${s.stage}`,...(s.t<=90?['first90']:[]),...(age!==null&&age<=15?['complete15']:[]),...(age!==null&&age>15&&age<=35?['after15to35']:[])];
+  for(const key of keys){const m=segments[key]??={seconds:0,nearTotal:0,closeTotal:0,empty:0,closeEmpty:0,longestCloseEmpty:0,gap:0,kills:0,farKills:0};m.seconds+=dt;m.nearTotal+=near.length*dt;m.closeTotal+=close.length*dt;m.empty+=near.length?0:dt;m.closeEmpty+=close.length?0:dt;m.gap=close.length?0:m.gap+dt;m.longestCloseEmpty=Math.max(m.longestCloseEmpty,m.gap);m.kills+=kills.length;m.farKills+=kills.filter(f=>distance(f,s.player)>260).length;}
+  if(s.t>=next){samples.push({t:s.t,region:s.operation.region,stage:s.stage,hp:s.player.hp,kills:s.stats.kills,live:live.length,near:near.length,close:close.length,powerWave:s.powerWave&&{remaining:s.powerWave.remaining,showcase:s.powerWave.showcase,paired:s.powerWave.paired},completed:complete});next+=1;}
+ }});rows.push({seed,gun,route,profile,won:r.won,t:r.t,hp:r.hp,goalBuild:r.goalBuild,level:r.level,score:r.score,credits:r.credits,weapons:r.weapons,modules:r.modules,usage:r.usage,history:r.history,segments,samples});console.log(JSON.stringify({seed,gun,route,profile,won:r.won,t:r.t,field:segments.field,complete15:segments.complete15}));
+}await writeFile(process.argv[2]||'output/playwright/rift-horde-probe.json',JSON.stringify({scope:'dt1/60 390x844 same seeded policies; distances are world radii, NOT actual visibility. close240/near360 measure engagement opportunity, no human calibration; completion time is actual equipped evolved/fused weapon, not module synergy.',rows}));

@@ -67,7 +67,7 @@ export function intent(s,route,done,ctx,careful){
  goal=danger(s,goal,careful);goal={x:Math.max(70,Math.min(1530,goal.x)),y:Math.max(70,Math.min(1130,goal.y))};
  return {goal,target,move:movement(s,goal,ctx,s.stage!=='boss')};
 }
-export function run(seed,gun,route,profile,{raid='keep',capture=false,stopAtArmory=false}={}){
+export function run(seed,gun,route,profile,{raid='keep',capture=false,stopAtArmory=false,observe=null}={}){
  const cfg=CONFIG[profile],{run:s,next}=freshSortie(emptyProfile(),seed,null,'fio',null,null,null,'standard',true,null,true,true,gun),ctx={},policy=gun==='f'?'fire':'fusion';
  let wall=0,nextObserve=0,nextAction=0,lastUpgrade=-3,region=0,lastStage='field',input={x:0,y:0},seen,seenWall=0,lastDecision=null,menuSince=null,noise=seed>>>0,firstBuild=null,firstCapstone=null;
  const timing={decisions:0,minDecisionGap:null,minObservationAge:null,maxObservationAge:0};
@@ -144,6 +144,7 @@ export function run(seed,gun,route,profile,{raid='keep',capture=false,stopAtArmo
   const raidHp=s.raid?.target.hp;
   const stage=s.stage;usage[stage==='field'?'fieldSeconds':stage==='boss'?'bossSeconds':'holdoutSeconds']+=DT;
   step(s,DT,input,combatFraming(s,SCREEN.w,SCREEN.h).spawnView);
+  if(observe)observe(s,{dt:DT,input});
   if(raidHp>0&&s.raid) courierDamage+=Math.max(0,raidHp-s.raid.target.hp);
   if(raidStart&&!raidEnd&&s.raid?.state!=='active')raidEnd={t:round(s.t),hp:s.player.hp,state:s.raid?.state,courierHp:s.raid?.target.hp};
   for(const e of s.enemies)if(!spawnIds.has(e.id)){spawnIds.add(e.id);const key=e.siteId?'garrison':e.cohort||'ambient';usage.spawns[key]=(usage.spawns[key]||0)+1;}
