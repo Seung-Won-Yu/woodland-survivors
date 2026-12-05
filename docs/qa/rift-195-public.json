@@ -1,0 +1,64 @@
+{
+  "base": "https://seung-won-yu.github.io/woodland-survivors/",
+  "expected": "991a0c7daf0c8b8f85d0951e5ab7fc98ac518c40",
+  "scope": "published prefix and exact merge version; mobile touch natural movement/retreat/relaunch plus prepared real cargo UI and persisted contract, not public full campaign",
+  "rows": [
+    {
+      "width": 320,
+      "height": 568,
+      "prepared": false,
+      "version": "991a0c7daf0c",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 568
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/raid-cargo.js?v=991a0c7daf0c",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "seed": 72
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "prepared": true,
+      "version": "991a0c7daf0c",
+      "initialLayout": {
+        "scroll": 0,
+        "h": 844
+      },
+      "assets": [
+        {
+          "url": "https://seung-won-yu.github.io/woodland-survivors/src/reboot/raid-cargo.js?v=991a0c7daf0c",
+          "status": 200
+        }
+      ],
+      "selected": {
+        "module": "catalyst",
+        "rank": 2
+      },
+      "errors": []
+    }
+  ],
+  "pullRequest": "https://github.com/Seung-Won-Yu/woodland-survivors/pull/38",
+  "branchCheck": {
+    "run": 47526698007,
+    "conclusion": "success",
+    "head": "12de4a5523a8496dcc289403d733da6d69c06ae3"
+  },
+  "pagesDeployment": {
+    "run": 47526908569,
+    "conclusion": "success",
+    "head": "991a0c7daf0c8b8f85d0951e5ab7fc98ac518c40"
+  },
+  "inAppBrowser": {
+    "entryVersion": "991a0c7daf0c",
+    "lobbyScroll": 0,
+    "scope": "read-only published lobby render; existing browser profile preserved"
+  }
+}
