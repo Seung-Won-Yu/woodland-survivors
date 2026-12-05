@@ -24,7 +24,7 @@ export const GUNS={
  f:{name:'화염방사기 F',short:'F',color:'#ff7148',branches:{trail:['연료 살포','움직인 자리에 화염 지대를 남깁니다.'],focused:['압축 분사','더 멀리, 좁고 강하게 분사합니다.']},evolution:'인페르노'},
  s:{name:'샷건 S',short:'S',color:'#f3d6a6',branches:{flechette:['관통 산탄','사거리가 늘고 좁힌 산탄이 적 한 명을 관통합니다.'],dragonsBreath:['소이 산탄','산탄에 맞은 적을 불태워 촉매 연료와 연계합니다.']},evolution:'파쇄 산탄포'}
 };
-export const supportsScatter=s=>!!s.operation?.exploration&&[RULES.balanceRevision,'b95-scatter-discovery'].includes(s.balanceRevision);
+export const supportsScatter=s=>!!s.operation?.exploration&&[RULES.balanceRevision,'b96-light-interception','b95-scatter-discovery'].includes(s.balanceRevision);
 export const gunPoolForRun=s=>supportsScatter(s)?RULES.prototypeWeapons:['h','r','f'];
 export function capstoneName(w){
  if(w.fusion)return fusionName(w.fusion.branch,w.id);
