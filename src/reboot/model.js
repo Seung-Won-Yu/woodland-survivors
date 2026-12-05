@@ -1888,10 +1888,12 @@ function launchPayload(s,w,origin,target,amount,relay,breachLane,relayGroup,cut=
  const incendiary=!relay&&w.fusion.branch==='incendiary';
  return fire(s,w,target,angle,amount,{rocket:true,radius:RULES.fusion.payloadRadius,source:'payload',homing:!incendiary,incendiary,origin,ignore:origin.id,avoidGroup:origin.waveGroup!==target.waveGroup?origin.waveGroup:null,relay,breachLane,relayGroup,conduitGun:cut?target.id:undefined});
 }
+// Optional presentation provenance: older traces keep their original effect shape.
+const impactTeam=(s,team)=>[RULES.balanceRevision,'b97-sustained-formations'].includes(s.balanceRevision)?{team}:{};
 function blast(s,x,y,r,amount,source='native',owner=null,ignite=false,effect=source==='payload'?'payload-impact':'explosion',breachLane,coastSignal,armorCycle,fanSweep){
  const charge=ignite&&effect==='payload-impact';
  const reach=charge?r*EMBER_CHARGE.impactScale:r;
- const burst=emit(s,effect,x,y,{r:reach,life:.4,...(charge?{incendiary:true}:{})}),center={x,y};
+ const burst=emit(s,effect,x,y,{r:reach,life:.4,...impactTeam(s,'player'),...(charge?{incendiary:true}:{})}),center={x,y};
  let budget=2,contactGap=Infinity;
  for(const e of (source==='support'?alive(s):targets(s,breachLane,true,armorCycle))){
   if(e.hp<=0)continue;
@@ -2497,7 +2499,7 @@ function updateEnemies(s,dt){
  for(const e of alive(s))if(e.spawnAge>.5&&distance(e,p)<e.r+16){const amount=RULES.enemies[e.type].contactDamage||12;if(!incoming||amount>incoming.amount)incoming={amount,x:e.x,y:e.y};}
  for(const q of s.enemyShots){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(blocked(s,q.x,q.y,q.r))q.life=0;if(distance(q,p)<21){q.life=0;if(!incoming||incoming.amount<10)incoming={amount:10,x:q.x,y:q.y};}}
  for(const h of s.hazards){h.timer-=dt;if(h.timer<=0&&!h.hit){
-  h.hit=true;emit(s,h.lane?'barrage':'explosion',h.x,h.y,{r:h.r,w:h.w,h:h.h,life:.3});s.events.push('shell-land');
+  h.hit=true;emit(s,h.lane?'barrage':'explosion',h.x,h.y,{r:h.r,w:h.w,h:h.h,life:.3,...impactTeam(s,'enemy')});s.events.push('shell-land');
   const caught=h.lane?railLaneContains(h,p):distance(h,p)<blastContactRadius(h);
   if(caught){
    if(s.stage==='boss'&&(h.lane||h.portRound))confirmedBossDodge(s);

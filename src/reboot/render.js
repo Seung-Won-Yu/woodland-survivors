@@ -317,6 +317,25 @@ function clearBearingPosition(size,target,width,blocked,hh){
  }
  return position;
 }
+export function fireOwnerPosition(size,anchor,radius,blocked){
+ const hw=32,hh=11,margin=8,minX=hw+margin,maxX=size.w-hw-margin,minY=hh+margin,maxY=size.h-hh-margin;
+ if(minX>maxX||minY>maxY)return null;
+ const targets=[{x:anchor.x,y:anchor.y+radius+15},{x:anchor.x,y:anchor.y-radius-15},
+  {x:anchor.x-radius-40,y:anchor.y},{x:anchor.x+radius+40,y:anchor.y}];
+ // Test a linear number of edge/corner candidates, rather than a Cartesian grid for every target.
+ for(const box of blocked){
+  const left=box.left-hw-margin,right=box.right+hw+margin,top=box.top-hh-margin,bottom=box.bottom+hh+margin;
+  targets.push({x:anchor.x,y:top},{x:anchor.x,y:bottom},{x:left,y:anchor.y},{x:right,y:anchor.y},
+   {x:left,y:top},{x:left,y:bottom},{x:right,y:top},{x:right,y:bottom});
+ }
+ let best=null,gap=100;
+ for(const target of targets){
+  const x=clamp(target.x,minX,maxX),y=clamp(target.y,minY,maxY),d=Math.hypot(x-anchor.x,y-anchor.y);
+  if(d>=gap||blocked.some(box=>overlapsBox(x,y,hw,hh,box)))continue;
+  best={x,y};gap=d;
+ }
+ return best;
+}
 function combatLabelObstacles(s,project,scale,hud){
  const pilot=project(s.player.x,s.player.y);
  const lane=coastChargeLane(s),charge=[];
@@ -544,19 +563,10 @@ function paintEmberCharge(c,s,z){
  }
  c.restore();
 }
-function paintWake(c,z,time,reduced){
- c.save();c.globalAlpha=Math.min(1,z.life/.42);
- circle(c,z.x,z.y,z.r,'#41231d64','#c875416e',1.5);
- for(let i=0;i<7;i++){
-  const a=i*2.4+z.x,r=z.r*(.28+(i%3)*.22),x=z.x+Math.cos(a)*r,y=z.y+Math.sin(a)*r;
-  c.fillStyle='#291e1bad';c.fillRect(x-10,y-3,20,6);
-  c.fillStyle='#ed893d';c.fillRect(x-5,y-2,10,3);
-  const height=reduced?16:21+Math.sin(time*10+i*2)*5;
-  flame(c,x,y,height,reduced?i:time*11+i);
- }
- c.restore();
+export function paintWake(c,z,time,reduced){
+ paintFriendlyFire(c,z,time,reduced,true);
 }
-function paintFriendlyFire(c,z,time,reduced){
+export function paintFriendlyFire(c,z,time,reduced,wake=false){
  c.save();c.globalAlpha=Math.min(1,z.life/.25);
  // Ragged scorch and embers, rather than the closed rings used for incoming hazards.
  c.beginPath();
@@ -569,33 +579,59 @@ function paintFriendlyFire(c,z,time,reduced){
  for(let i=0;i<6;i++){
   const a=i*2.4+z.x,r=z.r*(.21+(i%3)*.21),x=z.x+Math.cos(a)*r,y=z.y+Math.sin(a)*r;
   c.fillStyle='#d87b3b';c.fillRect(x-5,y-2,10,3);
-  flame(c,x,y,reduced?16:16+Math.sin(time*10+i)*3,reduced?i:time*9+i);
+  const height=wake?21:16;
+  flame(c,x,y,reduced?height:height+Math.sin(time*10+i)*3,reduced?i:time*9+i);
  }
  c.restore();
 }
 function paintWakeLink(c,a,b){
- c.save();c.strokeStyle='#e2a369a8';c.lineWidth=3;c.setLineDash([6,6]);
- c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();
+ const length=distance(a,b),count=Math.min(6,Math.ceil(length/18));
+ c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+ for(let i=1;i<count;i++){
+  const x=length*i/count;c.fillStyle='#35282099';c.fillRect(x-6,-3,12,6);
+  c.fillStyle='#d9914d9c';c.fillRect(x-2,i%2?1:-2,4,2);
+ }
+ c.restore();
 }
-function paintWakeFlash(c,f,t,reduced){
+export function paintWakeFlash(c,f,t,reduced){
  c.strokeStyle='#ffcb82';c.lineWidth=reduced?3:4;
  c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.x2,f.y2);c.stroke();
  for(const [x,y] of [[f.x,f.y],[f.x2,f.y2]]){
-  circle(c,x,y,f.r,'#d87b3022','#ffd392',2);
+  c.fillStyle='#fff0bb';c.fillRect(x-8,y-15,16,4);c.fillRect(x-2,y-23,4,18);
+  if(!reduced)for(let i=0;i<5;i++){
+   const a=i*TAU/5+.3,r=f.r*(.3+t*.6);
+   c.fillStyle=i%2?'#f8d491':'#d7783c';c.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r*.55-8,5,3);
+  }
   if(!reduced)for(const offset of [-20,0,20])flame(c,x+offset,y-7,20*(1-t)+7,offset+t*8);
  }
 }
-function paintHeatImpulse(c,f,t,reduced){
- const r=(f.r??100)*(reduced?.84:.48+t*.58);
- c.strokeStyle='#f2ac6c';c.lineWidth=reduced?2:3;
- for(let i=0;i<3;i++){
-  const a=i*TAU/3+.2;
-  c.beginPath();c.arc(f.x,f.y,r,a,a+1.3);c.stroke();
+export function paintFriendlyImpact(c,f,t,reduced){
+ const radius=(f.r||80)*(reduced?.62:.28+t*.65);
+ c.beginPath();
+ for(let i=0;i<10;i++){
+  const a=i*TAU/10,r=radius*(i%2?.72:1),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r*.6-12;
+  if(i)c.lineTo(x,y);else c.moveTo(x,y);
  }
- if(t<.42){
-  c.fillStyle='#ffe1a9';c.fillRect(f.x-6,f.y-17,12,4);
-  if(!reduced)flame(c,f.x,f.y-10,27*(1-t),t*7);
+ c.closePath();c.fillStyle='#db863a24';c.fill();
+ if(reduced||t<.45){c.fillStyle='#fff0c2';c.fillRect(f.x-10,f.y-18,20,5);c.fillRect(f.x-3,f.y-25,6,18);}
+ for(let i=0;i<(reduced?4:7);i++){
+  const a=i*TAU/7,reach=radius*(.5+i%3*.16);
+  c.fillStyle=i%2?'#ffd99b':'#df873e';c.fillRect(f.x+Math.cos(a)*reach,f.y+Math.sin(a)*reach*.65-12-(reduced?0:t*10),5+i%3,3);
  }
+}
+function paintHostileImpact(c,f,t,reduced){
+ const r=f.r||48;
+ // This is the aftermath of an instantaneous hit. The active warning owns the closed red ring.
+ c.fillStyle='#61392f48';c.beginPath();c.ellipse(f.x,f.y,r*.66,r*.32,0,0,TAU);c.fill();
+ c.fillStyle='#ffe3bb';c.fillRect(f.x-7,f.y-15,14,5);
+ if(!reduced)for(let i=0;i<6;i++){
+  const a=i*TAU/6,reach=r*(.3+t*.5);c.fillStyle='#d46b48';c.fillRect(f.x+Math.cos(a)*reach,f.y+Math.sin(a)*reach-8,5,3);
+ }
+}
+export function paintHeatImpulse(c,f,t,reduced){
+ paintFriendlyImpact(c,f,t,reduced);
+ if(!reduced&&t<.42)for(const offset of [-16,0,16])
+  flame(c,f.x+offset,f.y-10,24*(1-t)+5,offset+t*7);
 }
 function paintArmorHeat(c,f,t){
  c.fillStyle='#e4a05d';
@@ -1579,6 +1615,8 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     c.fillStyle='#e5d8a9';c.fillRect(f.x-3,f.y-3,6,6);
    }
    else if(f.type==='barrage'){c.fillStyle=reduced?'#df985325':'#ffd39345';c.fillRect(f.x-f.w/2,f.y-f.h/2,f.w,f.h);for(let y=f.y-f.h/2;y<f.y+f.h/2;y+=80)circle(c,f.x,y,20+t*30,'#f3ae6944','#ffcc87',2);}
+   else if(f.type==='explosion'&&f.team==='player')paintFriendlyImpact(c,f,t,reduced);
+   else if(f.type==='explosion'&&f.team==='enemy')paintHostileImpact(c,f,t,reduced);
    else if(f.type==='explosion'||f.type==='break'||f.type==='shrapnel'){const r=(f.r||80)*(.35+t*.7);circle(c,f.x,f.y,r,'#ec963b30','#ffd384',2);circle(c,f.x,f.y,r*.45,'#ffe0a178');for(let i=0;i<7;i++){const a=i*TAU/7;c.fillStyle='#efbd76';c.fillRect(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,4,4);}}
    else if(f.interrupted&&t<.4){
     c.globalAlpha=1-t/.4;
@@ -1799,15 +1837,16 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
     rearTagBox={left:at.x-28,right:at.x+28,top:at.y-12,bottom:at.y+12};
    }
   }
-  // At most 2.5s, and only while a visible friendly fire zone still exists.
+  // The first discovery lasts 2.5s; standing in our own fire keeps its ownership cue visible.
   // Never leave an orphan ground marker after the fire itself has disappeared.
-  if(!friendlyFireShown||s.t<friendlyFireUntil){
+  const standingInFire=s.zones.some(z=>z.source!=='ember-charge'&&distance(z,s.player)<=z.r);
+  if(!friendlyFireShown||s.t<friendlyFireUntil||standingInFire){
    const zone=s.zones.filter(z=>z.source!=='ember-charge'&&visible(z.x,z.y,z.r)).sort((a,b)=>distance(a,s.player)-distance(b,s.player))[0];
    if(zone){
     const anchor=project(zone.x,zone.y),blocked=combatLabelObstacles(s,project,scale,combatHud.rects);
     if(rearTagBox)blocked.push(rearTagBox);
-    const at=clearBearingPosition(size,{x:anchor.x,y:anchor.y+zone.r*scale+15},64,blocked,11);
-    if(at&&Math.hypot(at.x-anchor.x,at.y-anchor.y)<100){
+    const at=fireOwnerPosition(size,anchor,zone.r*scale,blocked);
+    if(at){
      if(!friendlyFireShown){friendlyFireShown=true;friendlyFireUntil=s.t+2.5;}
      c.save();c.strokeStyle='#c9945e';c.lineWidth=1;c.beginPath();c.moveTo(anchor.x,anchor.y);c.lineTo(at.x,at.y);c.stroke();
      c.fillStyle='#30332af0';c.fillRect(at.x-32,at.y-11,64,22);c.fillStyle='#f3d4a0';c.font='11px Galmuri';c.textAlign='center';c.fillText('내 화염',at.x,at.y+4);c.restore();
