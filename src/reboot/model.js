@@ -940,8 +940,8 @@ const raidPartSlot=(s,id)=>{
  if(s.modules.length<4)return s.modules.length;
  return s.modules.findIndex((_,slot)=>canReplaceModule(s,id,slot));
 };
-export function armoredRaidPart(s){
- if(!isSalvageCampaign(s))return null;
+export function armoredRaidParts(s){
+ if(!isSalvageCampaign(s))return [];
  const paired=['h','r'].every(id=>s.weapons.some(w=>w.id===id&&!w.evolved&&!w.fusion));
  const paths=buildPaths(s).filter(path=>!path.complete&&path.status!=='blocked'&&path.remaining>0&&(path.id!=='fusion:h:r'||paired));
  const pool=modulePool(s),plans=[];
@@ -963,8 +963,10 @@ export function armoredRaidPart(s){
   }
  }
  const favored=s.weapons.some(isCapturedTurret)?'evolve:r':s.firstNew==='r'?'fusion:h:r':`evolve:${s.firstNew||'h'}`;
- return plans.sort((a,b)=>Number(b.closes)-Number(a.closes)||a.remaining-b.remaining||Number(b.path===favored)-Number(a.path===favored)||a.rank-b.rank)[0]||null;
+ const sorted=plans.sort((a,b)=>Number(b.closes)-Number(a.closes)||a.remaining-b.remaining||Number(b.path===favored)-Number(a.path===favored)||a.rank-b.rank);
+ return sorted.filter((plan,index)=>sorted.findIndex(other=>other.module===plan.module)===index);
 }
+export const armoredRaidPart=s=>armoredRaidParts(s)[0]||null;
 function recoveredRaidPart(s,quality){
  const part=s.raid.part;
  if(!part)return null;
@@ -2852,11 +2854,13 @@ function updateSites(s,dt){
   }
  }
 }
-function startRaid(s,contract){
+function startRaid(s,contract,cargo){
  if(s.phase!=='choice'||s.choice.type!=='armory'||s.raidUsed||!RULES.raidContracts[contract]||s.challenge?.state==='active')return false;
+ const plans=contract==='armored'&&isSalvageCampaign(s)?armoredRaidParts(s):[];
+ const plan=cargo===undefined?plans[0]:plans.find(part=>part.module===cargo);
+ if(cargo!==undefined&&!plan)return false;
  const cfg=RULES.raidContracts[contract],route=raidRoute(s,contract),[start,next]=route;
  const aim=Math.atan2(next.y-start.y,next.x-start.x);
- const plan=contract==='armored'&&isSalvageCampaign(s)?armoredRaidPart(s):null;
  s.raidUsed=true;s.raid={state:'active',contract,progress:0,maxProgress:cfg.routeLength,route,segment:0,quality:rollQuality(s,cfg.qualityKey),wager:snapshot(s.choice),wagerCards:clone(s.choices),target:{id:'courier',type:'courier',...start,r:35,hp:cfg.hp,maxHp:cfg.hp,aim,dead:false}};
  if(contract==='armored'&&isSalvageCampaign(s))s.raid.part=plan?{module:plan.module,rank:plan.rank}:null;
  const escorts=[];
@@ -3252,7 +3256,7 @@ function fireFocus(s,cfg,input){
  emit(s,'focus-shot',p.x,p.y,{angle:lane.angle,length:lane.length,width:lane.width,life:.22,text:impacts.some(hit=>hit.weak||hit.roleWeak)?'관통 사격 · 약점 직격':undefined});
 }
 export function action(s,kind,input){
- if(kind.startsWith('raid:'))return startRaid(s,kind.split(':')[1]);
+ if(kind.startsWith('raid:')){const parts=kind.split(':');return parts.length<=3&&startRaid(s,parts[1],parts[2]);}
  if(kind==='withdraw'){if(!withdrawRaid(s))return false;emit(s,'raid-failed',s.player.x,s.player.y,{text:'습격 철수 · 상자 소실',life:1.2});return true;}
  if(kind==='gate-mount-advance'){
   const prep=gatePreparation(s);
