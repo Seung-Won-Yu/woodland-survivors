@@ -1,0 +1,241 @@
+{
+  "scope": "same frozen actual equipped state or controlled added enemy warning/impact; main step disabled; first discovery text suppressed; after variant retains its intended contextual ownership cue while standing in fire; compare learned visual grammar; full normalized state hash matches, only optional effects.team differs. Not a natural play or difficulty test.",
+  "rows": [
+    {
+      "key": "fire-390",
+      "variant": "before",
+      "file": "fire-390-before.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "ee94b9c6355abbb278aec05044b3b1bdb50e601ae003d724a567ee699d4958d3",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [],
+      "errors": []
+    },
+    {
+      "key": "fire-390",
+      "variant": "after",
+      "file": "fire-390-after.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "ee94b9c6355abbb278aec05044b3b1bdb50e601ae003d724a567ee699d4958d3",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [],
+      "errors": []
+    },
+    {
+      "key": "warning-390",
+      "variant": "before",
+      "file": "warning-390-before.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "warning-390",
+      "variant": "after",
+      "file": "warning-390-after.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "impact-390",
+      "variant": "before",
+      "file": "impact-390-before.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "62006d7d55a6aeb08705fbb4a9fafedde1eacd9e9f35ce10d834b6ed82cbebd6",
+      "t": 117.28333333332796,
+      "hp": 72,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": -0.1166666666666666,
+          "hit": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "impact-390",
+      "variant": "after",
+      "file": "impact-390-after.png",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "hash": "62006d7d55a6aeb08705fbb4a9fafedde1eacd9e9f35ce10d834b6ed82cbebd6",
+      "t": 117.28333333332796,
+      "hp": 72,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": -0.1166666666666666,
+          "hit": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "warning-320",
+      "variant": "before",
+      "file": "warning-320-before.png",
+      "width": 320,
+      "height": 568,
+      "reduced": false,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "warning-320",
+      "variant": "after",
+      "file": "warning-320-after.png",
+      "width": 320,
+      "height": 568,
+      "reduced": false,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "warning-320-reduced",
+      "variant": "before",
+      "file": "warning-320-reduced-before.png",
+      "width": 320,
+      "height": 568,
+      "reduced": true,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "warning-320-reduced",
+      "variant": "after",
+      "file": "warning-320-reduced-after.png",
+      "width": 320,
+      "height": 568,
+      "reduced": true,
+      "hash": "35310b22c1507e8f6e94e30f9dcd613ba4c7b5bf6b56dc932557be1f21d9d627",
+      "t": 116.61666666666133,
+      "hp": 86,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": 0.55,
+          "hit": false
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "impact-390-reduced",
+      "variant": "before",
+      "file": "impact-390-reduced-before.png",
+      "width": 390,
+      "height": 844,
+      "reduced": true,
+      "hash": "62006d7d55a6aeb08705fbb4a9fafedde1eacd9e9f35ce10d834b6ed82cbebd6",
+      "t": 117.28333333332796,
+      "hp": 72,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": -0.1166666666666666,
+          "hit": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "key": "impact-390-reduced",
+      "variant": "after",
+      "file": "impact-390-reduced-after.png",
+      "width": 390,
+      "height": 844,
+      "reduced": true,
+      "hash": "62006d7d55a6aeb08705fbb4a9fafedde1eacd9e9f35ce10d834b6ed82cbebd6",
+      "t": 117.28333333332796,
+      "hp": 72,
+      "hazards": [
+        {
+          "x": 1510,
+          "y": 557.5711888087104,
+          "r": 48,
+          "timer": -0.1166666666666666,
+          "hit": true
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

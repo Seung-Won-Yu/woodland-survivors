@@ -1,0 +1,43 @@
+{
+  "scope": "same mature field,390x844,4x CPU,15 game seconds; one held actual touch movement; no recurring full-state RPC, PNG or video work inside measured interval; in-page rAF timestamps only; each variant once, not physical phone or GPU equivalence",
+  "rows": [
+    {
+      "variant": "before",
+      "start": {
+        "t": 109.88333333332838,
+        "x": 400.44429711194715,
+        "y": 798.0592048634044
+      },
+      "end": {
+        "t": 124.8999999999942,
+        "x": 1544,
+        "y": 334.304006210152,
+        "hp": 86,
+        "kills": 611
+      },
+      "frames": 676,
+      "median": 16.699999999999818,
+      "p95": 66.60000000000036,
+      "errors": []
+    },
+    {
+      "variant": "after",
+      "start": {
+        "t": 109.84999999999505,
+        "x": 400.44429711194715,
+        "y": 798.0592048634044
+      },
+      "end": {
+        "t": 124.88333333332753,
+        "x": 1544,
+        "y": 333.2512659383699,
+        "hp": 86,
+        "kills": 616
+      },
+      "frames": 655,
+      "median": 16.699999999999818,
+      "p95": 66.60000000000036,
+      "errors": []
+    }
+  ]
+}
