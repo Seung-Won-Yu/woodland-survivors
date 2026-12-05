@@ -1,0 +1,20 @@
+{
+  "scope": "production model/framing unchanged from deployed0.198; only infantry rendering cache differs; final five-pair input-gated900-step test had identical start/end full-state hashes. Final harness excludes only ownership runId from hash for portability. Natural wall-clock campaign results are not a deterministic before/after comparison.",
+  "sourceRevisionBefore": "3dd5adb95104c49c69e3c33a7a07259b76a03c17",
+  "modelSha256": "45208f11316e4bb8562cd360ab802286308cba3dd045814d9f4217210e168146",
+  "framingSha256": "a3fe48c304b6727df9f8fac10a4d14b37890fb2544a14a34c056e06973f9a09a",
+  "bands": [
+    {
+      "variant": "before",
+      "n": 5,
+      "min": 50.100000000000364,
+      "max": 66.60000000000036
+    },
+    {
+      "variant": "after",
+      "n": 5,
+      "min": 16.700000000000728,
+      "max": 16.799999999999272
+    }
+  ]
+}

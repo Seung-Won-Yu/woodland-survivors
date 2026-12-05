@@ -1,0 +1,138 @@
+{
+  "scope": "prepared F,390x844,4x CPU,15 game seconds,actual held touch,Profiler and frame timings; diagnostic only; original b96 checkpoint used for diagnostic profiling only; later ablation and five-pair comparison explicitly use b97",
+  "top": [
+    {
+      "fn": "(program) @ :0",
+      "ms": 7522
+    },
+    {
+      "fn": "(idle) @ :0",
+      "ms": 6257
+    },
+    {
+      "fn": "updateHud @ src/reboot/main.js:1064",
+      "ms": 316
+    },
+    {
+      "fn": "restore @ :0",
+      "ms": 211
+    },
+    {
+      "fn": "draw @ src/reboot/render.js:1179",
+      "ms": 158
+    },
+    {
+      "fn": "frame @ src/reboot/main.js:1928",
+      "ms": 110
+    },
+    {
+      "fn": "(garbage collector) @ :0",
+      "ms": 92
+    },
+    {
+      "fn": "updateMap @ src/reboot/main.js:834",
+      "ms": 49
+    },
+    {
+      "fn": "fillRect @ :0",
+      "ms": 35
+    },
+    {
+      "fn": "drawImage @ :0",
+      "ms": 30
+    },
+    {
+      "fn": "step @ src/reboot/model.js:3551",
+      "ms": 24
+    },
+    {
+      "fn": "save @ :0",
+      "ms": 19
+    },
+    {
+      "fn": "fill @ :0",
+      "ms": 17
+    },
+    {
+      "fn": "paintXp @ src/reboot/render.js:976",
+      "ms": 16
+    },
+    {
+      "fn": "fireOwnerPosition @ src/reboot/render.js:320",
+      "ms": 14
+    },
+    {
+      "fn": "flame @ src/reboot/render.js:514",
+      "ms": 11
+    },
+    {
+      "fn": " @ src/reboot/model.js:2436",
+      "ms": 10
+    },
+    {
+      "fn": "$ @ src/reboot/main.js:27",
+      "ms": 10
+    },
+    {
+      "fn": "getElementById @ :0",
+      "ms": 10
+    },
+    {
+      "fn": "copy @ src/reboot/profile.js:9",
+      "ms": 10
+    },
+    {
+      "fn": "overlapsBox @ src/reboot/render.js:269",
+      "ms": 9
+    },
+    {
+      "fn": "updateShots @ src/reboot/model.js:2367",
+      "ms": 9
+    },
+    {
+      "fn": "transient @ src/game/audio.js:59",
+      "ms": 9
+    },
+    {
+      "fn": "paintEntryRoutes @ src/reboot/field-art.js:477",
+      "ms": 9
+    },
+    {
+      "fn": "requestAnimationFrame @ :0",
+      "ms": 8
+    },
+    {
+      "fn": "paintCoverShadow @ src/reboot/field-art.js:356",
+      "ms": 8
+    },
+    {
+      "fn": "paintFriendlyFire @ src/reboot/render.js:569",
+      "ms": 8
+    },
+    {
+      "fn": "stroke @ :0",
+      "ms": 7
+    },
+    {
+      "fn": "createBufferSource @ :0",
+      "ms": 7
+    },
+    {
+      "fn": "lineTo @ :0",
+      "ms": 7
+    }
+  ],
+  "timing": [
+    {
+      "key": "draw",
+      "median": 0.6999999999534339,
+      "p95": 2.5
+    },
+    {
+      "key": "hud",
+      "median": 0.5999999999767169,
+      "p95": 1.3000000000465661
+    }
+  ],
+  "fixtureRevision": "b96-light-interception"
+}

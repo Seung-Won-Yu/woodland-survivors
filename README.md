@@ -6,7 +6,7 @@
 <a href="https://github.com/Seung-Won-Yu/woodland-survivors/actions/workflows/pages.yml">검사·배포</a>
 </p>
 <p align="center">
-<img alt="RIFT 0.198.0" src="https://img.shields.io/badge/RIFT-0.198.0-d5b77b?style=flat-square">
+<img alt="RIFT 0.199.0" src="https://img.shields.io/badge/RIFT-0.199.0-d5b77b?style=flat-square">
 <img alt="Canvas and JavaScript" src="https://img.shields.io/badge/Canvas-JavaScript-6d8b63?style=flat-square">
 <img alt="런타임 의존성 없음" src="https://img.shields.io/badge/runtime_dependencies-0-779b87?style=flat-square">
 </p>
@@ -15,7 +15,7 @@
 
 피오와 마르코 중 한 명을 골라 적진의 시험 병기 수송을 차단하는 자동 공격 서바이버입니다. 전장에서 주운 H/R/F/S와 모듈에 투자해 화력을 완성하고, 세 전선의 보스를 격파한 뒤 귀환합니다. 확보 크레딧으로 연구하면 다음 판에 새로운 모듈 후보가 생깁니다.
 
-0.198은 **내 화염과 적의 포격 예고를 구분합니다.** 진화 잔불·연소 연결·아군 폭발의 원형 테두리를 그을음과 순간 불꽃으로 바꾸고, 불길 안에서는 ‘내 화염’ 표식을 유지합니다. 320px에서도 대원·위험·HUD를 피해 표식을 놓습니다. [화면 비교·검증과 남은 문제](docs/design/fire-legibility-v198.md).
+0.199는 **피격·연소 사망 표현을 유지하면서 화염 혼전의 렌더링 지연을 줄입니다.** 같은 준비 장면의 전후 각5회·4배 CPU 제한 검사에서 프레임 간격 p95는50.1~66.6ms에서16.7~16.8ms로 줄었습니다. 실제 휴대폰 성능이나 재미 검증과는 구분합니다. [원인·화면 차이·실행 조건과 남은 문제](docs/design/infantry-feedback-performance-v199.md).
 
 피오는 전탄 보급으로 여러 무장의 연사를 가속합니다. 마르코는 가까이서 직접 명중시켜 집중을 채우고, 이동 방향으로 관통 사격합니다. 레벨 6에서 보스용 집중 조준과 밀집 보병용 산개 관통 중 하나를 고릅니다.
 

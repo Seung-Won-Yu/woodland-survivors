@@ -4,6 +4,7 @@ import {coastCaches,FIELD_KITS,movingReload} from './coast-discovery.js';
 import {exitGate,BOSS_ENTRY,frontLayout,coastStagingPoint,portPartStaging,portCoreWindow,portCoreDisrupted,portCoreReach,portCrossfireCuts,PORT_SUPPORT,portFlankPoint,portArmorExposed,portTurretShutter,portGantry,portGantryBypass,portTurretSide,portWakePoint,portWakeBreach,portWakeMode,portAidCue,portAidCounterTarget,portAidCounterRound,portEscapeLanes,railGunOf,railLaneLabel,COAST_MORTAR,orderTarget,coastFork,coastLead,coastLeadColor,coastEncounterCue,coastShieldImpact,coastMortarAiming,coastMortarThreatens,activeEntry,railBossGuide,railLaneBounds} from './campaign.js';
 import {actor,prop,vehicle} from '../mission/art.js';
 import {paintCoastVehicle} from './vehicle-art.js';
+import {paintInfantryActor} from './infantry-art.js';
 import {combatFraming} from './framing.js';
 import {INFERNO_CORE_DISTANCE,distance,blastContactRadius,clamp,coastFanAngle,isCapturedTurret} from './content.js';
 import {activeManeuver,partPosition,pickupReach,xpInReach,portTurretInSight,portArmorLine,harborArcTarget,harborSignalLine,coastRocketVolley,coastRocketCounter,coastSignalPlan,coastFlameLine,emberChargeCue,infernoWakeLinks,conduitMortarCue,railFanCutCue,harborFanCue} from './model.js';
@@ -1418,9 +1419,12 @@ export function createRenderer(canvas,art,combatHud={rects:[]}){
      bar(c,e.x,e.y-58,45,e.hp/e.maxHp,'#f4be83');
      c.fillStyle=color;c.font='10px Galmuri';c.textAlign='center';c.fillText(wireMortar?'통신소 박격포':relayMortar?'후방 박격포':'박격포',e.x,e.y-66);
     }
-    if(e.dead&&e.deathFlavor==='fire')c.filter=!reduced&&e.death>.25?'brightness(1.1)':'brightness(.42)';
-    else if(e.dead&&e.deathFlavor==='arc')c.filter=!reduced&&e.death>.24?'brightness(1.8)':'brightness(.7)';
-    else if(e.hurt>0&&!e.dead)c.filter='brightness(1.7)';if(art)actor(c,art.enemies,({rifle:0,shield:1,mortar:2,officer:3})[e.type],Math.floor(e.walk)%4,e.x,e.y,e.type==='officer'?62:e.type==='shield'?55:49,Math.cos(e.aim)<0);else{c.fillStyle=e.type==='officer'?'#ba6d53':'#48533c';c.fillRect(e.x-12,e.y-34,24,34);}c.filter='none';
+    const tint=e.dead&&e.deathFlavor==='fire'?(!reduced&&e.death>.25?'brightness(1.1)':'brightness(.42)')
+     :e.dead&&e.deathFlavor==='arc'?(!reduced&&e.death>.24?'brightness(1.8)':'brightness(.7)')
+     :e.hurt>0&&!e.dead?'brightness(1.7)':null;
+    if(art)paintInfantryActor(c,art.enemies,({rifle:0,shield:1,mortar:2,officer:3})[e.type],Math.floor(e.walk)%4,e.x,e.y,e.type==='officer'?62:e.type==='shield'?55:49,Math.cos(e.aim)<0,tint);
+    else{if(tint)c.filter=tint;c.fillStyle=e.type==='officer'?'#ba6d53':'#48533c';c.fillRect(e.x-12,e.y-34,24,34);c.filter='none';}
+
     if(fanWings.includes(e))paintFanWing(c,e);
     if(bracingCoastEscort(e))paintCoastShieldBrace(c,e,s.player);
     else if(!e.dead&&roleTarget&&s.operator==='marco'&&!e.coastScanned&&(e.coastArmor||roleTarget.id===e.id)){
