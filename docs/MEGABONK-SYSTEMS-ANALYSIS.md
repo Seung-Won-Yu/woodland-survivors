@@ -2,6 +2,8 @@
 
 2026-12-10 · 벤치마킹 보고서 1.0 · 공개 자료 교차 분석 / 게임 코드 변경 없음
 
+후속 관찰: [실제 영상·배포본 관찰 보고서](REFERENCE-GAMES-OBSERVATION-REPORT.md). 아래는 최초 자료 분석을 보존한 내용이다. 이후 1.0.4 영상에서 사망 정산·별도 캐릭터 구매 사례를 확인했으며, 현행 전 캐릭터의 가격·예외까지 확인한 것은 아니다.
+
 보완 자료: [보상·도박성·플레이 결정 상세](MEGABONK-REWARDS-AND-DECISIONS.md), [Burst 분석](POKEMON-SURVIVOR-BURST-SYSTEMS-ANALYSIS.md), [두 게임 비교와 확인 범위](REFERENCE-GAMES-COMPARISON.md). 이 문서10~12장의 RIFT 제안은 이전 제안으로 보존하며, 현재 단계는 사용자 지시에 따라 참고작 분석을 먼저 한다.
 
 ## 1. 결론과 조사 범위
