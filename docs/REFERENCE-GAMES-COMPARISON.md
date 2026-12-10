@@ -10,10 +10,12 @@
 
 ## 1. 문서 읽는 순서
 
-1. [메가봉크 진행·성장·캐릭터·계정 해금](MEGABONK-SYSTEMS-ANALYSIS.md): 원작 분석은1~9장.10~12장의 RIFT 제안은 이전 단계 제안으로 보존하며 이번 단계의 확정 결정이 아니다.
-2. [메가봉크 보상·도박성·전투 결정](MEGABONK-REWARDS-AND-DECISIONS.md): 보상마다 무엇을 알고 무엇을 거는지, 중첩·교환·위험·순간 보상의 관계.
-3. [Pokémon Survivor Burst 전체 구조](POKEMON-SURVIVOR-BURST-SYSTEMS-ANALYSIS.md): 일반 전투와 모드별 진행, 성장·진화·Burst·해금·영구 성장, 버전 충돌.
-4. 이 문서: 두 게임의 차이와 공통 관계. 아직 우리 게임의 새 슬롯·가격·확률·시간을 결정하지 않는다.
+1. [뱀서→메가봉크: 계승과 변형](VAMPIRE-SURVIVORS-TO-MEGABONK.md): 메가봉크가 유지한 장르의 약속과 이동·탐색·성장·경제·시간을 바꾼 방식. 개발자 의도와 분석 해석을 분리한다.
+2. [메가봉크 진행·성장·캐릭터·계정 해금](MEGABONK-SYSTEMS-ANALYSIS.md): 원작 분석은1~9장.10~12장의 RIFT 제안은 이전 단계 제안으로 보존하며 이번 단계의 확정 결정이 아니다.
+3. [메가봉크 보상·도박성·전투 결정](MEGABONK-REWARDS-AND-DECISIONS.md): 보상마다 무엇을 알고 무엇을 거는지, 중첩·교환·위험·순간 보상의 관계.
+4. [Pokémon Survivor Burst 전체 구조](POKEMON-SURVIVOR-BURST-SYSTEMS-ANALYSIS.md): 일반 전투와 모드별 진행, 성장·진화·Burst·해금·영구 성장, 버전 충돌.
+5. [실제 영상·배포본 관찰](REFERENCE-GAMES-OBSERVATION-REPORT.md): 실제로 확인한 화면과 버전, 아직 확인하지 못한 실행·성능 구간.
+6. 이 문서: 두 게임의 차이와 공통 관계. 아직 우리 게임의 새 슬롯·가격·확률·시간을 결정하지 않는다.
 
 ## 2. 두 게임을 한 규칙으로 뭉치면 안 되는 이유
 
