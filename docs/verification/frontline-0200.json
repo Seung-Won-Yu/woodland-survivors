@@ -1,0 +1,614 @@
+{
+  "version": "0.200.0",
+  "date": "2026-12-10",
+  "verdict": {
+    "functionalFlow": "verified",
+    "humanDifficulty": "unmeasured",
+    "replayDesire": "unmeasured",
+    "physicalPhone": "not tested",
+    "audioMix": "not heard or measured",
+    "independentReview": "not run: active instruction disallows unsolicited subagents"
+  },
+  "normalSpeedMobile": {
+    "condition": "real-time dt, seed16 L1 start, ordinary touch event path; checkpoint-reactive pickup/avoid movement (350ms gestures) + visible upgrade choice policy, no hp/level/time injection; uncalibrated automation, not human play",
+    "elapsedWallSeconds": 92.259,
+    "errors": [],
+    "observations": [
+      {
+        "at": "first actual evolution checkpoint",
+        "t": 71.58333333333056,
+        "level": 8,
+        "weapons": [
+          {
+            "id": "H",
+            "level": 6,
+            "power": 3.4,
+            "tempo": 4.8,
+            "coverage": 3.4,
+            "cooldown": 0.005279503105590076,
+            "evolved": true,
+            "overcharged": false
+          },
+          {
+            "id": "F",
+            "level": 2,
+            "power": 0,
+            "tempo": 1.8,
+            "coverage": 1.8,
+            "cooldown": 0.1707581227436823,
+            "evolved": false,
+            "overcharged": false
+          }
+        ]
+      },
+      {
+        "at": "90 seconds checkpoint",
+        "t": 90.43333333332949,
+        "level": 9,
+        "hp": 46,
+        "kills": 248,
+        "weapons": [
+          {
+            "id": "H",
+            "level": 7,
+            "power": 3.4,
+            "tempo": 5.8,
+            "coverage": 4.4,
+            "cooldown": 0.13170128585558855,
+            "evolved": true,
+            "overcharged": false
+          },
+          {
+            "id": "F",
+            "level": 2,
+            "power": 0,
+            "tempo": 1.8,
+            "coverage": 1.8,
+            "cooldown": 0.02666666666666667,
+            "evolved": false,
+            "overcharged": false
+          }
+        ]
+      }
+    ],
+    "menus": [
+      "일반 강화 · ●기관총 H · L1 → L2전개 강화 · 초당 5.0 → 5.3회사거리 260 → 270선택 1",
+      "희귀 강화 · ●●기관총 H · L2 → L3피해 10 → 11 · 초당 5.3 → 5.7회선택 즉시 적용선택 1",
+      "새 무기화염방사기 F · L1가까운 무리를 부채꼴로 점화무기 1/3 → 2/3선택 2",
+      "희귀 강화 · ●●기관총 H · L3 → L4전개 강화 · 초당 5.7 → 6.1회사거리 270 → 285선택 2",
+      "일반 강화 · ●기관총 H · L4 → L5피해 11 → 12 · 초당 6.1 → 6.4회선택 즉시 적용선택 1",
+      "영웅 강화 · ●●●화염방사기 F · L1 → L2초당 3.3 → 3.7회 · 전개 강화사거리 150 → 161선택 1",
+      "일반 강화 · ●기관총 H · L5 → L6피해 12 → 13 · 전개 강화진화 · 관통 +2선택 1",
+      "일반 강화 · ●기관총 H · L6 → L7초당 6.4 → 6.7회 · 전개 강화사거리 295 → 306선택 1"
+    ],
+    "final": {
+      "t": 90.58333333332948,
+      "status": "paused",
+      "level": 9,
+      "hp": 46,
+      "counts": {
+        "kills": [
+          249,
+          0,
+          0
+        ],
+        "elites": [
+          1,
+          0,
+          0
+        ],
+        "bosses": [],
+        "score": 274,
+        "xpCreated": 261,
+        "xpCollected": 214,
+        "relics": 0,
+        "weakHits": 0,
+        "procKills": 59,
+        "damage": {
+          "H": 3808.9349999999954,
+          "F": 1495.7666666666662,
+          "burn": 77.16499999999904,
+          "support": 462.1333333333333
+        },
+        "maxHorde": 40
+      },
+      "weapons": [
+        {
+          "id": "H",
+          "level": 7,
+          "power": 3.4,
+          "tempo": 5.8,
+          "coverage": 4.4,
+          "cooldown": 0.13170128585558855,
+          "evolved": true,
+          "overcharged": false
+        },
+        {
+          "id": "F",
+          "level": 2,
+          "power": 0,
+          "tempo": 1.8,
+          "coverage": 1.8,
+          "cooldown": 0.15409145607701563,
+          "evolved": false,
+          "overcharged": false
+        }
+      ]
+    }
+  },
+  "preparedBrowser": {
+    "errors": [],
+    "results": [
+      {
+        "test": "320x568 lobby",
+        "launchBounds": {
+          "x": 20,
+          "y": 424,
+          "width": 280,
+          "height": 58
+        },
+        "scroll": [
+          320,
+          568
+        ]
+      },
+      {
+        "test": "mobile actual touch path",
+        "stickStillActive": true,
+        "finalStickReset": true
+      },
+      {
+        "test": "actual choice evolves",
+        "weapon": "F",
+        "slots": "H\nL6 ◆\nF\nL6 ◆"
+      },
+      {
+        "test": "actual choice evolves",
+        "weapon": "R",
+        "slots": "H\nL6 ◆\nR\nL6 ◆"
+      },
+      {
+        "test": "gate transition",
+        "from": 1,
+        "to": 2,
+        "label": "2 · 철도 5:59"
+      },
+      {
+        "test": "gate transition",
+        "from": 2,
+        "to": 3,
+        "label": "3 · 항구 5:59"
+      },
+      {
+        "test": "final result to new stage1",
+        "clock": "1 · 해안 7:00",
+        "slots": "H\nL1"
+      }
+    ]
+  },
+  "seededModel": [
+    {
+      "seed": 16,
+      "build": "F",
+      "operator": "marco",
+      "condition": "dt1/60; all-world position reads; pickup/avoid/boss-circle policy; no hp/level/time injection; no human calibration",
+      "status": "result",
+      "seconds": 361.10000000000025,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 9,
+      "level": 23,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "incendiary",
+      "kills": [
+        452,
+        626,
+        753
+      ],
+      "maxHorde": 160,
+      "xpCreated": 2047,
+      "xpCollected": 1636,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 100,
+          "level": 10,
+          "ko": 248,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 5,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 5,
+              "evolved": false
+            }
+          ],
+          "maxHorde": 39
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 100,
+          "level": 13,
+          "ko": 642,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 6,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 7,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 88
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "field",
+          "hp": 31,
+          "level": 18,
+          "ko": 1112,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 8,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 122
+        },
+        {
+          "t": 360,
+          "stage": 2,
+          "phase": "clear",
+          "hp": 9,
+          "level": 23,
+          "ko": 1825,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 10,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 1,
+              "evolved": false
+            }
+          ],
+          "maxHorde": 160
+        }
+      ],
+      "executionProfile": "oracle"
+    },
+    {
+      "seed": 16,
+      "build": "R",
+      "operator": "marco",
+      "condition": "dt1/60; all-world position reads; pickup/avoid/boss-circle policy; no hp/level/time injection; no human calibration",
+      "status": "result",
+      "seconds": 223.43333333340328,
+      "stage": 1,
+      "phase": "boss",
+      "hp": 0,
+      "level": 15,
+      "bosses": [
+        0
+      ],
+      "extracted": false,
+      "fusion": null,
+      "kills": [
+        401,
+        456,
+        0
+      ],
+      "maxHorde": 118,
+      "xpCreated": 941,
+      "xpCollected": 596,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 82,
+          "level": 10,
+          "ko": 246,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 4,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 6,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 39
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 61,
+          "level": 14,
+          "ko": 614,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 5,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 9,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 89
+        }
+      ],
+      "executionProfile": "oracle"
+    },
+    {
+      "seed": 27,
+      "build": "F",
+      "operator": "marco",
+      "condition": "dt1/60; all-world position reads; pickup/avoid/boss-circle policy; no hp/level/time injection; no human calibration",
+      "status": "result",
+      "seconds": 379.9833333333164,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 58,
+      "level": 24,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "incendiary",
+      "kills": [
+        419,
+        684,
+        902
+      ],
+      "maxHorde": 133,
+      "xpCreated": 2221,
+      "xpCollected": 1697,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 100,
+          "level": 10,
+          "ko": 259,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 3,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 7,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 36
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 83,
+          "level": 14,
+          "ko": 603,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 4,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 111
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "field",
+          "hp": 74,
+          "level": 16,
+          "ko": 1113,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 6,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 133
+        },
+        {
+          "t": 360,
+          "stage": 2,
+          "phase": "boss",
+          "hp": 70,
+          "level": 20,
+          "ko": 1810,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 10,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 133
+        }
+      ],
+      "executionProfile": "oracle"
+    },
+    {
+      "seed": 27,
+      "build": "R",
+      "operator": "marco",
+      "condition": "dt1/60; all-world position reads; pickup/avoid/boss-circle policy; no hp/level/time injection; no human calibration",
+      "status": "result",
+      "seconds": 381.6333333333149,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 34,
+      "level": 21,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "conduction",
+      "kills": [
+        470,
+        709,
+        830
+      ],
+      "maxHorde": 115,
+      "xpCreated": 2225,
+      "xpCollected": 1232,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 94,
+          "level": 9,
+          "ko": 246,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 3,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 6,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 43
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 91,
+          "level": 14,
+          "ko": 644,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 4,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 109
+        },
+        {
+          "t": 270,
+          "stage": 1,
+          "phase": "boss",
+          "hp": 59,
+          "level": 16,
+          "ko": 1170,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 6,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 109
+        },
+        {
+          "t": 360,
+          "stage": 2,
+          "phase": "boss",
+          "hp": 46,
+          "level": 19,
+          "ko": 1801,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 9,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 115
+        }
+      ],
+      "executionProfile": "oracle"
+    }
+  ],
+  "automatedChecks": {
+    "gameTests": 709,
+    "frontlineTests": 16,
+    "pagesTests": 4,
+    "result": "pass"
+  }
+}

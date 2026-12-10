@@ -1,6 +1,8 @@
 # RIFT 아이템·획득물 아트 명세 1.1
 
-2026-12-10 · 제작 제안 / 게임 미반영
+2026-12-10 · 제작 기준 / 일부0.200 반영
+
+[현재 구현과 남은 차이](RIFT-STAGES-V0200.md)를 함께 확인합니다. 최종 픽셀 원화와 전체1.1규칙 검증 완료를 뜻하지 않습니다.
 
 [시각·화면 기획](RIFT-VISUAL-DESIGN-1.1.md) · [정확한 효과·조건·중첩 수치](RIFT-SYSTEMS-SPEC-1.1.md) · [아이콘 형태 검토판](design/visual-1.1/item-shapes.svg) · [제작 카탈로그 JSON](design/visual-1.1/item-art-catalog.json)
 

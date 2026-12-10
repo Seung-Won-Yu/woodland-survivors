@@ -1,0 +1,217 @@
+import { VERSION, CAPTURES, RELICS } from './data.js';
+export const STORAGE_KEY = 'rift-frontline-profile-1.1';
+export const emptyProfile = () => ({
+  version: 1,
+  sequence: 0,
+  credits: 0,
+  research: [],
+  unlocks: [],
+  reserved: null,
+  wins: 0,
+  best: 0,
+  recent: [],
+  settled: [],
+  active: null,
+  stats: {
+    relics: 0,
+    weakHits: 0,
+    procKills: 0,
+    evolutions: [],
+    weapons: [],
+    convoys: 0,
+    captureElite: 0,
+    railWeakHits: 0,
+  },
+  settings: { sound: true, reduced: false },
+});
+export function readProfile(storage) {
+  let p = emptyProfile(),
+    warning = '';
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (raw) {
+      const value = JSON.parse(raw);
+      if (
+        value.version !== 1 ||
+        !Number.isSafeInteger(value.credits) ||
+        value.credits < 0 ||
+        !Array.isArray(value.research) ||
+        !Array.isArray(value.settled)
+      )
+        throw Error('기록 형식');
+      p = {
+        ...p,
+        ...value,
+        settings: { ...p.settings, ...value.settings },
+        stats: { ...p.stats, ...value.stats },
+      };
+    } else {
+      const legacy = JSON.parse(storage.getItem('operation-rift-profile-v2') || 'null');
+      if (legacy) {
+        if (Number.isSafeInteger(legacy.credits) && legacy.credits >= 0) p.credits = legacy.credits;
+        if (legacy.settings && typeof legacy.settings.sound === 'boolean')
+          p.settings.sound = legacy.settings.sound;
+        p.legacyImported = true;
+      }
+    }
+    if (
+      !Number.isSafeInteger(p.sequence) ||
+      p.sequence < 0 ||
+      !Array.isArray(p.unlocks) ||
+      !Array.isArray(p.recent) ||
+      !Array.isArray(p.stats.weapons) ||
+      !Array.isArray(p.stats.evolutions)
+    )
+      throw Error('프로필 형식');
+    if (p.active && p.active.version === VERSION) {
+      const r = p.active;
+      if (
+        !Number.isInteger(r.stage) ||
+        r.stage < 0 ||
+        r.stage > 2 ||
+        !r.player ||
+        !['playing', 'paused', 'choice'].includes(r.status) ||
+        ![
+          'weapons',
+          'enemies',
+          'projectiles',
+          'drops',
+          'sites',
+          'hazards',
+          'effects',
+          'events',
+          'offers',
+        ].every((k) => Array.isArray(r[k])) ||
+        ![r.player.x, r.player.y, r.player.hp, r.player.maxHp, r.level, r.t].every(Number.isFinite) ||
+        r.player.maxHp <= 0 ||
+        r.level < 1
+      )
+        throw Error('전장 저장 형식');
+    }
+    if (p.active && p.active.version !== VERSION) {
+      p.active = null;
+      warning = '전장 규칙이 바뀌어 새 출격을 준비했습니다. 연구·크레딧은 유지됩니다.';
+    }
+  } catch {
+    p = emptyProfile();
+    warning = '저장 기록을 읽지 못했습니다. 기존 기록을 덮어쓰지 않고 이번 세션에서 플레이합니다.';
+    p.storageBlocked = true;
+  }
+  return { profile: p, warning };
+}
+export function saveProfile(p, storage) {
+  if (p.storageBlocked) return false;
+  try {
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(p, (_k, v) => (v === Infinity ? 1e12 : v)),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function researchOptions(p) {
+  const list = CAPTURES.map((x) => ({
+    id: x.id,
+    name: ['부채 포탑', '교차 포대', '공성 박격포'][CAPTURES.indexOf(x)] + ' 도안',
+    cost: x.researchCredits,
+    eligible: p.unlocks.includes(x.id),
+    desc: '다음 판 첫 보급의 노획 병기 후보',
+  }));
+  list.push(
+    {
+      id: 'supply_control',
+      name: '보급 통제',
+      cost: 40,
+      eligible: p.stats.relics >= 10,
+      desc: '매판 재추첨 2 → 3회',
+      requirement: '전리품 누적 10회 획득',
+    },
+    {
+      id: 'laser_pool',
+      name: '레이저 무장',
+      cost: 60,
+      eligible: p.stats.railWeakHits >= 20,
+      desc: '강화·무장 보급에 레이저 후보 추가',
+      requirement: '철도 보스 약점 직접 적중 누적 20회',
+    },
+  );
+  for (const [id, cost, requirement] of [
+    ['recycling_belt', 20, '한 판에서 G 300 소비'],
+    ['speed_boots', 20, '수송차 회수 누적 3회'],
+    ['precision_scope', 30, '약점 직접 적중 누적 100회'],
+    ['heavy_weight', 30, '무기 3종 진화 발견'],
+    ['capture_lens', 35, '노획 병기로 정예 누적 30명 처치'],
+    ['resonance_transmitter', 40, '연계 효과로 보병 누적 2,000명 처치'],
+  ]) {
+    const r = RELICS.find((r) => r.id === id);
+    list.push({
+      id,
+      name: r.name + ' 후보',
+      cost,
+      eligible: p.unlocks.includes(id),
+      desc: r.effect,
+      requirement,
+    });
+  }
+  return list;
+}
+export function buyResearch(p, id) {
+  const item = researchOptions(p).find((x) => x.id === id);
+  if (p.active || !item?.eligible || p.credits < item.cost || p.research.includes(id)) return false;
+  p.credits -= item.cost;
+  p.research.push(id);
+  if (CAPTURES.some((c) => c.id === id)) p.reserved = id;
+  return true;
+}
+export function settle(p, s) {
+  if (s.status !== 'result' || p.settled.includes(s.id)) return false;
+  p.settled.push(s.id);
+  p.credits += s.payout;
+  p.wins += s.won ? 1 : 0;
+  p.best = Math.max(p.best, s.counts.score);
+  p.stats.relics += s.counts.relics;
+  p.stats.weakHits += s.counts.weakHits;
+  p.stats.procKills += s.counts.procKills;
+  p.stats.convoys += s.counts.convoys || 0;
+  p.stats.captureElite += s.counts.captureElite || 0;
+  p.stats.railWeakHits += s.counts.railWeakHits || 0;
+  p.stats.evolutions = [
+    ...new Set([...p.stats.evolutions, ...s.weapons.filter((w) => w.evolved).map((w) => w.id)]),
+  ];
+  p.stats.weapons = [...new Set([...p.stats.weapons, ...s.usedWeapons])];
+  for (const i of s.counts.bosses) {
+    const id = ['coast_clear', 'rail_clear', 'harbor_clear'][i];
+    if (!p.unlocks.includes(id)) p.unlocks.push(id);
+  }
+  if (s.extracted) for (const id of s.capturesUsed) if (!p.unlocks.includes(id)) p.unlocks.push(id);
+  const relicConditions = {
+    recycling_belt: (s.counts.goldSpent || 0) >= 300,
+    speed_boots: p.stats.convoys >= 3,
+    precision_scope: p.stats.weakHits >= 100,
+    heavy_weight: p.stats.evolutions.length >= 3,
+    capture_lens: p.stats.captureElite >= 30,
+    resonance_transmitter: p.stats.procKills >= 2000,
+  };
+  // Locked extra relics stay outside the candidate pool until their action qualification is met.
+  for (const r of RELICS.filter((x) => x.unlock))
+    if (relicConditions[r.id] && !p.research.includes(r.id)) p.unlocks.push(r.id);
+  p.unlocks = [...new Set(p.unlocks)];
+  p.recent.unshift({
+    id: s.id,
+    seed: s.seed,
+    operator: s.operator,
+    stage: s.stage,
+    kills: s.counts.kills.reduce((a, b) => a + b, 0),
+    score: s.counts.score,
+    credits: s.payout,
+    won: s.won,
+    extracted: s.extracted,
+    seconds: s.t,
+    fusion: s.fusion,
+  });
+  p.recent = p.recent.slice(0, 12);
+  p.active = null;
+  return true;
+}

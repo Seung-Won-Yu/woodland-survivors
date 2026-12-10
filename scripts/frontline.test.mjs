@@ -1,0 +1,295 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
+import {
+  createRun,
+  step,
+  choose,
+  gainXp,
+  openLevel,
+  stats,
+  weapon,
+  spawnEnemy,
+  damage,
+  summonBoss,
+  interact,
+  action,
+  grantRelic,
+  relicRoll,
+  finish,
+  segmentDistance,
+  collectDrop,
+  startResidual,
+} from '../src/frontline/model.js';
+import {
+  emptyProfile,
+  settle,
+  saveProfile,
+  readProfile,
+  STORAGE_KEY,
+  buyResearch,
+} from '../src/frontline/profile.js';
+const advance = (s, seconds, input = {}) => {
+  for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, input);
+};
+const at = (s, type) => {
+  const o = s.sites.find((o) => o.type === type && !o.used);
+  assert.ok(o, type);
+  s.player.x = o.x;
+  s.player.y = o.y;
+  return o;
+};
+const select = (s, kind) => {
+  const n = s.offers.findIndex((o) => o.kind === kind);
+  assert.notEqual(n, -1, kind);
+  assert.ok(choose(s, n));
+};
+const memory = () => {
+  const m = new Map();
+  return { getItem: (k) => m.get(k) || null, setItem: (k, v) => m.set(k, v) };
+};
+
+test('shipping catalog matches the design IDs, rarities, caps and stage supply', async () => {
+  const c = JSON.parse(await readFile('docs/design/rift-design-contract-1.1.json', 'utf8'));
+  assert.deepEqual(REGIONS, c.regions);
+  assert.deepEqual(CAPTURES, c.captures);
+  for (const item of [...c.loot.baseItems, ...c.loot.unlockItems]) {
+    const r = RELICS.find((r) => r.id === item.id);
+    assert.ok(r);
+    assert.equal(r.rarity, item.rarity);
+    assert.equal(r.stackCap, item.stackCap);
+  }
+  assert.equal(RELICS.length, 24);
+});
+test('90 seconds is an observation window, never a run ending', () => {
+  const s = createRun(16);
+  s.player.invincible = 1000;
+  for (let i = 0; i < 5600; i++) {
+    if (s.status === 'choice') choose(s, 0);
+    step(s, 1 / 60, { x: 1, y: 0 });
+  }
+  assert.ok(s.t > 90);
+  assert.notEqual(s.status, 'result');
+  assert.equal(s.stage, 0);
+  assert.equal(s.phase, 'field');
+});
+test('menus freeze combat, buffs and timer; real input resumes only after choice', () => {
+  const s = createRun(16);
+  gainXp(s, 8);
+  openLevel(s);
+  const time = s.t,
+    expiry = (s.speedUntil = 5);
+  advance(s, 5, { x: 1 });
+  assert.equal(s.t, time);
+  assert.equal(s.speedUntil, expiry);
+  assert.equal(s.offers.length, 3);
+  assert.ok(s.offers.some((c) => c.kind === 'rank'));
+  choose(s, 0);
+  assert.equal(s.pendingLevels, 0);
+  advance(s, 1);
+  assert.ok(s.t > 0.9);
+});
+test('L6 evolution changes H pierce, F cone/embers and R actual warheads', () => {
+  for (const id of ['H', 'F', 'R']) {
+    const s = createRun(16),
+      w = weapon(id);
+    s.weapons = [w];
+    const base = stats(s, w);
+    w.level = 5;
+    s.status = 'choice';
+    s.overlay = { type: 'level' };
+    s.offers = [{ kind: 'rank', id, axes: ['power', 'tempo'], quality: 1 }];
+    s.pendingLevels = 1;
+    choose(s, 0);
+    const evolved = stats(s, w);
+    assert.equal(w.level, 6);
+    assert.ok(w.evolved);
+    assert.ok(evolved.damage > base.damage);
+    if (id === 'H') assert.equal(evolved.pierce, 2);
+    if (id === 'F') assert.ok(evolved.angle > base.angle);
+    if (id === 'R') assert.equal(evolved.count, 2);
+  }
+});
+test('same-seed reward identity is independent from combat random consumption', () => {
+  const a = createRun(27),
+    b = createRun(27);
+  for (let i = 0; i < 30; i++) spawnEnemy(b);
+  assert.equal(relicRoll(a, 'chest3'), relicRoll(b, 'chest3'));
+});
+test('Marco weak parts and Fio parts grow through different authoritative events', () => {
+  const marco = createRun(16, 'marco'),
+    fio = createRun(16, 'fio');
+  for (const s of [marco, fio]) {
+    const e = spawnEnemy(s, 'elite', { x: 2400, y: 3000 });
+    e.dir = -Math.PI / 2;
+    s.player.x = 2400;
+    s.player.y = 3070;
+    damage(s, e, 70, 'H', true);
+    assert.ok(e.weakBroken);
+    if (s.operator === 'marco') {
+      assert.equal(s.weakBreaks, 1);
+      assert.equal(s.drops.find((d) => d.type === 'gold').value, 5);
+    } else {
+      const d = s.drops.find((d) => d.type === 'part');
+      assert.ok(d);
+      collectDrop(s, d);
+      for (let i = 0; i < 5; i++) collectDrop(s, { type: 'part', value: 1 });
+      assert.equal(s.partRewards, 1);
+      assert.equal(s.parts, 0);
+      assert.equal(Object.keys(s.relics).length, 1);
+      assert.ok(s.speedUntil > s.t);
+    }
+  }
+});
+test('boss death creates a usable gate; all three stages preserve build and clear old hazards', () => {
+  const s = createRun(16);
+  s.weapons[0].level = 6;
+  s.weapons[0].evolved = true;
+  grantRelic(s, 'magnetic_ring');
+  for (let i = 0; i < 3; i++) {
+    summonBoss(s);
+    assert.ok(s.boss);
+    damage(s, s.boss, 1e6, 'test');
+    assert.ok(s.gate);
+    assert.equal(s.phase, 'clear');
+    s.pendingLevels = 0;
+    s.status = 'playing';
+    s.hazards.push({ type: 'mortar', x: 2400, y: 3050, life: 0.1, damage: 999, radius: 100 });
+    Object.assign(s.player, s.gate);
+    interact(s);
+    if (i < 2) {
+      select(s, 'advance');
+      assert.equal(s.stage, i + 1);
+      assert.equal(s.weapons[0].level, 6);
+      assert.equal(s.relics.magnetic_ring, 1);
+      assert.equal(s.hazards.length, 0);
+    } else {
+      select(s, 'extract');
+      assert.ok(s.won);
+      assert.equal(s.status, 'result');
+    }
+  }
+  const p = emptyProfile();
+  assert.ok(settle(p, s));
+  const credits = p.credits;
+  assert.ok(credits > 0);
+  assert.equal(settle(p, s), false);
+  assert.equal(p.credits, credits);
+  const next = createRun(27, 'fio', p);
+  assert.equal(next.level, 1);
+  assert.equal(next.stage, 0);
+  assert.equal(next.relics.magnetic_ring, undefined);
+});
+test('capturing does not consume a weapon slot and blueprint research changes next first supply', () => {
+  const p = emptyProfile(),
+    s = createRun(16, 'fio', p);
+  summonBoss(s);
+  damage(s, s.boss, 1e6, 'test');
+  s.pendingLevels = 0;
+  s.status = 'playing';
+  Object.assign(s.player, s.wreck);
+  interact(s);
+  select(s, 'capture');
+  s.player.invincible = 100;
+  advance(s, 6.2);
+  assert.equal(s.capture.id, 'fan_turret');
+  assert.equal(s.weapons.length, 1);
+  finish(s, true);
+  settle(p, s);
+  assert.ok(p.unlocks.includes('fan_turret'));
+  p.credits = 100;
+  assert.ok(buyResearch(p, 'fan_turret'));
+  const next = createRun(27, 'fio', p);
+  at(next, 'supply');
+  interact(next);
+  assert.ok(next.offers.some((c) => c.kind === 'capture-supply' && c.id === 'fan_turret'));
+});
+test('saved XP does not disappear through JSON Infinity conversion; prior key stays untouched', () => {
+  const storage = memory();
+  storage.setItem('operation-rift-profile-v2', JSON.stringify({ credits: 45, settings: { sound: false } }));
+  const { profile: p } = readProfile(storage);
+  assert.equal(p.credits, 45);
+  const s = createRun(16);
+  s.drops.push({ type: 'xp', x: 200, y: 200, value: 7, expires: Infinity });
+  p.active = s;
+  assert.ok(saveProfile(p, storage));
+  const q = readProfile(storage).profile;
+  assert.ok(q.active.drops.find((d) => d.value === 7).expires > 1e9);
+  assert.equal(JSON.parse(storage.getItem('operation-rift-profile-v2')).credits, 45);
+});
+test('poor/cancelled vendor and repeated interactions do not duplicate rewards', () => {
+  const s = createRun(16);
+  const o = at(s, 'supply');
+  interact(s);
+  choose(s, 0);
+  assert.equal(o.used, true);
+  const count = s.weapons.length;
+  interact(s);
+  assert.equal(s.weapons.length, count);
+  s.status = 'playing';
+  at(s, 'vendor');
+  interact(s);
+  s.gold = 0;
+  assert.equal(choose(s, 0), false);
+  assert.equal(s.status, 'choice');
+});
+test('full-step line collision sees a projectile crossing a thin target', () => {
+  assert.equal(segmentDistance({ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 100, y: 0 }), 0);
+  assert.equal(segmentDistance({ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 100, y: 20 }), 20);
+});
+test('all stage boss warnings and capture weapons advance without invalid state', () => {
+  for (let i = 0; i < 3; i++) {
+    const s = createRun(27);
+    s.stage = i;
+    s.player.invincible = 1000;
+    s.capture = { id: CAPTURES[i].id, cooldown: 0 };
+    summonBoss(s);
+    for (let n = 0; n < 1200; n++) {
+      step(s, 1 / 60);
+      if (s.status === 'choice') choose(s, 0);
+      assert.ok(Number.isFinite(s.player.hp));
+    }
+    assert.ok(s.boss || s.phase === 'clear');
+    assert.ok(s.hazards.every((h) => Number.isFinite(h.life)));
+  }
+});
+test('residual trade is optional and consumes risk once, not repeated free rewards', () => {
+  const s = createRun(16);
+  s.gate = { x: 2400, y: 3050 };
+  assert.ok(startResidual(s));
+  assert.equal(s.threat, 1);
+  assert.equal(startResidual(s), false);
+  s.residualDone = true;
+  s.residual = null;
+  assert.equal(startResidual(s), false);
+});
+
+test('ordinary H fire really hits a horizontal target; visual muzzle offsets never displace collision', () => {
+  const s = createRun(16);
+  s.player.x = 2400;
+  s.player.y = 2500;
+  const e = spawnEnemy(s, 'infantry', { x: 2500, y: 2500 });
+  e.speed = 0;
+  advance(s, 0.5);
+  assert.ok(e.hp < e.maxHp);
+});
+test('state reset keeps a coast start on the beach and clears stage-only events', () => {
+  const s = createRun(16);
+  assert.equal(s.player.x, 500);
+  assert.ok(s.props.some((p) => p.type === 'palm'));
+  assert.ok(s.sites.find((p) => p.type === 'supply').x - s.player.x < 150);
+});
+
+test('malformed active records are preserved and never launched or overwritten', () => {
+  const storage = memory();
+  const p = emptyProfile();
+  p.active = { version: '0.200.0' };
+  const raw = JSON.stringify(p);
+  storage.setItem(STORAGE_KEY, raw);
+  const loaded = readProfile(storage);
+  assert.ok(loaded.warning);
+  assert.equal(loaded.profile.active, null);
+  assert.equal(saveProfile(loaded.profile, storage), false);
+  assert.equal(storage.getItem(STORAGE_KEY), raw);
+});

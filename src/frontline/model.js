@@ -1,0 +1,1629 @@
+import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP } from './data.js';
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export const xpNeeded = (l) => 8 + 4 * (l - 1) + Math.floor((l - 1) ** 2 / 8);
+export const weapon = (id) => ({
+  id,
+  level: 1,
+  power: 0,
+  tempo: 0,
+  coverage: 0,
+  cooldown: 0,
+  evolved: false,
+  overcharged: false,
+});
+export function hash(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+export function random(s, key = 'rng') {
+  const previous = s[key] ?? hash(`${s.seed}:${key}`);
+  s[key] = (Math.imul(1664525, previous) + 1013904223) >>> 0;
+  return s[key] / 4294967296;
+}
+function stream(seed) {
+  return { rng: hash(seed) };
+}
+const pick = (s, a) => a[Math.floor(random(s) * a.length)];
+export function emit(s, type, data = {}) {
+  s.events.push({ type, ...data });
+  if (s.events.length > 40) s.events.shift();
+}
+export function fx(s, kind, x, y, data = {}) {
+  s.effects.push({ kind, x, y, life: 0.3, maxLife: 0.3, ...data });
+  if (s.effects.length > 360) s.effects.shift();
+}
+const rank = (s, id) => s.relics[id] || 0,
+  doc = (s, id) => s.doctrines[id] || 0;
+export function bonuses(s) {
+  const n = (id) => rank(s, id);
+  return {
+    damage:
+      1 +
+      0.08 * doc(s, 'power') +
+      0.06 * n('reinforced_casing') +
+      0.02 * s.weakBreaks +
+      (s.risks.includes('glass') ? 0.3 : 0) +
+      s.overgrowth * 0.01,
+    speed: 1 + 0.07 * doc(s, 'tempo') + 0.04 * n('feed_link') + (s.risks.includes('pressure') ? 0.25 : 0),
+    area: 1 + 0.08 * doc(s, 'coverage') + (0.8 * n('expanding_warhead')) / (n('expanding_warhead') + 4),
+    pickup:
+      40 *
+      (1 +
+        0.2 * doc(s, 'pickup') +
+        (2 * n('magnetic_ring')) / (n('magnetic_ring') + 5) +
+        (s.risks.includes('magnet') ? 0.7 : 0)),
+    move:
+      220 *
+      (1 + (0.25 * n('speed_boots')) / (n('speed_boots') + 3)) *
+      (s.risks.includes('magnet') ? 0.88 : 1) *
+      (s.speedUntil > s.t ? 1.15 : 1),
+    armor: 5 * (doc(s, 'armor') + n('reinforced_armor')),
+    luck: Math.min(100, 10 * doc(s, 'luck') + 4 * n('luck_patch')),
+    crit: Math.min(0.75, 0.05 + 0.04 * doc(s, 'precision')),
+  };
+}
+export function stats(s, w) {
+  const b = bonuses(s),
+    g = GUNS[w.id],
+    e = w.evolved ? 1 : 0;
+  return {
+    damage: g.damage * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
+    frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
+    range: g.range * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
+    area: b.area,
+    radius: 44 * (1 + 0.05 * w.coverage) * b.area,
+    angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area,
+    pierce: Math.floor(w.coverage / 3) + e * 2,
+    count:
+      w.id === 'R'
+        ? Math.min(4, 1 + e + Math.floor(w.coverage / 6))
+        : w.id === 'S'
+          ? 8 + 2 * e + Math.floor(w.coverage / 3)
+          : w.id === 'D'
+            ? Math.min(5, 2 + e + Math.floor(w.coverage / 6))
+            : 1,
+  };
+}
+export function createRun(seed, operator = 'marco', profile = {}) {
+  const s = {
+    version: VERSION,
+    id: `${seed}:${profile.sequence || 0}`,
+    seed: seed >>> 0,
+    rng: hash(seed),
+    status: 'playing',
+    stage: 0,
+    phase: 'field',
+    t: 0,
+    stageTime: 0,
+    level: 1,
+    xp: 0,
+    gold: 0,
+    opened: 0,
+    weakBreaks: 0,
+    weakHits: 0,
+    parts: 0,
+    partRewards: 0,
+    speedUntil: 0,
+    overgrowth: 0,
+    player: {
+      x: 2400,
+      y: 3050,
+      hp: 100,
+      maxHp: 100,
+      shield: 0,
+      shieldUntil: 0,
+      invincible: 0,
+      dash: 0,
+      dashCooldown: 0,
+      dir: 0,
+      moving: false,
+    },
+    operator,
+    weapons: [weapon(operator === 'fio' ? 'R' : 'H')],
+    doctrines: {},
+    relics: {},
+    risks: [],
+    fusion: null,
+    forgeToken: false,
+    forged: false,
+    capture: null,
+    capturesUsed: [],
+    captureTask: null,
+    charge: 0,
+    rerolls: profile.research?.includes('supply_control') ? 3 : 2,
+    banishes: 1,
+    excluded: [],
+    pendingLevels: 0,
+    offerSequence: 0,
+    offers: [],
+    overlay: null,
+    events: [],
+    effects: [],
+    enemies: [],
+    projectiles: [],
+    hazards: [],
+    drops: [],
+    sites: [],
+    props: [],
+    spawnBudget: 0,
+    enemySequence: 0,
+    shotSequence: 0,
+    nextElite: 30,
+    nextDrop: 0,
+    view: { width: 1100, height: 700 },
+    research: profile.research || [],
+    reserved: profile.reserved || null,
+    unlocks: profile.unlocks || [],
+    usedWeapons: [operator === 'fio' ? 'R' : 'H'],
+    counts: {
+      kills: [0, 0, 0],
+      elites: [0, 0, 0],
+      bosses: [],
+      score: 0,
+      xpCreated: 0,
+      xpCollected: 0,
+      relics: 0,
+      weakHits: 0,
+      procKills: 0,
+      damage: {},
+      maxHorde: 0,
+    },
+    warning: 0,
+    threat: 0,
+    firstClear: !profile.wins,
+    settled: false,
+  };
+  buildStage(s);
+  emit(s, 'stage');
+  return s;
+}
+export function buildStage(s) {
+  const r = stream(`${s.seed}:stage:${s.stage}`);
+  s.enemies = [];
+  s.projectiles = [];
+  s.hazards = [];
+  s.effects = [];
+  s.drops = [];
+  s.sites = [];
+  s.props = [];
+  s.stageTime = 0;
+  s.phase = 'field';
+  s.spawnBudget = 0;
+  s.nextElite = s.stage ? 60 : 30;
+  s.boss = null;
+  s.gate = null;
+  s.captureTask = null;
+  s.residual = null;
+  s.residualDone = false;
+  s.wreck = null;
+  s.spawn = { x: s.stage === 0 ? 500 : 2400, y: 3050 };
+  s.player.x = s.spawn.x;
+  s.player.y = s.spawn.y;
+  s.player.invincible = 2;
+  const site = (id, type, x, y, extra = {}) => s.sites.push({ id, type, x, y, used: false, ...extra });
+  site('beacon', 'beacon', 2400, 900);
+  site('supply', 'supply', s.spawn.x + 130, 2900);
+  site('forge', 'forge', 2170, 1200);
+  for (let i = 0; i < 8; i++) site(`chest${i}`, 'chest', 600 + random(r) * 3600, 500 + random(r) * 2600);
+  for (let i = 0; i < 4; i++)
+    site(
+      `parts${i}`,
+      'parts',
+      s.stage === 0 ? 650 + random(r) * 750 : 1500 + random(r) * 1700,
+      1800 + random(r) * 1200,
+    );
+  site('risk', 'risk', s.stage === 0 ? 900 : 2100, 2400, { risk: pick(r, RISKS).id });
+  site('convoy', 'event', 2900, 2200);
+  site('vendor', 'vendor', 1700, 1800);
+  for (let i = 0; i < 72; i++) {
+    const x = 250 + random(r) * 4300,
+      y = 200 + random(r) * 3200;
+    if (
+      Math.hypot(x - s.spawn.x, y - s.spawn.y) < 200 ||
+      s.sites.some((o) => Math.hypot(x - o.x, y - o.y) < 140)
+    )
+      continue;
+    const type =
+      s.stage === 0
+        ? i % 3 === 0
+          ? 'palm'
+          : i % 3 === 1
+            ? 'rock'
+            : 'crate'
+        : s.stage === 1
+          ? i % 3 === 0
+            ? 'wagon'
+            : i % 3 === 1
+              ? 'rock'
+              : 'barrel'
+          : i % 3 === 0
+            ? 'container'
+            : i % 3 === 1
+              ? 'barrel'
+              : 'crate';
+    s.props.push({
+      x,
+      y,
+      type,
+      w: type === 'wagon' ? 100 : type === 'container' ? 125 : 50 + random(r) * 40,
+      solid: type === 'wagon' || type === 'container',
+    });
+  }
+  if (s.stage === 0)
+    s.props.push(
+      { x: 340, y: 3130, type: 'palm', w: 100 },
+      { x: 810, y: 3220, type: 'bunker', w: 120 },
+      { x: 370, y: 2720, type: 'palm', w: 90 },
+      { x: 870, y: 2760, type: 'bunker', w: 90 },
+    );
+  drop(s, 'bomb', s.spawn.x - 90, 2940, 1);
+  drop(s, 'magnet', s.spawn.x + 210, 2690, 1);
+}
+export function segmentDistance(a, b, p) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function passable(s, x, y, r = 14) {
+  return (
+    x > (s.stage === 0 ? 290 : 180) + r &&
+    x < MAP.width - 180 - r &&
+    y > 120 + r &&
+    y < MAP.height - 120 - r &&
+    !s.props.some((p) => p.solid && Math.abs(p.x - x) < p.w * 0.43 + r && Math.abs(p.y - y) < p.w * 0.22 + r)
+  );
+}
+function move(s, e, dx, dy, r = 14) {
+  if (passable(s, e.x + dx, e.y, r)) e.x += dx;
+  if (passable(s, e.x, e.y + dy, r)) e.y += dy;
+}
+export function spawnEnemy(s, kind = 'infantry', position) {
+  let p = position;
+  for (let i = 0; !p && i < 16; i++) {
+    const a = random(s, 'spawnRng') * Math.PI * 2,
+      x = s.player.x + Math.cos(a) * (s.view.width * 0.65 + 100),
+      y = s.player.y + Math.sin(a) * (s.view.height * 0.65 + 100);
+    if (passable(s, x, y)) p = { x, y };
+  }
+  if (!p) return null;
+  const elite = kind === 'elite',
+    hp = elite
+      ? REGIONS[s.stage].eliteHp * (1 + 0.05 * s.threat)
+      : REGIONS[s.stage].ordinaryHp * (kind === 'shield' ? 2 : 1);
+  const e = {
+    id: ++s.enemySequence,
+    ...p,
+    kind,
+    elite,
+    hp,
+    maxHp: hp,
+    r: elite ? 24 : kind === 'shield' ? 20 : 14,
+    speed: elite ? 70 : kind === 'runner' ? 140 : 60 + s.stage * 8,
+    dir: 0,
+    cooldown: 1 + random(s, 'spawnRng') * 2,
+    burn: 0,
+    burnUntil: 0,
+    hit: 0,
+    weakHp: elite ? hp * 0.25 : 0,
+    weakBroken: false,
+    weakLast: -10,
+    partDropped: false,
+  };
+  s.enemies.push(e);
+  return e;
+}
+function drop(s, type, x, y, value = 1) {
+  s.drops.push({
+    id: `${s.stage}:${s.enemySequence}:${s.drops.length}:${type}`,
+    type,
+    x,
+    y,
+    value,
+    born: s.t,
+    expires: ['xp', 'gold'].includes(type) ? Infinity : s.t + (type === 'part' ? 30 : 45),
+  });
+}
+function quality(s, r) {
+  const luck = bonuses(s).luck;
+  let n = random(r) * QUALITY.reduce((a, q, i) => a + q.weight * (1 + luck / 100) ** i, 0);
+  return QUALITY.findIndex((q, i) => (n -= q.weight * (1 + luck / 100) ** i) < 0);
+}
+function relicPool(s) {
+  return RELICS.filter(
+    (x) =>
+      (!x.unlock || s.research.includes(x.id)) &&
+      !s.excluded.includes(x.id) &&
+      (x.stackCap === null || rank(s, x.id) < x.stackCap),
+  );
+}
+export function relicRoll(s, key, minimum = 0, exclude = []) {
+  const r = stream(`${s.seed}:loot:${s.stage}:${key}`),
+    pool = relicPool(s).filter((x) => !exclude.includes(x.id)),
+    weights = minimum ? [0, 70, 27, 3] : [75, 20, 4, 1],
+    luck = bonuses(s).luck;
+  const groups = QUALITY.map((q, i) =>
+    pool.filter((x) => x.rarity === ['common', 'rare', 'epic', 'legendary'][i]),
+  );
+  let total = weights.reduce((n, w, i) => n + (groups[i].length ? w * (1 + luck / 100) ** i : 0), 0);
+  if (!total) return null;
+  let v = random(r) * total,
+    i = 0;
+  for (; i < 4; i++) if ((v -= groups[i].length ? weights[i] * (1 + luck / 100) ** i : 0) < 0) break;
+  return pick(r, groups[Math.min(i, 3)])?.id;
+}
+export function grantRelic(s, id) {
+  if (!id) {
+    s.gold += 50;
+    return;
+  }
+  const def = RELICS.find((r) => r.id === id);
+  if (!def || (def.stackCap !== null && rank(s, id) >= def.stackCap)) return;
+  s.relics[id] = rank(s, id) + 1;
+  s.counts.relics++;
+  if (id === 'growth_wrench') s.wrenchAt = s.level + Math.max(5, 11 - rank(s, id));
+  emit(s, 'relic', { id });
+  fx(s, 'reward', s.player.x, s.player.y, { life: 0.7, maxLife: 0.7, id });
+}
+function open(s, type, offers, extra = {}) {
+  s.status = 'choice';
+  s.overlay = { type, ...extra };
+  s.offers = offers;
+  emit(s, 'menu');
+}
+export function levelOffers(s) {
+  const r = stream(`${s.seed}:level:${s.level - s.pendingLevels}:${s.offerSequence++}`),
+    available = s.weapons.filter((w) => w.level < 10 && !s.excluded.includes(w.id)),
+    guns = Object.keys(GUNS).filter(
+      (id) =>
+        !s.weapons.some((w) => w.id === id) &&
+        !s.excluded.includes(id) &&
+        (id !== 'L' || s.research.includes('laser_pool')),
+    ),
+    doctrines = Object.keys(DOCTRINES).filter(
+      (id) =>
+        !s.excluded.includes(id) &&
+        (s.doctrines[id] || 0) < 5 &&
+        ((!s.doctrines[id] && Object.keys(s.doctrines).length < 3) || s.doctrines[id]),
+    );
+  const offers = [];
+  const upgrade = (w) => {
+    const axes = ['power', 'tempo', 'coverage'],
+      a = pick(r, axes),
+      b = pick(
+        r,
+        axes.filter((x) => x !== a),
+      );
+    return { kind: 'rank', id: w.id, axes: [a, b], quality: Math.max(0, quality(s, r)) };
+  };
+  if (available.length) offers.push(upgrade(pick(r, available)));
+  if (s.level === 2 && s.weapons.length < 3 && guns.length)
+    offers.push({ kind: 'weapon', id: pick(r, guns) });
+  if (s.level === 2 && doctrines.length) offers.push({ kind: 'doctrine', id: pick(r, doctrines) });
+  for (let attempts = 0; offers.length < 3 && attempts < 30; attempts++) {
+    const n = random(r);
+    let offer;
+    if (n < 0.5 && available.length) offer = upgrade(pick(r, available));
+    else if (n < 0.7 && s.weapons.length < 3 && guns.length) offer = { kind: 'weapon', id: pick(r, guns) };
+    else if (doctrines.length) offer = { kind: 'doctrine', id: pick(r, doctrines) };
+    if (offer && !offers.some((x) => x.id === offer.id)) offers.push(offer);
+  }
+  if (offers.length < 3) offers.push({ kind: 'heal', id: 'heal' });
+  return offers;
+}
+export function openLevel(s) {
+  if (s.pendingLevels > 0 && s.status === 'playing') open(s, 'level', levelOffers(s));
+}
+export function gainXp(s, value) {
+  const amount = value * (1 + 0.1 * doc(s, 'learning'));
+  s.xp += amount;
+  s.counts.xpCollected += value;
+  while (s.xp >= xpNeeded(s.level)) {
+    s.xp -= xpNeeded(s.level);
+    s.level++;
+    s.pendingLevels++;
+    emit(s, 'level');
+  }
+  if (s.wrenchAt && s.level >= s.wrenchAt && (s.wrenchRewards || 0) < 6) {
+    s.wrenchRewards = (s.wrenchRewards || 0) + 1;
+    s.wrenchAt = s.level + Math.max(5, 11 - rank(s, 'growth_wrench'));
+    grantRelic(s, relicRoll(s, `wrench:${s.wrenchRewards}`));
+  }
+}
+function heal(s, amount) {
+  const actual = Math.min(s.player.maxHp - s.player.hp, amount);
+  s.player.hp += actual;
+  if (actual > 0) {
+    fx(s, 'heal', s.player.x, s.player.y, { value: Math.round(actual) });
+    emit(s, 'heal');
+    if (rank(s, 'medical_generator') && s.t >= (s.medicalAt || 0)) {
+      s.medicalAt = s.t + 4;
+      blast(
+        s,
+        s.player.x,
+        s.player.y,
+        100,
+        actual * 2 * rank(s, 'medical_generator') * bonuses(s).damage,
+        'medical',
+        false,
+      );
+    }
+  }
+  return actual;
+}
+export function collectDrop(s, d) {
+  const n = (id) => rank(s, id);
+  switch (d.type) {
+    case 'xp':
+      gainXp(s, d.value);
+      emit(s, 'xp');
+      if (n('pickup_drone') && s.t >= (s.pickChargeAt || 0)) {
+        s.pickChargeAt = s.t + 0.5;
+        s.pickCharges = (s.pickCharges || 0) + 1;
+        if (s.pickCharges >= 6 && s.t >= (s.pickPulseAt || 0)) {
+          s.pickCharges -= 6;
+          s.pickPulseAt = s.t + 2;
+          blast(
+            s,
+            s.player.x,
+            s.player.y,
+            140,
+            stats(s, s.weapons[0]).damage * 0.5 * n('pickup_drone'),
+            'pickup',
+            false,
+          );
+        }
+      }
+      s.recycle = (s.recycle || 0) + d.value;
+      if (n('recycling_belt') && s.recycle >= 50) {
+        s.recycle -= 50;
+        s.gold += 3 * n('recycling_belt');
+      }
+      break;
+    case 'gold':
+      s.gold += d.value;
+      break;
+    case 'part':
+      s.parts++;
+      s.speedUntil = s.t + 3;
+      emit(s, 'part');
+      if (s.parts >= 6 && s.partRewards < 8) {
+        s.parts -= 6;
+        s.partRewards++;
+        grantRelic(s, relicRoll(s, `parts:${s.partRewards}`));
+      } else if (s.partRewards >= 8) s.gold += 5;
+      break;
+    case 'magnet':
+      for (const gem of s.drops) if (gem.type === 'xp') gem.magnetUntil = s.t + 3;
+      emit(s, 'magnet');
+      break;
+    case 'bomb':
+      for (const e of [...s.enemies]) damage(s, e, e.elite ? e.maxHp * 0.35 : e.maxHp, 'bomb');
+      if (s.boss) damage(s, s.boss, s.boss.maxHp * 0.05, 'bomb');
+      fx(s, 'bomb', s.player.x, s.player.y, { radius: 500, life: 0.7, maxLife: 0.7 });
+      emit(s, 'burst');
+      break;
+    case 'heal':
+      if (!heal(s, s.player.maxHp * 0.2)) {
+        s.player.shield = Math.max(s.player.shield, s.player.maxHp * 0.05);
+        s.player.shieldUntil = s.t + 10;
+      }
+      break;
+    case 'shield':
+      s.player.shield = Math.max(s.player.shield, s.player.maxHp * 0.25);
+      s.player.shieldUntil = s.t + 5;
+      emit(s, 'heal');
+      break;
+  }
+}
+function partDrop(s, e) {
+  if (e.partDropped) return;
+  e.partDropped = true;
+  drop(s, s.operator === 'fio' ? 'part' : 'gold', e.x, e.y, s.operator === 'fio' ? 1 : 5);
+}
+export function damage(s, e, amount, source, direct = false, depth = 0) {
+  if (e.hp <= 0) return;
+  let dealt = amount,
+    weak = false;
+  if (direct && (e.elite || e.boss) && !e.weakBroken) {
+    const rear = Math.abs(
+      Math.atan2(
+        Math.sin(Math.atan2(s.player.y - e.y, s.player.x - e.x) - e.dir),
+        Math.cos(Math.atan2(s.player.y - e.y, s.player.x - e.x) - e.dir),
+      ),
+    );
+    weak = rear > Math.PI * 0.6 || e.exposed > s.t;
+    if (weak) {
+      dealt *= 1.5 * (1 + 0.15 * rank(s, 'precision_scope'));
+      s.counts.weakHits++;
+      if (e.boss && s.stage === 1) s.counts.railWeakHits = (s.counts.railWeakHits || 0) + 1;
+      e.weakHp -= dealt;
+      if (e.weakHp <= 0) {
+        e.weakBroken = true;
+        e.stun = s.t + 0.5 * (1 + 0.05 * rank(s, 'heavy_weight'));
+        if (s.operator === 'marco') s.weakBreaks = Math.min(12, s.weakBreaks + 1);
+        partDrop(s, e);
+        fx(s, 'break', e.x, e.y, { radius: e.r * 2 });
+        emit(s, 'elite-break');
+      }
+      if (s.operator === 'marco' && s.t - e.weakLast >= 0.6) {
+        e.weakLast = s.t;
+        s.weakHits++;
+        if (s.weakHits % 3 === 0) s.suppression = true;
+      }
+    }
+  }
+  if (direct && random(s) < bonuses(s).crit) {
+    dealt *= 2;
+    fx(s, 'number', e.x, e.y - 45, { value: Math.round(dealt), color: '#ffe3a8' });
+  }
+  e.hp -= dealt;
+  e.hit = 0.09;
+  s.counts.damage[source] = (s.counts.damage[source] || 0) + Math.min(dealt, e.hp + dealt);
+  if (weak) fx(s, 'weak', e.x, e.y - 20);
+  if (e.hp <= 0) {
+    kill(s, e, source, depth);
+    return;
+  }
+  if (direct && rank(s, 'conduction_coil') && depth < 1)
+    for (let trial = 0; trial < 1 + rank(s, 'resonance_transmitter'); trial++)
+      if (
+        random(s) <
+        ((0.35 * rank(s, 'conduction_coil')) / (rank(s, 'conduction_coil') + 2)) *
+          ({ H: 1, F: 0.35, R: 0.7, S: 0.5, D: 0.6, L: 0.3 }[source] || 0)
+      ) {
+        chain(s, e, amount * 0.6, 3, 'coil', depth + 1);
+      }
+}
+function chain(s, origin, amount, count, source, depth = 1) {
+  let from = origin;
+  const used = new Set([origin.id]);
+  for (let i = 0; i < count; i++) {
+    const target = targets(s)
+      .filter((e) => !used.has(e.id) && dist(from, e) < 200)
+      .sort((a, b) => dist(from, a) - dist(from, b))[0];
+    if (!target) break;
+    used.add(target.id);
+    fx(s, 'chain', from.x, from.y - 15, { tx: target.x, ty: target.y - 15, life: 0.18, maxLife: 0.18 });
+    damage(s, target, amount, source, false, depth);
+    from = target;
+  }
+}
+function kill(s, e, source, depth) {
+  if (e.dead) return;
+  e.dead = true;
+  s.charge = Math.min(100, s.charge + (e.boss ? 25 : e.elite ? 8 : 0.6));
+  if (e.boss) {
+    s.counts.bosses.push(s.stage);
+    s.counts.score += Math.floor([200, 300, 500][s.stage] * (1 + 0.1 * s.threat));
+    s.phase = 'clear';
+    s.clearedAt = s.t;
+    s.gate = { x: e.x, y: e.y + 110 };
+    s.wreck = { x: e.x - 110, y: e.y, used: false };
+    s.forgeToken = !s.forged;
+    s.boss = null;
+    for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
+    s.counts.xpCreated += 60;
+    drop(s, 'xp', e.x, e.y, 60);
+    drop(s, 'gold', e.x + 30, e.y, REGIONS[s.stage].bossGold);
+    emit(s, 'boss-defeated');
+    grantRelic(s, relicRoll(s, `boss:${s.stage}`, 1));
+  } else {
+    const arr = e.elite ? 'elites' : 'kills';
+    s.counts[arr][s.stage]++;
+    s.counts.score += Math.floor((e.elite ? 25 : 1) * (1 + 0.1 * s.threat));
+    const xp = e.elite ? 12 : 1;
+    drop(s, 'xp', e.x, e.y, xp);
+    s.counts.xpCreated += xp;
+    if (e.elite) {
+      if (source === 'capture') s.counts.captureElite = (s.counts.captureElite || 0) + 1;
+      drop(s, 'gold', e.x + 15, e.y, 8);
+      partDrop(s, e);
+      if (rank(s, 'combat_bandage')) heal(s, 8 + 3 * (rank(s, 'combat_bandage') - 1));
+    } else if (random(s, 'dropRng') < 0.35) drop(s, 'gold', e.x + 8, e.y, 1);
+    if (s.t >= s.nextDrop && random(s, 'dropRng') < 0.003) {
+      s.nextDrop = s.t + 15;
+      drop(
+        s,
+        pick(s, ['magnet', 'magnet', 'magnet', 'bomb', 'bomb', 'bomb', 'heal', 'heal', 'heal', 'shield']),
+        e.x,
+        e.y,
+      );
+    }
+    if (depth < 2 && e.burnUntil > s.t && rank(s, 'carbon_catalyst'))
+      blast(
+        s,
+        e.x,
+        e.y,
+        50 + 5 * rank(s, 'carbon_catalyst'),
+        (e.lastRoot || 10) * (0.6 + 0.25 * (rank(s, 'carbon_catalyst') - 1)),
+        'carbon',
+        false,
+        depth + 1,
+      );
+    if (source === 'coil' && rank(s, 'storm_relay') && depth < 2)
+      chain(s, e, (e.lastRoot || 10) * 0.5, Math.min(5, rank(s, 'storm_relay')), 'relay', 2);
+    if (!Object.hasOwn(GUNS, source)) s.counts.procKills++;
+  }
+  fx(s, 'death', e.x, e.y, {
+    color: source === 'F' || source === 'carbon' ? '#ed8b44' : '#c7bd98',
+    life: 0.25,
+    maxLife: 0.25,
+  });
+  emit(s, 'kill');
+}
+function targets(s) {
+  return s.boss && s.boss.hp > 0
+    ? [...s.enemies.filter((e) => e.hp > 0), s.boss]
+    : s.enemies.filter((e) => e.hp > 0);
+}
+function blast(s, x, y, radius, amount, source, direct = false, depth = 0) {
+  fx(
+    s,
+    source === 'carbon' || source === 'thermo' ? 'fireblast' : source === 'pickup' ? 'pulse' : 'blast',
+    x,
+    y,
+    { radius, life: 0.35, maxLife: 0.35 },
+  );
+  for (const e of targets(s))
+    if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth);
+}
+function fire(s, w) {
+  const st = stats(s, w),
+    all = targets(s).filter((e) => dist(e, s.player) < st.range + e.r),
+    near = all.sort((a, b) => dist(a, s.player) - dist(b, s.player));
+  if (!near.length) return false;
+  let target = near[0];
+  if (w.id === 'R')
+    target = near.reduce(
+      (best, e) =>
+        near.filter((t) => dist(e, t) < st.radius).length >
+        near.filter((t) => dist(best, t) < st.radius).length
+          ? e
+          : best,
+      target,
+    );
+  if (w.id === 'F') {
+    const covered = (t) =>
+      near.filter(
+        (e) =>
+          Math.abs(
+            Math.atan2(
+              Math.sin(
+                Math.atan2(e.y - s.player.y, e.x - s.player.x) -
+                  Math.atan2(t.y - s.player.y, t.x - s.player.x),
+              ),
+              Math.cos(
+                Math.atan2(e.y - s.player.y, e.x - s.player.x) -
+                  Math.atan2(t.y - s.player.y, t.x - s.player.x),
+              ),
+            ),
+          ) <
+          st.angle / 2,
+      ).length;
+    target = near.slice(0, 12).reduce((best, e) => (covered(e) > covered(best) ? e : best), target);
+  }
+  if (s.operator === 'marco') {
+    const weak = near.find((e) => (e.elite || e.boss) && !e.weakBroken && dist(e, s.player) < 120);
+    if (weak) target = weak;
+  }
+  const angle = Math.atan2(target.y - s.player.y, target.x - s.player.x),
+    origin = { x: s.player.x, y: s.player.y };
+  s.player.dir = angle;
+  const root = st.damage;
+  if (w.id === 'F') {
+    const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
+    fx(s, 'flame', origin.x, origin.y, {
+      angle,
+      radius: st.range,
+      width: st.angle,
+      life: 0.23,
+      maxLife: 0.23,
+    });
+    for (const e of near) {
+      const a = Math.atan2(e.y - origin.y, e.x - origin.x);
+      if (
+        Math.abs(Math.atan2(Math.sin(a - angle), Math.cos(a - angle))) <
+        st.angle / 2 + e.r / (dist(e, origin) || 1)
+      ) {
+        e.burn = Math.max(e.burn, root * 0.35);
+        e.burnUntil = s.t + 2;
+        e.lastRoot = root;
+        damage(s, e, root, 'F', true);
+      }
+    }
+    if (w.evolved && dist(s.player, s.emberOrigin || { x: 0, y: 0 }) >= 50) {
+      s.emberOrigin = { x: s.player.x, y: s.player.y };
+      s.hazards.push({
+        type: 'ember',
+        x: s.player.x,
+        y: s.player.y,
+        radius: 45 * st.area,
+        damage: root * 2,
+        life: 1.8,
+        tick: 0,
+      });
+    }
+    emit(s, 'inferno-jet');
+  } else if (w.id === 'L') {
+    const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
+    fx(s, 'laser', origin.x, origin.y, { tx: end.x, ty: end.y, life: 0.2, maxLife: 0.2 });
+    for (const e of near)
+      if (segmentDistance(origin, end, e) < e.r + 5 * (1 + 0.06 * w.coverage) * st.area)
+        damage(s, e, root, 'L', true);
+    if (w.evolved)
+      s.hazards.push({
+        type: 'beam',
+        x: origin.x,
+        y: origin.y,
+        tx: end.x,
+        ty: end.y,
+        width: 10,
+        damage: root * 0.25,
+        life: 0.6,
+        tick: 0,
+      });
+  } else if (w.id === 'D') {
+    for (let i = 0; i < st.count; i++) {
+      const a = s.t + (i * Math.PI * 2) / st.count,
+        from = { x: s.player.x + Math.cos(a) * 80, y: s.player.y + Math.sin(a) * 60 };
+      const e = near[i % near.length];
+      projectile(s, from, Math.atan2(e.y - from.y, e.x - from.x), root, 'D', {
+        speed: 600,
+        life: 0.6,
+        pierce: 0,
+      });
+    }
+    emit(s, 'rifle-hit');
+  } else {
+    const volley = ++s.shotSequence;
+    for (let i = 0; i < st.count; i++) {
+      const e = w.id === 'R' ? near[i % near.length] : target;
+      const a =
+        w.id === 'S'
+          ? angle + ((i - (st.count - 1) / 2) * (0.65 + st.angle * 0.12)) / st.count
+          : Math.atan2(e.y - origin.y, e.x - origin.x);
+      projectile(s, origin, a, root, w.id, {
+        speed: w.id === 'R' ? 310 : 760,
+        life: st.range / (w.id === 'R' ? 310 : 760),
+        pierce: w.id === 'H' ? st.pierce : 0,
+        radius: w.id === 'R' ? st.radius : 0,
+        target: w.id === 'R' ? { x: e.x, y: e.y } : null,
+        volley,
+        fusion: s.fusion,
+      });
+    }
+    emit(s, w.id === 'R' ? 'turret-volley' : w.id === 'S' ? 'shotgun-shot' : 'rifle-hit');
+  }
+  s.directCount = (s.directCount || 0) + 1;
+  if (rank(s, 'orbital_shards') && s.directCount % 8 === 0 && s.t >= (s.shardAt || 0)) {
+    s.shardAt = s.t + 1;
+    chain(s, s.player, root * (0.35 + 0.15 * (rank(s, 'orbital_shards') - 1)), 2, 'shards');
+  }
+  if (rank(s, 'barrage_generator') && s.directCount % 12 === 0 && s.t >= (s.barrageAt || 0)) {
+    s.barrageAt = s.t + 6;
+    const count = 6 + rank(s, 'barrage_generator') * 2;
+    for (let i = 0; i < count; i++)
+      projectile(s, origin, angle + (i - (count - 1) / 2) * 0.12, root * 1.5, 'barrage', {
+        speed: 600,
+        life: 0.6,
+        pierce: 1,
+      });
+    emit(s, 'burst');
+  }
+  if (s.suppression) {
+    s.suppression = false;
+    projectile(s, origin, angle, root * 1.5, 'suppression', { speed: 900, life: 0.5, pierce: 10 });
+  }
+  if (s.fusion === 'incendiary' && w.id === 'H')
+    s.hazards.push({
+      type: 'ember',
+      x: target.x,
+      y: target.y,
+      radius: 35,
+      damage:
+        stats(
+          s,
+          s.weapons.find((g) => g.id === 'F'),
+        ).damage * 0.25,
+      life: 0.8,
+      tick: 0,
+    });
+  return true;
+}
+function projectile(s, origin, angle, damage, source, extra = {}) {
+  s.projectiles.push({
+    id: ++s.shotSequence,
+    x: origin.x,
+    y: origin.y,
+    angle,
+    damage,
+    source,
+    speed: 600,
+    life: 1,
+    pierce: 0,
+    radius: 0,
+    hits: [],
+    ...extra,
+  });
+}
+function hitPlayer(s, amount) {
+  const p = s.player;
+  if (p.invincible > 0 || s.status !== 'playing') return;
+  const b = bonuses(s);
+  let hit = amount * (1 - (0.6 * b.armor) / (b.armor + 30)) * (s.risks.includes('glass') ? 1.2 : 1);
+  const absorbed = Math.min(hit, p.shield);
+  p.shield -= absorbed;
+  hit -= absorbed;
+  p.hp = Math.max(0, p.hp - hit);
+  p.invincible = 0.45;
+  if (s.captureTask) s.captureTask.progress = Math.max(0, s.captureTask.progress - 1);
+  emit(s, 'hurt');
+  fx(s, 'hurt', p.x, p.y, { life: 0.3, maxLife: 0.3 });
+  if (p.hp <= 0) {
+    finish(s, false);
+    return;
+  }
+  if (p.hp < p.maxHp * 0.25 && rank(s, 'reversal_beacon') && s.reversalStage !== s.stage) {
+    s.reversalStage = s.stage;
+    s.slowUntil = s.t + 3;
+    p.shield = Math.max(p.shield, p.maxHp * 0.2);
+    p.shieldUntil = s.t + 5;
+    for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
+    fx(s, 'pulse', p.x, p.y, { radius: 220, life: 1, maxLife: 1 });
+  }
+}
+export function summonBoss(s) {
+  if (s.phase !== 'field') return false;
+  const hp = REGIONS[s.stage].bossHp * (1 + 0.05 * s.threat);
+  s.boss = {
+    id: `boss${s.stage}`,
+    boss: true,
+    kind: 'boss',
+    x: clamp(s.player.x, 400, 4400),
+    y: clamp(s.player.y - 280, 300, 3200),
+    hp,
+    maxHp: hp,
+    weakHp: hp * 0.15,
+    weakBroken: false,
+    weakLast: -10,
+    r: 70,
+    dir: Math.PI / 2,
+    cooldown: 3,
+    cycle: 0,
+    warmup: 2,
+    hit: 0,
+  };
+  s.phase = 'boss';
+  emit(s, 'boss-arrival');
+  return true;
+}
+function bossStep(s, dt) {
+  const e = s.boss;
+  if (!e) return;
+  e.hit = Math.max(0, e.hit - dt);
+  const aim = Math.atan2(s.player.y - e.y, s.player.x - e.x);
+  e.dir += clamp(Math.atan2(Math.sin(aim - e.dir), Math.cos(aim - e.dir)), -dt * 1.1, dt * 1.1);
+  if (e.warmup > 0) {
+    e.warmup -= dt;
+    return;
+  }
+  if (e.charge) {
+    move(s, e, Math.cos(e.charge.angle) * 420 * dt, Math.sin(e.charge.angle) * 420 * dt, 60);
+    e.charge.left -= dt;
+    if (dist(e, s.player) < 75) hitPlayer(s, 24);
+    if (e.charge.left <= 0) {
+      e.charge = null;
+      e.exposed = s.t + 2.5;
+    }
+    return;
+  }
+  e.cooldown -= dt;
+  if (e.cooldown > 0) return;
+  e.cycle++;
+  e.cooldown = e.weakBroken ? 3.6 : 2.6;
+  if (s.stage === 0) {
+    if (e.cycle % 3 === 0) {
+      const angle = e.dir;
+      s.hazards.push({
+        type: 'charge',
+        x: e.x,
+        y: e.y,
+        tx: e.x + Math.cos(angle) * 450,
+        ty: e.y + Math.sin(angle) * 450,
+        width: 180,
+        life: 1.1,
+        boss: e.id,
+        angle,
+      });
+      emit(s, 'boss-warning');
+    } else {
+      const count = e.weakBroken ? 3 : 5;
+      for (let i = 0; i < count; i++)
+        projectile(s, e, e.dir + (i - (count - 1) / 2) * 0.28, 8, 'enemy', {
+          enemy: true,
+          speed: 150,
+          life: 4,
+          r: 6,
+        });
+      emit(s, 'warning');
+    }
+  }
+  if (s.stage === 1) {
+    const vertical = e.cycle % 2 === 0,
+      offset = e.weakBroken ? 0 : 90;
+    for (const n of offset ? [-1, 1] : [0])
+      s.hazards.push({
+        type: 'line',
+        x: vertical ? s.player.x + n * offset : 400,
+        y: vertical ? 350 : s.player.y + n * offset,
+        tx: vertical ? s.player.x + n * offset : 4400,
+        ty: vertical ? 3250 : s.player.y + n * offset,
+        width: 34,
+        life: 1,
+        damage: 20,
+      });
+    e.exposed = s.t + 1.8;
+    emit(s, 'boss-warning');
+  }
+  if (s.stage === 2) {
+    const count = e.weakBroken ? 2 : 3;
+    for (let i = 0; i < count; i++)
+      s.hazards.push({
+        type: 'mortar',
+        x: s.player.x + (i - 1) * 120,
+        y: s.player.y + (i % 2) * 70,
+        radius: 65,
+        life: 1.1,
+        damage: 20,
+      });
+    if (e.cycle % 3 === 0) e.exposed = s.t + 2.5;
+    emit(s, 'boss-warning');
+  }
+}
+export function nearby(s) {
+  const all = s.sites.filter((o) => !o.used && (o.type !== 'beacon' || s.phase === 'field'));
+  if (s.gate) all.push({ type: 'gate', ...s.gate });
+  if (s.wreck && !s.wreck.used) all.push({ type: 'wreck', ...s.wreck });
+  return (
+    all.filter((o) => dist(o, s.player) < 95).sort((a, b) => dist(a, s.player) - dist(b, s.player))[0] || null
+  );
+}
+function twoRelics(s, key, min = 0) {
+  const first = relicRoll(s, key, min),
+    second = relicRoll(s, key + ':2', min, first ? [first] : []);
+  return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
+}
+export function interact(s) {
+  if (s.status !== 'playing') return false;
+  const o = nearby(s);
+  if (!o) return false;
+  switch (o.type) {
+    case 'beacon':
+      return summonBoss(s);
+    case 'gate':
+      open(s, 'gate', [
+        ...(s.stage < 2 ? [{ kind: 'advance', id: 'advance' }] : []),
+        { kind: 'extract', id: 'extract' },
+        { kind: 'stay', id: 'stay' },
+      ]);
+      break;
+    case 'wreck':
+      open(s, 'wreck', [
+        { kind: 'capture', id: CAPTURES[s.stage].id },
+        { kind: 'salvage', id: 'salvage' },
+      ]);
+      break;
+    case 'supply': {
+      const offers = ['F', 'R', 'H']
+        .filter((id) => !s.weapons.some((w) => w.id === id))
+        .map((id) => ({ kind: 'weapon', id }));
+      const reserved =
+        s.stage === 0 && !s.reservationUsed && s.reserved && s.research.includes(s.reserved)
+          ? { kind: 'capture-supply', id: s.reserved }
+          : twoRelics(s, 'first')[0];
+      open(s, 'supply', [...offers.slice(0, 2), ...(reserved ? [reserved] : [])], { site: o.id });
+      break;
+    }
+    case 'chest': {
+      const price = 20 + 8 * s.opened + 2 * s.opened * s.opened;
+      if (s.gold < price) {
+        emit(s, 'notice', { text: `군수 상자 · ${price} G 필요` });
+        return false;
+      }
+      s.gold -= price;
+      s.counts.goldSpent = (s.counts.goldSpent || 0) + price;
+      s.opened++;
+      o.used = true;
+      grantRelic(s, relicRoll(s, o.id));
+      break;
+    }
+    case 'parts':
+      o.used = true;
+      partDrop(s, o);
+      break;
+    case 'forge':
+      if (!s.forgeToken || s.forged) {
+        emit(s, 'notice', { text: '첫 보스 격파 후 개조권 획득' });
+        return false;
+      }
+      open(s, 'forge', forgeOffers(s));
+      break;
+    case 'risk': {
+      const risk = RISKS.find((x) => x.id === o.risk);
+      open(
+        s,
+        'risk',
+        [
+          { kind: 'risk', id: risk.id },
+          { kind: 'decline', id: 'decline' },
+        ],
+        { site: o.id },
+      );
+      break;
+    }
+    case 'event':
+      o.used = true;
+      s.threat = Math.min(6, s.threat + 1);
+      for (let i = 0; i < 3; i++) spawnEnemy(s, 'elite');
+      s.eventGoal = { start: s.counts.elites[s.stage], need: 3, key: o.id };
+      emit(s, 'notice', { text: '증원 요청 · 정예 3명 처치 / 희귀 이상 전리품' });
+      break;
+    case 'vendor': {
+      open(
+        s,
+        'vendor',
+        twoRelics(s, o.id).map((x) => ({
+          ...x,
+          price: [35, 70, 140, 280][
+            ['common', 'rare', 'epic', 'legendary'].indexOf(RELICS.find((r) => r.id === x.id).rarity)
+          ],
+        })),
+        { site: o.id },
+      );
+      break;
+    }
+  }
+  return true;
+}
+export function forgeOffers(s) {
+  const evolved = s.weapons.filter((w) => w.evolved),
+    offers = [];
+  for (const [a, b, id] of [
+    ['H', 'R', 'conduction'],
+    ['F', 'R', 'thermobaric'],
+    ['H', 'F', 'incendiary'],
+  ])
+    if (evolved.some((w) => w.id === a) && evolved.some((w) => w.id === b))
+      offers.push({ kind: 'fusion', id, pair: [a, b] });
+  for (const w of evolved) offers.push({ kind: 'overcharge', id: w.id });
+  offers.push({ kind: 'emergency', id: 'emergency' });
+  return offers;
+}
+export function choose(s, index) {
+  if (s.status !== 'choice') return false;
+  const c = s.offers[index];
+  if (!c) return false;
+  const overlay = s.overlay;
+  if (c.price && s.gold < c.price) return false;
+  if (c.price) {
+    s.gold -= c.price;
+    s.counts.goldSpent = (s.counts.goldSpent || 0) + c.price;
+  }
+  if (c.kind === 'rank') {
+    const w = s.weapons.find((w) => w.id === c.id);
+    if (!w || w.level >= 10) return false;
+    w.level++;
+    for (const axis of c.axes) w[axis] += QUALITY[c.quality].points;
+    if (w.level === 6) {
+      w.evolved = true;
+      emit(s, 'evolve', { id: w.id });
+      fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
+    }
+  }
+  if (c.kind === 'weapon') {
+    if (s.weapons.length >= 3 || s.weapons.some((w) => w.id === c.id)) return false;
+    s.weapons.push(weapon(c.id));
+    if (!s.usedWeapons.includes(c.id)) s.usedWeapons.push(c.id);
+    emit(s, 'weapon', { id: c.id });
+  }
+  if (c.kind === 'doctrine') {
+    s.doctrines[c.id] = (s.doctrines[c.id] || 0) + 1;
+    if (c.id === 'armor') {
+      s.player.maxHp += 4;
+      s.player.hp += 4;
+    }
+    emit(s, 'choose');
+  }
+  if (c.kind === 'heal') {
+    s.player.maxHp += 4;
+    heal(s, 12);
+    if (
+      s.weapons.every((w) => w.level >= 10) &&
+      Object.values(s.doctrines).length === 3 &&
+      Object.values(s.doctrines).every((v) => v === 5)
+    )
+      s.overgrowth++;
+  }
+  if (c.kind === 'relic') grantRelic(s, c.id);
+  if (c.kind === 'risk') {
+    s.risks.push(c.id);
+    if (c.id === 'pressure') {
+      s.player.maxHp *= 0.85;
+      s.player.hp = Math.min(s.player.hp, s.player.maxHp);
+    }
+    emit(s, 'relic');
+  }
+  if (c.kind === 'fusion') {
+    s.fusion = c.id;
+    s.fusionPair = c.pair;
+    s.forged = true;
+    s.forgeToken = false;
+    emit(s, 'forge-union');
+  }
+  if (c.kind === 'overcharge') {
+    s.weapons.find((w) => w.id === c.id).overcharged = true;
+    s.forged = true;
+    s.forgeToken = false;
+    emit(s, 'forge-evolve');
+  }
+  if (c.kind === 'emergency') {
+    s.forged = true;
+    s.forgeToken = false;
+    heal(s, s.player.maxHp * 0.3);
+    open(s, 'emergency', twoRelics(s, 'emergency', 1));
+    return true;
+  }
+  if (c.kind === 'salvage') {
+    s.wreck.used = true;
+    heal(s, s.player.maxHp * 0.3);
+    const w = s.weapons[0];
+    if (w.level < 10) {
+      w.level++;
+      w.power++;
+      w.tempo++;
+      if (w.level >= 6) w.evolved = true;
+    } else s.gold += 40;
+    emit(s, 'choose');
+  }
+  if (c.kind === 'capture') {
+    if (s.threat >= 6) return false;
+    s.captureTask = { id: c.id, x: s.wreck.x, y: s.wreck.y, progress: 0 };
+    s.threat++;
+  }
+  if (c.kind === 'capture-supply') {
+    equipCapture(s, c.id);
+    s.reservationUsed = true;
+  }
+  if (c.kind === 'advance') {
+    s.stage++;
+    buildStage(s);
+    heal(s, s.player.maxHp * 0.15);
+    emit(s, 'stage');
+  }
+  if (c.kind === 'extract') {
+    finish(s, true);
+    return true;
+  }
+  if (overlay.site && c.kind !== 'decline') s.sites.find((o) => o.id === overlay.site).used = true;
+  if (overlay.type === 'level') s.pendingLevels = Math.max(0, s.pendingLevels - 1);
+  s.status = 'playing';
+  s.overlay = null;
+  s.offers = [];
+  if (s.pendingLevels) openLevel(s);
+  return true;
+}
+function equipCapture(s, id) {
+  s.capture = { id, cooldown: 0 };
+  if (!s.capturesUsed.includes(id)) s.capturesUsed.push(id);
+  emit(s, 'capture', { id });
+}
+export function reroll(s) {
+  if (s.overlay?.type !== 'level' || !s.rerolls) return false;
+  s.rerolls--;
+  s.offers = levelOffers(s);
+  return true;
+}
+export function banish(s, index) {
+  if (s.overlay?.type !== 'level' || !s.banishes) return false;
+  const c = s.offers[index];
+  if (!c || (c.kind !== 'weapon' && c.kind !== 'doctrine') || s.doctrines[c.id]) return false;
+  s.banishes--;
+  s.excluded.push(c.id);
+  s.offers = levelOffers(s);
+  return true;
+}
+export function action(s, id) {
+  if (id === 'pause' && s.status === 'playing') {
+    s.status = 'paused';
+    return true;
+  }
+  if (id === 'resume' && s.status === 'paused') {
+    s.status = 'playing';
+    return true;
+  }
+  if (s.status !== 'playing') return false;
+  if (id === 'interact') return interact(s);
+  if (id === 'forge' && s.forgeToken && !s.forged) {
+    open(s, 'forge', forgeOffers(s));
+    return true;
+  }
+  if (id === 'dash' && s.player.dashCooldown <= 0) {
+    s.player.dash = 0.16;
+    s.player.invincible = 0.2;
+    s.player.dashCooldown = 2;
+    emit(s, 'whoosh');
+    return true;
+  }
+  if (id === 'support' && s.charge >= 60) {
+    s.charge -= 60;
+    blast(s, s.player.x, s.player.y, 330, stats(s, s.weapons[0]).damage * 5, 'support');
+    emit(s, 'burst');
+    return true;
+  }
+  return false;
+}
+export function step(s, dt, input = {}) {
+  if (s.status !== 'playing') return;
+  dt = clamp(dt, 0, 0.04);
+  s.t += dt;
+  s.stageTime += dt;
+  const p = s.player,
+    b = bonuses(s),
+    ix = input.x || 0,
+    iy = input.y || 0,
+    len = Math.hypot(ix, iy),
+    speed = b.move * (p.dash > 0 ? 3.5 : 1);
+  p.moving = len > 0.05;
+  if (p.moving) {
+    p.moveAngle = Math.atan2(iy, ix);
+    move(s, p, (ix / Math.max(1, len)) * speed * dt, (iy / Math.max(1, len)) * speed * dt);
+  }
+  p.dash = Math.max(0, p.dash - dt);
+  p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+  p.invincible = Math.max(0, p.invincible - dt);
+  if (s.t > p.shieldUntil) p.shield = 0;
+  let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
+  if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
+    rate *= 1.5;
+  if (s.stageTime >= REGIONS[s.stage].baseSeconds)
+    rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
+  s.spawnBudget += rate * dt;
+  while (s.spawnBudget >= 1 && s.enemies.length < 280) {
+    s.spawnBudget--;
+    const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
+    const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
+    spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
+  }
+  if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
+  if (s.stageTime >= s.nextElite) {
+    spawnEnemy(s, 'elite');
+    s.nextElite += 120;
+  }
+  for (const w of s.weapons) {
+    w.cooldown -= dt;
+    if (w.cooldown <= 0) {
+      if (fire(s, w)) w.cooldown = 1 / stats(s, w).frequency;
+      else w.cooldown = 0.06;
+    }
+  }
+  if (s.capture) {
+    s.capture.cooldown -= dt;
+    if (s.capture.cooldown <= 0) {
+      const def = CAPTURES.find((x) => x.id === s.capture.id),
+        near = targets(s).filter((e) => dist(e, p) < (def.range || 320));
+      if (near.length) {
+        const level = 1 + 0.08 * (s.level - 1),
+          dmg = def.damage * level * b.damage;
+        if (def.id === 'siege_mortar') {
+          const target = near[0];
+          s.hazards.push({
+            type: 'friendlyMortar',
+            x: target.x,
+            y: target.y,
+            radius: def.radius,
+            damage: dmg,
+            life: def.delay,
+          });
+        } else {
+          const count = def.id === 'fan_turret' ? 5 : 2;
+          for (let i = 0; i < count; i++) {
+            const a =
+              def.id === 'fan_turret'
+                ? (p.moveAngle ?? p.dir) + ((i - 2) * Math.PI) / 9
+                : p.dir + (i ? Math.PI / 2 : 0);
+            projectile(s, p, a, dmg, 'capture', { speed: 500, life: def.range / 500, pierce: 1 });
+          }
+        }
+        s.capture.cooldown = def.interval;
+        emit(s, 'turret-volley');
+      } else s.capture.cooldown = 0.1;
+    }
+  }
+  for (const e of s.enemies) {
+    if (e.hp <= 0) continue;
+    e.hit = Math.max(0, e.hit - dt);
+    if (e.burnUntil > s.t) damage(s, e, e.burn * dt, 'burn');
+    if (e.hp <= 0) continue;
+    const a = Math.atan2(p.y - e.y, p.x - e.x);
+    e.dir += clamp(Math.atan2(Math.sin(a - e.dir), Math.cos(a - e.dir)), -dt * 1.7, dt * 1.7);
+    if (s.t < (e.stun || 0)) continue;
+    const reach = dist(e, p);
+    if (e.kind === 'ranged' && reach < 300) {
+      e.cooldown -= dt;
+      if (e.cooldown <= 0) {
+        s.hazards.push({ type: 'mortar', x: p.x, y: p.y, radius: 38, life: 1, damage: 8 });
+        e.cooldown = 3;
+      }
+    } else
+      move(
+        s,
+        e,
+        Math.cos(a) * e.speed * dt * (s.slowUntil > s.t ? 0.4 : 1),
+        Math.sin(a) * e.speed * dt * (s.slowUntil > s.t ? 0.4 : 1),
+        e.r,
+      );
+    if (reach < e.r + 14) hitPlayer(s, 6);
+  }
+  if (s.status !== 'playing') return;
+  bossStep(s, dt);
+  if (s.status !== 'playing') return;
+  const hits = targets(s);
+  for (const bullet of s.projectiles) {
+    if (bullet.life <= 0) continue;
+    const before = { x: bullet.x, y: bullet.y };
+    bullet.life -= dt;
+    bullet.x += Math.cos(bullet.angle) * bullet.speed * dt;
+    bullet.y += Math.sin(bullet.angle) * bullet.speed * dt;
+    if (!passable(s, bullet.x, bullet.y, 1)) {
+      bullet.life = 0;
+      if (bullet.source === 'R') blast(s, bullet.x, bullet.y, bullet.radius, bullet.damage, 'R', true);
+      if (bullet.source === 'capture' && rank(s, 'capture_lens')) {
+        for (let i = 0; i < 2; i++)
+          projectile(s, bullet, bullet.angle + (i ? 1 : -1) * 0.7, bullet.damage * 0.3, 'lens', {
+            speed: 300,
+            life: 0.4,
+          });
+      }
+      continue;
+    }
+    if (bullet.enemy) {
+      if (segmentDistance(before, bullet, p) < 14 + (bullet.r || 5)) {
+        hitPlayer(s, bullet.damage);
+        bullet.life = 0;
+      }
+      continue;
+    }
+    const target = hits.find(
+      (e) =>
+        e.hp > 0 &&
+        !bullet.hits.includes(e.id) &&
+        segmentDistance(before, bullet, e) < e.r + (bullet.source === 'R' ? 7 : 3),
+    );
+    const atTarget = bullet.target && dist(bullet, bullet.target) < bullet.speed * dt + 5;
+    if (bullet.source === 'R' && (target || atTarget || bullet.life <= 0)) {
+      const x = target?.x || bullet.x,
+        y = target?.y || bullet.y;
+      blast(s, x, y, bullet.radius, bullet.damage, 'R', true);
+      if (s.fusion === 'conduction' && (s.directCount || 0) >= 6 && s.t >= (s.conductionAt || 0)) {
+        s.conductionAt = s.t + 1.5;
+        chain(s, target || { id: -1, x, y }, bullet.damage * 0.6, 6, 'fusion-conduction');
+      }
+      if (
+        rank(s, 'thermobaric_heart') &&
+        hits.some((e) => e.burnUntil > s.t && Math.hypot(e.x - x, e.y - y) < bullet.radius) &&
+        s.t >= (s.heartAt || 0)
+      ) {
+        s.heartAt = s.t + 2;
+        blast(s, x, y, bullet.radius, bullet.damage * rank(s, 'thermobaric_heart'), 'heart');
+      }
+      if (
+        s.fusion === 'thermobaric' &&
+        hits.some((e) => e.burnUntil > s.t && Math.hypot(e.x - x, e.y - y) < bullet.radius)
+      )
+        blast(s, x, y, bullet.radius * 1.3, bullet.damage * 0.8, 'thermo');
+      if (rank(s, 'split_fuse'))
+        for (let i = 0, n = Math.min(6, 2 + Math.floor((rank(s, 'split_fuse') - 1) / 2)); i < n; i++)
+          projectile(
+            s,
+            { x, y },
+            (i * Math.PI * 2) / n,
+            bullet.damage * 0.25 * rank(s, 'split_fuse'),
+            'split',
+            { life: 0.25, speed: 430 },
+          );
+      bullet.life = 0;
+    } else if (target) {
+      const shared = bullet.source === 'S' ? s.pelletHits || (s.pelletHits = {}) : null;
+      const key = shared ? `${bullet.volley}:${target.id}` : null;
+      const reduction = shared && shared[key] ? 0.4 : 1;
+      if (shared) shared[key] = true;
+      damage(s, target, bullet.damage * reduction, bullet.source, Object.hasOwn(GUNS, bullet.source));
+      if (rank(s, 'heavy_weight')) {
+        const kick = 10 * rank(s, 'heavy_weight');
+        if (!target.boss)
+          move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
+      }
+      bullet.hits.push(target.id);
+      fx(s, 'hit', target.x, target.y - 15, { angle: bullet.angle });
+      if (bullet.pierce-- <= 0) bullet.life = 0;
+    }
+  }
+  for (const h of s.hazards) {
+    h.life -= dt;
+    if (h.type === 'beam') {
+      h.tick -= dt;
+      if (h.tick <= 0) {
+        h.tick = 0.2;
+        for (const e of targets(s))
+          if (segmentDistance(h, { x: h.tx, y: h.ty }, e) < e.r + h.width)
+            damage(s, e, h.damage, 'residual-beam');
+      }
+      fx(s, 'laser', h.x, h.y, { tx: h.tx, ty: h.ty, life: 0.1, maxLife: 0.1 });
+    } else if (h.type === 'ember') {
+      h.tick -= dt;
+      if (h.tick <= 0) {
+        h.tick = 0.2;
+        for (const e of targets(s))
+          if (dist(h, e) < h.radius + e.r) {
+            e.burnUntil = Math.max(e.burnUntil, s.t + 0.4);
+            damage(s, e, h.damage * 0.2, 'embers');
+          }
+      }
+    } else if (h.life <= 0 && !h.done) {
+      h.done = true;
+      if (h.type === 'charge' && s.boss) {
+        s.boss.charge = { angle: h.angle, left: 1 };
+        s.boss.exposed = s.t + 3;
+      } else if (h.type === 'friendlyMortar') blast(s, h.x, h.y, h.radius, h.damage, 'capture');
+      else {
+        const contact =
+          h.type === 'line'
+            ? segmentDistance(h, { x: h.tx, y: h.ty }, p) < h.width / 2 + 14
+            : dist(h, p) < h.radius + 14;
+        if (contact) hitPlayer(s, h.damage);
+        fx(s, 'hostileblast', h.x, h.y, {
+          radius: h.radius || h.width,
+          tx: h.tx,
+          ty: h.ty,
+          life: 0.2,
+          maxLife: 0.2,
+        });
+      }
+    }
+  }
+  for (const d of s.drops) {
+    if (d.expires < s.t) continue;
+    const distance = dist(d, p),
+      radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : 25;
+    if (d.magnetUntil > s.t || distance < radius) {
+      const speed = d.magnetUntil > s.t ? Math.max(420, distance / Math.max(0.05, d.magnetUntil - s.t)) : 500;
+      const k = Math.min(1, (speed * dt) / (distance || 1));
+      d.x += (p.x - d.x) * k;
+      d.y += (p.y - d.y) * k;
+      if (dist(d, p) < 20) {
+        collectDrop(s, d);
+        d.expires = 0;
+      }
+    }
+  }
+  if (s.drops.length > 650) {
+    const groups = new Map();
+    for (const d of s.drops)
+      if (d.type === 'xp' && d.expires > 0) {
+        const key = `${Math.floor(d.x / 90)}:${Math.floor(d.y / 90)}`;
+        const old = groups.get(key);
+        if (old) {
+          old.value += d.value;
+          d.expires = 0;
+        } else groups.set(key, d);
+      }
+  }
+  if (s.captureTask) {
+    const task = s.captureTask;
+    if (dist(task, p) < 80) task.progress += dt;
+    else task.progress = Math.max(0, task.progress - dt);
+    if (task.progress >= 6) {
+      equipCapture(s, task.id);
+      s.wreck.used = true;
+      s.captureTask = null;
+    }
+  }
+  if (s.eventGoal && s.counts.elites[s.stage] - s.eventGoal.start >= s.eventGoal.need) {
+    grantRelic(s, relicRoll(s, s.eventGoal.key, 1));
+    s.eventGoal = null;
+  }
+  if (s.residual) {
+    const r = s.residual;
+    r.left -= dt;
+    if (s.stage === 0) {
+      r.x += r.direction * 65 * dt;
+      if (dist(r, p) < 130) r.progress += dt;
+    } else if (s.stage === 1) {
+      if (dist(r.points[r.index], p) < 75) {
+        r.progress += dt;
+        if (r.progress >= (r.index + 1) * 5) r.index = Math.min(1, r.index + 1);
+      }
+    } else {
+      r.progress = r.targets.filter((id) => !s.enemies.some((e) => e.id === id && e.hp > 0)).length;
+    }
+    if (r.progress >= (s.stage === 2 ? 3 : 10)) {
+      if (s.stage === 0) s.counts.convoys = (s.counts.convoys || 0) + 1;
+      open(s, 'residual', twoRelics(s, 'residual', 1));
+      s.residual = null;
+      s.residualDone = true;
+    } else if (r.left <= 0) {
+      s.residual = null;
+      s.residualDone = true;
+      emit(s, 'notice', { text: '잔류 도전 종료 · 게이트는 열려 있습니다' });
+    }
+  }
+  s.projectiles = s.projectiles.filter((x) => x.life > 0);
+  if (s.pelletHits) {
+    const groups = new Set(s.projectiles.map((p) => String(p.volley)));
+    for (const key of Object.keys(s.pelletHits)) if (!groups.has(key.split(':')[0])) delete s.pelletHits[key];
+  }
+  s.hazards = s.hazards.filter((h) => h.life > 0);
+  s.enemies = s.enemies.filter((e) => e.hp > 0);
+  s.drops = s.drops.filter((d) => d.expires > s.t);
+  for (const e of s.effects) e.life -= dt;
+  s.effects = s.effects.filter((e) => e.life > 0);
+  s.counts.maxHorde = Math.max(s.counts.maxHorde, s.enemies.length);
+  if (s.pendingLevels && s.status === 'playing') openLevel(s);
+}
+export function startResidual(s) {
+  if (s.status !== 'playing' || !s.gate || s.residualDone || s.residual || s.threat >= 6) return false;
+  s.threat++;
+  const p = s.player;
+  s.residual = {
+    left: s.stage ? 30 : 20,
+    progress: 0,
+    x: p.x + 180,
+    y: p.y,
+    direction: p.x > 2400 ? -1 : 1,
+    index: 0,
+    points: [
+      { x: p.x - 120, y: p.y - 80 },
+      { x: p.x + 120, y: p.y - 80 },
+    ],
+  };
+  if (s.stage === 2)
+    s.residual.targets = Array.from(
+      { length: 3 },
+      () => spawnEnemy(s, 'elite', { x: p.x + (random(s) - 0.5) * 350, y: p.y - 200 - random(s) * 150 })?.id,
+    ).filter(Boolean);
+  emit(s, 'notice', {
+    text: [
+      '추적 수송차 · 가까이 따라가며 10초 회수',
+      '교대 회수 · 두 지점에 각각 5초',
+      '릴레이 사냥 · 표적 3기 격파',
+    ][s.stage],
+  });
+  return true;
+}
+export function finish(s, extracted) {
+  if (s.status === 'result') return;
+  s.status = 'result';
+  s.extracted = extracted;
+  const bosses = s.counts.bosses;
+  const last = bosses.length ? Math.max(...bosses) : -1;
+  s.won = last === 2;
+  const normal = s.counts.kills.reduce((n, v) => n + Math.min(12, Math.floor(v / 50)), 0),
+    elite = s.counts.elites.reduce((n, v) => n + Math.min(5, v), 0),
+    boss = bosses.reduce((n, i) => n + [10, 15, 25][i], 0);
+  s.payout =
+    normal +
+    elite +
+    boss +
+    (last >= 0 ? [10, 15, 25][last] : 0) +
+    (extracted ? 5 : 0) +
+    (s.firstClear && last === 2 ? 30 : 0);
+  s.overlay = null;
+  s.offers = [];
+  emit(s, 'result');
+}
