@@ -1,5 +1,5 @@
 {
-  "status": "superseded v0.1 experiment arithmetic; growth architecture under review in ../MEGABONK-SYSTEMS-ANALYSIS.md; not an implementation contract, no playtest or fun/balance verdict",
+  "status": "archived v0.1 experiment arithmetic; not active; use rift-design-contract-1.0.json with ../RIFT-GAME-DESIGN-1.0.md; neither is playtest or fun/balance evidence",
   "xpFormula": "next(L)=8+4*(L-1)+floor((L-1)^2/10)",
   "milestones": [
     {
