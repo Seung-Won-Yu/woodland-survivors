@@ -1,5 +1,5 @@
 {
-  "status": "design proposal 1.0; not implemented; arithmetic only, not gameplay balance or playtest evidence",
+  "status": "archived-proposal-superseded-by-1.1",
   "references": [
     "../RIFT-GAME-DESIGN-1.0.md",
     "../RIFT-GROWTH-REWARDS-1.0.md"
@@ -471,5 +471,6 @@
       "railBossWeakHitsCumulative": 20,
       "credits": 60
     }
-  }
+  },
+  "supersededBy": "rift-design-contract-1.1.json"
 }
