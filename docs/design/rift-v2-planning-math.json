@@ -1,5 +1,5 @@
 {
-  "status": "planning arithmetic only; no game implementation, no playtest, no fun/balance verdict",
+  "status": "superseded v0.1 experiment arithmetic; growth architecture under review in ../MEGABONK-SYSTEMS-ANALYSIS.md; not an implementation contract, no playtest or fun/balance verdict",
   "xpFormula": "next(L)=8+4*(L-1)+floor((L-1)^2/10)",
   "milestones": [
     {
