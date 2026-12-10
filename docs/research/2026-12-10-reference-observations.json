@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-10",
+  "scope": "Public video segment observation, public documents, launcher static inspection; no original-game execution.",
+  "targets": [
+    "Megabonk",
+    "Pokémon Survivor Burst by ClessioTV"
+  ],
+  "observations": [
+    {
+      "id": "M01",
+      "source": "https://www.youtube.com/watch?v=NW3ZuwLq2EQ&t=1059s",
+      "videoSeconds": 1059,
+      "version": "1.0.4 visible in same recording",
+      "facts": {
+        "timeAlive": "11:33",
+        "kills": 2355,
+        "level": 24,
+        "unlocks": 2,
+        "silverAward": 15
+      },
+      "kind": "rendered-video",
+      "limits": [
+        "single historical run",
+        "not direct play",
+        "not an average session-duration measurement"
+      ]
+    },
+    {
+      "id": "M02",
+      "source": "https://www.youtube.com/watch?v=NW3ZuwLq2EQ&t=2024s",
+      "videoSeconds": 2024,
+      "facts": {
+        "calciumSkeletonProgress": 695,
+        "calciumSkeletonGoal": 1000
+      },
+      "kind": "rendered-video"
+    },
+    {
+      "id": "M03",
+      "source": "https://www.youtube.com/watch?v=NW3ZuwLq2EQ&t=3399s",
+      "videoSeconds": 3399,
+      "facts": {
+        "silverBalance": 7,
+        "monkeyPurchaseBadge": 18
+      },
+      "kind": "rendered-video",
+      "limits": [
+        "not every character",
+        "latest conditions and purchase order not verified"
+      ]
+    },
+    {
+      "id": "M04",
+      "source": "https://www.youtube.com/watch?v=jJsV0yxhMS4&t=17s",
+      "kind": "rendered-video",
+      "facts": {
+        "earlyBossSpawnInteractionVisible": true
+      },
+      "limits": [
+        "version unspecified",
+        "recording does not establish final settlement"
+      ]
+    },
+    {
+      "id": "B01",
+      "source": "https://www.youtube.com/watch?v=0Mjgc80yPSg&t=144s",
+      "kind": "rendered-video",
+      "version": "unspecified historical recording, published 2026-09-29",
+      "facts": {
+        "tradeChoices": [
+          {
+            "damagePercent": 45,
+            "damageTakenPercent": 22
+          },
+          {
+            "damageTakenPercent": -28,
+            "moveSpeedPercent": -18
+          },
+          {
+            "moveSpeedPercent": 28,
+            "maxHpPercent": -16
+          }
+        ]
+      },
+      "limits": [
+        "not verified for 11.4"
+      ]
+    },
+    {
+      "id": "B02",
+      "source": "https://www.youtube.com/watch?v=0Mjgc80yPSg&t=1378s",
+      "kind": "rendered-video",
+      "facts": {
+        "score": 11439373,
+        "level": 402,
+        "onlineSharePrompt": true
+      },
+      "limits": [
+        "mode ending formula unverified",
+        "no subsequent run launch observed"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "Rotom_Launcher.zip",
+      "source": "https://www.mediafire.com/file/6ayypke83heil5k/Rotom_Launcher.zip/file",
+      "bytes": 87946456,
+      "sha256": "bada9e86f3a7123780c4f5f41a8117c82e4ec088158903ecae03b3f7c0fefdbf",
+      "executed": false,
+      "rea": {
+        "operation": "inspect_artifact summary",
+        "evidenceId": "ev_fb74d6a9269c78fcbaed8199c5b4caf900b7db2b22cd5ab73f7955044566155c",
+        "parentEvidenceId": "ev_ba5cdda9b1eb1dbc89af51e85e2b364bbd5649526003b4c159f66645aa85f37c",
+        "manifestId": "agm_6e323db5507b6c8c73994aff68c4f6b8ca5f77912a60624ec79fbb687a86395e"
+      },
+      "entries": [
+        "Rotom Launcher.exe",
+        "SelfPatcher/SelfPatcher.exe"
+      ],
+      "limits": [
+        "launcher inventory only, not game logic"
+      ]
+    },
+    {
+      "name": "Rotom_Launcher_Android_1.8.1.apk",
+      "source": "https://www.mediafire.com/file/ykb6tjjqwmodvjj/Rotom_Launcher_Android_1.8.1.apk/file",
+      "bytes": 283813,
+      "sha256": "b4c97c6945653e89ddc6614fe2ec9fcf9ef4ebd63317c462ae9b0df6aedb014f",
+      "executed": false,
+      "rea": {
+        "operation": "inspect_android_package summary",
+        "status": "unavailable",
+        "reason": "JADX provider not configured"
+      },
+      "fallback": "ZIP resource and raw DEX string inspection only; no method/control-flow recovery."
+    }
+  ],
+  "distributionCheck": {
+    "kind": "public launcher manifest",
+    "gameTitle": "Pokémon Survivor Burst",
+    "environment": "Production",
+    "buildId": 1854,
+    "customVersion": "11.4.0",
+    "compressedBytes": 1185051337,
+    "gameDownloaded": false,
+    "gameExecuted": false,
+    "limits": [
+      "HTTP range request returned 200 rather than 206; bounded inventory attempt stopped",
+      "version identity is not gameplay verification"
+    ]
+  },
+  "secondaryResearch": {
+    "repository": "https://github.com/lukeod/megabonk_research",
+    "commit": "3e22d89fd12ed3252ac393801db77aa3ef192352",
+    "authorValidationDate": "2026-01-28",
+    "limits": [
+      "third-party research",
+      "native method stubs and unrecovered implementations noted by author",
+      "original game binary not independently checked"
+    ]
+  },
+  "outstanding": [
+    "Latest full character unlock/purchase tables",
+    "Burst 11.4 Rush/Tower full cycle",
+    "Verified evolution onset and normal-speed before/after 15-second windows",
+    "Original-game input latency and audio feel",
+    "Pre/post persistent-upgrade controlled comparison",
+    "All death/clear currency preservation rules"
+  ],
+  "cleanup": {
+    "reaSessionClosed": true,
+    "researchTabsClosed": true,
+    "originalGameProcessesStarted": false,
+    "systemChromeLaunched": false
+  }
+}

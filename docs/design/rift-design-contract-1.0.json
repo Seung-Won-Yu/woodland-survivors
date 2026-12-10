@@ -1,0 +1,476 @@
+{
+  "status": "archived-proposal-superseded-by-1.1",
+  "references": [
+    "../RIFT-GAME-DESIGN-1.0.md",
+    "../RIFT-GROWTH-REWARDS-1.0.md"
+  ],
+  "publicRuntimeVersionUnchanged": "0.199",
+  "inventory": {
+    "weapons": 3,
+    "weaponMaxRank": 10,
+    "weaponEvolutionRank": 6,
+    "doctrines": 3,
+    "doctrineMaxRank": 5,
+    "fusionsPerRun": 1
+  },
+  "investment": {
+    "newWeapons": 2,
+    "weaponRanks": 27,
+    "newDoctrines": 3,
+    "doctrineRanks": 12,
+    "fullWithoutFusion": 44,
+    "fullWithFusion": 45
+  },
+  "xp": {
+    "nextLevelFormula": "8+3*(L-1)+floor((L-1)^2/12)",
+    "ordinaryDropChance": 0.35,
+    "ordinaryXp": 1,
+    "strongXp": 2,
+    "eliteXp": 12,
+    "bossXp": 60,
+    "recruitSquadGuaranteedXp": 8,
+    "cumulativeToLevel": {
+      "2": 8,
+      "6": 71,
+      "13": 333,
+      "17": 587,
+      "25": 1374,
+      "33": 2604,
+      "37": 3411,
+      "45": 5465,
+      "46": 5766,
+      "47": 6077
+    }
+  },
+  "modes": [
+    {
+      "id": "bridgehead",
+      "regions": 1,
+      "bossCredits": [
+        8
+      ],
+      "clearCredits": 10,
+      "firstClearCredits": 20,
+      "baseMinutes": 7,
+      "maxBaseCredits": 37,
+      "maxFirstClearCredits": 57
+    },
+    {
+      "id": "supply_line",
+      "regions": 2,
+      "bossCredits": [
+        8,
+        12
+      ],
+      "clearCredits": 15,
+      "firstClearCredits": 30,
+      "baseMinutes": 13,
+      "maxBaseCredits": 68,
+      "maxFirstClearCredits": 98
+    },
+    {
+      "id": "headquarters",
+      "regions": 3,
+      "bossCredits": [
+        8,
+        12,
+        20
+      ],
+      "clearCredits": 25,
+      "firstClearCredits": 50,
+      "baseMinutes": 19,
+      "maxBaseCredits": 112,
+      "maxFirstClearCredits": 162
+    }
+  ],
+  "loot": {
+    "rarities": [
+      "common",
+      "rare",
+      "epic",
+      "legendary"
+    ],
+    "baseWeights": {
+      "normal": [
+        75,
+        20,
+        4,
+        1
+      ],
+      "boss": [
+        0,
+        70,
+        27,
+        3
+      ],
+      "cargo": [
+        0,
+        0,
+        90,
+        10
+      ]
+    },
+    "luckCap": 100,
+    "luckFormula": "q=1+luck/100; weight_i=baseWeight_i*q^i; normalize eligible tiers only",
+    "singleRollProbabilitiesAllTiersEligible": {
+      "normal": {
+        "0": [
+          0.75,
+          0.2,
+          0.04,
+          0.01
+        ],
+        "50": [
+          0.6389776358,
+          0.2555910543,
+          0.0766773163,
+          0.0287539936
+        ],
+        "100": [
+          0.5395683453,
+          0.2877697842,
+          0.1151079137,
+          0.0575539568
+        ]
+      },
+      "boss": {
+        "0": [
+          0.0,
+          0.7,
+          0.27,
+          0.03
+        ],
+        "50": [
+          0.0,
+          0.5970149254,
+          0.3454157783,
+          0.0575692964
+        ],
+        "100": [
+          0.0,
+          0.5147058824,
+          0.3970588235,
+          0.0882352941
+        ]
+      },
+      "cargo": {
+        "0": [
+          0.0,
+          0.0,
+          0.9,
+          0.1
+        ],
+        "50": [
+          0.0,
+          0.0,
+          0.8571428571,
+          0.1428571429
+        ],
+        "100": [
+          0.0,
+          0.0,
+          0.8181818182,
+          0.1818181818
+        ]
+      }
+    },
+    "baseItems": [
+      {
+        "id": "feed_link",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "reinforced_casing",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "expanding_warhead",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "magnetic_ring",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "reinforced_armor",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "luck_patch",
+        "rarity": "common",
+        "stackCap": 25
+      },
+      {
+        "id": "orbital_shards",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "conduction_coil",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "carbon_catalyst",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "split_fuse",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "pickup_drone",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "combat_bandage",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "thermobaric_heart",
+        "rarity": "epic",
+        "stackCap": null
+      },
+      {
+        "id": "storm_relay",
+        "rarity": "epic",
+        "stackCap": 5
+      },
+      {
+        "id": "medical_generator",
+        "rarity": "epic",
+        "stackCap": null
+      },
+      {
+        "id": "growth_wrench",
+        "rarity": "epic",
+        "stackCap": 6
+      },
+      {
+        "id": "barrage_generator",
+        "rarity": "legendary",
+        "stackCap": 3
+      },
+      {
+        "id": "reversal_beacon",
+        "rarity": "legendary",
+        "stackCap": 1
+      }
+    ],
+    "unlockItems": [
+      {
+        "id": "recycling_belt",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "speed_boots",
+        "rarity": "common",
+        "stackCap": null
+      },
+      {
+        "id": "precision_scope",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "heavy_weight",
+        "rarity": "rare",
+        "stackCap": null
+      },
+      {
+        "id": "capture_lens",
+        "rarity": "epic",
+        "stackCap": 3
+      },
+      {
+        "id": "resonance_transmitter",
+        "rarity": "legendary",
+        "stackCap": 2
+      }
+    ],
+    "prototypeItemIds": [
+      "feed_link",
+      "reinforced_casing",
+      "expanding_warhead",
+      "magnetic_ring",
+      "reinforced_armor",
+      "luck_patch",
+      "conduction_coil",
+      "carbon_catalyst",
+      "pickup_drone",
+      "combat_bandage",
+      "growth_wrench",
+      "barrage_generator"
+    ]
+  },
+  "gold": {
+    "ordinaryChance": 0.35,
+    "ordinaryValue": 1,
+    "elite": 8,
+    "boss": [
+      40,
+      60,
+      100
+    ],
+    "paidChestFormula": "20+8*n+2*n*n, n=prior paid normal chest opens across this run",
+    "firstSixPrices": [
+      20,
+      30,
+      44,
+      62,
+      84,
+      110
+    ],
+    "firstSixTotal": 350,
+    "vendorPrices": [
+      35,
+      70,
+      140,
+      280
+    ],
+    "exchangeFormula": "max(40,ceil(1.5*next_paid_chest_price))",
+    "example": {
+      "ordinaryKills": 1200,
+      "elites": 4,
+      "bossGold": 40,
+      "allGoldCollectedExpected": 492.0
+    }
+  },
+  "mapObjectsPerRegion": {
+    "paidChests": 8,
+    "vendors": 2,
+    "weaponCaches": 1,
+    "duplicators": 1,
+    "militaryCrates": 4,
+    "optionalEvents": 3,
+    "placedBombs": 1,
+    "placedMagnets": 1,
+    "coastExtraIntroSupply": 1
+  },
+  "combat": {
+    "startingHp": 100,
+    "ordinaryHp": [
+      22,
+      30,
+      40
+    ],
+    "eliteHp": [
+      300,
+      600,
+      1000
+    ],
+    "bossHp": [
+      2500,
+      5500,
+      9000
+    ],
+    "globalThreatCap": 6,
+    "threatSpawnRatePerRank": 0.12,
+    "threatEliteBossHpPerRank": 0.08,
+    "armorReductionFormula": "0.60*A/(A+30)",
+    "burstChargeMax": 100,
+    "naturalPowerupChancePerEligibleKill": 0.003,
+    "powerupGlobalCooldownSeconds": 15,
+    "naturalPowerupLifetimeSeconds": 45,
+    "pursuitLocalStepSeconds": 30,
+    "pursuitLocalSpawnAddPerStep": 0.15,
+    "pursuitLocalHpMultiplierPerStep": 1.25,
+    "pursuitLocalDamageMultiplierPerStep": 1.1
+  },
+  "fusionRequirements": [
+    {
+      "weapons": [
+        "H",
+        "R"
+      ],
+      "minimumRank": 6,
+      "item": "conduction_coil"
+    },
+    {
+      "weapons": [
+        "F",
+        "R"
+      ],
+      "minimumRank": 6,
+      "item": "carbon_catalyst"
+    },
+    {
+      "weapons": [
+        "H",
+        "F"
+      ],
+      "minimumRank": 6,
+      "item": "feed_link"
+    }
+  ],
+  "workedSettlementExample": {
+    "ordinaryKills": 740,
+    "elitesKilled": 5,
+    "mode": "bridgehead",
+    "coastBossKilled": true,
+    "firstClear": true,
+    "extracted": true,
+    "baseCredits": 34,
+    "totalCredits": 54,
+    "ifDeadAfterClear": 49
+  },
+  "score": {
+    "ordinary": 1,
+    "elite": 25,
+    "boss": [
+      200,
+      300,
+      500
+    ],
+    "eventFormula": "floor(base*(1+0.10*W_at_event))",
+    "clearSnapshotSeparateFromOvertime": true,
+    "ordinaryEliteBossAreMutuallyExclusive": true
+  },
+  "weaponCatalog": {
+    "prototype": [
+      "H",
+      "F",
+      "R"
+    ],
+    "baseProduct": [
+      "H",
+      "F",
+      "R",
+      "S",
+      "D"
+    ],
+    "research": [
+      "L"
+    ]
+  },
+  "metaPrerequisites": {
+    "startingWeaponSelection": {
+      "distinctWeaponsEquipped": 2,
+      "credits": 40
+    },
+    "supplyControl": {
+      "bridgeheadClear": true,
+      "relicAcquisitions": 10,
+      "credits": 60
+    },
+    "fanStart": {
+      "fanWeaponEquippedAndExtracted": true,
+      "credits": 50
+    },
+    "laserPool": {
+      "railBossWeakHitsCumulative": 20,
+      "credits": 60
+    }
+  },
+  "supersededBy": "rift-design-contract-1.1.json"
+}

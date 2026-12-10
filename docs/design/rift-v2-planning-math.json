@@ -1,0 +1,391 @@
+{
+  "status": "archived v0.1 experiment arithmetic; not active; use rift-design-contract-1.0.json with ../RIFT-GAME-DESIGN-1.0.md; neither is playtest or fun/balance evidence",
+  "xpFormula": "next(L)=8+4*(L-1)+floor((L-1)^2/10)",
+  "milestones": [
+    {
+      "gameSecondsHypothesis": 30,
+      "collectedXpHypothesis": 14,
+      "calculatedLevel": 2,
+      "choices": 1
+    },
+    {
+      "gameSecondsHypothesis": 60,
+      "collectedXpHypothesis": 40,
+      "calculatedLevel": 4,
+      "choices": 3
+    },
+    {
+      "gameSecondsHypothesis": 90,
+      "collectedXpHypothesis": 75,
+      "calculatedLevel": 5,
+      "choices": 4
+    },
+    {
+      "gameSecondsHypothesis": 180,
+      "collectedXpHypothesis": 190,
+      "calculatedLevel": 9,
+      "choices": 8
+    },
+    {
+      "gameSecondsHypothesis": 300,
+      "collectedXpHypothesis": 390,
+      "calculatedLevel": 12,
+      "choices": 11
+    },
+    {
+      "gameSecondsHypothesis": 540,
+      "collectedXpHypothesis": 1000,
+      "calculatedLevel": 19,
+      "choices": 18
+    },
+    {
+      "gameSecondsHypothesis": 780,
+      "collectedXpHypothesis": 1900,
+      "calculatedLevel": 26,
+      "choices": 25
+    },
+    {
+      "gameSecondsHypothesis": 900,
+      "collectedXpHypothesis": 2400,
+      "calculatedLevel": 28,
+      "choices": 27
+    }
+  ],
+  "cumulativeXpByLevel": [
+    {
+      "level": 1,
+      "xp": 0,
+      "choices": 0
+    },
+    {
+      "level": 2,
+      "xp": 8,
+      "choices": 1
+    },
+    {
+      "level": 3,
+      "xp": 20,
+      "choices": 2
+    },
+    {
+      "level": 4,
+      "xp": 36,
+      "choices": 3
+    },
+    {
+      "level": 5,
+      "xp": 56,
+      "choices": 4
+    },
+    {
+      "level": 6,
+      "xp": 81,
+      "choices": 5
+    },
+    {
+      "level": 7,
+      "xp": 111,
+      "choices": 6
+    },
+    {
+      "level": 8,
+      "xp": 146,
+      "choices": 7
+    },
+    {
+      "level": 9,
+      "xp": 186,
+      "choices": 8
+    },
+    {
+      "level": 10,
+      "xp": 232,
+      "choices": 9
+    },
+    {
+      "level": 11,
+      "xp": 284,
+      "choices": 10
+    },
+    {
+      "level": 12,
+      "xp": 342,
+      "choices": 11
+    },
+    {
+      "level": 13,
+      "xp": 406,
+      "choices": 12
+    },
+    {
+      "level": 14,
+      "xp": 476,
+      "choices": 13
+    },
+    {
+      "level": 15,
+      "xp": 552,
+      "choices": 14
+    },
+    {
+      "level": 16,
+      "xp": 635,
+      "choices": 15
+    },
+    {
+      "level": 17,
+      "xp": 725,
+      "choices": 16
+    },
+    {
+      "level": 18,
+      "xp": 822,
+      "choices": 17
+    },
+    {
+      "level": 19,
+      "xp": 926,
+      "choices": 18
+    },
+    {
+      "level": 20,
+      "xp": 1038,
+      "choices": 19
+    },
+    {
+      "level": 21,
+      "xp": 1158,
+      "choices": 20
+    },
+    {
+      "level": 22,
+      "xp": 1286,
+      "choices": 21
+    },
+    {
+      "level": 23,
+      "xp": 1422,
+      "choices": 22
+    },
+    {
+      "level": 24,
+      "xp": 1566,
+      "choices": 23
+    },
+    {
+      "level": 25,
+      "xp": 1718,
+      "choices": 24
+    },
+    {
+      "level": 26,
+      "xp": 1879,
+      "choices": 25
+    },
+    {
+      "level": 27,
+      "xp": 2049,
+      "choices": 26
+    },
+    {
+      "level": 28,
+      "xp": 2228,
+      "choices": 27
+    },
+    {
+      "level": 29,
+      "xp": 2416,
+      "choices": 28
+    },
+    {
+      "level": 30,
+      "xp": 2614,
+      "choices": 29
+    }
+  ],
+  "weaponExperimentValues": {
+    "H": {
+      "damage": [
+        10,
+        11,
+        12,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "shotsPerSecond": [
+        6,
+        6.5,
+        7,
+        7,
+        8,
+        8.5,
+        9,
+        10
+      ],
+      "range": [
+        210,
+        220,
+        230,
+        230,
+        240,
+        240,
+        250,
+        260
+      ],
+      "additionalPierce": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    "F": {
+      "damage": [
+        12,
+        13,
+        14,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "interval": [
+        0.25,
+        0.25,
+        0.25,
+        0.22,
+        0.2,
+        0.18,
+        0.16,
+        0.125
+      ],
+      "range": [
+        130,
+        130,
+        135,
+        140,
+        145,
+        150,
+        155,
+        165
+      ],
+      "fullConeDegrees": [
+        35,
+        35,
+        40,
+        50,
+        50,
+        55,
+        55,
+        60
+      ],
+      "burnDps": [
+        4,
+        4,
+        5,
+        5,
+        6,
+        7,
+        9,
+        12
+      ]
+    },
+    "R": {
+      "damagePerWarhead": [
+        36,
+        40,
+        44,
+        28,
+        34,
+        42,
+        50,
+        60
+      ],
+      "warheads": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "interval": [
+        0.9,
+        0.9,
+        0.88,
+        0.9,
+        0.85,
+        0.82,
+        0.8,
+        0.75
+      ],
+      "radius": [
+        48,
+        50,
+        52,
+        52,
+        56,
+        60,
+        64,
+        70
+      ],
+      "range": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+      ]
+    }
+  },
+  "investment": {
+    "oneEvolution": 7,
+    "twoEvolutions": 14,
+    "fusionWithFieldDeviceL1": 17,
+    "allRanksAfterFieldAcquisition": 26,
+    "allRanksPlusFusionAfterFieldAcquisition": 27,
+    "fieldAcquisitionEventsForSecondGunAndThreeDevices": 4
+  },
+  "rarityPerCandidate": {
+    "normal": [
+      0.8,
+      0.18,
+      0.02
+    ],
+    "riskSuccess": [
+      0,
+      0.9,
+      0.1
+    ],
+    "atLeastOneLegendaryAmongThreeNormal": 0.05880800000000008,
+    "atLeastOneLegendaryAmongThreeRiskSuccess": 0.2709999999999999
+  },
+  "credits": {
+    "coastThenDeath": 22,
+    "finalBossThenDeath": 80,
+    "fullExtract": 100,
+    "firstFullExtract": 140
+  },
+  "checksPassed": [
+    "eight rows per weapon statistic",
+    "weapon acquisition ranges fit initial260 max",
+    "probability sums equal1",
+    "fusion investment17",
+    "owned equipment rank investment26",
+    "credit examples22/80/100/140",
+    "first-clear purchase alternatives leave60 or20"
+  ]
+}
