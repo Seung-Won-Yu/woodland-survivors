@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1390" viewBox="0 0 1200 1390" role="img" aria-labelledby="title desc">
+<title id="title">RIFT 전리품 24종 형태 초안</title><desc id="desc">최종 픽셀 원화 이전의 실루엣 검토판. 아이콘은 24·48·96 크기로 비교하며 희귀도는 색과 점 개수를 함께 쓴다.</desc>
+<defs><style>@font-face{font-family:Galmuri;src:url(../../../public/fonts/woodland/Galmuri11.woff2)}text{font-family:Galmuri,sans-serif}</style>
+<symbol id="item-feed_link" viewBox="0 0 64 64"><path d="M12 18h10v10H12z M26 28h10v10H26z M40 18h10v10H40z M18 28v9h14 M33 28v-8h10" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-reinforced_casing" viewBox="0 0 64 64"><path d="M23 13l8-6 8 6v34H23z M23 37h16 M19 47h24v6H19z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-expanding_warhead" viewBox="0 0 64 64"><path d="M26 14l6-8 6 8v21H26z M24 25L11 16v21l13 8 M40 25l13-9v21L40 45 M21 52h22" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-magnetic_ring" viewBox="0 0 64 64"><path d="M47 17a22 22 0 1 0 0 30l-8-9a10 10 0 1 1 0-12z M41 12l9 9 M41 43l9 9" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-reinforced_armor" viewBox="0 0 64 64"><path d="M14 13h36v29L32 56 14 42z M23 20h18v18l-9 7-9-7z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-luck_patch" viewBox="0 0 64 64"><path d="M12 10l39 4-4 39-34-3z M32 28c-16-17-19 4-3 6-8 14 12 16 10 0 17-1 14-20-1-6z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-orbital_shards" viewBox="0 0 64 64"><path d="M11 30a22 15 0 1 1 22 18 M23 16l9 3-6 12-9-4z M42 28l10 5-8 13-7-8z M24 41l8 6-9 8-7-7z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-conduction_coil" viewBox="0 0 64 64"><path d="M26 8h12v46H26z M18 17q14-9 28 0v7q-14 9-28 0v8q14-9 28 0v7q-14 9-28 0 M22 55h20" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-carbon_catalyst" viewBox="0 0 64 64"><path d="M25 10h14v10l10 11v22H15V31l10-11z M25 38l8-11 6 12-7 9z M23 7h18" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-split_fuse" viewBox="0 0 64 64"><path d="M26 34h12v21H26z M32 34L15 18 M32 34l17-16 M9 10l10-4 7 13-10 5z M38 19l7-13 10 4-7 14z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-pickup_drone" viewBox="0 0 64 64"><path d="M19 23h26v19H19z M10 16h14 M17 16v7 M40 16h14 M47 16v7 M25 42v9l-7 4 M39 42v9l7 4" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-combat_bandage" viewBox="0 0 64 64"><path d="M15 23l23-13 16 27-23 14z M24 18l16 27 M32 14l16 27 M14 31l9 16 M21 27l9 16" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-thermobaric_heart" viewBox="0 0 64 64"><path d="M19 12h26v7l7 10v16l-9 9H21l-9-9V29l7-10z M20 26h24 M20 44h24 M32 24l8 13-8 9-8-9z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-storm_relay" viewBox="0 0 64 64"><path d="M22 34h20v20H22z M32 34V11 M19 13l13 9 13-9 M12 28l8-9 M52 28l-8-9 M27 42h10" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-medical_generator" viewBox="0 0 64 64"><path d="M15 21h34v34H15z M24 21V11h16v10 M28 29h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-growth_wrench" viewBox="0 0 64 64"><path d="M36 8l-7 11 8 8 11-8v13L24 55 12 43l23-23z M17 41l7 7" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-barrage_generator" viewBox="0 0 64 64"><path d="M18 35h28v20H18z M22 29L10 15 M27 27l-6-19 M32 26V5 M37 27l6-19 M42 29l12-14 M25 42h14" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-reversal_beacon" viewBox="0 0 64 64"><path d="M23 12h18l5 23H18z M32 35v13 M32 48l-17 9 M32 48l17 9 M32 48v11 M9 15l-5-4 M55 15l5-4" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-recycling_belt" viewBox="0 0 64 64"><path d="M8 22h48v22H8z M24 17h17v32H24z M29 26h7v14h-7z M13 17l5-7 6 3 M48 49l-5 7-6-3" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-speed_boots" viewBox="0 0 64 64"><path d="M23 10h20v24l12 8v12H15V40l8-6z M23 24h20 M15 48h40 M8 21h8 M5 30h11" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-precision_scope" viewBox="0 0 64 64"><path d="M9 24h42v17H9z M9 21v23 M51 19v27 M25 24v-9h12v9 M25 41v8h12v-8 M56 26v14" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-heavy_weight" viewBox="0 0 64 64"><path d="M25 17V9h14v8 M18 20h28l10 35H8z M20 44h24" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-capture_lens" viewBox="0 0 64 64"><path d="M20 10h24l12 20-12 22H20L8 30z M25 21h14l7 9-7 11H25l-7-11z M16 55h32" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+<symbol id="item-resonance_transmitter" viewBox="0 0 64 64"><path d="M27 19h10v34H27z M10 12q21 14 0 28z M54 12q-21 14 0 28z M22 54h20 M28 10h8" fill="#344850" stroke="#DCBA7B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><path d="M27 31h10" stroke="#8EDAF5" stroke-width="3"/></symbol>
+</defs><rect width="1200" height="1390" fill="#18252C"/>
+<text x="32" y="47" fill="#F3E9CF" font-size="26">RIFT · 전리품 형태 검토</text>
+<text x="32" y="77" fill="#BAC4C3" font-size="15">제작 기획 1.1 / 미구현 · 최종 픽셀 원화가 아닌 형태 초안 · 왼쪽부터 24 / 48 / 96</text>
+<g transform="translate(24,104)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-feed_link" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-feed_link" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-feed_link" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">급탄 링크</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">feed_link</text></g>
+<g transform="translate(318,104)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-reinforced_casing" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-reinforced_casing" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-reinforced_casing" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">강화 탄피</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">reinforced_casing</text></g>
+<g transform="translate(612,104)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-expanding_warhead" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-expanding_warhead" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-expanding_warhead" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">확장 탄두</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">expanding_warhead</text></g>
+<g transform="translate(906,104)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-magnetic_ring" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-magnetic_ring" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-magnetic_ring" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">자기 고리</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">magnetic_ring</text></g>
+<g transform="translate(24,314)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-reinforced_armor" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-reinforced_armor" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-reinforced_armor" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">강화 장갑</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">reinforced_armor</text></g>
+<g transform="translate(318,314)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-luck_patch" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-luck_patch" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-luck_patch" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">행운 패치</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">luck_patch</text></g>
+<g transform="translate(612,314)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-orbital_shards" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-orbital_shards" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-orbital_shards" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">궤도 파편</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀</text><text x="14" y="187" fill="#BAC4C3" font-size="11">orbital_shards</text></g>
+<g transform="translate(906,314)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-conduction_coil" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-conduction_coil" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-conduction_coil" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">전도 코일</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">conduction_coil</text></g>
+<g transform="translate(24,524)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-carbon_catalyst" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-carbon_catalyst" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-carbon_catalyst" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">탄화 촉매</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">carbon_catalyst</text></g>
+<g transform="translate(318,524)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-split_fuse" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-split_fuse" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-split_fuse" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">분열 신관</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀</text><text x="14" y="187" fill="#BAC4C3" font-size="11">split_fuse</text></g>
+<g transform="translate(612,524)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-pickup_drone" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-pickup_drone" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-pickup_drone" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">회수 드론</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">pickup_drone</text></g>
+<g transform="translate(906,524)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-combat_bandage" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-combat_bandage" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-combat_bandage" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">전투 붕대</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">combat_bandage</text></g>
+<g transform="translate(24,734)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#C29BE8" stroke-width="3"/>
+<use xlink:href="#item-thermobaric_heart" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-thermobaric_heart" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-thermobaric_heart" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">열압 심장</text><text x="14" y="168" fill="#C29BE8" font-size="13">●●● 영웅</text><text x="14" y="187" fill="#BAC4C3" font-size="11">thermobaric_heart</text></g>
+<g transform="translate(318,734)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#C29BE8" stroke-width="3"/>
+<use xlink:href="#item-storm_relay" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-storm_relay" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-storm_relay" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">폭풍 중계기</text><text x="14" y="168" fill="#C29BE8" font-size="13">●●● 영웅</text><text x="14" y="187" fill="#BAC4C3" font-size="11">storm_relay</text></g>
+<g transform="translate(612,734)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#C29BE8" stroke-width="3"/>
+<use xlink:href="#item-medical_generator" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-medical_generator" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-medical_generator" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">구급 발전기</text><text x="14" y="168" fill="#C29BE8" font-size="13">●●● 영웅</text><text x="14" y="187" fill="#BAC4C3" font-size="11">medical_generator</text></g>
+<g transform="translate(906,734)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#C29BE8" stroke-width="3"/>
+<use xlink:href="#item-growth_wrench" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-growth_wrench" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-growth_wrench" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">성장 렌치</text><text x="14" y="168" fill="#C29BE8" font-size="13">●●● 영웅 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">growth_wrench</text></g>
+<g transform="translate(24,944)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#F2BC5B" stroke-width="3"/>
+<use xlink:href="#item-barrage_generator" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-barrage_generator" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-barrage_generator" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">탄막 발전기</text><text x="14" y="168" fill="#F2BC5B" font-size="13">●●●● 전설 / 첫 제작</text><text x="14" y="187" fill="#BAC4C3" font-size="11">barrage_generator</text></g>
+<g transform="translate(318,944)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#F2BC5B" stroke-width="3"/>
+<use xlink:href="#item-reversal_beacon" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-reversal_beacon" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-reversal_beacon" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">역전 신호기</text><text x="14" y="168" fill="#F2BC5B" font-size="13">●●●● 전설</text><text x="14" y="187" fill="#BAC4C3" font-size="11">reversal_beacon</text></g>
+<g transform="translate(612,944)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-recycling_belt" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-recycling_belt" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-recycling_belt" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">재활용 벨트</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반</text><text x="14" y="187" fill="#BAC4C3" font-size="11">recycling_belt</text></g>
+<g transform="translate(906,944)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#B6C4C4" stroke-width="3"/>
+<use xlink:href="#item-speed_boots" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-speed_boots" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-speed_boots" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">급속 부츠</text><text x="14" y="168" fill="#B6C4C4" font-size="13">● 일반</text><text x="14" y="187" fill="#BAC4C3" font-size="11">speed_boots</text></g>
+<g transform="translate(24,1154)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-precision_scope" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-precision_scope" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-precision_scope" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">정밀 조준경</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀</text><text x="14" y="187" fill="#BAC4C3" font-size="11">precision_scope</text></g>
+<g transform="translate(318,1154)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#77BFF0" stroke-width="3"/>
+<use xlink:href="#item-heavy_weight" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-heavy_weight" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-heavy_weight" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">중량 추</text><text x="14" y="168" fill="#77BFF0" font-size="13">●● 희귀</text><text x="14" y="187" fill="#BAC4C3" font-size="11">heavy_weight</text></g>
+<g transform="translate(612,1154)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#C29BE8" stroke-width="3"/>
+<use xlink:href="#item-capture_lens" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-capture_lens" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-capture_lens" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">노획 렌즈</text><text x="14" y="168" fill="#C29BE8" font-size="13">●●● 영웅</text><text x="14" y="187" fill="#BAC4C3" font-size="11">capture_lens</text></g>
+<g transform="translate(906,1154)"><rect width="280" height="196" fill="#24343C"/><path d="M0 0h280" stroke="#F2BC5B" stroke-width="3"/>
+<use xlink:href="#item-resonance_transmitter" x="14" y="65" width="24" height="24"/>
+<use xlink:href="#item-resonance_transmitter" x="50" y="50" width="48" height="48"/>
+<use xlink:href="#item-resonance_transmitter" x="112" y="20" width="96" height="96"/>
+<text x="14" y="139" fill="#F3E9CF" font-size="19">공명 송신기</text><text x="14" y="168" fill="#F2BC5B" font-size="13">●●●● 전설</text><text x="14" y="187" fill="#BAC4C3" font-size="11">resonance_transmitter</text></g>
+</svg>
