@@ -2,6 +2,7 @@ import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl }
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
 import { dist, nearby, clamp, stats } from './model.js';
+import { paintFlame, paintEmbers, paintSupply, paintCoastDetails, siteInfo } from './presentation.js';
 const TAU = Math.PI * 2;
 const PAL = [
   ['#b39b68', '#8c815d', '#31606b'],
@@ -9,8 +10,14 @@ const PAL = [
   ['#697c80', '#526971', '#254b59'],
 ];
 export async function loadArt() {
-  const [actors, field] = await Promise.all([loadMissionArt(), loadFieldArt('auto')]);
-  return { ...actors, ...field };
+  const kitWork = async () => {
+    const im = new Image();
+    im.src = missionImageUrl('field-kit-v018');
+    await im.decode();
+    return im;
+  };
+  const [actors, field, kit] = await Promise.all([loadMissionArt(), loadFieldArt('auto'), kitWork()]);
+  return { ...actors, ...field, kit };
 }
 function circle(c, x, y, r, fill, stroke) {
   c.beginPath();
@@ -62,7 +69,8 @@ export function createRenderer(canvas, art) {
     dpr = 1,
     cam = { x: 2400, y: 3050 },
     scale = 1,
-    tiles = [];
+    tiles = [],
+    reducedFrame = false;
   function resize() {
     width = innerWidth;
     height = innerHeight;
@@ -93,6 +101,7 @@ export function createRenderer(canvas, art) {
     }
   }
   function draw(s, { reduced = false } = {}) {
+    reducedFrame = reduced;
     if (!width || width !== innerWidth || height !== innerHeight) resize();
     scale = width / (width < 650 ? 580 : 1100);
     s.view = { width: width / scale, height: height / scale };
@@ -149,21 +158,12 @@ export function createRenderer(canvas, art) {
         c.strokeRect(3200, y, 580, 270);
       }
     }
+    paintCoastDetails(c, s, left, top, s.view, tiles[3], reduced);
     c.strokeStyle = '#ece1b050';
     c.lineWidth = 4;
     c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
-    for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x))) {
-      c.globalAlpha = 0.25;
-      c.fillStyle = '#e68a39';
-      c.beginPath();
-      c.ellipse(h.x, h.y, h.radius, h.radius * 0.6, 0, 0, TAU);
-      c.fill();
-      c.globalAlpha = 1;
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.26 + s.t * 2;
-        circle(c, h.x + Math.cos(a) * h.radius * 0.6, h.y + Math.sin(a) * h.radius * 0.45, 4, '#f2b54e');
-      }
-    }
+    for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
+      paintEmbers(c, h, s.t, reduced);
     const sorted = [
       ...s.props.filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
       ...s.sites.filter((o) => visible(o)).map((o) => ({ y: o.y, draw: () => site(o, s) })),
@@ -184,37 +184,63 @@ export function createRenderer(canvas, art) {
         c.fillStyle = '#fff4ce';
         c.fillRect(-2, -2, 4, 4);
       } else if (p.source === 'R') {
-        c.fillStyle = '#eab26d';
+        c.fillStyle = p.fusion === 'thermobaric' ? '#f29c65' : '#eab26d';
         c.fillRect(-9, -4, 18, 8);
+        c.fillStyle = '#614b38';
+        c.fillRect(-12, -6, 6, 12);
+        c.fillStyle = p.evolved ? '#fff0bd' : '#f8b854';
+        c.fillRect(-25, -2, p.evolved ? 17 : 9, 4);
         c.fillStyle = '#fff0b0';
         c.fillRect(-17, -2, 8, 4);
         c.fillStyle = '#654b37';
         c.fillRect(6, -5, 4, 10);
       } else {
-        c.fillStyle = p.source === 'capture' ? '#9ad9dd' : p.source === 'suppression' ? '#fff9dd' : '#ffe0a0';
+        c.fillStyle =
+          p.source === 'capture'
+            ? '#9ad9dd'
+            : p.fusion === 'incendiary'
+              ? '#ffbe70'
+              : p.evolved
+                ? '#fff5c9'
+                : '#ffe0a0';
         c.fillRect(
           -10,
-          p.source === 'suppression' ? -3 : -1.5,
-          p.source === 'suppression' ? 32 : 14,
-          p.source === 'suppression' ? 6 : 3,
+          p.source === 'suppression' ? -3 : p.evolved ? -2 : -1.5,
+          p.source === 'suppression' ? 32 : p.evolved ? 24 : 14,
+          p.source === 'suppression' ? 6 : p.evolved ? 4 : 3,
         );
       }
       c.restore();
     }
-    for (const f of s.effects.filter((x) => visible(x, 500))) effect(f, s, reduced);
+    const latestFlame = s.effects.findLast((f) => f.kind === 'flame');
+    for (const f of s.effects.filter((x) => visible(x, 500)))
+      if (f.kind !== 'flame' || f === latestFlame) effect(f, s, reduced);
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
       const alpha = 0.28 + 0.15 * Math.sin(s.t * 15);
       c.lineWidth = 3;
       c.strokeStyle = '#ff7467';
-      c.fillStyle = `rgba(255,100,80,${alpha})`;
+      c.fillStyle = `rgba(255,100,80,${h.type === 'charge' ? 0.12 : alpha})`;
       if (h.type === 'line' || h.type === 'charge') {
         const a = Math.atan2(h.ty - h.y, h.tx - h.x);
         c.translate(h.x, h.y);
         c.rotate(a);
         c.fillRect(0, -h.width / 2, Math.hypot(h.tx - h.x, h.ty - h.y), h.width);
-        c.strokeRect(0, -h.width / 2, Math.hypot(h.tx - h.x, h.ty - h.y), h.width);
+        const reach = Math.hypot(h.tx - h.x, h.ty - h.y);
+        c.strokeRect(0, -h.width / 2, reach, h.width);
+        if (h.type === 'charge') {
+          c.strokeStyle = '#ffd7ae';
+          c.lineWidth = 3;
+          for (let i = 1; i < 5; i++) {
+            const x = (i * reach) / 5;
+            c.beginPath();
+            c.moveTo(x - 12, -14);
+            c.lineTo(x, 0);
+            c.lineTo(x - 12, 14);
+            c.stroke();
+          }
+        }
       } else {
         circle(c, h.x, h.y, h.radius, '#ff746727', '#ff7467');
         c.beginPath();
@@ -226,7 +252,10 @@ export function createRenderer(canvas, art) {
       }
       c.restore();
     }
-    for (const d of s.drops.filter((d) => visible(d, 30))) pickup(d, s);
+    const nearbyPowerup = s.drops
+      .filter((d) => ['bomb', 'magnet', 'heal', 'shield'].includes(d.type) && dist(d, s.player) < 150)
+      .sort((a, b) => dist(a, s.player) - dist(b, s.player))[0];
+    for (const d of s.drops.filter((d) => visible(d, 35))) pickup(d, s, d === nearbyPowerup);
     if (s.captureTask) {
       const t = s.captureTask;
       c.fillStyle = '#18252c';
@@ -273,55 +302,67 @@ export function createRenderer(canvas, art) {
     const [r, n] = cells[p.type];
     environmentProp(c, art, r, n, p.x, p.y, p.w);
   }
+  const kitTiles = new Map();
+  function drawKit(id, x, y, w) {
+    if (!art.kit) return;
+    if (!kitTiles.has(id)) {
+      const col = { H: 0, R: 1, F: 2 }[id] ?? 0,
+        cell = art.kit.width / 3;
+      const tile = document.createElement('canvas');
+      tile.width = cell;
+      tile.height = cell;
+      tile.getContext('2d').drawImage(art.kit, col * cell, 0, cell, cell, 0, 0, cell, cell);
+      kitTiles.set(id, tile);
+    }
+    image(c, kitTiles.get(id), x, y, w);
+  }
   function site(o, s) {
     if (o.used) {
-      c.globalAlpha = 0.38;
-      environmentProp(c, art, 1, 3, o.x, o.y, 40);
-      c.globalAlpha = 1;
+      c.save();
+      c.globalAlpha = 0.3;
+      c.fillStyle = '#4d5146';
+      c.fillRect(o.x - 18, o.y - 7, 36, 10);
+      c.restore();
       return;
     }
     shadow(o.x, o.y, 65);
-    if (o.type === 'beacon') {
+    if (['supply', 'chest', 'parts', 'forge', 'risk', 'vendor'].includes(o.type))
+      paintSupply(c, o, s, art, drawKit);
+    else if (o.type === 'beacon') {
       environmentProp(c, art, 2, 1, o.x, o.y, 75);
-      circle(c, o.x, o.y - 60, 4, s.phase === 'field' ? '#ff7467' : '#768784');
-    } else if (o.type === 'forge') {
-      c.fillStyle = '#273b42';
-      c.fillRect(o.x - 38, o.y - 29, 76, 24);
-      c.fillStyle = '#e0bd7f';
-      c.fillRect(o.x - 35, o.y - 30, 70, 4);
-      c.fillStyle = '#617b80';
-      c.fillRect(o.x - 32, o.y - 3, 8, 15);
-      c.fillRect(o.x + 24, o.y - 3, 8, 15);
-      circle(c, o.x, o.y - 48, 6, s.forgeToken && !s.forged ? '#f2bc5b' : '#687875');
-    } else if (o.type === 'risk') {
-      environmentProp(c, art, 2, 2, o.x, o.y, 60);
-      circle(c, o.x, o.y - 30, 6, '#c29be8');
-    } else if (o.type === 'event') {
-      environmentProp(c, art, 1, 2, o.x, o.y, 85);
-    } else if (o.type === 'vendor') {
-      environmentProp(c, art, 2, 3, o.x, o.y, 75);
-      circle(c, o.x - 25, o.y - 35, 4, '#f2bc5b');
-    } else {
-      environmentProp(c, art, 1, 3, o.x, o.y, 55);
-      if (o.type === 'supply') {
-        c.fillStyle = '#f2bc5b';
-        c.fillRect(o.x - 20, o.y - 36, 40, 5);
-      }
-      if (o.type === 'parts') {
-        c.fillStyle = '#8edaf5';
-        c.fillRect(o.x - 10, o.y - 28, 20, 4);
-      }
-    }
-    if (nearby(s) === o) {
-      c.strokeStyle = '#f3e9cf';
+      circle(c, o.x, o.y - 60, 5, s.phase === 'field' ? '#ff8d76' : '#768784');
+      c.strokeStyle = '#ffab8e';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(o.x, o.y - 60, 12, -0.9, 0.9);
+      c.stroke();
+    } else if (o.type === 'event') environmentProp(c, art, 1, 2, o.x, o.y, 85);
+    const info = siteInfo(s, o),
+      focus = nearby(s) === o;
+    if (focus) {
+      c.strokeStyle = info.color;
       c.lineWidth = 2;
       for (const sign of [-1, 1]) {
         c.beginPath();
-        c.moveTo(o.x + sign * 32, o.y - 8);
-        c.lineTo(o.x + sign * 32, o.y + 5);
-        c.lineTo(o.x + sign * 20, o.y + 5);
+        c.moveTo(o.x + sign * 42, o.y - 8);
+        c.lineTo(o.x + sign * 42, o.y + 8);
+        c.lineTo(o.x + sign * 28, o.y + 8);
         c.stroke();
       }
+    }
+    if (focus || (o.type === 'supply' && dist(o, s.player) < 350)) {
+      c.save();
+      const size = 12 / scale;
+      c.font = `${size}px Galmuri,sans-serif`;
+      c.textAlign = 'center';
+      const text = o.type === 'supply' ? '무장 보급 · 무료' : info.name;
+      const w = c.measureText(text).width,
+        y = o.y + 29 / scale;
+      c.fillStyle = '#172932e8';
+      c.fillRect(o.x - w / 2 - 6 / scale, y - 14 / scale, w + 12 / scale, 20 / scale);
+      c.fillStyle = info.color;
+      c.fillText(text, o.x, y);
+      c.restore();
     }
   }
   function hero(s) {
@@ -331,6 +372,19 @@ export function createRenderer(canvas, art) {
       c.globalAlpha = 0.65;
       circle(c, p.x, p.y - 22, 30, null, '#9bdde5');
       c.globalAlpha = 1;
+    }
+    if (s.weapons.some((w) => w.id === 'F')) {
+      c.save();
+      c.translate(p.x, p.y - 27);
+      if (Math.cos(p.dir) < 0) c.scale(-1, 1);
+      c.fillStyle = '#394b42';
+      c.fillRect(-23, -18, 12, 25);
+      c.fillStyle = '#bc935a';
+      c.fillRect(-23, -15, 4, 20);
+      c.fillRect(-17, -15, 4, 20);
+      c.fillStyle = '#d8ba72';
+      c.fillRect(-23, -8, 10, 3);
+      c.restore();
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
@@ -361,7 +415,14 @@ export function createRenderer(canvas, art) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
     const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
     c.save();
-    if (e.hit > 0) c.globalAlpha = 0.6;
+    if (e.hit > 0) {
+      if (!reducedFrame)
+        c.translate(
+          (Math.cos(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
+          (Math.sin(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
+        );
+      c.filter = 'brightness(1.65) saturate(.8)';
+    }
     actor(
       c,
       art.enemies,
@@ -387,7 +448,7 @@ export function createRenderer(canvas, art) {
     }
   }
   function boss(e, s) {
-    const body = e.charge?.angle ?? e.dir;
+    const body = s.stage === 0 ? (e.charge?.angle ?? e.hullAngle ?? e.dir) : e.dir;
     if (s.stage === 0 && art.coastArmor)
       paintCoastVehicle(c, art.coastArmor, {
         x: e.x,
@@ -403,9 +464,37 @@ export function createRenderer(canvas, art) {
     else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
     else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
     if (!e.weakBroken) {
-      const x = e.x - Math.cos(e.dir) * 58,
-        y = e.y - Math.sin(e.dir) * 35 - 10;
-      circle(c, x, y, e.exposed > s.t ? 10 : 7, '#f2bc5b', '#1c3036');
+      const x = e.x - Math.cos(body) * 58,
+        y = e.y - Math.sin(body) * 35 - 10;
+      c.save();
+      c.translate(x, y);
+      c.rotate(body);
+      c.fillStyle = '#303d38';
+      c.fillRect(-11, -9, 22, 18);
+      c.fillStyle = e.exposed > s.t ? '#fff1ac' : '#c39958';
+      for (let i = 0; i < 3; i++) c.fillRect(-7 + i * 6, -6, 3, 12);
+      c.restore();
+      if (e.exposed > s.t && s.stage === 0) label('후면 엔진', x, y - 22, '#ffe3a0');
+    }
+    if (e.charge && !reducedFrame) {
+      c.save();
+      c.globalAlpha = 0.32;
+      c.fillStyle = '#c9b580';
+      for (let i = 0; i < 5; i++) {
+        const t = (s.t * 3 + i * 0.21) % 1;
+        c.beginPath();
+        c.ellipse(
+          e.x - Math.cos(body) * (65 + t * 45),
+          e.y - Math.sin(body) * (42 + t * 30) + 10,
+          7 + t * 8,
+          4 + t * 4,
+          0,
+          0,
+          TAU,
+        );
+        c.fill();
+      }
+      c.restore();
     }
     if (e.warmup > 0) {
       circle(c, e.x, e.y, 100, null, '#ff7467');
@@ -455,7 +544,7 @@ export function createRenderer(canvas, art) {
     c.fillStyle = color;
     c.fillText(text, x, y);
   }
-  function pickup(d, s) {
+  function pickup(d, s, caption = false) {
     if (d.type === 'xp') {
       c.fillStyle = '#78dcd1';
       c.beginPath();
@@ -480,28 +569,50 @@ export function createRenderer(canvas, art) {
       c.fillStyle = '#263b42';
       c.fillRect(d.x - 2, y - 3, 4, 4);
     } else if (d.type === 'bomb') {
-      circle(c, d.x, y, 10, '#2b3338', '#d4b886');
+      circle(c, d.x, y, 13, '#29383c', '#e7c588');
+      c.fillStyle = '#e9c16f';
+      c.fillRect(d.x - 10, y - 3, 20, 5);
+      c.fillStyle = '#69756a';
+      c.fillRect(d.x - 5, y - 15, 10, 6);
       c.strokeStyle = '#e4b65c';
       c.beginPath();
       c.moveTo(d.x, y - 10);
-      c.lineTo(d.x + 6, y - 17);
+      c.lineTo(d.x + 7, y - 22);
+      c.lineTo(d.x + 11, y - 19);
       c.stroke();
     } else if (d.type === 'magnet') {
       c.strokeStyle = '#e6c181';
-      c.lineWidth = 6;
+      c.lineWidth = 8;
       c.beginPath();
-      c.arc(d.x, y - 2, 9, 0, Math.PI);
-      c.moveTo(d.x - 9, y - 2);
-      c.lineTo(d.x - 9, y - 10);
-      c.moveTo(d.x + 9, y - 2);
-      c.lineTo(d.x + 9, y - 10);
+      c.arc(d.x, y - 2, 11, 0, Math.PI);
+      c.moveTo(d.x - 11, y - 2);
+      c.lineTo(d.x - 11, y - 13);
+      c.moveTo(d.x + 11, y - 2);
+      c.lineTo(d.x + 11, y - 13);
       c.stroke();
+      c.fillStyle = '#de8d7a';
+      c.fillRect(d.x - 15, y - 16, 8, 8);
+      c.fillStyle = '#8edaf5';
+      c.fillRect(d.x + 7, y - 16, 8, 8);
     } else {
       c.fillStyle = d.type === 'heal' ? '#e9e4cf' : '#8edaf5';
       c.fillRect(d.x - 10, y - 9, 20, 18);
       c.fillStyle = '#324b4c';
       c.fillRect(d.x - 2, y - 6, 4, 12);
       c.fillRect(d.x - 6, y - 2, 12, 4);
+    }
+    if (caption) {
+      c.save();
+      c.font = `${12 / scale}px Galmuri,sans-serif`;
+      c.textAlign = 'center';
+      const text = { bomb: '폭탄', magnet: '자석', heal: '구급', shield: '보호막' }[d.type],
+        w = c.measureText(text).width,
+        ty = y - 28;
+      c.fillStyle = '#18252ce8';
+      c.fillRect(d.x - w / 2 - 5 / scale, ty - 12 / scale, w + 10 / scale, 18 / scale);
+      c.fillStyle = '#fff0c9';
+      c.fillText(text, d.x, ty);
+      c.restore();
     }
     if (d.expires - s.t < 5) {
       c.strokeStyle = '#f3e9cf';
@@ -516,30 +627,31 @@ export function createRenderer(canvas, art) {
     c.save();
     c.globalAlpha = Math.min(1, k * 1.5);
     if (f.kind === 'chain' || f.kind === 'laser') {
-      c.strokeStyle = f.kind === 'chain' ? '#9de5fc' : '#c1eff8';
-      c.lineWidth = f.kind === 'chain' ? 3 : 5;
-      c.beginPath();
-      c.moveTo(f.x, f.y);
-      if (f.kind === 'chain') {
-        c.lineTo((f.x + f.tx) / 2 + 9, (f.y + f.ty) / 2 - 8);
-      }
-      c.lineTo(f.tx, f.ty);
-      c.stroke();
+      const chain = f.kind === 'chain';
+      const line = () => {
+        c.beginPath();
+        c.moveTo(f.x, f.y);
+        if (chain) {
+          const dx = f.tx - f.x,
+            dy = f.ty - f.y,
+            l = Math.hypot(dx, dy) || 1;
+          for (let i = 1; i < 4; i++) {
+            const offset = (i % 2 ? 1 : -1) * Math.min(9, l * 0.1);
+            c.lineTo(f.x + (dx * i) / 4 - (dy / l) * offset, f.y + (dy * i) / 4 + (dx / l) * offset);
+          }
+        }
+        c.lineTo(f.tx, f.ty);
+        c.stroke();
+      };
+      c.strokeStyle = chain ? '#79bfdc' : '#86d7e7';
+      c.lineWidth = chain ? 4 : 5;
+      line();
+      c.strokeStyle = '#e2f8ff';
+      c.lineWidth = chain ? 1.5 : 2;
+      line();
+      if (chain) circle(c, f.tx, f.ty, 4, '#e5faff');
     } else if (f.kind === 'flame') {
-      c.translate(f.x, f.y - 15);
-      c.rotate(f.angle);
-      c.fillStyle = '#e57b2c80';
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.arc(0, 0, f.radius, -f.width / 2, f.width / 2);
-      c.closePath();
-      c.fill();
-      c.fillStyle = '#fbc465b0';
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.arc(0, 0, f.radius * 0.65, -f.width / 3, f.width / 3);
-      c.closePath();
-      c.fill();
+      paintFlame(c, f, s.t, reduced);
     } else if (f.kind === 'number' || f.kind === 'heal') {
       c.font = 'bold 17px Galmuri,sans-serif';
       c.textAlign = 'center';
@@ -561,6 +673,16 @@ export function createRenderer(canvas, art) {
               : '#f2bc5b33',
         f.kind === 'pulse' ? '#8edaf5' : '#f4cc85',
       );
+      if (f.source === 'thermo' || f.source === 'heart') {
+        c.lineWidth = 2;
+        circle(c, f.x, f.y, radius, null, '#fce0b0');
+        circle(c, f.x, f.y, radius * (1 - k) * 0.85, '#ffdc9a44', '#fff0ce');
+        if (!reduced) {
+          c.strokeStyle = '#6c493a66';
+          c.lineWidth = 7;
+          circle(c, f.x, f.y, radius * 0.78, null, '#6c493a66');
+        }
+      }
       if (!reduced && f.kind !== 'pulse')
         for (let i = 0; i < 8; i++) {
           const a = (i * TAU) / 8;
@@ -578,9 +700,17 @@ export function createRenderer(canvas, art) {
       }
     } else if (f.kind === 'death') {
       if (!reduced)
-        for (let i = 0; i < 4; i++) {
-          const a = (i * TAU) / 4;
-          circle(c, f.x + Math.cos(a) * (1 - k) * 16, f.y + Math.sin(a) * (1 - k) * 12, 2, f.color);
+        for (let i = 0; i < 5; i++) {
+          const a = (f.angle || 0) + (i - 2) * 0.7,
+            r = (1 - k) * (16 + i * 2),
+            x = f.x + Math.cos(a) * r,
+            y = f.y + Math.sin(a) * r * 0.7;
+          c.fillStyle = f.color;
+          c.save();
+          c.translate(x, y);
+          c.rotate(a);
+          c.fillRect(-2, -1, 4 + 2 * k, 2);
+          c.restore();
         }
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');

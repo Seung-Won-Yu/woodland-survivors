@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
 import {
   createRun,
   step,
@@ -284,7 +284,7 @@ test('state reset keeps a coast start on the beach and clears stage-only events'
 test('malformed active records are preserved and never launched or overwritten', () => {
   const storage = memory();
   const p = emptyProfile();
-  p.active = { version: '0.200.0' };
+  p.active = { version: VERSION };
   const raw = JSON.stringify(p);
   storage.setItem(STORAGE_KEY, raw);
   const loaded = readProfile(storage);
@@ -292,4 +292,105 @@ test('malformed active records are preserved and never launched or overwritten',
   assert.equal(loaded.profile.active, null);
   assert.equal(saveProfile(loaded.profile, storage), false);
   assert.equal(storage.getItem(STORAGE_KEY), raw);
+});
+
+test('paid loot reveal freezes combat without spending twice or regranting the item', () => {
+  const s = createRun(16);
+  at(s, 'chest');
+  s.gold = 30;
+  assert.ok(interact(s));
+  assert.equal(s.overlay.type, 'loot');
+  assert.equal(s.gold, 10);
+  const count = s.counts.relics;
+  const t = s.t;
+  advance(s, 2);
+  assert.equal(s.t, t);
+  assert.ok(choose(s, 0));
+  assert.equal(s.counts.relics, count);
+  assert.equal(s.gold, 10);
+});
+test('coast engine weak point follows the hull and cannot be hit from front during recovery', () => {
+  const s = createRun(16);
+  summonBoss(s);
+  const b = s.boss;
+  b.dir = Math.PI;
+  b.hullAngle = 0;
+  b.exposed = 100;
+  b.weakHp = 999;
+  s.player.x = b.x + 110;
+  s.player.y = b.y;
+  damage(s, b, 10, 'H', true);
+  assert.equal(b.weakHp, 999);
+  s.player.x = b.x - 110;
+  damage(s, b, 10, 'H', true);
+  assert.ok(b.weakHp < 999);
+});
+test('coast hull stays locked throughout charge and recovery while turret tracks', () => {
+  const s = createRun(16);
+  summonBoss(s);
+  const b = s.boss;
+  b.warmup = 0;
+  b.hullAngle = 0.5;
+  b.charge = { angle: 0.5, left: 0.05 };
+  b.weakBroken = true;
+  s.player.invincible = 10;
+  advance(s, 0.1);
+  assert.equal(b.hullAngle, 0.5);
+  assert.ok(b.recoveringUntil > s.t);
+  s.player.x = b.x - 200;
+  s.player.y = b.y;
+  advance(s, 0.3);
+  assert.equal(b.hullAngle, 0.5);
+  assert.notEqual(b.dir, 0.5);
+});
+test('0.200 progress migrates without resetting level, currency or current weapons', () => {
+  const storage = memory(),
+    p = emptyProfile(),
+    s = createRun(16);
+  s.version = '0.200.0';
+  s.level = 8;
+  s.gold = 77;
+  s.weapons[0].level = 6;
+  s.weapons[0].evolved = true;
+  p.active = s;
+  p.credits = 123;
+  saveProfile(p, storage);
+  const out = readProfile(storage);
+  assert.equal(out.warning, '');
+  assert.equal(out.profile.active.version, VERSION);
+  assert.equal(out.profile.active.level, 8);
+  assert.equal(out.profile.active.gold, 77);
+  assert.equal(out.profile.credits, 123);
+});
+
+test('supply symbols, prices and role-specific parts are consistent before interaction', async () => {
+  const { siteInfo, SITE_STYLE } = await import('../src/frontline/presentation.js');
+  const s = createRun(16);
+  const state = JSON.stringify(s);
+  assert.equal(
+    new Set(['supply', 'chest', 'parts', 'forge', 'risk', 'vendor'].map((id) => SITE_STYLE[id].symbol)).size,
+    6,
+  );
+  assert.match(siteInfo(s, { type: 'supply' }).detail, /무료/);
+  assert.ok(siteInfo(s, { type: 'chest' }).blocked);
+  s.gold = 20;
+  assert.equal(siteInfo(s, { type: 'chest' }).blocked, false);
+  assert.match(siteInfo(s, { type: 'parts' }).detail, /5 G/);
+  s.operator = 'fio';
+  assert.match(siteInfo(s, { type: 'parts' }).detail, /부품/);
+  assert.equal(s.rng, JSON.parse(state).rng);
+});
+test('flame plume remains finite, bounded by its attack radius and deterministic', async () => {
+  const { plumePieces } = await import('../src/frontline/presentation.js');
+  for (const evolved of [false, true])
+    for (const reduced of [false, true])
+      for (const t of [0, 0.1, 1, 5, 100]) {
+        const f = { radius: 180, width: 1.3, evolved };
+        const a = plumePieces(f, t, reduced);
+        assert.deepEqual(a, plumePieces(f, t, reduced));
+        for (const p of a) {
+          assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+          assert.ok(Math.hypot(p.x, p.y) + p.size * 1.5 <= f.radius);
+        }
+      }
 });

@@ -533,11 +533,17 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
   if (direct && (e.elite || e.boss) && !e.weakBroken) {
     const rear = Math.abs(
       Math.atan2(
-        Math.sin(Math.atan2(s.player.y - e.y, s.player.x - e.x) - e.dir),
-        Math.cos(Math.atan2(s.player.y - e.y, s.player.x - e.x) - e.dir),
+        Math.sin(
+          Math.atan2(s.player.y - e.y, s.player.x - e.x) -
+            (e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir),
+        ),
+        Math.cos(
+          Math.atan2(s.player.y - e.y, s.player.x - e.x) -
+            (e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir),
+        ),
       ),
     );
-    weak = rear > Math.PI * 0.6 || e.exposed > s.t;
+    weak = rear > Math.PI * 0.6 || (!(e.boss && s.stage === 0) && e.exposed > s.t);
     if (weak) {
       dealt *= 1.5 * (1 + 0.15 * rank(s, 'precision_scope'));
       s.counts.weakHits++;
@@ -564,6 +570,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
   }
   e.hp -= dealt;
   e.hit = 0.09;
+  e.hitAngle = Math.atan2(e.y - s.player.y, e.x - s.player.x);
   s.counts.damage[source] = (s.counts.damage[source] || 0) + Math.min(dealt, e.hp + dealt);
   if (weak) fx(s, 'weak', e.x, e.y - 20);
   if (e.hp <= 0) {
@@ -651,7 +658,9 @@ function kill(s, e, source, depth) {
     if (!Object.hasOwn(GUNS, source)) s.counts.procKills++;
   }
   fx(s, 'death', e.x, e.y, {
-    color: source === 'F' || source === 'carbon' ? '#ed8b44' : '#c7bd98',
+    source,
+    angle: e.hitAngle || 0,
+    color: ['F', 'burn', 'embers', 'carbon', 'thermo'].includes(source) ? '#ed8b44' : '#c7bd98',
     life: 0.25,
     maxLife: 0.25,
   });
@@ -668,7 +677,7 @@ function blast(s, x, y, radius, amount, source, direct = false, depth = 0) {
     source === 'carbon' || source === 'thermo' ? 'fireblast' : source === 'pickup' ? 'pulse' : 'blast',
     x,
     y,
-    { radius, life: 0.35, maxLife: 0.35 },
+    { radius, source, life: 0.35, maxLife: 0.35 },
   );
   for (const e of targets(s))
     if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth);
@@ -722,8 +731,11 @@ function fire(s, w) {
       angle,
       radius: st.range,
       width: st.angle,
-      life: 0.23,
-      maxLife: 0.23,
+      evolved: w.evolved,
+      level: w.level,
+      fusion: s.fusion,
+      life: Math.min(0.4, 1 / st.frequency + 0.04),
+      maxLife: Math.min(0.4, 1 / st.frequency + 0.04),
     });
     for (const e of near) {
       const a = Math.atan2(e.y - origin.y, e.x - origin.x);
@@ -796,6 +808,8 @@ function fire(s, w) {
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
         volley,
         fusion: s.fusion,
+        evolved: w.evolved,
+        level: w.level,
       });
     }
     emit(s, w.id === 'R' ? 'turret-volley' : w.id === 'S' ? 'shotgun-shot' : 'rifle-hit');
@@ -894,6 +908,9 @@ export function summonBoss(s) {
     weakLast: -10,
     r: 70,
     dir: Math.PI / 2,
+    hullAngle: Math.PI / 2,
+    windupUntil: 0,
+    recoveringUntil: 0,
     cooldown: 3,
     cycle: 0,
     warmup: 2,
@@ -909,17 +926,28 @@ function bossStep(s, dt) {
   e.hit = Math.max(0, e.hit - dt);
   const aim = Math.atan2(s.player.y - e.y, s.player.x - e.x);
   e.dir += clamp(Math.atan2(Math.sin(aim - e.dir), Math.cos(aim - e.dir)), -dt * 1.1, dt * 1.1);
+  e.hullAngle ??= e.dir;
+  if (s.stage === 0 && !e.charge && s.t >= (e.recoveringUntil || 0) && s.t >= (e.windupUntil || 0)) {
+    e.hullAngle += clamp(
+      Math.atan2(Math.sin(aim - e.hullAngle), Math.cos(aim - e.hullAngle)),
+      -dt * 0.8,
+      dt * 0.8,
+    );
+  }
+  if ((e.stun || 0) > s.t) return;
   if (e.warmup > 0) {
     e.warmup -= dt;
     return;
   }
   if (e.charge) {
     move(s, e, Math.cos(e.charge.angle) * 420 * dt, Math.sin(e.charge.angle) * 420 * dt, 60);
+    e.hullAngle = e.charge.angle;
     e.charge.left -= dt;
     if (dist(e, s.player) < 75) hitPlayer(s, 24);
     if (e.charge.left <= 0) {
       e.charge = null;
       e.exposed = s.t + 2.5;
+      e.recoveringUntil = s.t + 2.5;
     }
     return;
   }
@@ -929,7 +957,8 @@ function bossStep(s, dt) {
   e.cooldown = e.weakBroken ? 3.6 : 2.6;
   if (s.stage === 0) {
     if (e.cycle % 3 === 0) {
-      const angle = e.dir;
+      const angle = e.hullAngle;
+      e.windupUntil = s.t + 1.1;
       s.hazards.push({
         type: 'charge',
         x: e.x,
@@ -1040,7 +1069,9 @@ export function interact(s) {
       s.counts.goldSpent = (s.counts.goldSpent || 0) + price;
       s.opened++;
       o.used = true;
-      grantRelic(s, relicRoll(s, o.id));
+      const id = relicRoll(s, o.id);
+      grantRelic(s, id);
+      if (id) open(s, 'loot', [{ kind: 'received', id }]);
       break;
     }
     case 'parts':

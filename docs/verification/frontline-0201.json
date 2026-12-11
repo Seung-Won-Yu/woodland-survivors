@@ -1,0 +1,800 @@
+{
+  "version": "0.201.0",
+  "date": "2026-12-11",
+  "verdict": {
+    "normalSpeedStage1": "L1 through first boss, actual fusion, 15 seconds, Stage2 arrival",
+    "wholeCampaign": "prepared browser transitions plus model paths; not a human or natural browser clear",
+    "humanDifficulty": "unmeasured",
+    "replayDesire": "unmeasured",
+    "physicalPhone": "not tested",
+    "audioMix": "not heard or measured"
+  },
+  "normalSpeedMobile": {
+    "condition": "seed16 L1 start, 390x844 real-time touch gestures350ms, reads serialized checkpoint to select visible UI/steer; oracle automation, no hp/level/time injection, not human or physical phone",
+    "wallSeconds": 328.429,
+    "errors": [],
+    "crossed": true,
+    "observations": [
+      {
+        "event": "growth",
+        "t": 0,
+        "hp": 100,
+        "level": 1
+      },
+      {
+        "action": "choose",
+        "label": "새 무기화염방사기 F · L1가까운 무리를 부채꼴로 점화무기 1/3 → 2/3선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L1 → L2전개 강화 · 초당 3.3 → 3.5회사거리 150 → 156선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●기관총 H · L1 → L2피해 10 → 11 · 초당 5.0 → 5.4회선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "새 무기로켓 R · L1멀리 있는 군집에 폭발무기 2/3 → 3/3선택 3"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●화염방사기 F · L2 → L3전개 강화 · 초당 3.5 → 3.8회사거리 156 → 164선택 2"
+      },
+      {
+        "action": "choose",
+        "label": "● 일반강화 탄피 ×1피해 +6%항상 적용장착 완료 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L3 → L4피해 11 → 11 · 초당 3.8 → 4.0회선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "영웅 강화 · ●●●로켓 R · L1 → L2초당 0.9 → 1.0회 · 전개 강화폭발 반경 44 → 48선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L4 → L5초당 4.0 → 4.2회 · 전개 강화사거리 164 → 170선택 3"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●화염방사기 F · L5 → L6피해 11 → 13 · 초당 4.2 → 4.5회진화 · 분사각 확대 + 바닥 잔불선택 3"
+      },
+      {
+        "event": "first90",
+        "t": 90.03333333332951,
+        "hp": 100,
+        "level": 9,
+        "kills": 279
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●로켓 R · L2 → L3초당 1.0 → 1.1회 · 전개 강화폭발 반경 48 → 51선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●로켓 R · L3 → L4피해 34 → 38 · 전개 강화폭발 반경 51 → 54선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●기관총 H · L2 → L3피해 12 → 13 · 초당 5.4 → 5.8회선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L6 → L7피해 13 → 13 · 초당 4.5 → 4.7회선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●기관총 H · L3 → L4초당 5.8 → 6.1회 · 피해 13 → 14선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●기관총 H · L4 → L5전개 강화 · 피해 14 → 15사거리 260 → 270선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●로켓 R · L4 → L5초당 1.1 → 1.2회 · 전개 강화폭발 반경 54 → 57선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L7 → L8초당 4.7 → 4.9회 · 전개 강화사거리 170 → 176선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●화염방사기 F · L8 → L9전개 강화 · 초당 4.9 → 5.1회사거리 176 → 182선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "희귀 강화 · ●●기관총 H · L5 → L6초당 6.1 → 6.6회 · 전개 강화진화 · 관통 +2선택 1"
+      },
+      {
+        "event": "boss-approach",
+        "t": 268.88333333341745,
+        "hp": 88,
+        "level": 19
+      },
+      {
+        "event": "boss",
+        "t": 291.11666666673057,
+        "hp": 88,
+        "level": 19
+      },
+      {
+        "event": "cleared",
+        "t": 305.6500000000507,
+        "hp": 88,
+        "level": 19
+      },
+      {
+        "action": "choose",
+        "label": "무기 합체 · 개조권 1소이 관통H 관통 사선이 화염 흔적을 남김H + F 두 칸 연결 · 기존 공격 유지선택 1"
+      },
+      {
+        "event": "fusion equipped",
+        "t": 305.7500000000506,
+        "kind": "incendiary",
+        "level": 19
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●로켓 R · L5 → L6초당 1.2 → 1.2회 · 피해 38 → 41진화 · 기본 탄두 +1선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●로켓 R · L6 → L7초당 1.2 → 1.3회 · 피해 41 → 44선택 즉시 적용선택 1"
+      },
+      {
+        "action": "choose",
+        "label": "일반 강화 · ●로켓 R · L7 → L8피해 44 → 47 · 초당 1.3 → 1.3회선택 즉시 적용선택 1"
+      },
+      {
+        "event": "fusion15",
+        "t": 320.91666666670346,
+        "killDelta": 238,
+        "hp": 96
+      },
+      {
+        "action": "choose",
+        "label": "전술 선택스테이지 2 · 철도 차단장비와 성장을 유지하고 전진최대HP 15% 정비 회복 · 남은 바닥 보상은 두고 이동선택 1"
+      }
+    ],
+    "final": {
+      "t": 322.0666666667024,
+      "stage": 1,
+      "level": 22,
+      "hp": 100,
+      "weapons": [
+        {
+          "id": "H",
+          "level": 6,
+          "power": 4.8,
+          "tempo": 5.199999999999999,
+          "coverage": 2.4,
+          "cooldown": 0.01910569105691062,
+          "evolved": true,
+          "overcharged": false
+        },
+        {
+          "id": "F",
+          "level": 9,
+          "power": 3.4,
+          "tempo": 8.8,
+          "coverage": 5.4,
+          "cooldown": 0.043333333333333335,
+          "evolved": true,
+          "overcharged": false
+        },
+        {
+          "id": "R",
+          "level": 8,
+          "power": 4.4,
+          "tempo": 7.6,
+          "coverage": 6,
+          "cooldown": 0.6054945054945051,
+          "evolved": true,
+          "overcharged": false
+        }
+      ],
+      "relics": {
+        "reinforced_casing": 1,
+        "combat_bandage": 1
+      },
+      "fusion": "incendiary",
+      "counts": {
+        "kills": [
+          1630,
+          0,
+          0
+        ],
+        "elites": [
+          2,
+          0,
+          0
+        ],
+        "bosses": [
+          0
+        ],
+        "score": 1880,
+        "xpCreated": 1714,
+        "xpCollected": 1488,
+        "relics": 2,
+        "weakHits": 15,
+        "procKills": 322,
+        "damage": {
+          "H": 11945.444521333457,
+          "F": 13649.112160000002,
+          "burn": 653.1514226666363,
+          "R": 8138.212202666667,
+          "support": 5673.582093333335,
+          "bomb": 775.2128,
+          "embers": 426.08687999999387
+        },
+        "maxHorde": 174,
+        "goldSpent": 20
+      }
+    }
+  },
+  "preparedVisualGallery": {
+    "base": "http://127.0.0.1:5200/",
+    "errors": [],
+    "results": [
+      {
+        "test": "supply",
+        "copy": "STAGE 1\n현장 무장 보급\nⅡ 전투 정지\n\n하나를 골라 장착하세요. 선택 중 전투는 멈춥니다.\n\n새 무기\n화염방사기 F · L1\n가까운 무리를 부채꼴로 점화\n무기 1/3 → 2/3\n선택\n새 무기\n기관총 H · L1\n빠른 직선 사격 · 관통 성장\n무기 1/3 → 2/3\n선택\n● 일반\n확장 탄두\n공격 영역 확대\n항상 적용\n선택\n전투로 돌아가기"
+      },
+      {
+        "test": "chest",
+        "copy": "STAGE 1\n전리품 확보\nⅡ 전투 정지\n● 일반\n강화 탄피 ×1\n공용 피해 증가\n항상 적용\n장착 완료"
+      },
+      {
+        "test": "F1",
+        "condition": "prepared Lv20 state (to avoid level menu), actual equipped F1/F6/fusion; 15 seconds normal wall time; idle input; no hp inflation",
+        "early": {
+          "t": 2.7333333333333285,
+          "ko": 45,
+          "hp": 100
+        },
+        "t": 15.550000000000352,
+        "ko": 61,
+        "hp": 100,
+        "effects": 1,
+        "status": "paused"
+      },
+      {
+        "test": "F6",
+        "condition": "prepared Lv20 state (to avoid level menu), actual equipped F1/F6/fusion; 15 seconds normal wall time; idle input; no hp inflation",
+        "early": {
+          "t": 2.799999999999995,
+          "ko": 48,
+          "hp": 100
+        },
+        "t": 15.616666666667022,
+        "ko": 64,
+        "hp": 100,
+        "effects": 1,
+        "status": "paused"
+      },
+      {
+        "test": "thermobaric",
+        "condition": "prepared Lv20 state (to avoid level menu), actual equipped F1/F6/fusion; 15 seconds normal wall time; idle input; no hp inflation",
+        "early": {
+          "t": 2.7833333333333283,
+          "ko": 48,
+          "hp": 100
+        },
+        "t": 15.600000000000355,
+        "ko": 68,
+        "hp": 100,
+        "effects": 4,
+        "status": "paused"
+      }
+    ]
+  },
+  "mobileFlowSmoke": {
+    "base": "http://127.0.0.1:5200/",
+    "executablePath": "/Users/est/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    "errors": [],
+    "results": [
+      {
+        "test": "320x568 lobby",
+        "launchBounds": {
+          "x": 20,
+          "y": 424,
+          "width": 280,
+          "height": 58
+        },
+        "scroll": [
+          320,
+          568
+        ]
+      },
+      {
+        "test": "mobile actual touch path",
+        "stickStillActive": true,
+        "finalStickReset": true
+      },
+      {
+        "test": "actual choice evolves",
+        "weapon": "F",
+        "slots": "H\nL6 ◆\nF\nL6 ◆"
+      },
+      {
+        "test": "actual choice evolves",
+        "weapon": "R",
+        "slots": "H\nL6 ◆\nR\nL6 ◆"
+      },
+      {
+        "test": "gate transition",
+        "from": 1,
+        "to": 2,
+        "label": "2 · 철도 5:59"
+      },
+      {
+        "test": "gate transition",
+        "from": 2,
+        "to": 3,
+        "label": "3 · 항구 5:59"
+      },
+      {
+        "test": "final result to new stage1",
+        "clock": "1 · 해안 7:00",
+        "slots": "H\nL1"
+      }
+    ]
+  },
+  "smallScreen": [
+    {
+      "test": "supply 320x568",
+      "scrollHeight": 528,
+      "clientHeight": 528,
+      "width": 296,
+      "text": "STAGE 1\n현장 무장 보급\nⅡ 전투 정지\n\n하나를 골라 장착하세요.\n\n새 무기\n화염방사기 F · L1\n가까운 무리를 부채꼴로 점화\n무기 1/3 → 2/3\n선택\n새 무기\n로켓 R · L1\n멀리 있는 군집에 폭발\n무기 1/3 → 2/3\n선택\n● 일반\n확장 탄두\n공격 범위 +16%\n항상 적용\n선택\n전투로 돌아가기"
+    },
+    {
+      "test": "chest 320x568",
+      "scrollHeight": 409,
+      "clientHeight": 409,
+      "width": 296,
+      "text": "STAGE 1\n전리품 확보\nⅡ 전투 정지\n● 일반\n강화 탄피 ×1\n피해 +6%\n항상 적용\n장착 완료"
+    },
+    {
+      "test": "headless busy-scene raf, not device performance",
+      "samples": 179,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000273
+    }
+  ],
+  "modelPaths": [
+    {
+      "seed": 16,
+      "build": "F",
+      "operator": "marco",
+      "executionProfile": "oracle",
+      "condition": "dt1/60; all-world position reads; uncalibrated pickup/avoid/circle policy; no invulnerability/stat injection; not a difficulty verdict",
+      "status": "result",
+      "seconds": 355.7166666666718,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 23,
+      "level": 22,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "incendiary",
+      "kills": [
+        469,
+        580,
+        772
+      ],
+      "maxHorde": 134,
+      "xpCreated": 2037,
+      "xpCollected": 1420,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 100,
+          "level": 10,
+          "ko": 248,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 5,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 5,
+              "evolved": false
+            }
+          ],
+          "maxHorde": 39
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 100,
+          "level": 14,
+          "ko": 635,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 6,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 8,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 88
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "field",
+          "hp": 27,
+          "level": 18,
+          "ko": 1115,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 8,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 99
+        }
+      ]
+    },
+    {
+      "seed": 16,
+      "build": "R",
+      "operator": "marco",
+      "executionProfile": "oracle",
+      "condition": "dt1/60; all-world position reads; uncalibrated pickup/avoid/circle policy; no invulnerability/stat injection; not a difficulty verdict",
+      "status": "result",
+      "seconds": 383.8999999999795,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 6,
+      "level": 22,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "conduction",
+      "kills": [
+        453,
+        550,
+        1094
+      ],
+      "maxHorde": 116,
+      "xpCreated": 2313,
+      "xpCollected": 1381,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 82,
+          "level": 10,
+          "ko": 246,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 4,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 6,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 39
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "boss",
+          "hp": 85,
+          "level": 14,
+          "ko": 593,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 5,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 9,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 89
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "boss",
+          "hp": 22,
+          "level": 18,
+          "ko": 1135,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 8,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 116
+        },
+        {
+          "t": 360,
+          "stage": 2,
+          "phase": "boss",
+          "hp": 6,
+          "level": 21,
+          "ko": 1867,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 10,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 116
+        }
+      ]
+    },
+    {
+      "seed": 27,
+      "build": "F",
+      "operator": "marco",
+      "executionProfile": "oracle",
+      "condition": "dt1/60; all-world position reads; uncalibrated pickup/avoid/circle policy; no invulnerability/stat injection; not a difficulty verdict",
+      "status": "result",
+      "seconds": 389.5166666666411,
+      "stage": 2,
+      "phase": "clear",
+      "hp": 42,
+      "level": 21,
+      "bosses": [
+        0,
+        1,
+        2
+      ],
+      "extracted": true,
+      "fusion": "incendiary",
+      "kills": [
+        467,
+        682,
+        921
+      ],
+      "maxHorde": 164,
+      "xpCreated": 2286,
+      "xpCollected": 1256,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 100,
+          "level": 10,
+          "ko": 259,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 3,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 7,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 36
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 100,
+          "level": 14,
+          "ko": 653,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 4,
+              "evolved": false
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 86
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "field",
+          "hp": 100,
+          "level": 17,
+          "ko": 1150,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 7,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 95
+        },
+        {
+          "t": 360,
+          "stage": 2,
+          "phase": "boss",
+          "hp": 42,
+          "level": 20,
+          "ko": 1810,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 10,
+              "evolved": true
+            },
+            {
+              "id": "F",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 164
+        }
+      ]
+    },
+    {
+      "seed": 27,
+      "build": "R",
+      "operator": "marco",
+      "executionProfile": "oracle",
+      "condition": "dt1/60; all-world position reads; uncalibrated pickup/avoid/circle policy; no invulnerability/stat injection; not a difficulty verdict",
+      "status": "result",
+      "seconds": 334.56666666669105,
+      "stage": 2,
+      "phase": "boss",
+      "hp": 0,
+      "level": 20,
+      "bosses": [
+        0,
+        1
+      ],
+      "extracted": false,
+      "fusion": "conduction",
+      "kills": [
+        507,
+        642,
+        438
+      ],
+      "maxHorde": 125,
+      "xpCreated": 1731,
+      "xpCollected": 1133,
+      "trace": [
+        {
+          "t": 90,
+          "stage": 0,
+          "phase": "field",
+          "hp": 94,
+          "level": 9,
+          "ko": 246,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 3,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 6,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 43
+        },
+        {
+          "t": 180,
+          "stage": 1,
+          "phase": "field",
+          "hp": 100,
+          "level": 13,
+          "ko": 663,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 3,
+              "evolved": false
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 94
+        },
+        {
+          "t": 270,
+          "stage": 2,
+          "phase": "field",
+          "hp": 31,
+          "level": 18,
+          "ko": 1155,
+          "weapons": [
+            {
+              "id": "H",
+              "level": 8,
+              "evolved": true
+            },
+            {
+              "id": "R",
+              "level": 10,
+              "evolved": true
+            }
+          ],
+          "maxHorde": 125
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "rules": {
+      "passed": 715,
+      "failed": 0
+    },
+    "pages": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "limits": [
+    "Normal touch policy reads serialized global state: oracle automation, not blind human play.",
+    "fusion15 killDelta uses the last pre-fusion checkpoint, not an exact event-time counter; later harness revisions anchor to first observed fusion.",
+    "Prepared gallery starts with a weak, densely arranged group; most initial enemies die in under 3 seconds. Do not infer damage ratios from this.",
+    "Normal-speed test acquired H/F/R and chose H+F; the thermobaric 15 second scene is prepared, not naturally acquired in that run.",
+    "Presentation-only 90-second equality check does not cover the deliberate coast boss rear-hit rule change."
+  ]
+}
