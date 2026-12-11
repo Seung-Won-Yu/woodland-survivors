@@ -10,7 +10,7 @@ const { chromium } = await import(
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRun, weapon, buildStage, summonBoss, damage } from '../src/frontline/model.js';
 import { emptyProfile, STORAGE_KEY } from '../src/frontline/profile.js';
-const out = 'output/playwright/frontline-0200';
+const out = process.env.RIFT_QA_OUTPUT || 'output/playwright/frontline-0201-smoke';
 await mkdir(out, { recursive: true });
 const executablePath =
   process.env.RIFT_CHROMIUM_EXECUTABLE ||

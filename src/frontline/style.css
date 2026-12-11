@@ -1492,3 +1492,156 @@ body:not([data-scene='field']) #toast {
   width: 100%;
   height: 100%;
 }
+/* Supply identity and acquisition feedback share the same colors as their world hardware. */
+.action-buttons #interact {
+  border-left: 4px solid var(--site-color, var(--action));
+  text-align: left;
+  max-width: 260px;
+}
+#interact > b {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+}
+#interact .interact-why {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 3px;
+  color: #39525b;
+}
+.action-buttons #interact:disabled {
+  opacity: 0.85;
+  background: #c4c8ba;
+  color: #31464e;
+}
+.supply-intro {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.loot-sheet {
+  max-width: 440px;
+}
+.loot-sheet .offers {
+  grid-template-columns: 1fr;
+}
+.loot-sheet .offer {
+  min-height: 250px;
+}
+.loot-sheet .offer-art {
+  height: 90px;
+}
+.loot-sheet .offer-art > svg {
+  width: 80px;
+  height: 80px;
+}
+#toast:has(.loot-toast-art) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  max-width: 340px;
+  padding: 8px 12px;
+}
+.loot-toast-art {
+  display: block;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+}
+.loot-toast-art svg {
+  width: 100%;
+  height: 100%;
+}
+#toast:has(.loot-toast-art) b {
+  display: block;
+  font-size: 14px;
+}
+#toast:has(.loot-toast-art) small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#stage-banner > span {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  color: #fff0c9;
+  background: #18252cbd;
+  padding: 5px 10px;
+}
+@media (max-width: 700px) {
+  .action-buttons #interact {
+    max-width: 210px;
+  }
+  .action-buttons #interact > b {
+    font-size: 14px;
+  }
+  #interact .interact-why {
+    font-size: 11px;
+    max-width: 190px;
+  }
+  .loot-sheet .offer {
+    padding: 20px;
+    min-height: 250px;
+  }
+  .loot-sheet .offer-art {
+    position: static;
+    width: auto;
+    height: 90px;
+  }
+  .loot-sheet .offer-content > strong {
+    font-size: 22px;
+  }
+  .loot-sheet .offer-content > b {
+    font-size: 16px;
+  }
+  .loot-sheet .offer-detail {
+    font-size: 14px;
+  }
+  .loot-sheet .offer-verb {
+    position: static;
+    margin-top: 18px;
+    min-height: 40px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  #stage-banner > span {
+    font-size: 13px;
+    max-width: 85vw;
+    white-space: normal;
+  }
+  #toast:has(.loot-toast-art) {
+    max-width: 85%;
+    width: max-content;
+  }
+}
+
+@media (max-height: 650px) and (max-width: 700px) {
+  .supply-sheet header {
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .supply-sheet h1 {
+    font-size: 20px;
+  }
+  .supply-sheet .supply-intro {
+    font-size: 12px;
+    margin: 0 0 8px;
+  }
+  .supply-sheet .offers {
+    gap: 8px;
+  }
+}
+
+@media (max-height: 650px) and (max-width: 700px) {
+  .supply-sheet {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .supply-sheet footer {
+    margin-top: 8px;
+  }
+}

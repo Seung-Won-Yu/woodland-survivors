@@ -26,6 +26,7 @@ import {
 } from './model.js';
 import { emptyProfile, readProfile, saveProfile, settle, buyResearch, researchOptions } from './profile.js';
 import { createRenderer, loadArt } from './render.js';
+import { siteInfo, EVOLUTION_COPY, mapSiteSymbol, relicImpact } from './presentation.js';
 import { icon, weaponArt, uiIcon } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
@@ -240,11 +241,11 @@ function card(c, index) {
     image = `<span class="doctrine-art">${{ power: '↟', tempo: '»', coverage: '⋔', pickup: '∪', learning: '▤', luck: '✦', armor: '▱', precision: '⌖' }[c.id]}</span>`;
     category = '전술 교범';
     detail = '공용 능력 · 최대 5단계';
-  } else if (c.kind === 'relic') {
+  } else if (c.kind === 'relic' || c.kind === 'received') {
     const r = RELICS.find((x) => x.id === c.id);
-    title = r.name;
-    effect = r.effect;
-    detail = `${r.condition}${run.relics[c.id] ? ` · x${run.relics[c.id]} → x${run.relics[c.id] + 1}` : ''}`;
+    title = r.name + (c.kind === 'received' ? ` ×${run.relics[c.id]}` : '');
+    effect = relicImpact(run, c.id, (run.relics[c.id] || 0) + (c.kind === 'received' ? 0 : 1)) || r.effect;
+    detail = `${r.condition}${run.relics[c.id] && c.kind !== 'received' ? ` · x${run.relics[c.id]} → x${run.relics[c.id] + 1}` : ''}`;
     image = icon(c.id);
     category = rarity(r);
     quality = ['common', 'rare', 'epic', 'legendary'].indexOf(r.rarity);
@@ -307,7 +308,7 @@ function card(c, index) {
       (c.price && run.gold < c.price) ||
       (c.kind === 'capture' && run.threat >= 6) ||
       (choiceBanish && !canBanish);
-  return `<button class="offer" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' ? ' loss' : ''}">${esc(detail)}</span></span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
+  return `<button class="offer" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' ? ' loss' : ''}">${esc(detail)}</span></span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
 }
 function showChoice() {
   const type = run.overlay.type,
@@ -322,9 +323,10 @@ function showChoice() {
         risk: '위험 거래',
         vendor: '야전 거래',
         residual: '잔류 도전 보상',
+        loot: '전리품 확보',
       }[type] || '보급 선택';
   panel(
-    `<section class="sheet choice-sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? '<p class="inline-note">합체는 진화한 무기 두 종이 필요합니다. 개조권을 보관해도 됩니다.</p>' : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual'].includes(type) ? '' : '<button data-action="close-choice">전투로 돌아가기</button>'}</footer></section>`,
+    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : type === 'supply' ? ' supply-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'supply' ? '<p class="supply-intro">하나를 골라 장착하세요.</p>' : type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? '<p class="inline-note">합체는 진화한 무기 두 종이 필요합니다. 개조권을 보관해도 됩니다.</p>' : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : '<button data-action="close-choice">전투로 돌아가기</button>'}</footer></section>`,
   );
 }
 function pauseMenu(inventory = false) {
@@ -344,7 +346,7 @@ function pauseMenu(inventory = false) {
             Object.entries(run.doctrines)
               .map(([id, n]) => `${DOCTRINES[id].name} L${n}`)
               .join(' / ') || '교범 없음'
-          }</div><p class="inline-note">노획: ${run.capture ? CAPTURES.find((c) => c.id === run.capture.id).id : '빈 칸'} · 회수 ${Math.round(b.pickup)} · 방어 ${b.armor}</p>${mapView()}<p>노란 안테나: 보스 호출 · 청색 문: 전진/귀환 · 네모: 보급<br>지금 준비됐다면 보스를 부를 수 있습니다.</p>`
+          }</div><p class="inline-note">노획: ${run.capture ? CAPTURES.find((c) => c.id === run.capture.id).id : '빈 칸'} · 회수 ${Math.round(b.pickup)} · 방어 ${b.armor}</p>${mapView()}<p>총 모양: 무료 무장 · 상자: 유료 전리품 · 붉은 삼각형: 보스 호출<br>지금 준비됐다면 보스를 부를 수 있습니다.</p>`
         : `<p>이동하며 자동 사격합니다.<br>PC: WASD · 회피 SPACE · 지원 Q · 상호작용 E<br>모바일: 왼손 이동 · 오른손 회피/지원</p>`,
       'resume',
     ).replace(
@@ -354,13 +356,9 @@ function pauseMenu(inventory = false) {
   );
 }
 function mapView() {
-  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도"><rect x="0" y="0" width="4800" height="3600" fill="#334b52"/>${run.sites
-    .filter((s) => !s.used)
-    .map((o) =>
-      o.type === 'beacon'
-        ? `<path d="M${o.x} ${o.y - 90}l-70 140h140z" fill="#f2bc5b"/>`
-        : `<rect x="${o.x - 40}" y="${o.y - 40}" width="80" height="80" fill="#a4c7be"/>`,
-    )
+  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도: 무장 랙, 잠긴 전리품 상자, 부품, 보스 호출"><rect width="4800" height="3600" fill="#334b52"/>${run.sites
+    .filter((o) => !o.used)
+    .map(mapSiteSymbol)
     .join(
       '',
     )}${run.gate ? `<rect x="${run.gate.x - 60}" y="${run.gate.y - 60}" width="120" height="120" fill="#9ae0c9"/>` : ''}<circle cx="${run.player.x}" cy="${run.player.y}" r="65" fill="#fff2cd" stroke="#18252c" stroke-width="30"/></svg>`;
@@ -433,27 +431,25 @@ function sync() {
     $('boss-hint').textContent = run.boss.weakBroken
       ? '부위 파괴 · 공격 패턴 약화'
       : [
-          '돌진을 옆으로 피하고 후면 엔진 공략',
+          run.boss.charge
+            ? '돌진 중 · 측면으로 회피'
+            : run.boss.windupUntil > run.t
+              ? '돌진 예고 · 붉은 사선 밖으로'
+              : run.boss.exposed > run.t
+                ? '엔진 과열 · 후면을 공격'
+                : '부채 탄막 · 측후면으로 우회',
           '예고된 차선 밖으로 이동 · 교차 사격 주의',
           '낙하 지점에서 이탈 · 재장전 때 약점 공략',
         ][run.stage];
   }
   const o = nearby(run),
-    labels = {
-      beacon: run.phase === 'field' ? '보스 호출' : null,
-      supply: '무장 보급',
-      parts: '부품 회수',
-      chest: `상자 ${20 + 8 * run.opened + 2 * run.opened ** 2} G`,
-      gate: '전진 / 귀환',
-      wreck: run.captureTask ? '노획 중…' : '포탑 노획 / 분해',
-      forge: run.forgeToken && !run.forged ? '무기 개조' : null,
-      risk: '위험 거래',
-      event: '증원 도전',
-      vendor: '야전 거래',
-    };
-  const label = o && labels[o.type];
-  $('interact').hidden = !label;
-  $('interact').innerHTML = label ? `${label}<small>상호작용 E</small>` : '';
+    info = siteInfo(run, o);
+  $('interact').hidden = !info;
+  $('interact').disabled = !!info?.blocked;
+  $('interact').innerHTML = info
+    ? `<b>${run.captureTask && o.type === 'wreck' ? '노획 중…' : esc(info.action)}</b><span class="interact-why">${esc(info.detail)}</span><small>상호작용 E</small>`
+    : '';
+  if (info) $('interact').style.setProperty('--site-color', info.color);
   $('support').disabled = run.charge < 60;
   $('support').innerHTML = `지원<small>${Math.floor(run.charge)}/60</small>`;
   $('dash').disabled = p.dashCooldown > 0;
@@ -745,6 +741,7 @@ window.addEventListener('resize', () => {
   }
   renderer?.resize();
 });
+let lastCrowdSound = 0;
 let last = 0,
   accumulator = 0,
   hudAt = 0;
@@ -782,15 +779,28 @@ function frame(now) {
         bannerUntil = now + 2600;
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
-        notify(`${r.name} ×${run.relics[e.id]} · ${r.effect}`);
-      } else if (e.type === 'evolve') notify(`${GUNS[e.id].name} 진화 · 공격 전개 강화`);
-      else if (e.type === 'capture') notify('노획 병기 장착 · 적의 사격을 이어받았습니다');
+        $('toast').innerHTML =
+          `<span class="loot-toast-art">${icon(e.id)}</span><span><b>${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
+        toastUntil = now + 3500;
+      } else if (e.type === 'evolve') {
+        $('stage-banner').innerHTML =
+          `<small>무기 진화</small><b>${GUNS[e.id].name} ${e.id}</b><span>${EVOLUTION_COPY[e.id]}</span>`;
+        bannerUntil = now + 2300;
+      } else if (e.type === 'forge-union') {
+        $('stage-banner').innerHTML =
+          `<small>연계 합체</small><b>${{ conduction: '전도 탄막', thermobaric: '열압 소각', incendiary: '소이 관통' }[run.fusion]}</b><span>두 무기의 공격을 함께 전개</span>`;
+        bannerUntil = now + 2300;
+      } else if (e.type === 'capture') notify('노획 병기 장착 · 적의 사격을 이어받았습니다');
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);
       sounds.add(
         { stage: 'front-entry', weapon: 'choose', relic: 'relic-proc', part: 'xp', capture: 'forge-union' }[
           e.type
         ] || e.type,
       );
+    }
+    if (events.filter((e) => e.type === 'kill').length >= 4 && now - lastCrowdSound > 220) {
+      sounds.add('crowd-break');
+      lastCrowdSound = now;
     }
     if (profile.settings.sound) {
       const priority = [
@@ -803,6 +813,7 @@ function frame(now) {
         'burst',
         'level',
         'relic-proc',
+        'crowd-break',
         'turret-volley',
         'inferno-jet',
         'rifle-hit',

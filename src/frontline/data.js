@@ -1,5 +1,5 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
-export const VERSION = '0.200.0';
+export const VERSION = '0.201.0';
 export const REGIONS = [
   {
     id: 'coast',
