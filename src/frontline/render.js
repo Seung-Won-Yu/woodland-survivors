@@ -1,3 +1,4 @@
+import { patrolBadge, partBadge, recoveryPulse } from './patrol-art.js';
 import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
 import { railGround, paintRelay, junctionView } from './rail-art.js';
@@ -340,6 +341,7 @@ export function createRenderer(canvas, art, training = null) {
       V.threats(c, s, visible);
       V.hostileRound(c, s, visible);
     }
+    for (const e of s.enemies) if (e.marked && visible(e)) patrolBadge(c,e,s);
     const nearbyPowerup = s.drops
       .filter((d) => ['bomb', 'magnet', 'heal', 'shield'].includes(d.type) && dist(d, s.player) < 150)
       .sort((a, b) => dist(a, s.player) - dist(b, s.player))[0];
@@ -732,10 +734,9 @@ export function createRenderer(canvas, art, training = null) {
     shadow(d.x, d.y, 24);
     c.lineWidth = 3;
     if (d.type === 'part') {
-      c.fillStyle = '#8edaf5';
-      c.fillRect(d.x - 5, y - 6, 10, 10);
-      c.fillStyle = '#263b42';
-      c.fillRect(d.x - 2, y - 3, 4, 4);
+      c.lineWidth=2;
+      circle(c,d.x,y,22,'#092c4560','#adf7ff');
+      partBadge(c,d.x,y);
     } else if (d.type === 'bomb') {
       circle(c, d.x, y, 13, '#29383c', '#e7c588');
       c.fillStyle = '#e9c16f';
@@ -799,7 +800,8 @@ export function createRenderer(canvas, art, training = null) {
     const k = f.life / f.maxLife;
     c.save();
     c.globalAlpha = Math.min(1, k * 1.5);
-    if (f.kind === 'chain' || f.kind === 'laser') {
+    if (f.kind === 'salvage-ring') recoveryPulse(c,f,reduced);
+    else if (f.kind === 'chain' || f.kind === 'laser') {
       const chain = f.kind === 'chain';
       const line = () => {
         c.beginPath();

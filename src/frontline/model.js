@@ -556,7 +556,7 @@ export function relicRoll(s, key, minimum = 0, exclude = []) {
   for (; i < 4; i++) if ((v -= groups[i].length ? weights[i] * (1 + luck / 100) ** i : 0) < 0) break;
   return pick(r, groups[Math.min(i, 3)])?.id;
 }
-export function grantRelic(s, id) {
+export function grantRelic(s, id, origin) {
   if (!id) {
     s.gold += 50;
     return;
@@ -566,7 +566,7 @@ export function grantRelic(s, id) {
   s.relics[id] = rank(s, id) + 1;
   s.counts.relics++;
   if (id === 'growth_wrench') s.wrenchAt = s.level + Math.max(5, 11 - rank(s, id));
-  emit(s, 'relic', { id });
+  emit(s, 'relic', { id, origin });
   fx(s, 'reward', s.player.x, s.player.y, { life: 0.7, maxLife: 0.7, id });
 }
 function open(s, type, offers, extra = {}) {
@@ -711,13 +711,16 @@ export function collectDrop(s, d) {
       s.gold += d.value;
       break;
     case 'part':
-      s.parts++;
+      if (s.partRewards < 8) s.parts++;
+      for (const gem of s.drops)
+        if (gem.type === 'xp' && dist(s.player,gem) <= 185) gem.pulled = true;
+      fx(s,'salvage-ring',s.player.x,s.player.y,{radius:185,life:0.38,maxLife:0.38});
       s.speedUntil = s.t + 3;
       emit(s, 'part');
       if (s.parts >= 6 && s.partRewards < 8) {
         s.parts -= 6;
         s.partRewards++;
-        grantRelic(s, relicRoll(s, `parts:${s.partRewards}`));
+        grantRelic(s, relicRoll(s, `parts:${s.partRewards}`, 0, incompatibleRelics(s)), 'parts');
       } else if (s.partRewards >= 8) s.gold += 5;
       break;
     case 'magnet':
@@ -743,6 +746,45 @@ export function collectDrop(s, d) {
       break;
   }
 }
+// Pick one ordinary soldier already approaching the player. The clock is absolute:
+// missing a squad or reloading an older save cannot queue a burst of extra marks.
+function markPatrol(s) {
+  if (s.stage !== 0 || s.phase !== 'field' || s.stageTime < 3) return;
+  const wave = Math.floor((s.stageTime - 3) / 5);
+  if (wave >= 18 || s.markWave === wave) return;
+  const target = s.enemies.find(
+    (e) =>
+      e.kind === 'infantry' && !e.marked && e.hp > 0 && dist(e, s.player) >= 210 && dist(e, s.player) < 330,
+  );
+  if (!target) return;
+  s.markWave = wave;
+  target.marked = true;
+  target.markUntil = s.t + 5;
+}
+
+// Measure actual travel across the target. Sliding along a wall counts, pushing into it does not.
+// A short thumb lift sheds progress gradually instead of resetting the aim on every touchend.
+function trackMark(s, e, dx, dy, dt) {
+  if (s.phase !== 'field' || s.t >= e.markUntil) {
+    e.marked = false;
+    return;
+  }
+  if (s.operator !== 'marco') return;
+  const x = e.x - s.player.x,
+    y = e.y - s.player.y;
+  const side = Math.abs(x * dy - y * dx) / (Math.hypot(x, y) || 1);
+  e.strafe =
+    side > 0.65 * Math.hypot(dx, dy)
+      ? Math.min(24, (e.strafe || 0) + side)
+      : Math.max(0, (e.strafe || 0) - 100 * dt);
+  if (e.strafe >= 24) e.openUntil = s.t + 0.5;
+}
+
+function creditWeakHit(s) {
+  s.weakHits++;
+  if (s.weakHits % 3 === 0) s.suppression = true;
+}
+
 function partDrop(s, e) {
   if (e.partDropped) return;
   e.partDropped = true;
@@ -787,10 +829,15 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
       }
       if (s.operator === 'marco' && s.t - e.weakLast >= 0.6) {
         e.weakLast = s.t;
-        s.weakHits++;
-        if (s.weakHits % 3 === 0) s.suppression = true;
+        creditWeakHit(s);
       }
     }
+  }
+  if (direct && e.marked && s.operator === 'marco' && e.openUntil > s.t) {
+    e.marked = false;
+    creditWeakHit(s);
+    fx(s,'weak',e.x,e.y-20);
+    emit(s,'mark-hit');
   }
   if (direct && random(s) < bonuses(s).crit) {
     dealt *= 2;
@@ -876,6 +923,7 @@ function kill(s, e, source, depth) {
     }
     grantRelic(s, reward);
   } else {
+    if (e.marked && s.operator === 'fio') partDrop(s,e);
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
     if (s.harbor && !s.harbor.secured && s.phase === 'field' && dist(s.player, DOCK) <= DOCK.radius)
@@ -966,6 +1014,30 @@ function rocketImpact(s, bullet, x, y) {
     } else s.lastImpact = { x, y, volley: bullet.volley };
   }
 }
+// Fire down the fullest live lane. The regular attack may already have cleared its original target.
+function suppressionShot(s, origin, root) {
+  const range = 450;
+  const live = targets(s).filter((e) => e.hp > 0 && dist(e, origin) < range);
+  if (!live.length) return;
+  let angle,
+    best = 0;
+  for (const enemy of live.slice(0, 32)) {
+    const a = Math.atan2(enemy.y - origin.y, enemy.x - origin.x);
+    const end = { x: origin.x + range * Math.cos(a), y: origin.y + range * Math.sin(a) };
+    let count = 0;
+    for (const e of live) if (segmentDistance(origin, end, e) < e.r + 7) count++;
+    if (count > best) {
+      best = count;
+      angle = a;
+    }
+  }
+  s.suppression = false;
+  s.counts.suppressions = (s.counts.suppressions || 0) + 1;
+  s.suppressionUntil = s.t + 0.85;
+  emit(s, 'suppression');
+  projectile(s, origin, angle, root * 1.5, 'suppression', { speed: 900, life: range / 900, pierce: 10 });
+}
+
 function fire(s, w) {
   const st = stats(s, w),
     all = targets(s).filter((e) => dist(e, s.player) < st.range + e.r),
@@ -1125,10 +1197,7 @@ function fire(s, w) {
       });
     emit(s, 'burst');
   }
-  if (s.suppression) {
-    s.suppression = false;
-    projectile(s, origin, angle, root * 1.5, 'suppression', { speed: 900, life: 0.5, pierce: 10 });
-  }
+  if (s.suppression) suppressionShot(s,origin,root);
   if (s.fusion === 'incendiary' && w.id === 'H')
     s.hazards.push({
       type: 'ember',
@@ -1861,6 +1930,7 @@ export function step(s, dt, input = {}, onCollected) {
     iy = input.y || 0,
     len = Math.hypot(ix, iy),
     speed = b.move * (p.dash > 0 ? 3.5 : 1);
+  const startX = p.x, startY = p.y;
   p.moving = len > 0.05;
   if (p.moving) {
     p.moveAngle = Math.atan2(iy, ix);
@@ -1898,6 +1968,8 @@ export function step(s, dt, input = {}, onCollected) {
       s.nextElite += 120;
     }
   }
+  if (!s.fixedDrill) markPatrol(s);
+  for (const e of s.enemies) if (e.marked) trackMark(s, e, p.x - startX, p.y - startY, dt);
   for (const w of s.weapons) {
     if (w.id === 'F' && w.evolved) leaveTrail(s, w);
     w.cooldown -= dt;
@@ -1989,6 +2061,25 @@ export function step(s, dt, input = {}, onCollected) {
       if (segmentDistance(before, bullet, p) < 14 + (bullet.r || 5)) {
         hitPlayer(s, bullet.damage);
         bullet.life = 0;
+      }
+      continue;
+    }
+    // A fast piercing round can cross several overlapping targets in one simulation step.
+    if (bullet.source === 'suppression') {
+      const crossed = hits
+        .filter(
+          (e) => e.hp > 0 && !bullet.hits.includes(e.id) && segmentDistance(before, bullet, e) < e.r + 7,
+        )
+        .sort((a, b) => dist(before, a) - dist(before, b));
+      for (const e of crossed) {
+        if (e.hp <= 0) continue;
+        bullet.hits.push(e.id);
+        damage(s, e, bullet.damage, 'suppression');
+        fx(s, 'weak', e.x, e.y - 15);
+        if (bullet.pierce-- <= 0) {
+          bullet.life = 0;
+          break;
+        }
       }
       continue;
     }
@@ -2131,7 +2222,7 @@ export function step(s, dt, input = {}, onCollected) {
   for (const d of s.drops) {
     if (d.expires < s.t) continue;
     const distance = dist(d, p),
-      radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : 25;
+      radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : d.type === 'part' ? 46 : 25;
     // Crossing an XP trail commits those gems to the player even through a turn.
     // Only the forward arc gets the reach bonus. Standing still retains normal pickup.
     if (!s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + (s.stage ? 80 : 106) &&

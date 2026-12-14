@@ -118,7 +118,7 @@ function home() {
   audio.suspend();
   const active = profile.active;
   panel(
-    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '약점을 쏘아 관통 사격' : '부품을 모아 전리품 획득'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '출격'} <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
+    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '옆으로 달려 표적 적중 · 관통탄' : '부품을 주워 XP 흡수 · 추가 전리품'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '출격'} <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
   );
 }
 function prepareArt() {
@@ -662,6 +662,12 @@ function fieldSignal() {
   } else if (growth) {
     name = 'XP ' + Math.floor(run.xp) + ' / ' + xpNeeded(run.level);
     if (!plan?.next) text = '이동하며 XP 수집';
+    if (run.stageTime < 24) {
+      if (run.operator === 'marco' && run.weakHits < 3 && run.enemies.some(e=>e.marked))
+        text = run.enemies.some(e=>e.marked && e.openUntil>run.t) ? '표적 노출!' : '표적 옆으로 달리기';
+      if (run.operator === 'fio' && !run.partRewards && run.drops.some(d=>d.type==='part'))
+        text = '파란 부품으로 XP 끌기';
+    }
   } else name += distance < 95 ? ' 도착' : ' ' + Math.ceil(distance / 22) + 'm';
   el.dataset.mode = reward
     ? 'reward'
@@ -702,8 +708,14 @@ function sync() {
   $('xp-fill').style.width = `${(run.xp / xpNeeded(run.level)) * 100}%`;
   $('role-progress').textContent =
     run.operator === 'fio'
-      ? `부품 ${run.parts}/6${run.speedUntil > run.t ? ' · 기동↑' : ''}`
-      : `약점 성장 ${run.weakBreaks}/12`;
+      ? run.partRewards >= 8
+        ? '부품 → 5 G'
+        : `부품 ${run.parts}/6${run.speedUntil > run.t ? ' · 가속' : ''}`
+      : run.suppression
+        ? '관통탄 준비'
+        : run.suppressionUntil > run.t
+          ? '관통탄 발사!'
+          : `관통탄 ${run.weakHits % 3}/3${run.weakBreaks ? ' · +' + run.weakBreaks * 2 + '%' : ''}`;
   const left = REGIONS[run.stage].baseSeconds - run.stageTime;
   $('stage-clock').textContent =
     `${run.stage + 1} · ${STAGES[run.stage].split(' ')[0]}  ${left > 0 ? clock(left) : `추격 +${clock(-left)}`}`;
@@ -809,7 +821,7 @@ function loadout() {
   panel(
     shell(
       '출격 무장',
-      `<h2>${hero === 'marco' ? '마르코' : '피오'}</h2><p>${hero === 'marco' ? '약점 직접 적중 3회마다 관통 제압탄. 서로 다른 약점 파괴로 피해 성장.' : '정예와 군수함의 부품을 회수. 6개마다 추가 전리품, 회수 직후 이동 가속.'}</p><div class="starting-guns">${['H', 'F', 'R'].map((id) => `<button data-starter="${id}" aria-pressed="${starter === id}" ${profile.stats.weapons.length < 2 ? 'disabled' : ''}>${weaponArt(id)}${GUNS[id].name}</button>`).join('')}</div><p>${profile.stats.weapons.length >= 2 ? '선택 무기는 다음 새 출격에만 적용됩니다.' : '한 판에서 서로 다른 무기 2종을 장착하면 시작 무기 선택 해금'}</p><p>무기 3칸 · L6 진화 · L10 최대<br>첫 보스 뒤 개조권으로 합체 / 과충전 / 긴급 보급</p>`,
+      `<h2>${hero === 'marco' ? '마르코' : '피오'}</h2><p>${hero === 'marco' ? '주황 표적 옆으로 달리며 자동 사격. 표적·약점 3회 적중마다 관통탄을 발사하고, 정예·보스 약점 파괴마다 피해가 2% 증가합니다.' : '파란 표식의 적과 정예, 군수함에서 부품을 회수하세요. 주변 XP를 끌어오고 3초간 가속합니다. 부품 6개마다 전리품을 한 번씩, 최대 8번 얻습니다.'}</p><div class="starting-guns">${['H', 'F', 'R'].map((id) => `<button data-starter="${id}" aria-pressed="${starter === id}" ${profile.stats.weapons.length < 2 ? 'disabled' : ''}>${weaponArt(id)}${GUNS[id].name}</button>`).join('')}</div><p>${profile.stats.weapons.length >= 2 ? '선택 무기는 다음 새 출격에만 적용됩니다.' : '한 판에서 서로 다른 무기 2종을 장착하면 시작 무기 선택 해금'}</p><p>무기 3칸 · L6 진화 · L10 최대<br>첫 보스 뒤 개조권으로 합체 / 과충전 / 긴급 보급</p>`,
     ),
   );
 }
@@ -1100,7 +1112,7 @@ function frame(now) {
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
         $('toast').innerHTML =
-          `<span class="loot-toast-art">${icon(e.id)}</span><span><b>${run.harborLoot === e.id && run.t-run.clearedAt<1 ? '항구 · '+rarity(r)+' ' : ''}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
+          `<span class="loot-toast-art">${icon(e.id)}</span><span><b>${e.origin === 'parts' ? '부품 6개 · ' : run.harborLoot === e.id && run.t-run.clearedAt<1 ? '항구 · '+rarity(r)+' ' : ''}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
         toastUntil = now + 3500;
       } else if (e.type === 'evolve') {
         $('stage-banner').innerHTML =
@@ -1113,7 +1125,7 @@ function frame(now) {
       } else if (e.type === 'capture') notify(recovered[e.id][0] + ' 장착 · ' + (e.id === 'fan_turret' ? '회피 사격 준비' : recovered[e.id][2]));
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);
       sounds.add(
-        { stage: 'front-entry', weapon: 'choose', relic: 'relic-proc', part: 'xp', capture: 'forge-union' }[
+        { stage: 'front-entry', weapon: 'choose', relic: 'relic-proc', part: 'relic-proc', suppression:'turret-sweep', 'mark-hit':'xp', capture: 'forge-union' }[
           e.type
         ] || e.type,
       );

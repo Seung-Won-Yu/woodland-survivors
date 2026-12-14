@@ -1144,3 +1144,89 @@ test('a reserved fan is a choice, occupies its own slot and cannot be farmed at 
   assert.equal(s.threat, 0);
   assert.equal(s.weapons[0].level, 2);
 });
+
+test('one coastal patrol mark per wave, preserved on reload, no backlog or boss marks', () => {
+  const s = createRun(16),
+    storage = memory();
+  s.weapons[0].cooldown = 100;
+  s.stageTime = 3;
+  for (let i = 0; i < 3; i++) spawnEnemy(s, 'infantry', { x: s.player.x + 240, y: s.player.y + i * 10 });
+  step(s, 1 / 60);
+  assert.equal(s.enemies.filter((e) => e.marked).length, 1);
+  saveProfile({ ...emptyProfile(), active: s }, storage);
+  const next = readProfile(storage).profile.active;
+  step(next, 1 / 60);
+  assert.equal(next.enemies.filter((e) => e.marked).length, 1);
+  summonBoss(next);
+  step(next, 1 / 60);
+  assert.ok(!next.enemies.some((e) => e.marked));
+  s.stageTime = 94;
+  s.enemies.length = 0;
+  const late = spawnEnemy(s, 'infantry', { x: s.player.x + 240, y: s.player.y });
+  step(s, 1 / 60);
+  assert.ok(!late.marked);
+});
+
+test('a short sideways swipe exposes the mark once, never from pushing into a wall or splash procs', () => {
+  const s = createRun(16);
+  s.fixedDrill = true;
+  s.props = [];
+  s.weapons[0].cooldown = 100;
+  s.player.x = 305;
+  const e = spawnEnemy(s, 'infantry', { x: 305, y: s.player.y - 170 });
+  Object.assign(e, { marked: true, markUntil: 5, speed: 0 });
+  advance(s, 0.25, { x: -1 });
+  assert.ok(!e.openUntil);
+  advance(s, 0.25, { y: -1 });
+  assert.ok(!e.openUntil);
+  advance(s, 0.14, { x: 1 });
+  assert.ok(e.openUntil > s.t);
+  s.weakHits = 2;
+  damage(s, e, 1, 'coil');
+  assert.equal(s.weakHits, 2);
+  damage(s, e, 1, 'H', true);
+  damage(s, e, 1, 'H', true);
+  assert.equal(s.weakHits, 3);
+  assert.ok(s.suppression && !e.marked);
+  assert.equal(s.weakBreaks, 0);
+});
+
+test('suppression finds a line of living targets and crosses overlapping soldiers in one frame', () => {
+  const s = createRun(16);
+  s.fixedDrill = true;
+  s.props = [];
+  const p = s.player;
+  spawnEnemy(s, 'infantry', { x: p.x, y: p.y - 60 });
+  const line = [0, 1, 2].map(() => spawnEnemy(s, 'infantry', { x: p.x + 120, y: p.y }));
+  s.suppression = true;
+  step(s, 1 / 60);
+  const shot = s.projectiles.find((o) => o.source === 'suppression');
+  assert.equal(shot.angle, 0);
+  advance(s, 0.14);
+  assert.equal(shot.hits.length, 3);
+  assert.ok(line.every((e) => e.hp < e.maxHp));
+  assert.equal(s.weakHits, 0);
+  assert.equal(s.counts.suppressions, 1);
+});
+
+test('parts pull local XP only, mark the reward source and stop progress at eight rewards', () => {
+  const s = createRun(16, 'fio'),
+    p = s.player;
+  const e = spawnEnemy(s, 'infantry', { x: p.x + 80, y: p.y });
+  e.marked = true;
+  damage(s, e, 100, 'R', true);
+  assert.equal(s.drops.filter((o) => o.type === 'part').length, 1);
+  const xp = s.drops.find((o) => o.type === 'xp');
+  const far = { ...xp, x: p.x + 210 };
+  s.drops.push(far);
+  collectDrop(s, { type: 'part' });
+  assert.ok(xp.pulled && !far.pulled);
+  for (let i = 1; i < 48; i++) collectDrop(s, { type: 'part' });
+  assert.equal(s.partRewards, 8);
+  assert.ok(s.events.some((o) => o.type === 'relic' && o.origin === 'parts'));
+  const gold = s.gold;
+  collectDrop(s, { type: 'part' });
+  assert.equal(s.gold, gold + 5);
+  assert.equal(s.parts, 0);
+  assert.equal(s.partRewards, 8);
+});

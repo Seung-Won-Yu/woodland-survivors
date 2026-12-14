@@ -25,7 +25,7 @@ export function siteInfo(s, o) {
     detail = `${price} G · 보유 ${s.gold} G`;
     blocked = s.gold < price;
   }
-  if (o.type === 'parts') detail = s.operator === 'fio' ? `부품 +1 · ${s.parts}/6` : '군수품 매각 · +5 G';
+  if (o.type === 'parts') detail = s.operator === 'fio' ? (s.partRewards >= 8 ? '5 G · XP 흡수' : `부품 +1 · ${s.parts}/6`) : '군수품 매각 · +5 G';
   if (o.type === 'forge') {
     blocked = !s.forgeToken || s.forged;
     detail = s.forged
@@ -180,7 +180,16 @@ export function paintShot(c, p, time, reduced) {
   }
   const cold = ['D', 'capture', 'lens'].includes(p.source);
   const scatter = ['S', 'split'].includes(p.source);
-  const heavy = p.source === 'suppression' || p.evolved;
+  if (p.source === 'suppression') {
+    const span = Math.min(path + 6, reduced ? 32 : 115);
+    poly(c,[[-span,0],[-10,-8],[4,-8],[14,0],[4,8],[-10,8]],'#a12c19');
+    poly(c,[[-span,0],[-8,-5],[3,-5],[11,0],[3,5],[-8,5]],'#ffb42b');
+    c.fillStyle='#fffde3';
+    c.fillRect(-span*0.65,-2,span*0.65+5,4);
+    for(const sign of [-1,1]) c.fillRect(-span*0.72,sign*10-1,span*0.49,2);
+    return;
+  }
+  const heavy = p.evolved;
   const length = Math.min(path + 4, reduced ? 13 : scatter ? 12 : heavy ? 44 : cold ? 24 : 30);
   const w = heavy ? 3.5 : scatter ? 1.8 : 2.5;
   const color = cold ? '#62d6ff' : p.fusion === 'incendiary' ? '#ff8037' : '#ffbd49';
