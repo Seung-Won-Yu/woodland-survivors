@@ -1,0 +1,1393 @@
+[
+  {
+    "scene": "start",
+    "mode": "A",
+    "fixture": "a103a4636972",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 580,
+    "actorHeight": 30.9,
+    "feet": [
+      160,
+      284
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "B",
+    "fixture": "a103a4636972",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 464,
+    "actorHeight": 38.6,
+    "feet": [
+      160,
+      284
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "C",
+    "fixture": "a103a4636972",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 580,
+    "actorHeight": 30.9,
+    "feet": [
+      160,
+      265
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "D",
+    "fixture": "a103a4636972",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 464,
+    "actorHeight": 38.6,
+    "feet": [
+      160,
+      189
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "edge",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "A",
+    "fixture": "a103a4636972",
+    "width": 390,
+    "height": 844,
+    "worldWidth": 580,
+    "actorHeight": 37.7,
+    "feet": [
+      195,
+      474
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        390,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        248,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        781,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        634,
+        100,
+        100
+      ],
+      [
+        "dash",
+        316,
+        644,
+        62,
+        56
+      ],
+      [
+        "support",
+        316,
+        708,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "B",
+    "fixture": "a103a4636972",
+    "width": 390,
+    "height": 844,
+    "worldWidth": 464,
+    "actorHeight": 47.1,
+    "feet": [
+      195,
+      422
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        390,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        248,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        781,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        634,
+        100,
+        100
+      ],
+      [
+        "dash",
+        316,
+        644,
+        62,
+        56
+      ],
+      [
+        "support",
+        316,
+        708,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "A",
+    "fixture": "a103a4636972",
+    "width": 1280,
+    "height": 800,
+    "worldWidth": 1100,
+    "actorHeight": 65.2,
+    "feet": [
+      582,
+      400
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        1280,
+        4
+      ],
+      [
+        "vitals",
+        20,
+        18,
+        180,
+        96
+      ],
+      [
+        "score",
+        1092.15625,
+        18,
+        167.84375,
+        117
+      ],
+      [
+        "equipment",
+        20,
+        716,
+        154,
+        64
+      ],
+      [
+        "dash",
+        1106,
+        714,
+        72,
+        66
+      ],
+      [
+        "support",
+        1188,
+        714,
+        72,
+        66
+      ]
+    ]
+  },
+  {
+    "scene": "start",
+    "mode": "B",
+    "fixture": "a103a4636972",
+    "width": 1280,
+    "height": 800,
+    "worldWidth": 880,
+    "actorHeight": 81.5,
+    "feet": [
+      640,
+      400
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "edge",
+    "visibleEnemies": 0,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        1280,
+        4
+      ],
+      [
+        "vitals",
+        20,
+        18,
+        180,
+        96
+      ],
+      [
+        "score",
+        1092.15625,
+        18,
+        167.84375,
+        117
+      ],
+      [
+        "equipment",
+        20,
+        716,
+        154,
+        64
+      ],
+      [
+        "dash",
+        1106,
+        714,
+        72,
+        66
+      ],
+      [
+        "support",
+        1188,
+        714,
+        72,
+        66
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "A",
+    "fixture": "8b95daa869f3",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 580,
+    "actorHeight": 30.9,
+    "feet": [
+      160,
+      284
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 33,
+    "offscreen": 3,
+    "coveredEnemies": 1,
+    "paths": [
+      {
+        "end": [
+          95,
+          388
+        ],
+        "covered": [
+          "interact",
+          "stick"
+        ]
+      },
+      {
+        "end": [
+          246,
+          370
+        ],
+        "covered": [
+          "interact",
+          "dash"
+        ]
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "interact",
+        136.328125,
+        287.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "B",
+    "fixture": "8b95daa869f3",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 464,
+    "actorHeight": 38.6,
+    "feet": [
+      160,
+      284
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 31,
+    "offscreen": 6,
+    "coveredEnemies": 0,
+    "paths": [
+      {
+        "end": [
+          79,
+          414
+        ],
+        "covered": [
+          "interact",
+          "stick"
+        ]
+      },
+      {
+        "end": [
+          268,
+          392
+        ],
+        "covered": [
+          "interact",
+          "dash"
+        ]
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "interact",
+        136.328125,
+        287.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "C",
+    "fixture": "8b95daa869f3",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 580,
+    "actorHeight": 30.9,
+    "feet": [
+      160,
+      230
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 27,
+    "offscreen": 3,
+    "coveredEnemies": 7,
+    "paths": [
+      {
+        "end": [
+          95,
+          334
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          246,
+          316
+        ],
+        "covered": [
+          "interact"
+        ]
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "interact",
+        136.328125,
+        287.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "D",
+    "fixture": "8b95daa869f3",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 464,
+    "actorHeight": 38.6,
+    "feet": [
+      160,
+      170
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "edge",
+    "visibleEnemies": 14,
+    "offscreen": 8,
+    "coveredEnemies": 15,
+    "paths": [
+      {
+        "end": [
+          79,
+          300
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          268,
+          278
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "interact",
+        136.328125,
+        287.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "E",
+    "fixture": "8b95daa869f3",
+    "width": 320,
+    "height": 568,
+    "worldWidth": 580,
+    "actorHeight": 30.9,
+    "feet": [
+      160,
+      230
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "score",
+    "visibleEnemies": 32,
+    "offscreen": 3,
+    "coveredEnemies": 2,
+    "paths": [
+      {
+        "end": [
+          95,
+          334
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          246,
+          316
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        320,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        178,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        505,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        358,
+        100,
+        100
+      ],
+      [
+        "interact",
+        130,
+        367.625,
+        108,
+        88.375
+      ],
+      [
+        "dash",
+        246,
+        368,
+        62,
+        56
+      ],
+      [
+        "support",
+        246,
+        432,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "A",
+    "fixture": "8b95daa869f3",
+    "width": 390,
+    "height": 844,
+    "worldWidth": 580,
+    "actorHeight": 37.7,
+    "feet": [
+      195,
+      432
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 33,
+    "offscreen": 3,
+    "coveredEnemies": 1,
+    "paths": [
+      {
+        "end": [
+          116,
+          559
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          300,
+          537
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        390,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        248,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        781,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        634,
+        100,
+        100
+      ],
+      [
+        "interact",
+        206.328125,
+        563.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        316,
+        644,
+        62,
+        56
+      ],
+      [
+        "support",
+        316,
+        708,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "B",
+    "fixture": "8b95daa869f3",
+    "width": 390,
+    "height": 844,
+    "worldWidth": 464,
+    "actorHeight": 47.1,
+    "feet": [
+      195,
+      422
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 28,
+    "offscreen": 6,
+    "coveredEnemies": 3,
+    "paths": [
+      {
+        "end": [
+          96,
+          580
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          326,
+          553
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        390,
+        4
+      ],
+      [
+        "vitals",
+        12,
+        12,
+        128,
+        83
+      ],
+      [
+        "score",
+        248,
+        12,
+        130,
+        101
+      ],
+      [
+        "equipment",
+        12,
+        781,
+        125.671875,
+        51
+      ],
+      [
+        "stick",
+        22,
+        634,
+        100,
+        100
+      ],
+      [
+        "interact",
+        206.328125,
+        563.5625,
+        171.671875,
+        72.4375
+      ],
+      [
+        "dash",
+        316,
+        644,
+        62,
+        56
+      ],
+      [
+        "support",
+        316,
+        708,
+        62,
+        56
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "A",
+    "fixture": "8b95daa869f3",
+    "width": 1280,
+    "height": 800,
+    "worldWidth": 1100,
+    "actorHeight": 65.2,
+    "feet": [
+      525,
+      400
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "visible",
+    "visibleEnemies": 37,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [
+      {
+        "end": [
+          387,
+          619
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          706,
+          582
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        1280,
+        4
+      ],
+      [
+        "vitals",
+        20,
+        18,
+        180,
+        96
+      ],
+      [
+        "score",
+        1092.15625,
+        18,
+        167.84375,
+        117
+      ],
+      [
+        "equipment",
+        20,
+        716,
+        154,
+        64
+      ],
+      [
+        "interact",
+        1067,
+        620.609375,
+        193,
+        83.390625
+      ],
+      [
+        "dash",
+        1106,
+        714,
+        72,
+        66
+      ],
+      [
+        "support",
+        1188,
+        714,
+        72,
+        66
+      ]
+    ]
+  },
+  {
+    "scene": "rack",
+    "mode": "B",
+    "fixture": "8b95daa869f3",
+    "width": 1280,
+    "height": 800,
+    "worldWidth": 880,
+    "actorHeight": 81.5,
+    "feet": [
+      640,
+      400
+    ],
+    "player": "visible",
+    "supply": "visible",
+    "magnet": "edge",
+    "visibleEnemies": 37,
+    "offscreen": 0,
+    "coveredEnemies": 0,
+    "paths": [
+      {
+        "end": [
+          468,
+          673
+        ],
+        "covered": []
+      },
+      {
+        "end": [
+          867,
+          627
+        ],
+        "covered": []
+      }
+    ],
+    "hud": [
+      [
+        "xp-strip",
+        0,
+        0,
+        1280,
+        4
+      ],
+      [
+        "vitals",
+        20,
+        18,
+        180,
+        96
+      ],
+      [
+        "score",
+        1092.15625,
+        18,
+        167.84375,
+        117
+      ],
+      [
+        "equipment",
+        20,
+        716,
+        154,
+        64
+      ],
+      [
+        "interact",
+        1067,
+        620.609375,
+        193,
+        83.390625
+      ],
+      [
+        "dash",
+        1106,
+        714,
+        72,
+        66
+      ],
+      [
+        "support",
+        1188,
+        714,
+        72,
+        66
+      ]
+    ]
+  }
+]
