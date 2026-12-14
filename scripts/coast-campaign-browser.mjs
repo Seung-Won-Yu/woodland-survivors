@@ -15,9 +15,17 @@ const server = createPreviewServer();
 const id = process.argv[2] || 'F',
   seed = Number(process.argv[3] || 16);
 const harbor = process.env.RIFT_HARBOR === '1';
-const rail = harbor || process.env.RIFT_RAIL === '1';
+const wreck = process.env.RIFT_WRECK;
+if (wreck) assert.ok(['capture', 'salvage'].includes(wreck));
+const rail = wreck || harbor || process.env.RIFT_RAIL === '1';
 const out =
-  (harbor ? 'outputs/step11/' : rail ? 'outputs/step10/' : 'outputs/step05/') +
+  (wreck
+    ? 'outputs/capture/' + wreck + '-'
+    : harbor
+      ? 'outputs/step11/'
+      : rail
+        ? 'outputs/step10/'
+        : 'outputs/step05/') +
   (process.argv[4] ? 'live-' : '') +
   id +
   seed +
@@ -111,6 +119,11 @@ try {
       let index = labels.findIndex((t) => t.includes(' ' + desired + ' · L') && t.includes('→'));
       if (title.includes('무장 보급'))
         index = labels.findIndex((t) => t.includes(id === 'F' ? '화염방사기' : '로켓'));
+      if (title.includes('잔해 회수')) {
+        await shot('wreck-menu');
+        index = labels.findIndex((t) => t.includes(wreck === 'capture' ? '광각 포탑' : '분해'));
+        assert.ok(index >= 0);
+      }
       if (title.includes('개조'))
         index = labels.findIndex((t) => t.includes('무기 합체') || t.includes('현장 보정'));
       if (title.includes('전선 돌파')) {
@@ -150,13 +163,70 @@ try {
           const next = await read();
           assert.equal(next.seed, seed + 1);
           assert.equal(next.level, 1);
-          assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).harborPass, STORAGE_KEY), 0);
+          assert.equal(
+            await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).harborPass, STORAGE_KEY),
+            0,
+          );
           assert.ok(s.harbor?.secured, 'Missed the dock cache');
           assert.equal(next.weapons[0].id, kit);
           assert.equal(next.relics[kit === 'F' ? 'carbon_catalyst' : 'split_fuse'], 1);
           log.push(['redeploy', report, next.seed, next.kit, next.level, next.relics]);
           await shot('again');
-        } else assert.ok(report.includes('귀환 성공'));
+        } else {
+          assert.ok(report.includes('귀환 성공'));
+          if (wreck) {
+            const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+            assert.equal(saved.unlocks.includes('fan_turret'), wreck === 'capture');
+            log.push([
+              'returned',
+              wreck,
+              saved.credits,
+              s.counts.centerBreaks || 0,
+              s.counts.damage.capture || 0,
+            ]);
+            if (wreck === 'capture') {
+              assert.ok(s.counts.centerBreaks > 0);
+              await page.tap('[data-action=research]');
+              const cost = Number.parseInt(await page.innerText('[data-research=fan_turret]'));
+              await page.tap('[data-research=fan_turret]');
+              await page.waitForSelector('[data-reserve=fan_turret][aria-pressed=true]');
+              await shot('blueprint');
+              await page.tap('[data-action=home]');
+              await page.tap('[data-action=launch]');
+              await page.waitForSelector('#stick');
+              const next = await read();
+              assert.equal(next.seed, seed + 1);
+              assert.equal(next.level, 1);
+              assert.equal(next.capture, null);
+              const rack = next.sites.find((o) => o.type === 'supply'),
+                p = next.player;
+              const angle = Math.atan2(rack.y - p.y, rack.x - p.x);
+              await touch('touchStart', center);
+              await touch('touchMove', {
+                ...center,
+                x: center.x + 42 * Math.cos(angle),
+                y: center.y + 42 * Math.sin(angle),
+              });
+              await page.waitForSelector('#interact', { timeout: 2600 });
+              await touch('touchEnd');
+              await page.tap('#interact');
+              const reserved = page.locator('[data-choice]').filter({ hasText: '광각 포탑' });
+              await reserved.waitFor();
+              await shot('reserved');
+              await reserved.tap();
+              await page.waitForSelector('.weapon-slot.captured');
+              const active = await read();
+              assert.equal(active.capture.id, 'fan_turret');
+              assert.equal(active.weapons.length, 1);
+              assert.equal(
+                await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).credits, STORAGE_KEY),
+                saved.credits - cost,
+              );
+              await shot('deployed');
+              log.push(['researched', cost, active.seed, active.capture.id]);
+            }
+          }
+        }
         closed = true;
         break;
       }
@@ -185,6 +255,7 @@ try {
     } else if (s.stage === 1) {
       if (!railEntry) {
         railEntry = s.t;
+        if (wreck) assert.equal(s.capture?.id === 'fan_turret', wreck === 'capture');
         log.push(['rail entry', s.fusion, p.hp, s.level]);
       }
       if (s.stageTime > 0.8) await shot('rail');
@@ -211,6 +282,29 @@ try {
       } else if (s.boss) {
         const b = s.boss;
         await shot('train');
+        if (s.counts.centerBreaks) await shot('countered');
+        if (
+          s.capture &&
+          s.hazards.some((h) => h.rail && h.center && h.life > 0.55) &&
+          (await page.locator('#dash').isEnabled())
+        ) {
+          await shot('aim');
+          const a = Math.atan2(b.y - p.y, b.x - p.x);
+          await touch('touchStart', center);
+          const pad = { x: center.x + 41 * Math.cos(a), y: center.y + 41 * Math.sin(a), id: 1 };
+          await touch('touchMove', pad);
+          await page.waitForTimeout(65);
+          const button = await page.locator('#dash').boundingBox();
+          await touch('touchStart', pad, {
+            x: button.x + button.width / 2,
+            y: button.y + button.height / 2,
+            id: 2,
+          });
+          await page.waitForTimeout(110);
+          await touch('touchEnd');
+          await shot('counter-fire');
+          continue;
+        }
         if (s.hazards.some((h) => h.type === 'line')) await shot('crossing');
         if (s.counts.ventHits || s.counts.railBreaks) await shot('break');
         if (id === 'F') {
@@ -263,8 +357,19 @@ try {
             closed = true;
             break;
           }
-          target = s.gate;
-          interact = dist(target) < 62;
+          if (wreck && !s.wreck.used) {
+            target = s.wreck;
+            if (s.captureTask && dist(target) < 48) {
+              if (s.captureTask.progress > 2) await shot('recovering');
+              await page.waitForTimeout(110);
+              continue;
+            }
+            interact = !s.captureTask && dist(target) < 58;
+          } else {
+            if (wreck) await shot('recovered');
+            target = s.gate;
+            interact = dist(target) < 62;
+          }
         }
       }
     }

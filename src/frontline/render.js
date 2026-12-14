@@ -1,3 +1,4 @@
+import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
 import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
@@ -6,7 +7,7 @@ import { paint as paintLoot } from './training/loot.js';
 import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
-import { segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
+import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
   paintDetonation,
@@ -177,6 +178,30 @@ export function createRenderer(canvas, art, training = null) {
     } else c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
+    if (s.wreck && !s.wreck.used) {
+      const w = s.wreck;
+      c.save();
+      c.lineWidth = 3;
+      c.setLineDash([13, 8]);
+      circle(c, w.x, w.y, RECOVERY.radius, '#39fffe12', '#9afaff');
+      c.setLineDash([]);
+      if (s.captureTask) {
+        c.beginPath();
+        c.arc(w.x, w.y, RECOVERY.radius, -TAU / 4, TAU * (s.captureTask.progress / RECOVERY.seconds - 0.25));
+        c.strokeStyle = '#ffda81';
+        c.lineWidth = 6;
+        c.stroke();
+      }
+      c.restore();
+    }
+    for (const h of s.hazards)
+      if (h.type === 'friendlyMortar') {
+        c.save();
+        c.lineWidth = 3;
+        circle(c, h.x, h.y, h.radius, '#26faff19', '#71ecfb');
+        circle(c, h.x, h.y, (h.radius * h.life) / (h.duration || 0.7), null, '#e1ffff');
+        c.restore();
+      }
     const sorted = [
       ...s.props.filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
       ...s.sites.filter((o) => visible(o)).map((o) => ({ y: o.y, draw: () => site(o, s) })),
@@ -198,6 +223,7 @@ export function createRenderer(canvas, art, training = null) {
       else paintShot(c, p, s.t, reduced);
       c.restore();
     }
+    if (s.capture) companion(c,s,reduced);
     const latestFlame = s.effects.findLast((f) => f.kind === 'flame');
     for (const f of s.effects.filter((x) => visible(x, 500)))
       if (f.kind !== 'flame' || f === latestFlame) effect(f, s, reduced);
@@ -318,12 +344,8 @@ export function createRenderer(canvas, art, training = null) {
       .filter((d) => ['bomb', 'magnet', 'heal', 'shield'].includes(d.type) && dist(d, s.player) < 150)
       .sort((a, b) => dist(a, s.player) - dist(b, s.player))[0];
     if (!training || training.pass < 7) for (const d of s.drops.filter((d) => visible(d, 35))) pickup(d, s, d === nearbyPowerup);
-    if (s.captureTask) {
-      const t = s.captureTask;
-      c.fillStyle = '#18252c';
-      c.fillRect(t.x - 35, t.y - 55, 70, 8);
-      c.fillStyle = '#8edaf5';
-      c.fillRect(t.x - 35, t.y - 55, (70 * t.progress) / 6, 8);
+    if (s.wreck && !s.wreck.used && !s.captureTask && !s.residual && visible(s.wreck)) {
+      label(s.capture?.id===CAPTURES[s.stage].id || s.threat>=6 ? '분해' : '노획 / 분해',s.wreck.x,s.wreck.y+45,'#9bf3f6');
     }
     if (s.residual) {
       const r = s.residual;
@@ -633,21 +655,23 @@ export function createRenderer(canvas, art, training = null) {
   }
   function wreck(s) {
     const w = s.wreck;
-    if (art.coastArmor) {
-      c.save();
-      c.globalAlpha = 0.55;
+    c.save();
+    c.globalAlpha = 0.68;
+    if (!s.stage && art.coastArmor)
       paintCoastVehicle(c, art.coastArmor, {
         x: w.x,
         y: w.y,
-        width: 110,
+        width: 104,
         body: 0,
         turret: 0,
         wreck: true,
         damaged: true,
-        turretRemoved: w.used,
+        turretRemoved: true,
       });
-      c.restore();
-    }
+    else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, w.x, w.y + 14, 126);
+    else if (s.stage === 2 && art.portBoss) image(c, art.portBoss, w.x, w.y + 14, 126);
+    c.restore();
+    if (!w.used) moduleAt(c, CAPTURES[s.stage].id, w.x, w.y - 24, 58);
   }
   function gate(g, s) {
     c.fillStyle = '#223b44';

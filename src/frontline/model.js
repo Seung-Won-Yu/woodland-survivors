@@ -204,6 +204,11 @@ export function buildStage(s) {
   s.sites = [];
   s.props = [];
   s.stageTime = 0;
+  if (s.capture) {
+    s.capture.counter = false;
+    s.capture.cooldown = 0;
+    s.capture.flash = 0;
+  }
   s.rail = null;
   s.harbor = null;
   s.phase = 'field';
@@ -863,7 +868,7 @@ function kill(s, e, source, depth) {
     drop(s, 'xp', e.x, e.y, 60);
     drop(s, 'gold', e.x + 30, e.y, REGIONS[s.stage].bossGold);
     emit(s, 'boss-defeated');
-    const reward = relicRoll(s, `boss:${s.stage}`, 1);
+    const reward = relicRoll(s, `boss:${s.stage}`, 1, incompatibleRelics(s));
     if (s.stage === 2) {
       s.harborLoot = reward;
       s.hazards = s.hazards.filter(h => !h.harbor);
@@ -1157,6 +1162,66 @@ function projectile(s, origin, angle, damage, source, extra = {}) {
     ...extra,
   });
 }
+// The recovered gun follows movement. A dash spends its own cooldown to counter
+// an incoming rail warning, even when the automatic volley was just fired.
+function captureStep(s, p, b, dt) {
+  const gun = s.capture;
+  gun.cooldown -= dt;
+  if (gun.cooldown > 0 && !gun.counter) return;
+  const def = CAPTURES.find((x) => x.id === gun.id);
+  const range = (def.range || 320) * b.area;
+  const near = targets(s).filter((e) => dist(e, p) < range + e.r);
+  const counter = !!gun.counter;
+  gun.counter = false;
+  if (!near.length && !counter) {
+    gun.cooldown = 0.1;
+    return;
+  }
+  const power = def.damage * (1 + 0.05 * (s.level - 1)) * b.damage;
+  const angle = p.moving ? p.moveAngle : p.dir;
+  const volley = ++s.shotSequence;
+  if (def.id === 'siege_mortar') {
+    const radius = def.radius * b.area;
+    let target = near[0],
+      best = -1;
+    for (const center of near) {
+      const count = near.reduce((n, e) => n + (dist(center, e) < radius + e.r), 0);
+      if (count > best) {
+        best = count;
+        target = center;
+      }
+    }
+    s.hazards.push({
+      type: 'friendlyMortar',
+      x: target.x,
+      y: target.y,
+      radius,
+      damage: power,
+      life: def.delay,
+      duration: def.delay,
+    });
+  } else {
+    const fan = def.id === 'fan_turret';
+    for (let i = 0; i < def.projectiles; i++) {
+      const offset = fan
+        ? ((i / (def.projectiles - 1) - 0.5) * def.angle * Math.PI) / 180
+        : ((i ? 1 : -1) * Math.PI) / 2;
+      projectile(s, p, angle + offset, power, 'capture', {
+        speed: 500,
+        life: range / 500,
+        pierce: fan ? 0 : 12,
+        delay: !fan && i ? 0.4 : 0,
+        volley,
+        repeat: fan ? 0.2 : 0,
+        counter,
+      });
+    }
+  }
+  gun.angle = angle;
+  gun.flash = s.t + 0.23;
+  if (!counter) gun.cooldown = gun.interval = def.interval / b.speed;
+  emit(s, 'turret-volley');
+}
 function hitPlayer(s, amount) {
   const p = s.player;
   if (p.invincible > 0 || s.status !== 'playing') return;
@@ -1366,10 +1431,11 @@ function harborSalvo(s, e) {
   }
   emit(s, 'boss-warning');
 }
+export const RECOVERY = { radius: 80, seconds: 6 };
 export function nearby(s) {
   const all = s.sites.filter((o) => !o.used && (o.type !== 'beacon' || s.phase === 'field'));
   if (s.gate) all.push({ type: 'gate', ...s.gate });
-  if (s.wreck && !s.wreck.used) all.push({ type: 'wreck', ...s.wreck });
+  if (s.wreck && !s.captureTask && !s.wreck.used) all.push({ type: 'wreck', ...s.wreck });
   return (
     all.filter((o) => dist(o, s.player) < 95).sort((a, b) => dist(a, s.player) - dist(b, s.player))[0] || null
   );
@@ -1395,7 +1461,8 @@ export function supplyWeapons(s) {
     ? pool[hash(`${s.seed}:supply:${s.stage}`) % pool.length]
     : [...close, ...far].slice(0, 2);
 }
-function rackRelics(s, minimum = 0, exclude = []) {
+function incompatibleRelics(s) {
+  const exclude = [];
   // A choice should work with the current loadout even if the other two cards are skipped.
   const owns = (id) => s.weapons.some((w) => w.id === id);
 
@@ -1404,6 +1471,10 @@ function rackRelics(s, minimum = 0, exclude = []) {
   if (!owns('F') || !owns('R')) exclude.push('thermobaric_heart');
   if (!rank(s, 'conduction_coil')) exclude.push('storm_relay', 'resonance_transmitter');
   if (!s.capture) exclude.push('capture_lens');
+  return exclude;
+}
+function rackRelics(s, minimum = 0, blocked = []) {
+  const exclude = [...blocked, ...incompatibleRelics(s)];
   const first = relicRoll(s, minimum ? 'dock' : 'first', minimum, exclude);
   const second = relicRoll(s, minimum ? 'dock:2' : 'first:2', minimum, [...exclude, first]);
   return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
@@ -1424,7 +1495,7 @@ export function interact(s) {
       break;
     case 'wreck':
       open(s, 'wreck', [
-        { kind: 'capture', id: CAPTURES[s.stage].id },
+        ...(s.capture?.id === CAPTURES[s.stage].id ? [] : [{ kind: 'capture', id: CAPTURES[s.stage].id }]),
         { kind: 'salvage', id: 'salvage' },
       ]);
       break;
@@ -1612,6 +1683,7 @@ export function choose(s, index) {
     open(s, 'emergency', twoRelics(s, 'emergency', 1));
     return true;
   }
+  if (overlay.type === 'wreck' && (!s.wreck || s.wreck.used || s.captureTask)) return false;
   if (c.kind === 'salvage') {
     s.wreck.used = true;
     heal(s, s.player.maxHp * 0.3);
@@ -1626,13 +1698,14 @@ export function choose(s, index) {
   }
   if (c.kind === 'capture') {
     if (s.threat >= 6) return false;
-    s.captureTask = { id: c.id, x: s.wreck.x, y: s.wreck.y, progress: 0 };
+    s.captureTask = { id: c.id, x: s.wreck.x, y: s.wreck.y, progress: 0, left: 20 };
+    s.surge = null;
     s.threat++;
   }
   if (c.kind === 'capture-supply') {
     equipCapture(s, c.id);
-    s.reservationUsed = true;
   }
+  if (overlay.type === 'supply' && s.stage === 0) s.reservationUsed = true;
   if (c.kind === 'advance') {
     s.stage++;
     buildStage(s);
@@ -1652,7 +1725,7 @@ export function choose(s, index) {
   return true;
 }
 function equipCapture(s, id) {
-  s.capture = { id, cooldown: 0 };
+  s.capture = { id, cooldown: 0, equippedAt: s.t };
   if (!s.capturesUsed.includes(id)) s.capturesUsed.push(id);
   emit(s, 'capture', { id });
 }
@@ -1688,7 +1761,8 @@ export function action(s, id) {
   }
   if (id === 'dash' && s.player.dashCooldown <= 0) {
     s.player.dash = 0.16;
-    s.player.invincible = 0.2;
+    s.player.invincible = Math.max(0.2, s.player.invincible);
+    if (s.capture?.id === 'fan_turret') s.capture.counter = true;
     s.player.dashCooldown = 2;
     emit(s, 'whoosh');
     return true;
@@ -1832,39 +1906,7 @@ export function step(s, dt, input = {}, onCollected) {
       else w.cooldown = 0.06;
     }
   }
-  if (s.capture) {
-    s.capture.cooldown -= dt;
-    if (s.capture.cooldown <= 0) {
-      const def = CAPTURES.find((x) => x.id === s.capture.id),
-        near = targets(s).filter((e) => dist(e, p) < (def.range || 320));
-      if (near.length) {
-        const level = 1 + 0.08 * (s.level - 1),
-          dmg = def.damage * level * b.damage;
-        if (def.id === 'siege_mortar') {
-          const target = near[0];
-          s.hazards.push({
-            type: 'friendlyMortar',
-            x: target.x,
-            y: target.y,
-            radius: def.radius,
-            damage: dmg,
-            life: def.delay,
-          });
-        } else {
-          const count = def.id === 'fan_turret' ? 5 : 2;
-          for (let i = 0; i < count; i++) {
-            const a =
-              def.id === 'fan_turret'
-                ? (p.moveAngle ?? p.dir) + ((i - 2) * Math.PI) / 9
-                : p.dir + (i ? Math.PI / 2 : 0);
-            projectile(s, p, a, dmg, 'capture', { speed: 500, life: def.range / 500, pierce: 1 });
-          }
-        }
-        s.capture.cooldown = def.interval;
-        emit(s, 'turret-volley');
-      } else s.capture.cooldown = 0.1;
-    }
-  }
+  if (s.capture) captureStep(s, p, b, dt);
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.hit = Math.max(0, e.hit - dt);
@@ -1991,9 +2033,21 @@ export function step(s, dt, input = {}, onCollected) {
           );
       bullet.life = 0;
     } else if (target) {
-      const shared = bullet.source === 'S' ? s.pelletHits || (s.pelletHits = {}) : null;
+      if (bullet.counter && target.boss && s.rail && s.hazards.some((h) => h.rail && h.center)) {
+        s.hazards = s.hazards.filter((h) => !(h.rail && h.center));
+        s.counts.centerBreaks = (s.counts.centerBreaks || 0) + 1;
+        s.rail.counterUntil = s.t + 1;
+        fx(s, 'break', target.x, target.y, { radius: 80 });
+        emit(s, 'elite-break');
+      }
+      const shared = bullet.source === 'S' || bullet.repeat != null ? s.pelletHits || (s.pelletHits = {}) : null;
       const key = shared ? `${bullet.volley}:${target.id}` : null;
-      const reduction = shared && shared[key] ? 0.4 : 1;
+      const reduction = shared && shared[key] ? (bullet.repeat ?? 0.4) : 1;
+      if (!reduction) {
+        bullet.hits.push(target.id);
+        if (bullet.pierce-- <= 0) bullet.life = 0;
+        continue;
+      }
       if (shared) shared[key] = true;
       damage(s, target, bullet.damage * reduction, bullet.source, Object.hasOwn(GUNS, bullet.source));
       if (rank(s, 'heavy_weight')) {
@@ -2109,10 +2163,11 @@ export function step(s, dt, input = {}, onCollected) {
   }
   if (s.captureTask) {
     const task = s.captureTask;
-    if (dist(task, p) < 80) task.progress += dt;
-    else task.progress = Math.max(0, task.progress - dt);
-    if (task.progress >= 6) {
-      equipCapture(s, task.id);
+    task.left = (task.left ?? 20) - dt;
+    if (dist(task, p) <= RECOVERY.radius) task.progress += dt;
+    if (task.progress >= RECOVERY.seconds - 1e-8 || task.left <= 1e-8) {
+      if (task.progress >= RECOVERY.seconds - 1e-8) equipCapture(s, task.id);
+      else emit(s, 'notice', { text: '노획 시간 종료 · 기존 장비 유지' });
       s.wreck.used = true;
       s.captureTask = null;
     }

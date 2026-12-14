@@ -66,7 +66,7 @@ export function readProfile(storage) {
       throw Error('프로필 형식');
     if (!Number.isSafeInteger(p.harborPass) || p.harborPass < 0) p.harborPass = 0;
     // Existing stages keep their saved sites and any open choice.
-    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0'].includes(p.active?.version)) p.active.version = VERSION;
+    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0', '0.206.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (
@@ -118,7 +118,7 @@ export function saveProfile(p, storage) {
 export function researchOptions(p) {
   const list = CAPTURES.map((x) => ({
     id: x.id,
-    name: ['부채 포탑', '교차 포대', '공성 박격포'][CAPTURES.indexOf(x)] + ' 도안',
+    name: ['광각 포탑', '교차 포대', '공성 박격포'][CAPTURES.indexOf(x)] + ' 도안',
     cost: x.researchCredits,
     eligible: p.unlocks.includes(x.id),
     desc: '다음 판 첫 보급의 노획 병기 후보',
