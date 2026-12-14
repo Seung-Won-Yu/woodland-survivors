@@ -1958,3 +1958,85 @@ body:not([data-scene='field']) #toast {
 }
 .lobby-nav a:focus-visible { outline: 2px solid currentColor; }
 .lobby-nav a:active { transform: translateY(2px); }
+
+/* Single in-world bearing. The boss gauge takes the same slot during combat. */
+#coast-signal {
+  position: absolute;
+  top: max(19px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 11px;
+  color: #fff7d5;
+  background: #14232dfa;
+  border: 1px solid #47555b;
+  box-shadow: inset 3px 0 #ffcb68, 0 3px #121d2288;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#coast-signal[hidden] { display: none; }
+#coast-signal i {
+  width: 14px; height: 14px; background: #ffcb68;
+  clip-path: polygon(0 0,100% 50%,0 100%,25% 50%);
+}
+#coast-signal b { padding-left: 9px; border-left: 1px solid #627373; color: #89f4d2; }
+#coast-signal[data-mode='surge'] b { color: #ffc469; }
+#coast-signal[data-mode='clear'] i { background: #89f4d2; }
+.kit-option.kit-linked .kit-text small { color:#83efd3; font-weight: bold; }
+.offer .rank-rail { display: flex; gap: 3px; max-width: 140px; margin-top: 5px; }
+.rank-rail i { flex: 1; height: 5px; background:#56636a; }
+.rank-rail .owned { background:#7de1c3; }
+.rank-rail .gain { background:#ffcb68; box-shadow:0 0 4px #ffd66966; }
+.offer.plan-step { border-color:#77b6a9; }
+.offer.power-step {
+  background: linear-gradient(112deg,#503825,#292a23 55%,#313725);
+  border-color:#ffca6a; box-shadow:inset 4px 0 #ffca6a;
+}
+.offer.power-step .offer-content :is(small,strong) { color:#ffdc8e; }
+.offer.power-step .offer-content b { color:#fff9da; }
+.offer.power-step .offer-detail { color:#bafbe2; }
+@media (max-width: 780px) {
+  #coast-signal { top:max(104px,calc(env(safe-area-inset-top) + 89px)); height:27px; font-size:12px; }
+}
+@media (max-height: 500px) and (orientation:landscape) {
+  #coast-signal {top:10px; font-size:11px;}
+  #boss-hud {top:8px; width:36%;}
+}
+#coast-signal[data-mode='growth'] i {
+  background: #89f4d2;
+  clip-path: polygon(50% 0,92% 50%,50% 100%,8% 50%);
+}
+#coast-signal[data-mode='reward'] i {
+  clip-path: polygon(0 5%,50% 40%,100% 5%,100% 50%,50% 90%,0 50%);
+}
+#forge.reward {
+  background: #ffcd71;
+  color: #152333;
+  border-color: #fff3b9;
+  box-shadow: 0 0 0 2px #17252d, 0 3px 0 2px #996339;
+  min-height: 44px;
+}
+#forge.reward span { background:#18252c; color:#ffdc90; }
+body:has(#ui:not([hidden])) #toast { visibility: hidden; }
+.offer-art:has(.weapon-art + .weapon-art) {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.offer-art:has(.weapon-art + .weapon-art) .weapon-art {
+  grid-area: 1/1;
+  transform: translateY(-27%) scale(.78);
+}
+.offer-art:has(.weapon-art + .weapon-art) .weapon-art + .weapon-art {
+  transform: translateY(27%) scale(.78);
+}
+.offer-content > b { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .offer-art:has(.weapon-art + .weapon-art) { position:absolute; }
+  #stage-banner:not(:empty) { top: 25%; }
+  #stage-banner b { font-size: 25px; }
+}

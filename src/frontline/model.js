@@ -408,6 +408,18 @@ function open(s, type, offers, extra = {}) {
   s.offers = offers;
   emit(s, 'menu');
 }
+// The first rack anchors one upgrade slot. A third pickup cannot silently replace
+// the selected pair. The other slots still roll from the full unlocked pool.
+export function coastPlan(s) {
+  if (s.stage !== 0 || s.forged || !s.coastPick) return null;
+  const lead = s.weapons.find(w => w.id === s.coastPick);
+  if (!lead) return null;
+  const pair = LINKS.find(([a,b,key]) =>
+    (!s.coastLink || key === s.coastLink) && [a,b].includes(lead.id) && s.weapons.some(w => w !== lead && [a,b].includes(w.id)));
+  const partner = pair && s.weapons.find(w => w !== lead && pair.slice(0,2).includes(w.id));
+  const next = [lead, partner].find(w => w && !w.evolved && !s.excluded.includes(w.id));
+  return { lead, partner, next, pair, ready: !!partner && lead.evolved && partner.evolved };
+}
 export function levelOffers(s) {
   const r = stream(`${s.seed}:level:${s.level - s.pendingLevels}:${s.offerSequence++}`),
     available = s.weapons.filter((w) => w.level < 10 && !s.excluded.includes(w.id)),
@@ -433,7 +445,12 @@ export function levelOffers(s) {
       );
     return { kind: 'rank', id: w.id, axes: [a, b], quality: Math.max(0, quality(s, r)) };
   };
-  if (available.length) offers.push(upgrade(pick(r, available)));
+  if (available.length) {
+    const priority = coastPlan(s)?.next;
+    const first = upgrade(priority || pick(r, available));
+    if (priority) first.focus = true;
+    offers.push(first);
+  }
   if (s.level === 2 && s.weapons.length < 3 && guns.length)
     offers.push({ kind: 'weapon', id: pick(r, guns) });
   if (s.level === 2 && doctrines.length) offers.push({ kind: 'doctrine', id: pick(r, doctrines) });
@@ -558,30 +575,24 @@ function partDrop(s, e) {
   e.partDropped = true;
   drop(s, s.operator === 'fio' ? 'part' : 'gold', e.x, e.y, s.operator === 'fio' ? 1 : 5);
 }
+function behindHull(s, e) {
+  const facing = e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir;
+  const bearing = Math.atan2(s.player.y - e.y, s.player.x - e.x);
+  return Math.cos(bearing - facing) < Math.cos(Math.PI * 0.6);
+}
 export function damage(s, e, amount, source, direct = false, depth = 0) {
   if (e.hp <= 0) return;
   let dealt = amount,
     weak = false;
-  if (direct && (e.elite || e.boss) && !e.weakBroken) {
-    const rear = Math.abs(
-      Math.atan2(
-        Math.sin(
-          Math.atan2(s.player.y - e.y, s.player.x - e.x) -
-            (e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir),
-        ),
-        Math.cos(
-          Math.atan2(s.player.y - e.y, s.player.x - e.x) -
-            (e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir),
-        ),
-      ),
-    );
-    weak = rear > Math.PI * 0.6 || (!(e.boss && s.stage === 0) && e.exposed > s.t);
+  const overheated = s.stage === 0 && e.boss && e.recoveringUntil > s.t;
+  if (direct && (e.elite || e.boss) && (!e.weakBroken || overheated)) {
+    weak = behindHull(s, e) || (!(e.boss && s.stage === 0) && e.exposed > s.t);
     if (weak) {
-      dealt *= 1.5 * (1 + 0.15 * rank(s, 'precision_scope'));
+      dealt *= (overheated ? 2.1 : 1.5) * (1 + 0.15 * rank(s, 'precision_scope'));
       s.counts.weakHits++;
       if (e.boss && s.stage === 1) s.counts.railWeakHits = (s.counts.railWeakHits || 0) + 1;
-      e.weakHp -= dealt;
-      if (e.weakHp <= 0) {
+      if (!e.weakBroken) e.weakHp -= dealt;
+      if (!e.weakBroken && e.weakHp <= 0) {
         e.weakBroken = true;
         e.stun = s.t + 0.5 * (1 + 0.05 * rank(s, 'heavy_weight'));
         if (s.operator === 'marco') s.weakBreaks = Math.min(12, s.weakBreaks + 1);
@@ -642,8 +653,10 @@ function kill(s, e, source, depth) {
     s.counts.score += Math.floor([200, 300, 500][s.stage] * (1 + 0.1 * s.threat));
     s.phase = 'clear';
     s.clearedAt = s.t;
-    s.gate = { x: e.x, y: e.y + 110 };
-    s.wreck = { x: e.x - 110, y: e.y, used: false };
+    const exits = [[0,110],[-110,0],[110,0],[0,-110],[-90,-90],[90,90],[-90,90],[90,-90]]
+      .map(([dx,dy]) => ({ x:e.x+dx, y:e.y+dy })).filter(o => passable(s,o.x,o.y));
+    s.gate = exits[0] || { x:e.x, y:e.y };
+    s.wreck = { ...(exits[1] || { x:e.x, y:e.y }), used:false };
     s.forgeToken = !s.forged;
     s.boss = null;
     for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
@@ -701,7 +714,7 @@ function kill(s, e, source, depth) {
 }
 function targets(s) {
   return s.boss && s.boss.hp > 0
-    ? [...s.enemies.filter((e) => e.hp > 0), s.boss]
+    ? [...s.enemies.filter((e) => e.hp > 0 && !e.retreatUntil), s.boss]
     : s.enemies.filter((e) => e.hp > 0);
 }
 function blast(s, x, y, radius, amount, source, direct = false, depth = 0, visual = {}) {
@@ -783,6 +796,9 @@ function fire(s, w) {
     const weak = near.find((e) => (e.elite || e.boss) && !e.weakBroken && dist(e, s.player) < 120);
     if (weak) target = weak;
   }
+  const boss = s.boss;
+  if (s.stage === 0 && boss && near.includes(boss) &&
+      (boss.recoveringUntil > s.t || (!boss.weakBroken && behindHull(s, boss)))) target = boss;
   const angle = Math.atan2(target.y - s.player.y, target.x - s.player.x),
     origin = { x: s.player.x, y: s.player.y };
   s.player.dir = angle;
@@ -978,6 +994,13 @@ export function summonBoss(s) {
     warmup: 2,
     hit: 0,
   };
+  if (s.stage === 0) {
+    // Keep nearby defenders and elites. Excess troops peel away during the intro.
+    const soldiers = s.enemies.filter(e => !e.elite).sort((a,b) => dist(a,s.player) - dist(b,s.player));
+    const slots = Math.max(0, 24 - (s.enemies.length - soldiers.length));
+    for (const e of soldiers.slice(slots)) e.retreatUntil = s.t + 1.2;
+    s.surge = null;
+  }
   s.phase = 'boss';
   emit(s, 'boss-arrival');
   return true;
@@ -1219,6 +1242,10 @@ export function forgeOffers(s) {
   for (const [a, b, id] of LINKS)
     if (evolved.some((w) => w.id === a) && evolved.some((w) => w.id === b))
       offers.push({ kind: 'fusion', id, pair: [a, b] });
+  if (s.coastLink) offers.sort((a,b) => Number(b.id === s.coastLink) - Number(a.id === s.coastLink));
+  const pending = coastPlan(s)?.next;
+  if (pending && !s.coastTuned && s.forgeToken)
+    offers.push({ kind: 'tune', id: pending.id });
   for (const w of evolved) offers.push({ kind: 'overcharge', id: w.id });
   offers.push({ kind: 'emergency', id: 'emergency' });
   return offers;
@@ -1245,6 +1272,10 @@ export function choose(s, index) {
   if (c.kind === 'weapon') {
     if (s.weapons.length >= 3 || s.weapons.some((w) => w.id === c.id)) return false;
     s.weapons.push(weapon(c.id));
+    if (s.stage === 0 && overlay.type === 'supply' && !s.coastPick) {
+      s.coastPick = c.id;
+      s.coastLink = coastPlan(s)?.pair?.[2];
+    }
     if (!s.usedWeapons.includes(c.id)) s.usedWeapons.push(c.id);
     emit(s, 'weapon', { id: c.id });
   }
@@ -1275,11 +1306,23 @@ export function choose(s, index) {
     }
     emit(s, 'relic');
   }
+  if (c.kind === 'tune') {
+    const w = coastPlan(s)?.next;
+    if (!s.forgeToken || s.coastTuned || overlay.type !== 'forge' || !w || w.id !== c.id) return false;
+    s.coastTuned = true;
+    w.power++;
+    w.tempo++;
+    if (++w.level === 6) evolve(s, w);
+    // Keep the voucher and immediately surface the newly available combinations.
+    open(s, 'forge', forgeOffers(s));
+    return true;
+  }
   if (c.kind === 'fusion') {
     s.fusion = c.id;
     s.fusionPair = c.pair;
     s.forged = true;
     s.forgeToken = false;
+    if (s.stage === 0 && s.gate) s.surge = { start: s.t, wave: 0, fusion: true };
     emit(s, 'forge-union');
   }
   if (c.kind === 'overcharge') {
@@ -1412,16 +1455,18 @@ function evolve(s, w) {
 }
 
 // Split packs enter from the short axis of the viewport. Never spawn on top of a
-// player at the coast or through a solid prop. Boss and gate phases end the surge.
+// player at the coast or through a solid prop. Fusion adds four optional waves at the open gate.
 function surgeStep(s) {
   const surge = s.surge;
   if (!surge) return;
   const elapsed = s.t - surge.start;
-  if (elapsed >= 15 || s.phase !== 'field' || s.boss || s.gate) {
+  const valid = surge.fusion ? s.phase === 'clear' && s.gate && !s.residual && !s.captureTask :
+    s.phase === 'field' && !s.gate;
+  if (elapsed >= 15 || !valid || s.boss) {
     s.surge = null;
     return;
   }
-  if (elapsed < surge.wave * 2 || surge.wave >= 7) return;
+  if (elapsed < surge.wave * (surge.fusion ? 2.5 : 2) || surge.wave >= (surge.fusion ? 4 : 7)) return;
   const wave = surge.wave++;
   const { width, height } = s.view;
   const horizontal = width <= height;
@@ -1484,19 +1529,22 @@ export function step(s, dt, input = {}, onCollected) {
       rate *= 1.5;
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
       rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
-    s.spawnBudget += rate * dt;
+    // Let existing escorts thin out without vanishing on screen or banking a spawn burst.
+    const duel = s.stage === 0 && s.phase === 'boss';
+    const cap = duel ? 24 : 280;
+    s.spawnBudget += (duel ? Math.min(rate, 1.6) : rate) * dt;
     if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
       s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
       if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
     }
-    while (s.spawnBudget >= 1 && s.enemies.length < 280) {
+    while (s.spawnBudget >= 1 && s.enemies.length < cap) {
       s.spawnBudget--;
       const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
       const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
       spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
     }
-    if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
-    if (s.stageTime >= s.nextElite) {
+    if (s.enemies.length >= cap) s.spawnBudget = Math.min(1, s.spawnBudget);
+    if (!duel && s.stageTime >= s.nextElite) {
       spawnEnemy(s, 'elite');
       s.nextElite += 120;
     }
@@ -1545,6 +1593,12 @@ export function step(s, dt, input = {}, onCollected) {
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.hit = Math.max(0, e.hit - dt);
+    if (e.retreatUntil) {
+      if (s.t >= e.retreatUntil) e.hp = 0;
+      const away = Math.atan2(e.y - p.y, e.x - p.x);
+      move(s, e, Math.cos(away) * 160 * dt, Math.sin(away) * 160 * dt, e.r);
+      continue;
+    }
     if (e.burnUntil > s.t) damage(s, e, e.burn * dt, 'burn');
     if (e.hp <= 0) continue;
     const a = Math.atan2(p.y - e.y, p.x - e.x);
@@ -1723,7 +1777,11 @@ export function step(s, dt, input = {}, onCollected) {
     if (d.expires < s.t) continue;
     const distance = dist(d, p),
       radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : 25;
-    if (d.magnetUntil > s.t || distance < radius) {
+    // Crossing an XP trail commits those gems to the player even through a turn.
+    // Only the forward arc gets the reach bonus. Standing still retains normal pickup.
+    if (s.stage === 0 && !s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + 106 &&
+        (d.x - p.x) * ix + (d.y - p.y) * iy > distance * len * 0.55) d.pulled = true;
+    if (d.pulled || d.magnetUntil > s.t || distance < radius) {
       const speed = d.magnetUntil > s.t ? Math.max(420, distance / Math.max(0.05, d.magnetUntil - s.t)) : 500;
       const k = Math.min(1, (speed * dt) / (distance || 1));
       d.x += (p.x - d.x) * k;

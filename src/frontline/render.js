@@ -4,7 +4,7 @@ import { paint as paintLoot } from './training/loot.js';
 import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
-import { dist, nearby, clamp, stats, supplyWeapons } from './model.js';
+import { segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
   paintDetonation,
@@ -175,7 +175,7 @@ export function createRenderer(canvas, art, training = null) {
     paintCoastDetails(c, s, left, top, s.view, tiles[3], reduced);
     c.strokeStyle = '#ece1b050';
     c.lineWidth = 4;
-    if (training) {
+    if (training || s.stage === 0) {
       shore(c, s, left, top, reduced);
       V.shore(c, s, left, top, reduced);
     } else c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
@@ -210,7 +210,12 @@ export function createRenderer(canvas, art, training = null) {
       if (training.pass >= 7) paintLoot(c, s, visible, reduced, scale, training.feedback);
     }
     for (const shot of s.projectiles) {
-      if (shot.order && shot.target && visible(shot.target)) V.lockMarker(c, shot);
+      if (!shot.order || !shot.target || !visible(shot.target)) continue;
+      c.save();
+      if (s.hazards.some(h => h.type === 'charge' &&
+          segmentDistance(h, {x:h.tx, y:h.ty}, shot.target) < h.width / 2 + 30)) c.globalAlpha = 0.25;
+      V.lockMarker(c, shot);
+      c.restore();
     }
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
@@ -231,7 +236,16 @@ export function createRenderer(canvas, art, training = null) {
         const reach = Math.hypot(h.tx - h.x, h.ty - h.y);
         c.strokeRect(0, -h.width / 2, reach, h.width);
         if (h.type === 'charge') {
-          c.strokeStyle = '#ffd7ae';
+          c.fillStyle = '#ba271533';
+          c.fillRect(0, -h.width / 2, reach, h.width);
+          for (const sign of [-1, 1]) {
+            const y = sign * h.width / 2;
+            c.fillStyle = '#6a241e';
+            c.fillRect(0, y - 4, reach, 8);
+            c.fillStyle = '#ff8b6e';
+            for (let x=0; x<reach; x+=24) c.fillRect(x, y-2, Math.min(16,reach-x), 4);
+          }
+          c.strokeStyle = '#fff2ac';
           c.lineWidth = 3;
           for (let i = 1; i < 5; i++) {
             const x = (i * reach) / 5;
@@ -367,12 +381,32 @@ export function createRenderer(canvas, art, training = null) {
       paintSupply(c, o, s, art, drawKit, o.type === 'supply' ? supplyWeapons(s) : []);
     else if (o.type === 'beacon') {
       environmentProp(c, art, 2, 1, o.x, o.y, 75);
-      circle(c, o.x, o.y - 60, 5, s.phase === 'field' ? '#ff8d76' : '#768784');
-      c.strokeStyle = '#ffab8e';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(o.x, o.y - 60, 12, -0.9, 0.9);
-      c.stroke();
+      const live = s.phase === 'field';
+      c.save();
+      c.translate(o.x, o.y - 68);
+      c.fillStyle = '#192c36';
+      c.fillRect(-4, -10, 8, 36);
+      c.fillRect(-11, -7, 22, 14);
+      c.fillStyle = live ? '#ffae42' : '#768784';
+      c.fillRect(-8, -5, 16, 10);
+      if (live) {
+        c.fillStyle = '#fffacf';
+        c.fillRect(-5, -4, 8, 5);
+        for (const side of [0, Math.PI]) {
+          for (const radius of [16, 25, 34]) {
+            c.globalAlpha = reducedFrame ? 1 : 0.7 + 0.3 * Math.cos(s.t * 6 - radius / 6);
+            c.beginPath();
+            c.arc(0, 0, radius, side - 0.78, side + 0.78);
+            c.strokeStyle = '#3d2e21';
+            c.lineWidth = 6;
+            c.stroke();
+            c.strokeStyle = '#ffe284';
+            c.lineWidth = 3;
+            c.stroke();
+          }
+        }
+      }
+      c.restore();
     } else if (o.type === 'event') environmentProp(c, art, 1, 2, o.x, o.y, 85);
     const info = siteInfo(s, o),
       focus = nearby(s) === o;
@@ -387,7 +421,7 @@ export function createRenderer(canvas, art, training = null) {
         c.stroke();
       }
     }
-    if (training && o.type === 'supply' && !o.used) V.flag(c, o, s.t, reducedFrame);
+    if ((training || !s.stage) && o.type === 'supply' && !o.used) V.flag(c, o, s.t, reducedFrame);
     if (!training && (focus || (o.type === 'supply' && dist(o, s.player) < 350))) {
       c.save();
       const size = 12 / scale;
@@ -426,14 +460,14 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    (training ? V.outlineActor : actor)(
+    (training || !s.stage ? V.outlineActor : actor)(
       c,
       art.operators,
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
       p.x,
       p.y,
-      training ? 72 : 56,
+      training || !s.stage ? 72 : 56,
       p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
     );
     c.restore();
@@ -450,8 +484,16 @@ export function createRenderer(canvas, art, training = null) {
       }
   }
   function enemy(e, s) {
+    if (e.retreatUntil) {
+      c.save();
+      c.globalAlpha *= clamp((e.retreatUntil - s.t) / 0.8, 0, 1);
+      paintEnemy(e, s);
+      c.restore();
+    } else paintEnemy(e, s);
+  }
+  function paintEnemy(e, s) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
-    if (training && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
+    if ((training || !s.stage) && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
     const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
     c.save();
     if (e.hit > 0) {
@@ -507,7 +549,7 @@ export function createRenderer(canvas, art, training = null) {
       });
     else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
     else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
-    if (!e.weakBroken) {
+    if (!e.weakBroken || (s.stage === 0 && e.recoveringUntil > s.t)) {
       const x = e.x - Math.cos(body) * 58,
         y = e.y - Math.sin(body) * 35 - 10;
       c.save();
@@ -518,7 +560,13 @@ export function createRenderer(canvas, art, training = null) {
       c.fillStyle = e.exposed > s.t ? '#fff1ac' : '#c39958';
       for (let i = 0; i < 3; i++) c.fillRect(-7 + i * 6, -6, 3, 12);
       c.restore();
-      if (e.exposed > s.t && s.stage === 0) label('후면 엔진', x, y - 22, '#ffe3a0');
+      if (e.recoveringUntil > s.t && s.stage === 0) {
+        label('후면 엔진', x, y - 32, '#ffe3a0');
+        c.fillStyle = '#203038';
+        c.fillRect(x - 28, y - 22, 56, 8);
+        c.fillStyle = '#ffcf5f';
+        c.fillRect(x - 26, y - 20, 52 * clamp((e.recoveringUntil - s.t) / 2.5, 0, 1), 4);
+      }
     }
     if (e.charge && !reducedFrame) {
       c.save();
@@ -590,7 +638,16 @@ export function createRenderer(canvas, art, training = null) {
   }
   function pickup(d, s, caption = false) {
     if (d.type === 'xp') {
-      c.fillStyle = '#78dcd1';
+      if (d.pulled && !reducedFrame) {
+        const a = Math.atan2(d.y - s.player.y, d.x - s.player.x);
+        c.strokeStyle = '#92fff3a0';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(d.x,d.y);
+        c.lineTo(d.x+Math.cos(a)*15,d.y+Math.sin(a)*15);
+        c.stroke();
+      }
+      c.fillStyle = '#78ead6';
       c.beginPath();
       const reveal = reducedFrame ? 1 : Math.min(1, 0.3 + (s.t - (d.born ?? 0)) * 2.2);
       const r = (d.value > 5 ? 7 : 4) * reveal;
@@ -598,6 +655,10 @@ export function createRenderer(canvas, art, training = null) {
       c.lineTo(d.x + r, d.y);
       c.lineTo(d.x, d.y + r);
       c.lineTo(d.x - r, d.y);
+      c.closePath();
+      c.strokeStyle = '#183937';
+      c.lineWidth = 2;
+      c.stroke();
       c.fill();
       return;
     }
@@ -782,6 +843,7 @@ export function createRenderer(canvas, art, training = null) {
     c.restore();
   }
   function drawPointer(s, left, top) {
+    if (!training && !s.stage) return;
     if (
       !s.stage &&
       s.phase === 'field' &&
