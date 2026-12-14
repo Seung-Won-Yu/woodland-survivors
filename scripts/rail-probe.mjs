@@ -1,6 +1,7 @@
 // Coast setup uses exact coordinates. Fork the same gate save for each rail route.
 import { sample } from './coast-campaign-probe.mjs';
-function rail(save, M, id, route, delay) {
+import { pathToFileURL } from 'node:url';
+export function rail(save, M, id, route, delay, onClear) {
   const s = structuredClone(save),
     p = s.player;
   const distance = (t) => M.dist(p, t);
@@ -48,7 +49,10 @@ function rail(save, M, id, route, delay) {
         next = i + 24;
       }
       if (s.rail?.route && !award) award = [s.rail.route, Math.round(s.stageTime), s.level];
-      if (s.phase === 'clear') break;
+      if (s.phase === 'clear') {
+        if (onClear) return onClear(s, M);
+        break;
+      }
       if (p.hp < last) hits++;
       if (s.boss) {
         count++;
@@ -155,10 +159,11 @@ function rail(save, M, id, route, delay) {
     overloads: s.counts.overloads,
   };
 }
-for (const seed of [16, 102, 105])
-  for (const id of ['F', 'R']) {
-    sample(seed, id, (save, M) => {
-      for (const route of ['mid', 'F', 'R'])
-        for (const delay of [12, 24]) console.log(JSON.stringify(rail(save, M, id, route, delay)));
-    });
-  }
+if (import.meta.url === pathToFileURL(process.argv[1]).href)
+  for (const seed of [16, 102, 105])
+    for (const id of ['F', 'R']) {
+      sample(seed, id, (save, M) => {
+        for (const route of ['mid', 'F', 'R'])
+          for (const delay of [12, 24]) console.log(JSON.stringify(rail(save, M, id, route, delay)));
+      });
+    }

@@ -182,6 +182,17 @@ export function createRun(seed, operator = 'marco', profile = {}) {
   emit(s, 'stage');
   return s;
 }
+// Consume only after a new run has loaded. Continuing or training never calls this.
+export function redeemHarborPass(profile, s, id) {
+  if (!(profile.harborPass > 0) || profile.active || s.t || s.stage || s.kit || !['F', 'R'].includes(id))
+    return false;
+  s.kit = id;
+  s.weapons = [weapon(id)];
+  s.usedWeapons = [id];
+  grantRelic(s, id === 'F' ? 'carbon_catalyst' : 'split_fuse');
+  profile.harborPass--;
+  return true;
+}
 export function buildStage(s) {
   const r = stream(`${s.seed}:stage:${s.stage}`);
   s.enemies = [];
@@ -193,6 +204,7 @@ export function buildStage(s) {
   s.props = [];
   s.stageTime = 0;
   s.rail = null;
+  s.harbor = null;
   s.phase = 'field';
   s.spawnBudget = 0;
   s.emberOrigin = null;
@@ -294,9 +306,42 @@ export function buildStage(s) {
     s.props = s.props.filter((p) => clear.every((o) => dist(p, o) >= 105));
   } else {
     if (s.stage === 1) prepareRail(s);
+    if (s.stage === 2) {
+      s.harbor = { progress: 0, secured: false };
+      s.props = s.props.filter(o => Math.abs(o.x - 2400) > 490 && dist(o, DOCK) > 320);
+      // Random chests must never compete with a beacon or a cache for the same tap.
+      for (const o of s.sites) {
+        if (!['chest', 'parts', 'risk'].includes(o.type)) continue;
+        if (dist(o, DOCK) < 290 || dist(o, s.sites[0]) < 340) {
+          for (let y = 420; y < 3100; y += 180) {
+            if (s.sites.every(other => other === o || dist(other, { x: 1310, y }) > 155) &&
+                passable(s, 1310, y, 70)) {
+              Object.assign(o, { x: 1310, y });
+              break;
+            }
+          }
+        }
+      }
+    }
     drop(s, 'bomb', s.spawn.x - 90, 2940);
     drop(s, 'magnet', s.spawn.x + 210, 2690);
   }
+}
+export const DOCK = { x: 2040, y: 2240, radius: 218, goal: 60 };
+function dockReward(s) {
+  const dock = s.harbor;
+  if (!dock || dock.secured || s.phase !== 'field' || dock.progress < DOCK.goal || s.status !== 'playing')
+    return;
+  dock.secured = true;
+  gainXp(s, 48);
+  for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 2;
+  const first = railPreference(s) === 'R' ? 'conduction_coil' : 'orbital_shards';
+  const offers = rackRelics(s, 1, [first]);
+  if (relicPool(s).some((r) => r.id === first)) offers.unshift({ kind: 'relic', id: first });
+  // The attack cache raises the alarm. The field kit trades it for recovery.
+  if (offers.length > 1 && s.threat < 6) offers[0].alarm = true;
+  if (offers.length) open(s, 'dock', offers.slice(0, 2));
+  else s.gold += 50;
 }
 // Two optional sidings. Missions can be abandoned for the central signal at any time.
 export const YARD = [{ x: 1850, y: 2320 }, { x: 1950, y: 1980 }];
@@ -564,6 +609,8 @@ export function levelOffers(s) {
   if (available.length) {
     const priority =
       coastPlan(s)?.next ||
+      (s.stage === 2 && (available.find(w => w.id === railPreference(s)) ||
+        available.find(w => s.fusionPair?.includes(w.id)))) ||
       (s.stage === 1 &&
         s.rail &&
         (available.find((w) => w.id === s.rail.route) || available.find((w) => w.id === railPreference(s))));
@@ -711,7 +758,13 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
   let dealt = amount,
     weak = false;
   const overheated = s.stage === 0 && e.boss && e.recoveringUntil > s.t;
-  if (direct && (e.elite || e.boss) && (!e.weakBroken || overheated)) {
+  const openCore = e.boss && s.stage === 2 && e.exposed > s.t;
+  if (openCore && direct) {
+    const distance = dist(s.player, e);
+    if (source === 'R' && distance >= 180) dealt *= 2;
+    if (source === 'F' && distance < 165) dealt *= 1.5;
+  }
+  if (direct && (e.elite || e.boss) && (!e.weakBroken || overheated || openCore)) {
     weak = behindHull(s, e) || (!(e.boss && s.stage === 0) && e.exposed > s.t);
     if (weak) {
       dealt *= (overheated ? 2.1 : 1.5) * (1 + 0.15 * rank(s, 'precision_scope'));
@@ -809,10 +862,18 @@ function kill(s, e, source, depth) {
     drop(s, 'xp', e.x, e.y, 60);
     drop(s, 'gold', e.x + 30, e.y, REGIONS[s.stage].bossGold);
     emit(s, 'boss-defeated');
-    grantRelic(s, relicRoll(s, `boss:${s.stage}`, 1));
+    const reward = relicRoll(s, `boss:${s.stage}`, 1);
+    if (s.stage === 2) {
+      s.harborLoot = reward;
+      s.hazards = s.hazards.filter(h => !h.harbor);
+      s.player.invincible = Math.max(2, s.player.invincible);
+    }
+    grantRelic(s, reward);
   } else {
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
+    if (s.harbor && !s.harbor.secured && s.phase === 'field' && dist(s.player, DOCK) <= DOCK.radius)
+      s.harbor.progress = Math.min(DOCK.goal, s.harbor.progress + 1);
     if (source === 'embers') s.counts.emberKills = (s.counts.emberKills || 0) + 1;
     s.counts.score += Math.floor((e.elite ? 25 : 1) * (1 + 0.1 * s.threat));
     const xp = e.elite ? 12 : 1;
@@ -942,6 +1003,7 @@ function fire(s, w) {
     if (weak) target = weak;
   }
   const boss = s.boss;
+  if (s.stage === 2 && boss?.exposed > s.t && near.includes(boss)) target = boss;
   if (s.stage === 0 && boss && near.includes(boss) &&
       (boss.recoveringUntil > s.t || (!boss.weakBroken && behindHull(s, boss)))) target = boss;
   const relays = s.stage === 1 ? near.filter((e) => e.relay) : [];
@@ -1156,16 +1218,24 @@ export function summonBoss(s) {
     for (const e of s.enemies) if (e.relay) e.hp = 0;
     if (s.rail.route === 'R') for (const sign of [-1, 1]) tower(s, b.x + sign * 162, b.y + 45, 'train');
   }
-  if (s.stage < 2) {
-    // Keep nearby defenders and elites. Excess troops peel away during the intro.
-    const soldiers = s.enemies.filter(e => !e.elite && !e.relay).sort((a,b) => dist(a,s.player) - dist(b,s.player));
-    const slots = Math.max(0, 24 - (s.enemies.length - soldiers.length));
-    for (const e of soldiers.slice(slots)) e.retreatUntil = s.t + 1.2;
-    s.surge = null;
+  if (s.stage === 2) {
+    const b = s.boss;
+    b.cooldown = 0.6;
+    if (dist(s.player, { x: 2400, y: 900 }) < 95) Object.assign(b, { x: 2400, y: 620 });
   }
+  disperseEscorts(s);
   s.phase = 'boss';
   emit(s, 'boss-arrival');
   return true;
+}
+function disperseEscorts(s) {
+  // Keep nearby defenders and elites. Excess troops peel away during the intro.
+  const soldiers = s.enemies
+    .filter((e) => !e.elite && !e.relay)
+    .sort((a, b) => dist(a, s.player) - dist(b, s.player));
+  const slots = Math.max(0, 24 - (s.enemies.length - soldiers.length));
+  for (const e of soldiers.slice(slots)) e.retreatUntil = s.t + 1.2;
+  s.surge = null;
 }
 function bossStep(s, dt) {
   const e = s.boss;
@@ -1255,20 +1325,45 @@ function bossStep(s, dt) {
     e.exposed = Math.max(e.exposed || 0, s.t + 2.25);
     emit(s, 'boss-warning');
   }
-  if (s.stage === 2) {
-    const count = e.weakBroken ? 2 : 3;
-    for (let i = 0; i < count; i++)
+  if (s.stage === 2) harborSalvo(s, e);
+}
+// Tide bands use the player's centre. An identical pair of radii drives the warning and hit test.
+function harborSalvo(s, e) {
+  const final = e.hp <= e.maxHp / 2;
+  e.cooldown = final ? 2.85 : 3.45;
+  const life = final ? 1.15 : 1.4;
+  if (e.cycle % 2) {
+    const outside = e.cycle % 4 === 3;
+    s.hazards.push({
+      type: 'tide',
+      harbor: true,
+      x: e.x,
+      y: e.y,
+      inner: outside ? 165 : 0,
+      radius: outside ? 420 : 178,
+      life,
+      duration: life,
+      damage: 18,
+    });
+  } else {
+    // Lock at warning time. During phase two a second circle closes the retreat path.
+    const p = s.player;
+    for (const side of final && !e.weakBroken ? [0, -1, 1] : final ? [0, 1] : [0]) {
+      const angle = Math.atan2(p.y - e.y, p.x - e.x) + side * 0.85,
+        r = dist(p, e);
       s.hazards.push({
         type: 'mortar',
-        x: s.player.x + (i - 1) * 120,
-        y: s.player.y + (i % 2) * 70,
+        harbor: true,
+        x: e.x + r * Math.cos(angle),
+        y: e.y + r * Math.sin(angle),
         radius: 65,
-        life: 1.1,
-        damage: 20,
+        life,
+        duration: life,
+        damage: 15,
       });
-    if (e.cycle % 3 === 0) e.exposed = s.t + 2.5;
-    emit(s, 'boss-warning');
+    }
   }
+  emit(s, 'boss-warning');
 }
 export function nearby(s) {
   const all = s.sites.filter((o) => !o.used && (o.type !== 'beacon' || s.phase === 'field'));
@@ -1287,6 +1382,7 @@ export function supplyWeapons(s) {
   if (s.weapons.length >= 3) return [];
   const owns = (id) => s.weapons.some((w) => w.id === id);
   const free = (id) => !owns(id) && !s.excluded.includes(id);
+  if (s.kit && s.stage === 0 && free('H')) return ['H', ...['F', 'R'].filter(free)];
   const close = ['F', 'S'].filter(free),
     far = ['R', 'H', 'D'].filter(free);
   const pairs = close.flatMap((a) => far.map((b) => [a, b]));
@@ -1298,17 +1394,17 @@ export function supplyWeapons(s) {
     ? pool[hash(`${s.seed}:supply:${s.stage}`) % pool.length]
     : [...close, ...far].slice(0, 2);
 }
-function rackRelics(s) {
+function rackRelics(s, minimum = 0, exclude = []) {
   // A choice should work with the current loadout even if the other two cards are skipped.
   const owns = (id) => s.weapons.some((w) => w.id === id);
-  const exclude = [];
+
   if (!owns('F')) exclude.push('carbon_catalyst');
   if (!owns('R')) exclude.push('split_fuse');
   if (!owns('F') || !owns('R')) exclude.push('thermobaric_heart');
   if (!rank(s, 'conduction_coil')) exclude.push('storm_relay', 'resonance_transmitter');
   if (!s.capture) exclude.push('capture_lens');
-  const first = relicRoll(s, 'first', 0, exclude);
-  const second = relicRoll(s, 'first:2', 0, [...exclude, first]);
+  const first = relicRoll(s, minimum ? 'dock' : 'first', minimum, exclude);
+  const second = relicRoll(s, minimum ? 'dock:2' : 'first:2', minimum, [...exclude, first]);
   return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
 }
 export function interact(s) {
@@ -1467,14 +1563,20 @@ export function choose(s, index) {
     )
       s.overgrowth++;
   }
-  if (c.kind === 'relic') grantRelic(s, c.id);
+  if (c.kind === 'relic') {
+    if (overlay.type === 'dock') {
+      if (c.alarm) s.threat = Math.min(6, s.threat + 1);
+      else heal(s, 32);
+    }
+    grantRelic(s, c.id);
+  }
   if (c.kind === 'risk') {
     s.risks.push(c.id);
     if (c.id === 'pressure') {
       s.player.maxHp *= 0.85;
       s.player.hp = Math.min(s.player.hp, s.player.maxHp);
     }
-    emit(s, 'relic');
+    emit(s, 'notice', { text: RISKS.find(r => r.id === c.id).name + ' · 위험 거래 적용' });
   }
   if (c.kind === 'tune') {
     const w = coastPlan(s)?.next;
@@ -1701,9 +1803,9 @@ export function step(s, dt, input = {}, onCollected) {
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
       rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
     // Let existing escorts thin out without vanishing on screen or banking a spawn burst.
-    const duel = s.stage < 2 && s.phase === 'boss';
+    const duel = s.phase === 'boss';
     const cap = duel ? 24 : 280;
-    s.spawnBudget += (duel ? Math.min(rate, s.stage ? 2.6 : 1.6) : rate) * dt;
+    s.spawnBudget += (duel ? Math.min(rate, [1.6, 2.6, 2.8][s.stage]) : rate) * dt;
     if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
       s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
       if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
@@ -1934,7 +2036,23 @@ export function step(s, dt, input = {}, onCollected) {
       }
     } else if (h.life <= 0 && !h.done) {
       h.done = true;
-      if (h.type === 'charge' && s.boss) {
+      if (h.harbor) {
+        if (!s.boss) continue;
+        const d = dist(h, p);
+        const danger = h.type === 'tide' ? d >= h.inner && d <= h.radius : d < h.radius + 14;
+        if (danger && p.dash <= 0) {
+          s.boss.hitCycle = s.boss.cycle;
+          hitPlayer(s, h.damage);
+        }
+        else if (h.type === 'tide' && d < 330) {
+          p.shield = Math.max(p.shield, 10);
+          p.shieldUntil = Math.max(p.shieldUntil, s.t + 3.5);
+        }
+        // All locked circles belong to one salvo. A later miss must not erase an earlier hit.
+        s.boss.exposed = s.t + (s.boss.hitCycle === s.boss.cycle ? 0.35 : 1.45);
+        if (h.type === 'mortar') fx(s, 'hostileblast', h.x, h.y, { radius: h.radius });
+        else fx(s, 'pulse', h.x, h.y, { radius: h.radius });
+      } else if (h.type === 'charge' && s.boss) {
         s.boss.charge = { angle: h.angle, left: 1 };
         s.boss.exposed = s.t + 3;
       } else if (h.type === 'friendlyMortar') blast(s, h.x, h.y, h.radius, h.damage, 'capture');
@@ -1960,7 +2078,7 @@ export function step(s, dt, input = {}, onCollected) {
       radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : 25;
     // Crossing an XP trail commits those gems to the player even through a turn.
     // Only the forward arc gets the reach bonus. Standing still retains normal pickup.
-    if (s.stage < 2 && !s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + (s.stage ? 80 : 106) &&
+    if (!s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + (s.stage ? 80 : 106) &&
         (d.x - p.x) * ix + (d.y - p.y) * iy > distance * len * 0.55) d.pulled = true;
     if (d.pulled || d.magnetUntil > s.t || distance < radius) {
       const speed = d.magnetUntil > s.t ? Math.max(420, distance / Math.max(0.05, d.magnetUntil - s.t)) : 500;
@@ -2036,6 +2154,7 @@ export function step(s, dt, input = {}, onCollected) {
   s.drops = s.drops.filter((d) => d.expires > s.t);
   for (const e of s.effects) e.life -= dt;
   s.effects = s.effects.filter((e) => e.life > 0);
+  dockReward(s);
   s.counts.maxHorde = Math.max(s.counts.maxHorde, s.enemies.length);
   if (s.pendingLevels && s.status === 'playing') openLevel(s);
 }

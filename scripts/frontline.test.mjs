@@ -5,6 +5,7 @@ import { VERSION, REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
 import {
   createRun,
   coastPlan,
+  DOCK, redeemHarborPass,
   buildStage, YARD, railVent, railPreference,
   levelOffers,
   xpNeeded,
@@ -859,5 +860,107 @@ test('junction framing keeps the train below its HUD at the signal on short and 
     assert.ok(screenY(620 - 64) > hudBottom, 'train visible at width ' + w);
     assert.ok(screenY(900) < h - 90, 'player above equipment at width ' + w);
     assert.equal(junctionView(w, h, { y: 3050 }, baseScale).y, 3050);
+  }
+});
+
+function harborRun(id = 'F') {
+  const s = createRun(16);
+  s.stage = 2;
+  s.weapons = ['H', id].map((key) => ({ ...weapon(key), level: 8, evolved: true, cooldown: 90 }));
+  s.fusionPair = ['H', id];
+  s.level = 15;
+  buildStage(s);
+  return s;
+}
+test('dock rewards kills in the circle only, once, with compatible rare gear and a focused rank', () => {
+  for (const id of ['F', 'R']) {
+    const s = harborRun(id);
+    const ko = () => damage(s, spawnEnemy(s, 'infantry', { x: 2300, y: 1990 }), 100, id);
+    s.xp = xpNeeded(s.level) - 48;
+    ko();
+    assert.equal(s.harbor.progress, 0);
+    Object.assign(s.player, { x: DOCK.x, y: DOCK.y, hp: 20 });
+    for (let i = 0; i < DOCK.goal; i++) ko();
+    step(s, 1 / 60);
+    assert.equal(s.player.hp, 20);
+    assert.equal(s.overlay.type, 'dock');
+    assert.equal(new Set(s.offers.map((o) => o.id)).size, 2);
+    for (const o of s.offers) assert.notEqual(RELICS.find((r) => r.id === o.id).rarity, 'common');
+    assert.equal(s.offers[0].alarm, true);
+    assert.ok(choose(s, id === 'F' ? 0 : 1));
+    assert.equal(s.threat, id === 'F' ? 1 : 0);
+    assert.equal(s.overlay.type, 'level');
+    assert.equal(s.offers[0].id, id);
+    select(s, 'rank');
+    ko();
+    step(s, 1 / 60);
+    assert.equal(s.counts.relics, 1);
+    assert.equal(s.player.hp, id === 'F' ? 20 : 52);
+  }
+});
+test('final call bypasses dock, disperses the horde and cancels outstanding tides on kill', () => {
+  const s = harborRun();
+  for (let i = 0; i < 85; i++) spawnEnemy(s);
+  at(s, 'beacon');
+  interact(s);
+  advance(s, 2.8);
+  assert.ok(s.enemies.length <= 24);
+  assert.ok(s.hazards.some((h) => h.type === 'tide'));
+  damage(s, s.boss, 100000, 'test');
+  assert.ok(!s.hazards.some((h) => h.harbor));
+  assert.equal(s.harbor.secured, false);
+  assert.ok(s.gate && s.relics[s.harborLoot]);
+});
+test('harbor ring reverses the safe area, accelerates and exposes a broken core again', () => {
+  for (const cycle of [0, 2])
+    for (const distance of [110, 220]) {
+      const s = harborRun();
+      at(s, 'beacon');
+      interact(s);
+      s.fixedDrill = true;
+      s.player.invincible = 0;
+      s.player.y = s.boss.y + distance;
+      Object.assign(s.boss, { cycle, warmup: 0, cooldown: 0, weakBroken: true, hp: 4100 });
+      step(s, 1 / 60);
+      assert.equal(s.hazards[0].duration, 1.15);
+      advance(s, 1.2);
+      const safe = cycle === 0 ? distance === 220 : distance === 110;
+      assert.equal(s.player.hp, safe ? 100 : 82);
+      assert.equal(s.player.shield, safe ? 10 : 0);
+      assert.ok(s.boss.exposed > s.t);
+      assert.equal(s.boss.exposed - s.t > 1, safe);
+      damage(s, s.boss, 10, distance === 110 ? 'F' : 'R', true);
+      assert.ok(4100 - s.boss.hp >= (distance === 110 ? 22.5 : 30));
+    }
+});
+test('only a successful final extraction banks a kit and reload cannot grant it twice', () => {
+  for (const id of ['F', 'R']) {
+    const s = harborRun(),
+      storage = memory(),
+      profile = emptyProfile();
+    s.counts.bosses = [0, 1, 2];
+    finish(s, true);
+    assert.ok(settle(profile, s));
+    saveProfile(profile, storage);
+    const p = readProfile(storage).profile;
+    const next = createRun(17, 'fio', p);
+    assert.equal(redeemHarborPass(p, next, 'H'), false);
+    assert.ok(redeemHarborPass(p, next, id));
+    assert.equal(next.level, 1);
+    assert.equal(next.weapons[0].id, id);
+    assert.equal(next.relics[id === 'F' ? 'carbon_catalyst' : 'split_fuse'], 1);
+    at(next, 'supply');
+    interact(next);
+    assert.ok(next.offers.some((o) => o.id === 'H'));
+    assert.equal(settle(p, s), false);
+    assert.equal(redeemHarborPass(p, createRun(18), id), false);
+  }
+  for (const extracted of [false, true]) {
+    const s = harborRun(),
+      p = emptyProfile();
+    s.counts.bosses = extracted ? [0, 1] : [0, 1, 2];
+    finish(s, extracted);
+    settle(p, s);
+    assert.equal(p.harborPass, 0);
   }
 });

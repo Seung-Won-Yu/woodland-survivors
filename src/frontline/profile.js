@@ -7,6 +7,7 @@ export const emptyProfile = () => ({
   research: [],
   unlocks: [],
   reserved: null,
+  harborPass: 0,
   wins: 0,
   best: 0,
   recent: [],
@@ -63,8 +64,9 @@ export function readProfile(storage) {
       !Array.isArray(p.stats.evolutions)
     )
       throw Error('프로필 형식');
+    if (!Number.isSafeInteger(p.harborPass) || p.harborPass < 0) p.harborPass = 0;
     // Existing stages keep their saved sites and any open choice.
-    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0'].includes(p.active?.version)) p.active.version = VERSION;
+    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (
@@ -171,6 +173,7 @@ export function settle(p, s) {
   if (s.status !== 'result' || p.settled.includes(s.id)) return false;
   p.settled.push(s.id);
   p.credits += s.payout;
+  if (s.won && s.extracted) p.harborPass++;
   p.wins += s.won ? 1 : 0;
   p.best = Math.max(p.best, s.counts.score);
   p.stats.relics += s.counts.relics;

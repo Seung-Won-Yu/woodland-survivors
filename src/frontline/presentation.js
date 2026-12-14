@@ -41,6 +41,8 @@ export function siteInfo(s, o) {
   if (o.type === 'risk') detail = '이득과 불이익을 보고 선택';
   if (o.type === 'vendor') detail = 'G로 전리품 구매';
   if (o.type === 'event') detail = '위협 +1 · 정예 3명 / 희귀 이상';
+  if (o.type === 'gate' && s.stage === 2)
+    return { ...style, name: '귀환 게이트', action: '귀환 / 잔류', detail: '귀환 시 희귀 무장 1회 확보', blocked };
   if (o.type === 'gate') detail = '전진 / 정산 또는 계속 전투';
   if (o.type === 'wreck')
     detail = s.captureTask ? '피격 없이 근처에서 6초 회수' : '노획: 별도 병기 / 분해: 회복·강화';
