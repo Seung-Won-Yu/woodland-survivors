@@ -1,0 +1,65 @@
+<!doctype html><html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RIFT · 해안 훈련장</title>
+<style>
+@font-face{font-family:Galmuri;src:url(./fonts/woodland/Galmuri11-Bold.woff2)}
+:root{--ink:#101b24;--metal:#213340;--line:#475b61;--paper:#fff4ce;--gold:#ffd069;--mint:#7df4d3;--red:#fe7e59;--edge:12px;color-scheme:dark}
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:var(--ink);color:var(--paper);font:14px Galmuri,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
+button,select{cursor:pointer;font:inherit;min-height:44px;background:var(--metal);color:inherit;border:0;box-shadow:inset 0 -3px #0004;padding:0 14px}
+button[aria-pressed=true],.prime{background:var(--gold);color:var(--ink)}
+button:disabled{opacity:.65;cursor:default}
+button:active:not(:disabled){transform:translateY(2px);filter:brightness(1.25)}
+button:hover:not(:disabled){box-shadow:inset 0 -3px var(--mint)}
+:focus-visible{outline:3px solid white;outline-offset:-4px}
+[hidden]{display:none!important}
+body{display:flex;height:100dvh;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer,nav,.line{display:flex;align-items:center;gap:4px}
+header{padding:5px 12px;background:linear-gradient(#1b303c,#101d26);border-bottom:2px solid #081117}
+header strong{color:var(--gold);letter-spacing:2px;font-size:23px;margin-right:12px}
+header span{color:#a2bcbd;font-size:12px}
+nav{margin-right:auto}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate}
+#field{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+#toast,#gain,#note{position:absolute;left:50%;transform:translateX(-50%);background:#10222bf2;border-left:4px solid var(--gold);box-shadow:0 3px #0005;color:var(--gold);padding:7px 11px;pointer-events:none;white-space:nowrap}
+#toast{top:21%}#gain{top:calc(21% + 38px);color:var(--mint);border-color:currentColor}
+#note{top:12%}
+footer{background:var(--ink);padding:6px 12px;justify-content:center;flex-wrap:wrap}
+input{min-width:55px;width:26vw;accent-color:var(--gold);height:32px}
+output{min-width:48px}
+@media(max-width:720px){:root{--edge:7px}header span,header strong{display:none}header,footer{padding:3px;gap:3px}button,select{padding:0 8px;font-size:12px}nav{gap:3px}input{flex:1}footer select{min-width:0;max-width:110px}body{font-size:12px}#gain{top:calc(21% + 32px)}}
+#toast,#gain{top:var(--notice,6%)}#gain{top:calc(var(--notice,6%) + 35px)}
+@media(max-height:540px){#toast,#gain{top:5px;font-size:11px;padding:4px 8px}#gain{top:28px}}
+
+</style>
+<link rel="stylesheet" href="./src/frontline/training/hud.css">
+<body data-page="0"><header><button id="homeKey" aria-label="훈련장으로">◀</button><strong>RIFT</strong><nav><button data-n="7">07 획득</button><button data-n="8">08 조작</button><button data-n="9">09 실전</button></nav><span>해안 훈련장　/　시드 16　</span><button id="audio" aria-pressed="false">소리</button><button id="less" aria-pressed="false">저모션</button></header>
+<section id="home"><div><h1>RIFT</h1><h2>해안 훈련장</h2></div>
+<div><button disabled class="main" data-open="10"><b><span>15초</span><strong id="ready">불러오는 중…</strong></b> ▶</button>
+<div class="line"><button disabled data-open="9">장갑차 격파</button><button id="lobby">본편 로비</button></div>
+<div class="line"><button disabled data-open="7"><span>07</span>획득 비교</button><button disabled data-open="8"><span>08</span>보급 훈련</button></div>
+<p>훈련 전용 · 진행 기록은 저장되지 않습니다.</p></div></section>
+<main id="stage"><canvas id="field" tabindex="-1" aria-label="해안 전투"></canvas>
+<div id="toast" role="status" hidden></div><div id="gain" hidden></div><div id="note">훈련장 준비 중</div>
+<div id="hud" hidden>
+ <div id="vitals">
+  <div class="line"><b id="level"></b><span id="hp"></span></div>
+  <div class="meter"><i id="life"></i></div>
+  <div class="meter xp"><i id="exp"></i></div>
+  <span id="guard" hidden></span>
+ </div>
+ <div id="timer"><span id="countdown"></span><span id="tally"></span></div>
+ <button id="pause" aria-label="전투 정지 및 장비 확인">Ⅱ</button>
+ <div id="boss" hidden>강습 장갑차<div class="meter"><i id="enemyhp"></i></div></div>
+ <div id="gear"></div><div id="stick" hidden><i></i></div>
+ <button id="near" class="prime" hidden></button>
+ <div id="actions"><button id="support"><b>지원</b><small></small></button><button id="dash"><b>회피</b><small></small></button></div>
+ <div id="hint">드래그로 이동　·　자동 공격</div>
+</div>
+<dialog id="panel" aria-labelledby="title"></dialog>
+</main>
+<footer><select id="route" aria-label="획득 장면"><option>자석</option><option>폭탄</option><option>구급</option><option>만피 구급</option><option>보호막</option></select>
+<button id="ab">개선안</button><button id="play" class="prime">재생</button>
+<input id="seek" type="range" aria-label="재생 프레임" min="0" max="240" value="0"><output id="time">0.00s</output></footer>
+
+<script type="module" src="./src/frontline/training/play.js"></script>

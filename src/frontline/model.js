@@ -1,4 +1,4 @@
-import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP } from './data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS } from './data.js';
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const xpNeeded = (l) => 8 + 4 * (l - 1) + Math.floor((l - 1) ** 2 / 8);
@@ -76,7 +76,7 @@ export function stats(s, w) {
     frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
     range: g.range * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
     area: b.area,
-    radius: 44 * (1 + 0.05 * w.coverage) * b.area,
+    radius: (w.id === 'R' && e ? 58 : 44) * (1 + 0.05 * w.coverage) * b.area,
     angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area,
     pierce: Math.floor(w.coverage / 3) + e * 2,
     count:
@@ -194,6 +194,10 @@ export function buildStage(s) {
   s.stageTime = 0;
   s.phase = 'field';
   s.spawnBudget = 0;
+  s.emberOrigin = null;
+  s.surge = null;
+  s.lastImpact = null;
+  s.landingGroups = 0;
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
   s.gate = null;
@@ -261,8 +265,36 @@ export function buildStage(s) {
       { x: 370, y: 2720, type: 'palm', w: 90 },
       { x: 870, y: 2760, type: 'bunker', w: 90 },
     );
-  drop(s, 'bomb', s.spawn.x - 90, 2940, 1);
-  drop(s, 'magnet', s.spawn.x + 210, 2690, 1);
+  if (s.stage === 0) {
+    const rack = s.sites.find((o) => o.type === 'supply');
+    // Separate stream. Moving the landing must not reroll later enemies or loot.
+    const layout = stream(`${s.seed}:landing`);
+    const [dx, dy, mx] = pick(layout, [
+      [130, -130, 70],
+      [-125, -115, 160],
+      [145, -42, -35],
+      [-130, -48, 85],
+    ]);
+    Object.assign(rack, { x: s.spawn.x + dx, y: s.spawn.y + dy });
+    drop(s, 'bomb', s.spawn.x - Math.sign(dx) * 120, s.spawn.y - (dy < -80 ? 50 : 130));
+    drop(s, 'magnet', s.spawn.x + mx, s.spawn.y - 340);
+    const clear = [rack, s.spawn, ...s.drops];
+    for (const o of s.sites) {
+      if (o === rack || !clear.some((p) => dist(p, o) < 150)) continue;
+      // Beach has no solid props. Keep a free interaction radius around the landing.
+      for (let i = 0; i < 48; i++) {
+        const p = { x: 800 + random(layout) * 600, y: 1700 + random(layout) * 800 };
+        if (s.sites.every((other) => other === o || dist(other, p) >= 155)) {
+          Object.assign(o, p);
+          break;
+        }
+      }
+    }
+    s.props = s.props.filter((p) => clear.every((o) => dist(p, o) >= 105));
+  } else {
+    drop(s, 'bomb', s.spawn.x - 90, 2940);
+    drop(s, 'magnet', s.spawn.x + 210, 2690);
+  }
 }
 export function segmentDistance(a, b, p) {
   const dx = b.x - a.x,
@@ -569,7 +601,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
     fx(s, 'number', e.x, e.y - 45, { value: Math.round(dealt), color: '#ffe3a8' });
   }
   e.hp -= dealt;
-  e.hit = 0.09;
+  if (source !== 'burn' && source !== 'embers') e.hit = 0.09;
   e.hitAngle = Math.atan2(e.y - s.player.y, e.x - s.player.x);
   s.counts.damage[source] = (s.counts.damage[source] || 0) + Math.min(dealt, e.hp + dealt);
   if (weak) fx(s, 'weak', e.x, e.y - 20);
@@ -623,6 +655,7 @@ function kill(s, e, source, depth) {
   } else {
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
+    if (source === 'embers') s.counts.emberKills = (s.counts.emberKills || 0) + 1;
     s.counts.score += Math.floor((e.elite ? 25 : 1) * (1 + 0.1 * s.threat));
     const xp = e.elite ? 12 : 1;
     drop(s, 'xp', e.x, e.y, xp);
@@ -671,16 +704,42 @@ function targets(s) {
     ? [...s.enemies.filter((e) => e.hp > 0), s.boss]
     : s.enemies.filter((e) => e.hp > 0);
 }
-function blast(s, x, y, radius, amount, source, direct = false, depth = 0) {
+function blast(s, x, y, radius, amount, source, direct = false, depth = 0, visual = {}) {
   fx(
     s,
     source === 'carbon' || source === 'thermo' ? 'fireblast' : source === 'pickup' ? 'pulse' : 'blast',
     x,
     y,
-    { radius, source, life: 0.35, maxLife: 0.35 },
+    { radius, source, ...visual, life: 0.35, maxLife: 0.35 },
   );
   for (const e of targets(s))
     if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth);
+}
+// Leave a continuous path even between volleys. Overlapping coals share a damage tick.
+function leaveTrail(s, w) {
+  const p = s.player;
+  if (!p.moving || (s.emberOrigin && dist(p, s.emberOrigin) < 38)) return;
+  const st = stats(s, w);
+  s.emberOrigin = { x: p.x, y: p.y };
+  s.hazards.push({
+    type: 'ember', trail: true, ...s.emberOrigin, radius: 44 * st.area,
+    damage: st.damage * 2.5, life: 2.15, tick: 0,
+  });
+}
+function rocketImpact(s, bullet, x, y) {
+  blast(s, x, y, bullet.radius, bullet.damage, 'R', true, 0, {
+    evolved: bullet.evolved, volley: bullet.volley,
+  });
+  if (bullet.evolved) {
+    emit(s, 'turret-impact');
+    const prev = s.lastImpact;
+    if (prev && prev.volley === bullet.volley) {
+      if (!prev.split && Math.hypot(x - prev.x, y - prev.y) > bullet.radius * 1.5) {
+        s.counts.splitVolleys = (s.counts.splitVolleys || 0) + 1;
+        prev.split = true;
+      }
+    } else s.lastImpact = { x, y, volley: bullet.volley };
+  }
 }
 function fire(s, w) {
   const st = stats(s, w),
@@ -688,15 +747,18 @@ function fire(s, w) {
     near = all.sort((a, b) => dist(a, s.player) - dist(b, s.player));
   if (!near.length) return false;
   let target = near[0];
-  if (w.id === 'R')
-    target = near.reduce(
-      (best, e) =>
-        near.filter((t) => dist(e, t) < st.radius).length >
-        near.filter((t) => dist(best, t) < st.radius).length
-          ? e
-          : best,
-      target,
-    );
+  // Rank clusters once per volley. Prefer a second distinct group after evolution.
+  const clusters =
+    w.id === 'R'
+      ? near
+          .map((e) => ({
+            e,
+            count: near.reduce((n, t) => n + Number((e.x - t.x) ** 2 + (e.y - t.y) ** 2 < st.radius ** 2), 0),
+          }))
+          .sort((a, b) => b.count - a.count)
+          .map(({ e }) => e)
+      : [];
+  if (clusters.length) target = clusters[0];
   if (w.id === 'F') {
     const covered = (t) =>
       near.filter(
@@ -729,6 +791,7 @@ function fire(s, w) {
     const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
     fx(s, 'flame', origin.x, origin.y, {
       angle,
+      aimRange: dist(target, origin),
       radius: st.range,
       width: st.angle,
       evolved: w.evolved,
@@ -749,19 +812,7 @@ function fire(s, w) {
         damage(s, e, root, 'F', true);
       }
     }
-    if (w.evolved && dist(s.player, s.emberOrigin || { x: 0, y: 0 }) >= 50) {
-      s.emberOrigin = { x: s.player.x, y: s.player.y };
-      s.hazards.push({
-        type: 'ember',
-        x: s.player.x,
-        y: s.player.y,
-        radius: 45 * st.area,
-        damage: root * 2,
-        life: 1.8,
-        tick: 0,
-      });
-    }
-    emit(s, 'inferno-jet');
+    emit(s, w.evolved ? 'inferno-spread' : 'inferno-jet');
   } else if (w.id === 'L') {
     const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
     fx(s, 'laser', origin.x, origin.y, { tx: end.x, ty: end.y, life: 0.2, maxLife: 0.2 });
@@ -794,8 +845,17 @@ function fire(s, w) {
     emit(s, 'rifle-hit');
   } else {
     const volley = ++s.shotSequence;
+    const aimed = [];
     for (let i = 0; i < st.count; i++) {
-      const e = w.id === 'R' ? near[i % near.length] : target;
+      let e = target;
+      if (w.id === 'R') {
+        if (i)
+          e =
+            clusters.find((p) => aimed.every((a) => dist(a, p) > st.radius * 1.5)) ||
+            clusters.find((p) => !aimed.includes(p)) ||
+            target;
+        aimed.push(e);
+      }
       const a =
         w.id === 'S'
           ? angle + ((i - (st.count - 1) / 2) * (0.65 + st.angle * 0.12)) / st.count
@@ -806,6 +866,7 @@ function fire(s, w) {
         pierce: w.id === 'H' ? st.pierce : 0,
         radius: w.id === 'R' ? st.radius : 0,
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
+        ...(w.id === 'R' && w.evolved ? { lockId: e.id, order: i + 1, delay: i * 0.12 } : {}),
         volley,
         fusion: s.fusion,
         evolved: w.evolved,
@@ -853,6 +914,7 @@ function fire(s, w) {
 function projectile(s, origin, angle, damage, source, extra = {}) {
   s.projectiles.push({
     id: ++s.shotSequence,
+    born: s.t,
     x: origin.x,
     y: origin.y,
     angle,
@@ -1028,6 +1090,34 @@ function twoRelics(s, key, min = 0) {
     second = relicRoll(s, key + ':2', min, first ? [first] : []);
   return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
 }
+export function supplyWeapons(s) {
+  if (s.weapons.length >= 3) return [];
+  const owns = (id) => s.weapons.some((w) => w.id === id);
+  const free = (id) => !owns(id) && !s.excluded.includes(id);
+  const close = ['F', 'S'].filter(free),
+    far = ['R', 'H', 'D'].filter(free);
+  const pairs = close.flatMap((a) => far.map((b) => [a, b]));
+  const linked = pairs.filter((pair) =>
+    LINKS.some(([a, b]) => (owns(a) && pair.includes(b)) || (owns(b) && pair.includes(a))),
+  );
+  const pool = linked.length ? linked : pairs;
+  return pool.length
+    ? pool[hash(`${s.seed}:supply:${s.stage}`) % pool.length]
+    : [...close, ...far].slice(0, 2);
+}
+function rackRelics(s) {
+  // A choice should work with the current loadout even if the other two cards are skipped.
+  const owns = (id) => s.weapons.some((w) => w.id === id);
+  const exclude = [];
+  if (!owns('F')) exclude.push('carbon_catalyst');
+  if (!owns('R')) exclude.push('split_fuse');
+  if (!owns('F') || !owns('R')) exclude.push('thermobaric_heart');
+  if (!rank(s, 'conduction_coil')) exclude.push('storm_relay', 'resonance_transmitter');
+  if (!s.capture) exclude.push('capture_lens');
+  const first = relicRoll(s, 'first', 0, exclude);
+  const second = relicRoll(s, 'first:2', 0, [...exclude, first]);
+  return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
+}
 export function interact(s) {
   if (s.status !== 'playing') return false;
   const o = nearby(s);
@@ -1049,14 +1139,15 @@ export function interact(s) {
       ]);
       break;
     case 'supply': {
-      const offers = ['F', 'R', 'H']
-        .filter((id) => !s.weapons.some((w) => w.id === id))
-        .map((id) => ({ kind: 'weapon', id }));
-      const reserved =
-        s.stage === 0 && !s.reservationUsed && s.reserved && s.research.includes(s.reserved)
-          ? { kind: 'capture-supply', id: s.reserved }
-          : twoRelics(s, 'first')[0];
-      open(s, 'supply', [...offers.slice(0, 2), ...(reserved ? [reserved] : [])], { site: o.id });
+      const offers = supplyWeapons(s).map((id) => ({ kind: 'weapon', id }));
+      const reserved = s.stage === 0 && !s.reservationUsed && s.reserved && s.research.includes(s.reserved);
+      for (const relic of rackRelics(s)) {
+        if (offers.length >= (reserved ? 2 : 3)) break;
+        offers.push(relic);
+      }
+      if (offers.length < (reserved ? 2 : 3)) offers.push({ kind: 'heal', id: 'heal' });
+      if (reserved) offers.push({ kind: 'capture-supply', id: s.reserved });
+      open(s, 'supply', offers, { site: o.id });
       break;
     }
     case 'chest': {
@@ -1125,11 +1216,7 @@ export function interact(s) {
 export function forgeOffers(s) {
   const evolved = s.weapons.filter((w) => w.evolved),
     offers = [];
-  for (const [a, b, id] of [
-    ['H', 'R', 'conduction'],
-    ['F', 'R', 'thermobaric'],
-    ['H', 'F', 'incendiary'],
-  ])
+  for (const [a, b, id] of LINKS)
     if (evolved.some((w) => w.id === a) && evolved.some((w) => w.id === b))
       offers.push({ kind: 'fusion', id, pair: [a, b] });
   for (const w of evolved) offers.push({ kind: 'overcharge', id: w.id });
@@ -1152,9 +1239,7 @@ export function choose(s, index) {
     w.level++;
     for (const axis of c.axes) w[axis] += QUALITY[c.quality].points;
     if (w.level === 6) {
-      w.evolved = true;
-      emit(s, 'evolve', { id: w.id });
-      fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
+      evolve(s, w);
     }
   }
   if (c.kind === 'weapon') {
@@ -1218,7 +1303,7 @@ export function choose(s, index) {
       w.level++;
       w.power++;
       w.tempo++;
-      if (w.level >= 6) w.evolved = true;
+      if (w.level === 6) evolve(s, w);
     } else s.gold += 40;
     emit(s, 'choose');
   }
@@ -1299,7 +1384,80 @@ export function action(s, id) {
   }
   return false;
 }
-export function step(s, dt, input = {}) {
+// Spend six ordinary spawn slots as a visible formation. The rest arrive singly.
+function landingGroup(s) {
+  const { width, height } = s.view;
+  const cx = clamp(s.player.x, width / 2, MAP.width - width / 2);
+  const cy = clamp(s.player.y, height / 2, MAP.height - height / 2);
+  const right = (hash(s.seed + ':flank') + s.landingGroups) % 2 === 0;
+  const points = Array.from({ length: 6 }, (_, i) => {
+    const depth = 46 + 32 * Math.floor(i / 3);
+    const spread = ((i % 3) - 1) * 29;
+    return right
+      ? { x: cx + width / 2 + depth, y: s.player.y + spread }
+      : { x: s.player.x + spread, y: cy - height / 2 - depth };
+  });
+  s.landingGroups++;
+  if (points.some((p) => !passable(s, p.x, p.y))) return false;
+  for (const p of points) spawnEnemy(s, 'infantry', p);
+  return true;
+}
+function evolve(s, w) {
+  w.evolved = true;
+  w.cooldown = 0;
+  emit(s, 'evolve', { id: w.id });
+  fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
+  if (['F', 'R'].includes(w.id) && s.phase === 'field' && !s.surge)
+    s.surge = { start: s.t, wave: 0 };
+}
+
+// Split packs enter from the short axis of the viewport. Never spawn on top of a
+// player at the coast or through a solid prop. Boss and gate phases end the surge.
+function surgeStep(s) {
+  const surge = s.surge;
+  if (!surge) return;
+  const elapsed = s.t - surge.start;
+  if (elapsed >= 15 || s.phase !== 'field' || s.boss || s.gate) {
+    s.surge = null;
+    return;
+  }
+  if (elapsed < surge.wave * 2 || surge.wave >= 7) return;
+  const wave = surge.wave++;
+  const { width, height } = s.view;
+  const horizontal = width <= height;
+  const center = horizontal
+    ? clamp(s.player.x, width/2, MAP.width - width/2)
+    : clamp(s.player.y, height/2, MAP.height - height/2);
+  const flank = (hash(s.seed + ':surge') + wave) % 2 ? 1 : -1;
+  for (const sign of [flank, -flank]) {
+    const pursue = sign === flank && wave % 3 !== 1;
+    const count = pursue ? 9 : 12;
+    const lane = (wave % 3 - 1) * 117 * sign;
+    for (let i = 0; i < count && s.enemies.length < 280; i++) {
+      const depth = 44 + Math.floor(i / 3) * 31;
+      const offset = lane + (i % 3 - 1) * (pursue ? 43 : 30) + Math.sin(i + wave) * 10;
+      // If the waterline or a wagon blocks a lane, try a parallel row, then
+      // the opposite edge. Keep every fallback outside the same camera bounds.
+      let pos;
+      for (const side of [sign, -sign]) {
+        for (const shift of [0, 128, -128, 256, -256]) {
+          const gap = depth + (side === sign ? 0 : 124);
+          const x = horizontal ? center + side * (width / 2 + gap) : s.player.x + offset + shift;
+          const y = horizontal ? s.player.y + offset + shift : center + side * (height / 2 + gap);
+          if (passable(s, x, y)) {
+            pos = { x, y };
+            break;
+          }
+        }
+        if (pos) break;
+      }
+      if (!pos) continue;
+      const e = spawnEnemy(s, pursue ? 'runner' : 'infantry', pos);
+      if (!pursue) e.speed = 92;
+    }
+  }
+}
+export function step(s, dt, input = {}, onCollected) {
   if (s.status !== 'playing') return;
   dt = clamp(dt, 0, 0.04);
   s.t += dt;
@@ -1319,24 +1477,32 @@ export function step(s, dt, input = {}) {
   p.dashCooldown = Math.max(0, p.dashCooldown - dt);
   p.invincible = Math.max(0, p.invincible - dt);
   if (s.t > p.shieldUntil) p.shield = 0;
-  let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
-  if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
-    rate *= 1.5;
-  if (s.stageTime >= REGIONS[s.stage].baseSeconds)
-    rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
-  s.spawnBudget += rate * dt;
-  while (s.spawnBudget >= 1 && s.enemies.length < 280) {
-    s.spawnBudget--;
-    const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
-    const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
-    spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
-  }
-  if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
-  if (s.stageTime >= s.nextElite) {
-    spawnEnemy(s, 'elite');
-    s.nextElite += 120;
+  surgeStep(s);
+  if (!s.fixedDrill) {
+    let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
+    if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
+      rate *= 1.5;
+    if (s.stageTime >= REGIONS[s.stage].baseSeconds)
+      rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
+    s.spawnBudget += rate * dt;
+    if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
+      s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
+      if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
+    }
+    while (s.spawnBudget >= 1 && s.enemies.length < 280) {
+      s.spawnBudget--;
+      const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
+      const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
+      spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
+    }
+    if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
+    if (s.stageTime >= s.nextElite) {
+      spawnEnemy(s, 'elite');
+      s.nextElite += 120;
+    }
   }
   for (const w of s.weapons) {
+    if (w.id === 'F' && w.evolved) leaveTrail(s, w);
     w.cooldown -= dt;
     if (w.cooldown <= 0) {
       if (fire(s, w)) w.cooldown = 1 / stats(s, w).frequency;
@@ -1407,13 +1573,28 @@ export function step(s, dt, input = {}) {
   const hits = targets(s);
   for (const bullet of s.projectiles) {
     if (bullet.life <= 0) continue;
+    if (bullet.delay > 0) {
+      bullet.delay -= dt;
+      if (bullet.delay > 0) continue;
+      bullet.born = s.t;
+      emit(s, 'turret-sweep');
+    }
+    // The evolved volley passes the front line and bursts inside its selected pack.
+    if (bullet.lockId != null) {
+      const lock = hits.find(e => e.id === bullet.lockId && e.hp > 0);
+      if (lock) {
+        bullet.target.x = lock.x;
+        bullet.target.y = lock.y;
+        bullet.angle = Math.atan2(lock.y - bullet.y, lock.x - bullet.x);
+      }
+    }
     const before = { x: bullet.x, y: bullet.y };
     bullet.life -= dt;
     bullet.x += Math.cos(bullet.angle) * bullet.speed * dt;
     bullet.y += Math.sin(bullet.angle) * bullet.speed * dt;
     if (!passable(s, bullet.x, bullet.y, 1)) {
       bullet.life = 0;
-      if (bullet.source === 'R') blast(s, bullet.x, bullet.y, bullet.radius, bullet.damage, 'R', true);
+      if (bullet.source === 'R') rocketImpact(s, bullet, bullet.x, bullet.y);
       if (bullet.source === 'capture' && rank(s, 'capture_lens')) {
         for (let i = 0; i < 2; i++)
           projectile(s, bullet, bullet.angle + (i ? 1 : -1) * 0.7, bullet.damage * 0.3, 'lens', {
@@ -1433,6 +1614,7 @@ export function step(s, dt, input = {}) {
     const target = hits.find(
       (e) =>
         e.hp > 0 &&
+        (bullet.lockId == null || bullet.lockId === e.id) &&
         !bullet.hits.includes(e.id) &&
         segmentDistance(before, bullet, e) < e.r + (bullet.source === 'R' ? 7 : 3),
     );
@@ -1440,7 +1622,7 @@ export function step(s, dt, input = {}) {
     if (bullet.source === 'R' && (target || atTarget || bullet.life <= 0)) {
       const x = target?.x || bullet.x,
         y = target?.y || bullet.y;
-      blast(s, x, y, bullet.radius, bullet.damage, 'R', true);
+      rocketImpact(s, bullet, x, y);
       if (s.fusion === 'conduction' && (s.directCount || 0) >= 6 && s.t >= (s.conductionAt || 0)) {
         s.conductionAt = s.t + 1.5;
         chain(s, target || { id: -1, x, y }, bullet.damage * 0.6, 6, 'fusion-conduction');
@@ -1481,7 +1663,12 @@ export function step(s, dt, input = {}) {
           move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
       }
       bullet.hits.push(target.id);
-      fx(s, 'hit', target.x, target.y - 15, { angle: bullet.angle });
+      fx(s, 'hit', target.x, target.y - 15, {
+        angle: bullet.angle,
+        source: bullet.source,
+        life: 0.14,
+        maxLife: 0.14,
+      });
       if (bullet.pierce-- <= 0) bullet.life = 0;
     }
   }
@@ -1502,6 +1689,10 @@ export function step(s, dt, input = {}) {
         h.tick = 0.2;
         for (const e of targets(s))
           if (dist(h, e) < h.radius + e.r) {
+            if (h.trail) {
+              if (e.nextTrailHit > s.t) continue;
+              e.nextTrailHit = s.t + 0.19;
+            }
             e.burnUntil = Math.max(e.burnUntil, s.t + 0.4);
             damage(s, e, h.damage * 0.2, 'embers');
           }
@@ -1538,7 +1729,9 @@ export function step(s, dt, input = {}) {
       d.x += (p.x - d.x) * k;
       d.y += (p.y - d.y) * k;
       if (dist(d, p) < 20) {
+        const before = onCollected && [p.hp, p.shield, s.counts.kills[s.stage], s.counts.xpCollected];
         collectDrop(s, d);
+        onCollected?.(s, d, before);
         d.expires = 0;
       }
     }

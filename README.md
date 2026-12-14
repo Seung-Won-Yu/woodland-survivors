@@ -4,6 +4,10 @@
 
 [바로 플레이](https://seung-won-yu.github.io/woodland-survivors/) · [현재 게임 기획](docs/RIFT-V2-GAME-DESIGN.md) · [디자인·아이템 명세](docs/RIFT-VISUAL-DESIGN-1.1.md)
 
+**[진화 돌파 15초 바로 플레이](https://seung-won-yu.github.io/woodland-survivors/training.html#evolution)** · [해안 훈련장](https://seung-won-yu.github.io/woodland-survivors/training.html) · [STEP 03–04 변경점과 비교 기록](docs/RIFT-EVOLUTION-03-04.md)
+
+0.203에서는 화염으로 지나온 길을 불태우거나 로켓으로 두 무리를 연달아 폭격할 수 있습니다. 본편 필드에서 진화하면 화면 밖에서 증원이 밀려옵니다. 로비의 훈련장에서 두 무기를 같은 적 배치로 비교해 보세요.
+
 ## 한 판의 흐름
 
 **대원 선택 → 스테이지 1 해안 → 2 철도 → 3 항구 → 귀환·연구 → 새 출격**
@@ -45,6 +49,8 @@ npm run test:pages
 
 ## 이번 버전의 범위
 
-0.201은 **무료 무장 랙·유료 전리품 결과창·화염 분사·장갑차 후면 공략**을 다듬었습니다. 보급의 비용과 효과를 가까이서 확인하고, 진화·합체의 공격 모양을 구분합니다. [변경·캡처·검증 기록](docs/RIFT-STAGE1-V0201.md)에서 실제 조작과 준비 상태 검사를 구분했습니다. 세 스테이지 전체 흐름은 [0.200 구현 기록](docs/RIFT-STAGES-V0200.md)에 있습니다. 사람 기준 난도·재도전 만족도는 계속 검증해야 합니다.
+**0.202 · 해안 첫 보급과 투사체**　노란 깃발에 다가가 무료 보급을 열면 사거리와 공격 모양, 합체 경로를 비교할 수 있습니다. 첫 보급과 폭탄은 출발점 양쪽에 놓이고, 후보는 출격마다 달라질 수 있습니다. 화염은 가까이 모인 적을 점화하고 진화 로켓은 떨어진 두 무리를 나눠 노립니다.
+
+[보급 화면과 전투 비교](FEEL_TUNING.md#coast-0202) · [0.201 해안](docs/RIFT-STAGE1-V0201.md) · [세 전선 진행](docs/RIFT-STAGES-V0200.md)
 
 [아이템 제작 명세](docs/RIFT-ITEM-ART-1.1.md) · [아트 출처](docs/ART-PROVENANCE.md) · [벤치마킹 근거](docs/REFERENCE-GAMES-COMPARISON.md)

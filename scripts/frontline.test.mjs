@@ -394,3 +394,186 @@ test('flame plume remains finite, bounded by its attack radius and deterministic
         }
       }
 });
+
+test('coast landing and offers vary by seed without consuming combat randomness', async () => {
+  const { supplyWeapons, dist } = await import('../src/frontline/model.js');
+  const layouts = new Set();
+  for (const [id, expected] of [
+    ['H', ['FD', 'FR', 'SR']],
+    ['F', ['SH', 'SR']],
+    ['R', ['FD', 'FH', 'SH']],
+  ]) {
+    const found = new Set();
+    for (let seed = 1; seed <= 128; seed++) {
+      const s = createRun(seed);
+      s.weapons = [weapon(id)];
+      const o = s.sites.find((o) => o.type === 'supply');
+      const [bomb, magnet] = s.drops;
+      layouts.add([o.x, o.y].join());
+      assert.ok((o.x - s.spawn.x) * (bomb.x - s.spawn.x) < 0 && magnet.y < o.y);
+      assert.ok(o.x > 304 && dist(o, s.spawn) > 95 && dist(o, s.spawn) < 200);
+      assert.ok(s.sites.every((p) => p === o || dist(p, o) >= 150));
+      const before = s.rng;
+      const pair = supplyWeapons(s);
+      found.add(pair.join(''));
+      at(s, 'supply');
+      interact(s);
+      assert.equal(s.rng, before);
+      assert.deepEqual(
+        s.offers.slice(0, 2).map((c) => c.id),
+        pair,
+      );
+      assert.equal(s.offers.length, 3);
+      assert.ok(
+        !['thermobaric_heart', 'storm_relay', 'resonance_transmitter', 'capture_lens'].includes(
+          s.offers[2].id,
+        ),
+      );
+      if (id !== 'F') assert.notEqual(s.offers[2].id, 'carbon_catalyst');
+      if (id !== 'R') assert.notEqual(s.offers[2].id, 'split_fuse');
+    }
+    assert.deepEqual([...found].sort(), expected);
+  }
+  assert.equal(layouts.size, 4);
+  assert.deepEqual(supplyWeapons(createRun(16)), ['F', 'R']);
+});
+
+test('full and excluded racks have no duplicate or unselectable rewards', () => {
+  for (const slots of [['H'], ['H', 'S', 'D']]) {
+    const s = createRun(16);
+    s.weapons = slots.map(weapon);
+    s.excluded = ['F', 'D'];
+    at(s, 'supply');
+    interact(s);
+    assert.equal(new Set(s.offers.map((c) => c.id)).size, s.offers.length);
+    s.offers.forEach((c, i) => {
+      assert.ok(!s.excluded.includes(c.id));
+      const trial = structuredClone(s);
+      assert.equal(choose(trial, i), true);
+      assert.ok(trial.sites.find((o) => o.type === 'supply').used);
+    });
+  }
+});
+test('near runner vs distant pack: ignition, cluster strike and split volley', () => {
+  for (const id of ['F', 'R', 'R6']) {
+    const s = createRun(16);
+    s.weapons = [{ ...weapon(id[0]), evolved: id === 'R6', level: id === 'R6' ? 6 : 1 }];
+    const foes = [
+      [75, 0],
+      [0, -192],
+      [18, -192],
+      [-18, -192],
+      [0, -222],
+    ].map(([x, y]) => {
+      const e = spawnEnemy(s, 'infantry', { x: 500 + x, y: 3050 + y });
+      e.speed = 0;
+      return e;
+    });
+    step(s, 1 / 60);
+    if (id === 'F') {
+      assert.ok(foes[0].burnUntil > 0);
+      assert.ok(foes.slice(1).every((e) => e.burnUntil === 0));
+    } else {
+      assert.equal(s.projectiles[0].target.y, 2858);
+      if (id === 'R6') assert.equal(s.projectiles[1].target.x, 575);
+    }
+    advance(s, 0.75);
+    assert.equal(s.counts.kills[0], { F: 1, R: 4, R6: 5 }[id]);
+  }
+});
+test('first squad enters outside the viewport and uses existing spawn budget', () => {
+  for (const [width, height] of [
+    [580, 1255],
+    [1100, 620],
+  ]) {
+    const s = createRun(16);
+    s.view = { width, height };
+    advance(s, 1.1);
+    const right = Math.max(s.player.x + width / 2, width);
+    const top = Math.min(s.player.y - height / 2, 3600 - height);
+    assert.ok(s.enemies.filter((e) => e.x > right || e.y < top).length >= 6);
+    advance(s, 3.9);
+    assert.equal(s.enemySequence, 12);
+  }
+});
+
+test('L6 flame draws a damaging trail only while moving, even when no targets are in sight', () => {
+  const s = createRun(16);
+  s.weapons = [{ ...weapon('F'), level: 6, evolved: true, cooldown: 5 }];
+  step(s, 1 / 60);
+  assert.equal(s.hazards.length, 0);
+  for (let n = 0; n < 32; n++) step(s, 1 / 60, { x: 1 });
+  assert.ok(s.hazards.filter(h => h.trail).length >= 2);
+  const e = spawnEnemy(s, 'infantry', { x: 520, y: 3050 });
+  e.speed = 0;
+  advance(s, 0.4);
+  assert.ok(s.counts.damage.embers > 0);
+  assert.equal(s.counts.damage.F, undefined);
+  advance(s, 2.3);
+  assert.equal(s.hazards.filter(h => h.trail).length, 0);
+});
+
+test('evolved rocket pair hits separate moving packs with distinct timed impacts', () => {
+  const s = createRun(16);
+  s.weapons = [{ ...weapon('R'), level: 6, evolved: true }];
+  for (const sign of [-1, 1])
+    for (const dx of [-22, 0, 22])
+      spawnEnemy(s, 'infantry', { x: 500 + dx, y: 3050 + 155 * sign });
+  advance(s, 0.7);
+  const hits = s.effects.filter(f => f.kind === 'blast' && f.evolved);
+  assert.equal(hits.length, 2);
+  assert.ok(Math.abs(hits[0].life - hits[1].life) >= 0.08);
+  assert.ok(Math.abs(hits[0].y - hits[1].y) > 180);
+  assert.equal(s.counts.kills[0], 6);
+});
+
+test('evolution surge enters beyond the viewport at corners, even with blocked lanes', () => {
+  for (const stage of [0, 1, 2]) {
+    for (const [width, height] of [[580,1255],[1100,620]]) {
+      for (const x of [320, 4580]) for (const y of [160, 3440]) {
+        const s = createRun(16);
+        s.view = { width, height };
+        s.stage = stage;
+        Object.assign(s.player, {x,y});
+        const cx = Math.max(width/2, Math.min(x, 4800-width/2));
+        const cy = Math.max(height/2, Math.min(y, 3600-height/2));
+        s.props = [{x:cx+width/2+50,y,solid:true,w:150}];
+        s.weapons = [{ ...weapon('F'), level: 5 }];
+        s.offers = [{kind:'rank', id:'F', axes:['power'], quality:0}];
+        s.status = 'choice';
+        s.overlay = {type:'level'};
+        choose(s,0);
+        step(s,1/60);
+        assert.equal(s.enemies.length,21);
+        assert.ok(s.enemies.every(e => Math.abs(e.x-cx)>width/2 || Math.abs(e.y-cy)>height/2));
+        s.phase = 'clear';
+        step(s,1/60);
+        assert.equal(s.surge,null);
+      }
+    }
+  }
+});
+
+test('15 second drill compares identical formations and counts actual weapon outcomes', async () => {
+  const { startDrill, DURATION } = await import('../src/frontline/training/drill.js');
+  const model = await import('../src/frontline/model.js');
+  for (const seed of [16,27,81]) {
+    const runs = ['F','R'].map(id => startDrill(model,seed,id));
+    for (const s of runs) {
+      s.view = {width:580,height:1255};
+      assert.ok(s.events.some(e => e.type === 'evolve'));
+      for (let frame = 0; frame < DURATION; frame++) {
+        const [x,y] = [[1,0],[0,1],[-1,0],[0,-1]][Math.floor(frame/60)%4];
+        step(s,1/60,{x,y});
+      }
+      assert.equal(s.status,'playing');
+      assert.equal(s.enemySequence,243);
+      assert.ok(s.counts.kills[0] > 180);
+      assert.ok(s.enemies.length < 280);
+    }
+    assert.ok(runs[0].counts.emberKills > 20);
+    assert.ok(runs[1].counts.splitVolleys >= 7);
+    assert.equal(runs[1].counts.emberKills,undefined);
+    assert.equal(runs[0].counts.splitVolleys,undefined);
+  }
+});
