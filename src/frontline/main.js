@@ -12,6 +12,7 @@ import {
   RISKS,
 } from './data.js';
 import {
+  coastPlan,
   createRun,
   step,
   choose,
@@ -72,7 +73,6 @@ let profile = loaded.profile,
   saveAt = 0,
   toastUntil = 0,
   bannerUntil = 0,
-  firstTipUntil = 0,
   starter = null;
 function save() {
   if (run && run.status !== 'result') profile.active = run;
@@ -154,7 +154,6 @@ async function launch(continuing = false) {
         run.usedWeapons = [starter];
       }
       profile.active = run;
-      firstTipUntil = performance.now() + 8000;
     }
     view = 'play';
     document.body.dataset.scene = 'field';
@@ -191,6 +190,7 @@ const gear = {
 };
 function supplyCard(c, index, title, effect, detail, image, category) {
   const weapon = c.kind === 'weapon';
+  let linked = false;
   if (weapon) {
     [category, effect, detail] = gear[c.id];
     title = GUNS[c.id].name;
@@ -199,11 +199,12 @@ function supplyCard(c, index, title, effect, detail, image, category) {
       LINKS.find(([a, b]) =>
         run.weapons.some((w) => (w.id === a && c.id === b) || (w.id === b && c.id === a)),
       );
-    if (link) detail = `합체 경로 · ${link[0] === c.id ? link[1] : link[0]} + ${c.id} → ${link[3]}`;
+    linked = !!link;
+    if (link) detail = `${link[0] === c.id ? link[1] : link[0]} + ${c.id} → ${link[3]}`;
   } else if (c.kind === 'relic') {
     category = `전리품 · ${category}`;
   }
-  return `<button class="kit-option" data-choice="${index}" data-gear="${weapon ? c.id : 'item'}">
+  return `<button class="kit-option${linked ? ' kit-linked' : ''}" data-choice="${index}" data-gear="${weapon ? c.id : 'item'}">
     <span class="kit-window" aria-hidden="true">${weapon ? attackPreview(c.id) : ''}${image}</span>
     <span class="kit-text"><span class="kit-type">${category}${weapon ? ' · ' + c.id : ''}</span>
     <strong>${esc(title)}</strong><span>${esc(effect)}</span><small>${esc(detail)}</small></span>
@@ -226,10 +227,12 @@ function card(c, index) {
     effect = c.axes
       .map((a) =>
         a === 'power'
-          ? `피해 ${Math.round(before.damage)} → ${Math.round(after.damage)}`
+          ? `피해 ${+before.damage.toFixed(1)} → ${+after.damage.toFixed(1)}`
           : a === 'tempo'
             ? `초당 ${before.frequency.toFixed(1)} → ${after.frequency.toFixed(1)}회`
-            : `전개 강화`,
+            : c.id === 'R'
+              ? `폭발 반경 ${Math.round(before.radius)} → ${Math.round(after.radius)}`
+              : `사거리 ${Math.round(before.range)} → ${Math.round(after.range)}`,
       )
       .join(' · ');
     detail =
@@ -242,11 +245,10 @@ function card(c, index) {
             D: '진화 · 드론 +1',
             L: '진화 · 잔류 광선',
           }[c.id]
-        : c.axes.includes('coverage')
-          ? `${c.id === 'R' ? '폭발 반경' : '사거리'} ${Math.round(c.id === 'R' ? before.radius : before.range)} → ${Math.round(c.id === 'R' ? after.radius : after.range)}`
-          : '선택 즉시 적용';
+        : '선택 즉시 적용';
     image = weaponArt(c.id);
-    category = `${QUALITY[c.quality].name} 강화 · ${'●'.repeat(c.quality + 1)}`;
+    category = (w.level === 5 ? '★ 지금 진화' : c.focus ? '집중 성장' : '강화') + ' · ' + QUALITY[c.quality].name;
+    if (w.level < 5) detail = '진화까지 ' + (6 - w.level) + '회 · ' + EVOLUTION_COPY[c.id].split(' · ')[0];
     quality = c.quality;
   } else if (c.kind === 'weapon') {
     title = `${GUNS[c.id].name} ${c.id} · L1`;
@@ -284,12 +286,19 @@ function card(c, index) {
     detail = `위험 · ${r.loss}`;
     image = icon('reinforced_casing');
     category = '위험 거래';
+  } else if (c.kind === 'tune') {
+    const w = run.weapons.find(w => w.id === c.id);
+    title = GUNS[c.id].name + ' ' + c.id + ' · L' + w.level + ' → L' + (w.level + 1);
+    category = '보스 전리품 · 현장 보정';
+    effect = w.level === 5 ? EVOLUTION_COPY[c.id] : '화력과 연사 강화';
+    detail = '해안에서 한 번 무료 · 개조권 유지';
+    image = weaponArt(c.id);
   } else if (c.kind === 'fusion') {
     title = LINKS.find((link) => link[2] === c.id)[3];
     effect = {
-      conduction: 'H 사격이 R의 연쇄 전도를 충전',
+      conduction: 'R 폭발에서 최대 6회 연쇄 전도',
       thermobaric: '연소 무리에 R이 닿으면 추가 폭압',
-      incendiary: 'H 관통 사선이 화염 흔적을 남김',
+      incendiary: 'H 사격 지점에 잔불 생성',
     }[c.id];
     detail = `${c.pair.join(' + ')} 두 칸 연결 · 기존 공격 유지`;
     image = c.pair.map(weaponArt).join('');
@@ -337,7 +346,16 @@ function card(c, index) {
       (c.price && run.gold < c.price) ||
       (c.kind === 'capture' && run.threat >= 6) ||
       (choiceBanish && !canBanish);
-  return `<button class="offer" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' ? ' loss' : ''}">${esc(detail)}</span></span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
+  const level = c.kind === 'rank' ? run.weapons.find(w => w.id === c.id).level : 0;
+  const rail = level && level < 6 ? '<i class="rank-rail" aria-hidden="true">' +
+    Array.from({length:6}, (_,i) => '<i class="' + (i < level ? 'owned' : i === level ? 'gain' : '') + '"></i>').join('') + '</i>' : '';
+  return `<button class="offer${level === 5 || c.kind === 'fusion' ? ' power-step' : c.focus || c.kind === 'tune' ? ' plan-step' : ''}" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' ? ' loss' : ''}">${esc(detail)}</span>${rail}</span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
+}
+function forgeHint() {
+  const plan = coastPlan(run);
+  if (plan?.next && plan.pair) return plan.pair[3] + ' · ' + plan.next.id +
+      ' L' + plan.next.level + ' → L6 필요 · 개조권 보관 가능';
+  return '연계되는 무기 두 종을 L6으로 진화하면 합체할 수 있습니다.';
 }
 function showChoice() {
   const type = run.overlay.type,
@@ -362,7 +380,7 @@ function showChoice() {
     return;
   }
   panel(
-    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? '<p class="inline-note">합체는 진화한 무기 두 종이 필요합니다. 개조권을 보관해도 됩니다.</p>' : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : '<button data-action="close-choice">전투로 돌아가기</button>'}</footer></section>`,
+    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? `<p class="inline-note">${forgeHint()}</p>` : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : `<button data-action="close-choice">${type === 'forge' ? '개조권 보관' : '전투로 돌아가기'}</button>`}</footer></section>`,
   );
 }
 function pauseMenu(inventory = false) {
@@ -410,6 +428,37 @@ function showResult() {
   panel(
     `<section class="sheet result-sheet"><span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span><h1>${run.won ? '작전 완수' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-kills">${run.counts.kills.reduce((a, b) => a + b, 0).toLocaleString()} <small>KO</small></p><p>${run.counts.score.toLocaleString()}점 · ${clock(run.t)}</p><div class="credit-reward"><strong>+${run.payout} C</strong><span>확보한 성과 · 보유 ${profile.credits} C</span></div>${run.extracted && run.capturesUsed.length ? `<p class="new-research">노획 병기 도안 자격 확보<br><small>연구하면 다음 판 첫 보급 후보에 등장</small></p>` : `<p class="result-next">${run.usedWeapons.length >= 2 ? '시작 무기 선택 해금 · 다음 판에 다른 무장으로' : '다음 판에는 다른 무기를 발견해 보세요'}</p>`}<button class="primary" data-action="home">새 출격 <span>▶</span></button><div class="result-links"><button data-action="research">연구 보기</button><button data-action="records">판 기록</button></div></section>`,
   );
+}
+function coastSignal() {
+  const el = $('coast-signal');
+  el.hidden = run.stage !== 0 || !!run.boss || !!run.residual || !!run.captureTask;
+  if (el.hidden) return;
+  const rack = run.sites.find(o => o.type === 'supply' && !o.used);
+  const plan = coastPlan(run);
+  const target = run.gate || (run.stageTime < 24 && rack) || run.sites.find(o => o.type === 'beacon');
+  if (!target) { el.hidden = true; return; }
+  const dx = target.x - run.player.x, dy = target.y - run.player.y;
+  const distance = Math.hypot(dx,dy);
+  const reward = run.gate && run.forgeToken && !run.forged && !run.forgeSaved;
+  const growth = !run.gate && !run.surge && target !== rack && distance > 460 &&
+    run.stageTime < 90 && !(plan?.lead.evolved ?? run.weapons.some(w => w.evolved));
+  let name = run.gate ? '전진 게이트' : rack === target ? '무료 보급' : '보스 호출';
+  let text = plan?.ready ? plan.pair[3] + ' 준비' : plan?.next ?
+    plan.next.id + ' L' + plan.next.level + ' → L6' : '도전 가능';
+  if (rack === target) text = '이동 시 자동 사격';
+  if (run.surge) text = '증원 ' + Math.max(1, run.surge.wave) + '/7';
+  if (run.gate) text = run.surge?.fusion ? '잔류 증원 ' + Math.max(1, run.surge.wave) + '/4' : '해안 돌파';
+  if (reward) {
+    name = '보스 격파';
+    text = plan?.ready ? plan.pair[3] + ' 합체 가능' : '개조권 사용 가능';
+  } else if (growth) {
+    name = 'XP ' + Math.floor(run.xp) + ' / ' + xpNeeded(run.level);
+    if (!plan?.next) text = '이동하며 XP 수집';
+  } else name += distance < 95 ? ' 도착' : ' ' + Math.ceil(distance / 22) + 'm';
+  el.dataset.mode = reward ? 'reward' : growth ? 'growth' : run.gate ? 'clear' : run.surge ? 'surge' : 'field';
+  el.firstElementChild.style.transform = reward || growth ? '' : 'rotate(' + Math.atan2(dy,dx) + 'rad)';
+  el.querySelector('span').textContent = name;
+  el.lastElementChild.textContent = text;
 }
 function sync() {
   if (!run || view !== 'play') return;
@@ -459,20 +508,30 @@ function sync() {
         .join('') +
       (run.capture ? `<span class="weapon-slot captured"><b>▱</b><small>노획</small></span>` : '');
   }
+  coastSignal();
   $('forge').hidden = !run.forgeToken || run.forged;
+  if (!$('forge').hidden) {
+    const label = coastPlan(run)?.ready ? '무기 합체' : '병기 개조';
+    $('forge').classList.toggle('reward', !run.stage && !run.forgeSaved);
+    if ($('forge').dataset.label !== label) {
+      $('forge').dataset.label = label;
+      $('forge').innerHTML = label + ' <span>1</span>';
+    }
+  }
   $('boss-hud').hidden = !run.boss;
   if (run.boss) {
     $('boss-name').textContent = BOSSES[run.stage];
     $('boss-hp').value = run.boss.hp / run.boss.maxHp;
-    $('boss-hint').textContent = run.boss.weakBroken
+    $('boss-hint').textContent = run.boss.weakBroken &&
+      (run.stage !== 0 || (!run.boss.charge && !(run.boss.windupUntil > run.t) && !(run.boss.recoveringUntil > run.t)))
       ? '부위 파괴 · 공격 패턴 약화'
       : [
           run.boss.charge
             ? '돌진 중 · 측면으로 회피'
             : run.boss.windupUntil > run.t
               ? '돌진 예고 · 붉은 사선 밖으로'
-              : run.boss.exposed > run.t
-                ? '엔진 과열 · 후면을 공격'
+              : run.boss.recoveringUntil > run.t
+                ? '과열 · 후면 피해 ×2.1'
                 : '부채 탄막 · 측후면으로 우회',
           '예고된 차선 밖으로 이동 · 교차 사격 주의',
           '낙하 지점에서 이탈 · 재장전 때 약점 공략',
@@ -480,6 +539,11 @@ function sync() {
   }
   const o = nearby(run),
     info = siteInfo(run, o);
+  if (o?.type === 'beacon' && !run.stage) {
+    const plan = coastPlan(run);
+    info.detail = plan?.ready ? plan.pair[3] + ' · 격파 후 합체' :
+      plan?.pair ? '합체 재료 진화 ' + (+plan.lead.evolved + +plan.partner.evolved) + '/2 · 바로 도전 가능' : '격파 시 개조권 획득';
+  }
   $('interact').hidden = !info;
   $('interact').disabled = !!info?.blocked;
   $('interact').innerHTML = info
@@ -496,11 +560,9 @@ function sync() {
     $('residual-hud').textContent =
       `잔류 ${Math.ceil(run.residual.left)}초 · ${run.residual.progress.toFixed(0)}/${run.stage === 2 ? 3 : 10}`;
   if (performance.now() > toastUntil) $('toast').textContent = '';
-  if (performance.now() > bannerUntil) $('stage-banner').textContent = '';
-  if (performance.now() < firstTipUntil && !run.tipShown) {
-    run.tipShown = true;
-    notify('이동하며 자동 사격 · XP를 주워 강화하세요');
-  }
+  if (performance.now() > bannerUntil || (!run.stage && run.stageTime < 1 && run.player.moving))
+    $('stage-banner').textContent = '';
+
 }
 function research() {
   view = 'research';
@@ -635,6 +697,7 @@ ui.addEventListener('click', async (e) => {
         sync();
         break;
       case 'close-choice':
+        if (run.overlay?.type === 'forge') run.forgeSaved = true;
         run.status = 'playing';
         run.overlay = null;
         run.offers = [];
@@ -812,7 +875,7 @@ function frame(now) {
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
         $('stage-banner').innerHTML = `<small>STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
-        bannerUntil = now + 2600;
+        bannerUntil = now + (run.stage ? 2600 : 600);
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
         $('toast').innerHTML =
@@ -824,7 +887,7 @@ function frame(now) {
         bannerUntil = now + 2300;
       } else if (e.type === 'forge-union') {
         $('stage-banner').innerHTML =
-          `<small>연계 합체</small><b>${{ conduction: '전도 탄막', thermobaric: '열압 소각', incendiary: '소이 관통' }[run.fusion]}</b><span>두 무기의 공격을 함께 전개</span>`;
+          `<small>연계 합체</small><b>${{ conduction: '전도 탄막', thermobaric: '열압 소각', incendiary: '소이 관통' }[run.fusion]}</b><span>${{ conduction: '폭발 지점에서 적 사이로 전도', thermobaric: '불붙은 적에게 추가 폭압', incendiary: '사격 지점에 잔불 생성' }[run.fusion]}</span>`;
         bannerUntil = now + 2300;
       } else if (e.type === 'capture') notify('노획 병기 장착 · 적의 사격을 이어받았습니다');
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);

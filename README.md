@@ -4,9 +4,11 @@
 
 [바로 플레이](https://seung-won-yu.github.io/woodland-survivors/) · [현재 게임 기획](docs/RIFT-V2-GAME-DESIGN.md) · [디자인·아이템 명세](docs/RIFT-VISUAL-DESIGN-1.1.md)
 
-**[진화 돌파 15초 바로 플레이](https://seung-won-yu.github.io/woodland-survivors/training.html#evolution)** · [해안 훈련장](https://seung-won-yu.github.io/woodland-survivors/training.html) · [STEP 03–04 변경점과 비교 기록](docs/RIFT-EVOLUTION-03-04.md)
+**0.204 · [스테이지 1 해안 돌파](docs/RIFT-COAST-CAMPAIGN-05-09.md)**
 
-0.203에서는 화염으로 지나온 길을 불태우거나 로켓으로 두 무리를 연달아 폭격할 수 있습니다. 본편 필드에서 진화하면 화면 밖에서 증원이 밀려옵니다. 로비의 훈련장에서 두 무기를 같은 적 배치로 비교해 보세요.
+로비에서 출격해 노란 깃발의 무료 보급을 찾으세요. 고른 무기를 L6까지 키우면 화염은 이동 경로에 불길을 남기고 로켓은 두 무리를 따로 추적합니다. 신호탑에서 보스를 부르고, 돌진을 피해 후면 엔진을 노리세요. 격파 후 두 진화 무기를 합체하면 게이트가 열린 채로 증원 네 무리가 밀려옵니다.
+
+[훈련장에서 공격 비교](https://seung-won-yu.github.io/woodland-survivors/training.html#evolution) · [STEP 03–04 기록](docs/RIFT-EVOLUTION-03-04.md)
 
 ## 한 판의 흐름
 

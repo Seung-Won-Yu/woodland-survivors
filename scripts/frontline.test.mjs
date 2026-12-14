@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { VERSION, REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
 import {
   createRun,
+  coastPlan,
+  levelOffers,
+  xpNeeded,
   step,
   choose,
   gainXp,
@@ -576,4 +579,121 @@ test('15 second drill compares identical formations and counts actual weapon out
     assert.equal(runs[1].counts.emberKills,undefined);
     assert.equal(runs[0].counts.splitVolleys,undefined);
   }
+});
+
+test('first rack keeps the promised link through a third gun, then free tuning unlocks fusion', () => {
+  for (const [id, link] of [['F', 'incendiary'], ['R', 'conduction']]) {
+    const s = createRun(16);
+    at(s, 'supply');
+    assert.ok(interact(s));
+    assert.ok(choose(s, s.offers.findIndex(o => o.id === id)));
+    s.weapons.push(weapon(id === 'F' ? 'R' : 'F'));
+    assert.equal(coastPlan(s).pair[2], link);
+    for (let i = 0; i < 9; i++) {
+      gainXp(s, xpNeeded(s.level));
+      openLevel(s);
+      assert.equal(s.offers[0].id, i < 5 ? id : 'H');
+      assert.ok(s.offers[0].focus);
+      assert.ok(s.offers.some(o => !o.focus));
+      assert.ok(choose(s, 0));
+    }
+    assert.ok(coastPlan(s).lead.evolved);
+    summonBoss(s);
+    damage(s, s.boss, 999999, 'H');
+    assert.ok(action(s, 'forge'));
+    select(s, 'tune');
+    assert.ok(s.forgeToken);
+    assert.ok(coastPlan(s).ready);
+    assert.ok(!s.offers.some(o => o.kind === 'tune'));
+    assert.equal(s.offers[0].id, link);
+    select(s, 'fusion');
+    assert.equal(s.fusion, link);
+    assert.equal(s.forgeToken, false);
+    assert.equal(coastPlan(s), null);
+  }
+});
+test('coast focus is optional and ends outside the coast', () => {
+  const s = createRun(16);
+  assert.equal(coastPlan(s), null);
+  at(s, 'supply');
+  interact(s);
+  select(s, 'weapon');
+  assert.ok(levelOffers(s)[0].focus);
+  s.stage = 1;
+  assert.ok(!levelOffers(s).some(o => o.focus));
+});
+test('moving across XP pulls only the forward trail and keeps it after turning', () => {
+  const s = createRun(16);
+  const gems = [-119, 119].map(dx => ({
+    x: s.player.x + dx, y: s.player.y, type: 'xp', value: 1, expires: 10,
+  }));
+  s.drops.push(...gems);
+  advance(s, 0.1);
+  assert.ok(gems.every(d => !d.pulled));
+  step(s, 1 / 60, { x: 1, y: 0 });
+  assert.ok(gems[1].pulled && !gems[0].pulled);
+  advance(s, 0.4, { x: 0, y: -1 });
+  assert.equal(s.counts.xpCollected, 1);
+});
+test('coast recovery rewards a rear hit, never a frontal hit, and limits new escorts', () => {
+  const s = createRun(16);
+  summonBoss(s);
+  const b = s.boss;
+  b.hullAngle = 0;
+  b.recoveringUntil = 2.5;
+  s.player.y = b.y;
+  s.player.x = b.x + 130;
+  const weak = b.weakHp;
+  damage(s, b, 10, 'H', true);
+  assert.equal(b.weakHp, weak);
+  s.player.x = b.x - 130;
+  damage(s, b, 10, 'H', true);
+  assert.equal(weak - b.weakHp, 21);
+  s.weapons = [];
+  s.spawnBudget = 40;
+  step(s, 1 / 60);
+  assert.ok(s.enemies.length <= 24 && s.spawnBudget <= 1);
+});
+test('coast boss arrival disperses an existing swarm without granting kills', () => {
+  const s = createRun(16);
+  s.weapons = [];
+  for (let i = 0; i < 80; i++) spawnEnemy(s, 'infantry', { x: 1700 + i, y: 2600 });
+  summonBoss(s);
+  assert.equal(s.enemies.filter(e => e.retreatUntil).length, 56);
+  advance(s, 1.5);
+  assert.equal(s.enemies.length, 24);
+  assert.equal(s.counts.kills[0], 0);
+});
+test('rear overheat still pays after part break without duplicating its reward', () => {
+  const s = createRun(16);
+  summonBoss(s);
+  const b = s.boss;
+  b.hullAngle = 0;
+  s.player.x = b.x - 130;
+  s.player.y = b.y;
+  b.weakHp = 1;
+  damage(s, b, 10, 'H', true);
+  assert.equal(b.weakBroken, true);
+  const hp = b.hp;
+  b.recoveringUntil = 2.5;
+  damage(s, b, 10, 'H', true);
+  assert.ok([21,42].includes(hp - b.hp));
+  assert.equal(s.weakBreaks, 1);
+  assert.equal(s.events.filter(e => e.type === 'elite-break').length, 1);
+});
+test('optional fusion waves never lock the gate or follow the player to rail', () => {
+  const s = createRun(16);
+  s.weapons = ['H','F'].map(id => ({ ...weapon(id), level: 6, evolved: true }));
+  summonBoss(s);
+  damage(s, s.boss, 1e6, 'test');
+  action(s, 'forge');
+  select(s, 'fusion');
+  step(s, 1 / 60);
+  assert.ok(s.surge.fusion && s.enemies.length >= 18);
+  Object.assign(s.player, s.gate);
+  interact(s);
+  select(s, 'advance');
+  assert.equal(s.surge, null);
+  assert.equal(s.stage, 1);
+  assert.equal(s.fusion, 'incendiary');
 });
