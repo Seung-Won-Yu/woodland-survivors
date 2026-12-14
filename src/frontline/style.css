@@ -2083,3 +2083,7 @@ body:has(#ui:not([hidden])) #toast { visibility: hidden; }
 }
 
 .sortie-kits button b { font-size:13px; text-align:right; }
+
+.weapon-slot.captured .capture-art { width: 80%; max-height: 58%; }
+.offer-art .capture-art { width: 100%; max-height: 82px; }
+#coast-signal i[hidden] { display: none; }

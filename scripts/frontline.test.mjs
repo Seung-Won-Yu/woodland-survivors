@@ -984,3 +984,163 @@ test('a redeemed kit stays first through the free rack and then promotes the sel
     assert.equal(levelOffers(run)[0].id, second);
   }
 });
+
+function wreckRun(stage = 0) {
+  const s = createRun(16);
+  s.stage = stage;
+  buildStage(s);
+  s.fixedDrill = true;
+  at(s, 'beacon');
+  summonBoss(s);
+  damage(s, s.boss, 1e5, 'test');
+  s.drops = [];
+  Object.assign(s.player, s.wreck);
+  interact(s);
+  return s;
+}
+
+test('wreck recovery pauses outside, costs one threat, survives reload and only equips on completion', () => {
+  let s = wreckRun();
+  select(s, 'capture');
+  assert.equal(interact(s), false);
+  assert.equal(s.threat, 1);
+  advance(s, 2.1);
+  const progress = s.captureTask.progress;
+  s.player.y += 260;
+  advance(s, 3);
+  assert.equal(s.captureTask.progress, progress);
+  const storage = memory();
+  saveProfile({ ...emptyProfile(), active: s }, storage);
+  s = readProfile(storage).profile.active;
+  assert.ok(s.captureTask.left < 15);
+  Object.assign(s.player, s.wreck);
+  s.hazards.push({ type: 'mortar', x: s.player.x, y: s.player.y, radius: 20, life: 0.01, damage: 4 });
+  step(s, 1 / 60);
+  assert.ok(s.captureTask.progress < progress - 0.9);
+  advance(s, 5);
+  assert.equal(s.capture.id, 'fan_turret');
+  assert.equal(s.captureTask, null);
+  assert.equal(s.wreck.used, true);
+  assert.equal(s.threat, 1);
+});
+
+test('recovery can time out or be left behind without losing the old gun or blocking the exit', () => {
+  for (const timeout of [true, false]) {
+    const s = wreckRun(1);
+    s.capture = { id: 'fan_turret', cooldown: 0 };
+    select(s, 'capture');
+    Object.assign(s.player, s.gate);
+    if (timeout) {
+      advance(s, 20.2);
+      assert.ok(!s.captureTask && s.wreck.used);
+    }
+    interact(s);
+    select(s, 'advance');
+    assert.equal(s.stage, 2);
+    assert.equal(s.captureTask, null);
+    assert.equal(s.capture.id, 'fan_turret');
+    assert.ok(!s.capturesUsed.includes('cross_battery'));
+  }
+});
+
+test('dash fan needs a real train hit to cancel just the central warning', () => {
+  for (const toward of [true, false]) {
+    const s = createRun(16);
+    s.stage = 1;
+    buildStage(s);
+    at(s, 'beacon');
+    summonBoss(s);
+    s.fixedDrill = true;
+    s.weapons = [];
+    s.capture = { id: 'fan_turret', cooldown: 2 };
+    Object.assign(s.boss, { warmup: 0, cooldown: 0 });
+    step(s, 1 / 60);
+    assert.equal(s.hazards.filter((h) => h.rail).length, 3);
+    action(s, 'dash');
+    step(s, 1 / 60, { y: toward ? -1 : 1 });
+    assert.equal(s.projectiles.filter((b) => b.counter).length, 5);
+    assert.ok(s.capture.cooldown < 2, 'counter should not delay the regular salvo');
+    advance(s, 0.5);
+    assert.equal(s.hazards.filter((h) => h.rail && !h.center).length, 2);
+    assert.equal(
+      s.hazards.some((h) => h.center),
+      !toward,
+    );
+    assert.equal(s.counts.centerBreaks || 0, Number(toward));
+  }
+});
+
+test('cross battery staggers its two sides and siege locks the denser pack', () => {
+  const s = createRun(16);
+  s.fixedDrill = true;
+  s.weapons = [];
+  const p = s.player;
+  spawnEnemy(s, 'infantry', { x: p.x + 80, y: p.y });
+  s.capture = { id: 'cross_battery', cooldown: 0 };
+  step(s, 1 / 60, { y: -1 });
+  assert.equal(s.projectiles.length, 2);
+  assert.ok(s.projectiles[1].delay > 0.37);
+  assert.ok(Math.abs(s.projectiles[1].angle - s.projectiles[0].angle - Math.PI) < 1e-5);
+  s.capture = { id: 'siege_mortar', cooldown: 0 };
+  for (let i = 0; i < 4; i++) spawnEnemy(s, 'infantry', { x: p.x + 180, y: p.y - 170 - i });
+  step(s, 1 / 60);
+  const h = s.hazards.find((h) => h.type === 'friendlyMortar');
+  assert.equal(h.x, p.x + 180);
+  assert.ok(h.life > 0.65);
+});
+
+test('boss spoils exclude weapons the player cannot trigger and remain rare or better', () => {
+  for (let i = 0; i < 100; i++)
+    for (const id of ['F', 'R']) {
+      const s = createRun(i);
+      s.weapons.push(weapon(id));
+      s.stage = i % 3;
+      buildStage(s);
+      summonBoss(s);
+      damage(s, s.boss, 1e6, 'test');
+      const [drop] = Object.keys(s.relics);
+      assert.ok(
+        drop &&
+          ![id === 'F' ? 'split_fuse' : 'carbon_catalyst', 'thermobaric_heart', 'storm_relay'].includes(drop),
+      );
+      assert.notEqual(RELICS.find((x) => x.id === drop).rarity, 'common');
+    }
+});
+
+test('a 0.206 save mid-recovery resumes with its progress and a finite deadline', () => {
+  const old = wreckRun(), storage = memory();
+  select(old, 'capture');
+  old.version = '0.206.0';
+  old.captureTask.progress = 3;
+  delete old.captureTask.left;
+  saveProfile({ ...emptyProfile(), active: old }, storage);
+  const s = readProfile(storage).profile.active;
+  advance(s, 1);
+  assert.ok(s.captureTask.left > 18 && s.captureTask.left < 20);
+  advance(s, 2.2);
+  assert.equal(s.capture.id, 'fan_turret');
+  assert.equal(s.threat, 1);
+});
+
+test('a reserved fan is a choice, occupies its own slot and cannot be farmed at the next wreck', () => {
+  const p = emptyProfile();
+  p.unlocks.push('fan_turret');
+  p.credits = 50;
+  assert.ok(buyResearch(p, 'fan_turret'));
+  assert.equal(p.credits, 0);
+  const s = createRun(17, 'marco', p);
+  at(s, 'supply');
+  interact(s);
+  assert.equal(s.capture, null);
+  select(s, 'capture-supply');
+  assert.equal(s.weapons.length, 1);
+  assert.equal(s.capture.id, 'fan_turret');
+  summonBoss(s);
+  damage(s, s.boss, 1e5, 'test');
+  Object.assign(s.player, s.wreck);
+  interact(s);
+  assert.deepEqual(s.offers.map((o) => o.kind), ['salvage']);
+  select(s, 'salvage');
+  assert.equal(s.threat, 0);
+  assert.equal(s.weapons[0].level, 2);
+});

@@ -1,5 +1,5 @@
 // Render-only ordnance vocabulary. No combat RNG or authoritative positions are changed.
-import { GUNS } from './data.js';
+import { CAPTURES, GUNS } from './data.js';
 export const SITE_STYLE = {
   supply: { name: '무장 보급', color: '#f2bc5b', symbol: 'weapon', action: '보급 열기' },
   chest: { name: '전리품 상자', color: '#e1be7f', symbol: 'case', action: '상자 열기' },
@@ -41,11 +41,16 @@ export function siteInfo(s, o) {
   if (o.type === 'risk') detail = '이득과 불이익을 보고 선택';
   if (o.type === 'vendor') detail = 'G로 전리품 구매';
   if (o.type === 'event') detail = '위협 +1 · 정예 3명 / 희귀 이상';
+  if (o.type === 'gate' && s.captureTask)
+    return { ...style, action:'게이트 이용', detail:'떠나면 진행 중인 노획 포기', blocked };
   if (o.type === 'gate' && s.stage === 2)
     return { ...style, name: '귀환 게이트', action: '귀환 / 잔류', detail: '귀환 시 희귀 무장 1회 확보', blocked };
   if (o.type === 'gate') detail = '전진 / 정산 또는 계속 전투';
-  if (o.type === 'wreck')
-    detail = s.captureTask ? '피격 없이 근처에서 6초 회수' : '노획: 별도 병기 / 분해: 회복·강화';
+  if (o.type === 'wreck') {
+    if (s.capture?.id === CAPTURES[s.stage].id || s.threat >= 6)
+      return { ...style, action: '잔해 분해', detail: '회복 · 주무기 강화 또는 금화', blocked };
+    detail = '노획 6초 · 분해 즉시 정비';
+  }
   return { ...style, detail, blocked };
 }
 export const EVOLUTION_COPY = {
