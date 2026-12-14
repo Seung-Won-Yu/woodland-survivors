@@ -64,7 +64,7 @@ export function readProfile(storage) {
     )
       throw Error('프로필 형식');
     // Existing stages keep their saved sites and any open choice.
-    if (['0.200.0', '0.201.0'].includes(p.active?.version)) p.active.version = VERSION;
+    if (['0.200.0', '0.201.0', '0.202.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (

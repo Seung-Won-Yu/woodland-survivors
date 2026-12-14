@@ -1,7 +1,7 @@
 import {mkdir,cp,rm,readdir,writeFile,readFile} from 'node:fs/promises';
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
-for(const name of ['index.html','reboot.html','favicon.svg','mission-icon.svg','src'])await cp(name,`dist/${name}`,{recursive:true});
+for(const name of ['index.html','training.html','reboot.html','favicon.svg','mission-icon.svg','src'])await cp(name,`dist/${name}`,{recursive:true});
 for(const folder of ['v2','mission']){
  await mkdir(`dist/art/${folder}`,{recursive:true});
  const extension=folder==='mission'?'.webp':'.png';

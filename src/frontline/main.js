@@ -115,7 +115,7 @@ function home() {
   audio.suspend();
   const active = profile.active;
   panel(
-    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '약점을 쏘아 관통 사격' : '부품을 모아 전리품 획득'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">출격 <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
+    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '약점을 쏘아 관통 사격' : '부품을 모아 전리품 획득'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">출격 <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
   );
 }
 function prepareArt() {
@@ -184,7 +184,7 @@ function rarity(relic) {
 }
 const gear = {
   F: ['근접', '가까이 모아 부채꼴로 점화', '진화 · 지나온 길에 잔불'],
-  R: ['원거리', '거리를 벌려 밀집한 무리 폭파', '진화 · 두 무리 동시 폭격'],
+  R: ['원거리', '거리를 벌려 밀집한 무리 폭파', '진화 · 두 무리 시차 폭격'],
   S: ['근접', '파고드는 적에게 산탄을 한꺼번에', '진화 · 산탄 2발 추가'],
   H: ['중거리', '앞장선 적부터 빠르게 제압', '진화 · 두 명 더 관통'],
   D: ['중거리', '양쪽 드론이 가까운 적을 추격 사격', '진화 · 드론 1기 추가'],
@@ -236,8 +236,8 @@ function card(c, index) {
       w.level === 5
         ? {
             H: '진화 · 관통 +2',
-            F: '진화 · 분사각 확대 + 바닥 잔불',
-            R: '진화 · 기본 탄두 +1',
+            F: '진화 · 넓은 불길 · 이동 경로 점화',
+            R: '진화 · 두 무리 추적 · 시차 폭발',
             S: '진화 · 산탄 +2',
             D: '진화 · 드론 +1',
             L: '진화 · 잔류 광선',
@@ -850,6 +850,9 @@ function frame(now) {
         'level',
         'relic-proc',
         'crowd-break',
+        'turret-impact',
+        'turret-sweep',
+        'inferno-spread',
         'turret-volley',
         'inferno-jet',
         'rifle-hit',

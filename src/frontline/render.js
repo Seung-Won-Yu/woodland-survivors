@@ -1,3 +1,6 @@
+import * as V from './training/visual.js';
+import { shore } from './training/shore.js';
+import { paint as paintLoot } from './training/loot.js';
 import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
@@ -75,7 +78,7 @@ function image(c, im, x, y, width) {
   if (!b) return;
   c.drawImage(im, b.x, b.y, b.w, b.h, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
 }
-export function createRenderer(canvas, art) {
+export function createRenderer(canvas, art, training = null) {
   const c = canvas.getContext('2d', { alpha: false });
   let width = 0,
     height = 0,
@@ -85,11 +88,12 @@ export function createRenderer(canvas, art) {
     tiles = [],
     reducedFrame = false;
   function resize() {
-    width = innerWidth;
-    height = innerHeight;
+    width = training?.w || innerWidth;
+    height = training?.h || innerHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
+    if (training) return;
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
   }
@@ -115,8 +119,9 @@ export function createRenderer(canvas, art) {
   }
   function draw(s, { reduced = false } = {}) {
     reducedFrame = reduced;
-    if (!width || width !== innerWidth || height !== innerHeight) resize();
+    if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
+    if (training && width > height) scale = Math.min(scale, height / 725);
     s.view = { width: width / scale, height: height / scale };
     cam = {
       x: clamp(s.player.x, s.view.width / 2, MAP.width - s.view.width / 2),
@@ -170,7 +175,10 @@ export function createRenderer(canvas, art) {
     paintCoastDetails(c, s, left, top, s.view, tiles[3], reduced);
     c.strokeStyle = '#ece1b050';
     c.lineWidth = 4;
-    c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
+    if (training) {
+      shore(c, s, left, top, reduced);
+      V.shore(c, s, left, top, reduced);
+    } else c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
     const sorted = [
@@ -185,21 +193,30 @@ export function createRenderer(canvas, art) {
     sorted.sort((a, b) => a.y - b.y);
     for (const o of sorted) o.draw();
     for (const p of s.projectiles) {
-      if (p.enemy || !visible(p)) continue;
+      if (p.enemy || p.delay > 0 || !visible(p)) continue;
       c.save();
       c.translate(p.x, p.y - 15);
       c.rotate(p.angle);
       c.lineWidth = 1.5;
-      paintShot(c, p, s.t, reduced);
+      if (p.source === 'R' && (training || p.evolved)) V.rocket(c, p, s.t, reduced);
+      else paintShot(c, p, s.t, reduced);
       c.restore();
     }
     const latestFlame = s.effects.findLast((f) => f.kind === 'flame');
     for (const f of s.effects.filter((x) => visible(x, 500)))
       if (f.kind !== 'flame' || f === latestFlame) effect(f, s, reduced);
+    if (training) {
+      V.contacts(c, s, visible, reduced);
+      if (training.pass >= 7) paintLoot(c, s, visible, reduced, scale, training.feedback);
+    }
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
-      const alpha = 0.28 + 0.15 * Math.sin(s.t * 15);
+      if (training && ['mortar', 'circle'].includes(h.type)) {
+        c.restore();
+        continue;
+      }
+      const alpha = reduced ? 0.28 : 0.28 + 0.15 * Math.sin(s.t * 15);
       c.lineWidth = 3;
       c.strokeStyle = '#ff7467';
       c.fillStyle = `rgba(255,100,80,${h.type === 'charge' ? 0.12 : alpha})`;
@@ -237,16 +254,20 @@ export function createRenderer(canvas, art) {
     c.save();
     c.lineWidth = 2;
     for (const p of s.projectiles) {
-      if (!p.enemy || !visible(p)) continue;
+      if (training || !p.enemy || !visible(p)) continue;
       circle(c, p.x, p.y - 15, (p.r || 5) + 1, '#ff6257', '#482329');
       c.fillStyle = '#fff4ce';
       c.fillRect(p.x - 2, p.y - 17, 4, 4);
     }
     c.restore();
+    if (training) {
+      V.threats(c, s, visible);
+      V.hostileRound(c, s, visible);
+    }
     const nearbyPowerup = s.drops
       .filter((d) => ['bomb', 'magnet', 'heal', 'shield'].includes(d.type) && dist(d, s.player) < 150)
       .sort((a, b) => dist(a, s.player) - dist(b, s.player))[0];
-    for (const d of s.drops.filter((d) => visible(d, 35))) pickup(d, s, d === nearbyPowerup);
+    if (!training || training.pass < 7) for (const d of s.drops.filter((d) => visible(d, 35))) pickup(d, s, d === nearbyPowerup);
     if (s.captureTask) {
       const t = s.captureTask;
       c.fillStyle = '#18252c';
@@ -291,7 +312,7 @@ export function createRenderer(canvas, art) {
       return;
     }
     const [r, n] = cells[p.type];
-    environmentProp(c, art, r, n, p.x, p.y, p.w);
+    environmentProp(c, art, r, n, p.x, p.y, p.w, training && !p.solid ? 0.65 : 1);
   }
   const kitTiles = new Map();
   function drawKit(id, x, y, w) {
@@ -363,7 +384,8 @@ export function createRenderer(canvas, art) {
         c.stroke();
       }
     }
-    if (focus || (o.type === 'supply' && dist(o, s.player) < 350)) {
+    if (training && o.type === 'supply' && !o.used) V.flag(c, o, s.t, reducedFrame);
+    if (!training && (focus || (o.type === 'supply' && dist(o, s.player) < 350))) {
       c.save();
       const size = 12 / scale;
       c.font = `${size}px Galmuri,sans-serif`;
@@ -401,14 +423,14 @@ export function createRenderer(canvas, art) {
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    actor(
+    (training ? V.outlineActor : actor)(
       c,
       art.operators,
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
       p.x,
       p.y,
-      56,
+      training ? 72 : 56,
       p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
     );
     c.restore();
@@ -426,6 +448,7 @@ export function createRenderer(canvas, art) {
   }
   function enemy(e, s) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
+    if (training && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
     const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
     c.save();
     if (e.hit > 0) {
@@ -622,7 +645,7 @@ export function createRenderer(canvas, art) {
       c.fillRect(d.x - 2, y - 6, 4, 12);
       c.fillRect(d.x - 6, y - 2, 12, 4);
     }
-    if (caption) {
+    if (caption && !training) {
       c.save();
       c.font = `${12 / scale}px Galmuri,sans-serif`;
       c.textAlign = 'center';
@@ -644,6 +667,8 @@ export function createRenderer(canvas, art) {
     }
   }
   function effect(f, s, reduced) {
+    if (training && (f.kind === 'hit' || (training.pass >= 7 &&
+        (f.kind === 'bomb' || f === training.feedback.heal)))) return;
     const k = f.life / f.maxLife;
     c.save();
     c.globalAlpha = Math.min(1, k * 1.5);
@@ -672,14 +697,14 @@ export function createRenderer(canvas, art) {
       line();
       if (chain) circle(c, f.tx, f.ty, 4, '#e5faff');
     } else if (f.kind === 'flame') {
-      paintFlame(c, f, s.t, reduced, s.player);
+      (training || f.evolved ? V.flame : paintFlame)(c, f, s.t, reduced, s.player);
     } else if (f.kind === 'number' || f.kind === 'heal') {
       c.font = 'bold 17px Galmuri,sans-serif';
       c.textAlign = 'center';
       c.fillStyle = f.color || '#d6f4db';
       c.fillText((f.kind === 'heal' ? '+' : '') + f.value, f.x, f.y - 20 - (1 - k) * 20);
     } else if (f.kind === 'blast' && f.source === 'R') {
-      paintDetonation(c, f, reduced);
+      (training || f.evolved ? V.burst : paintDetonation)(c, f, reduced);
     } else if (['blast', 'fireblast', 'pulse', 'bomb', 'hostileblast'].includes(f.kind)) {
       const radius = f.radius || 50;
       circle(
@@ -696,6 +721,11 @@ export function createRenderer(canvas, art) {
               : '#f2bc5b33',
         f.kind === 'pulse' ? '#8edaf5' : '#f4cc85',
       );
+      if (training && f.source === 'thermo') {
+        V.ripple(c, f, reduced);
+        c.restore();
+        return;
+      }
       if (f.source === 'thermo' || f.source === 'heart') {
         c.lineWidth = 2;
         circle(c, f.x, f.y, radius, null, '#fce0b0');
@@ -742,7 +772,8 @@ export function createRenderer(canvas, art) {
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');
     } else if (f.kind === 'hurt') {
-      circle(c, f.x, f.y - 20, 32, null, '#ff7467');
+      if (training) V.hurt(c, f, reduced);
+      else circle(c, f.x, f.y - 20, 32, null, '#ff7467');
     }
     c.restore();
   }

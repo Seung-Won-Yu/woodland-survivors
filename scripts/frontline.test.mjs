@@ -496,3 +496,33 @@ test('first squad enters outside the viewport and uses existing spawn budget', (
     assert.equal(s.enemySequence, 12);
   }
 });
+
+test('L6 flame draws a damaging trail only while moving, even when no targets are in sight', () => {
+  const s = createRun(16);
+  s.weapons = [{ ...weapon('F'), level: 6, evolved: true, cooldown: 5 }];
+  step(s, 1 / 60);
+  assert.equal(s.hazards.length, 0);
+  for (let n = 0; n < 32; n++) step(s, 1 / 60, { x: 1 });
+  assert.ok(s.hazards.filter(h => h.trail).length >= 2);
+  const e = spawnEnemy(s, 'infantry', { x: 520, y: 3050 });
+  e.speed = 0;
+  advance(s, 0.4);
+  assert.ok(s.counts.damage.embers > 0);
+  assert.equal(s.counts.damage.F, undefined);
+  advance(s, 2.3);
+  assert.equal(s.hazards.filter(h => h.trail).length, 0);
+});
+
+test('evolved rocket pair hits separate moving packs with distinct timed impacts', () => {
+  const s = createRun(16);
+  s.weapons = [{ ...weapon('R'), level: 6, evolved: true }];
+  for (const sign of [-1, 1])
+    for (const dx of [-22, 0, 22])
+      spawnEnemy(s, 'infantry', { x: 500 + dx, y: 3050 + 155 * sign });
+  advance(s, 0.7);
+  const hits = s.effects.filter(f => f.kind === 'blast' && f.evolved);
+  assert.equal(hits.length, 2);
+  assert.ok(Math.abs(hits[0].life - hits[1].life) >= 0.08);
+  assert.ok(Math.abs(hits[0].y - hits[1].y) > 180);
+  assert.equal(s.counts.kills[0], 6);
+});

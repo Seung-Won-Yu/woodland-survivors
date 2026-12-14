@@ -48,8 +48,8 @@ export function siteInfo(s, o) {
 }
 export const EVOLUTION_COPY = {
   H: '관통 +2 · 대열을 꿰뚫는다',
-  F: '넓어진 분사 · 퇴로에 잔불',
-  R: '추가 탄두 · 두 무리를 동시에',
+  F: '화염 궤적 · 지나온 길을 점화',
+  R: '시차 폭격 · 두 무리를 추적',
   S: '산탄 +2 · 근접 대열 밀어내기',
   D: '드론 +1 · 교차 사격 확대',
   L: '잔류 광선 · 지나간 사선도 공격',
@@ -358,13 +358,26 @@ export function paintEmbers(c, h, time, reduced = false) {
   c.beginPath();
   c.ellipse(0, 0, h.radius, h.radius * 0.6, 0, 0, TAU);
   c.fill();
+  if (h.trail) {
+    c.globalAlpha = Math.min(1, h.life * 3);
+    // Broken charcoal edges and alternating sparks connect overlapping steps.
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4 + h.x;
+      const r = h.radius * Math.sqrt((i + 1) / 22);
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      c.fillStyle = i % 3 ? '#5a2418a0' : '#aa391993';
+      c.fillRect(x - 9, y - 5, 18, 10);
+      c.fillStyle = i % 4 ? '#ff741c' : '#fff7a1';
+      c.fillRect(x - 3, y - 2, 6, 3);
+    }
+  }
   const n = reduced ? 4 : 9;
   for (let i = 0; i < n; i++) {
     const a = i * 2.4,
       r = wobble(i, h.x) * h.radius * 0.85,
       x = Math.cos(a) * r,
       y = Math.sin(a) * r * 0.6,
-      flame = 5 + Math.sin(time * 10 + i * 3) * 2;
+      flame = (h.trail ? 12 : 5) + Math.sin((reduced ? 0 : time * 10) + i * 3) * 4;
     c.fillStyle = '#422e23';
     c.fillRect(x - 4, y, 9, 3);
     poly(

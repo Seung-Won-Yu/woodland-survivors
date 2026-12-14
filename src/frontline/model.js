@@ -76,7 +76,7 @@ export function stats(s, w) {
     frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
     range: g.range * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
     area: b.area,
-    radius: 44 * (1 + 0.05 * w.coverage) * b.area,
+    radius: (w.id === 'R' && e ? 58 : 44) * (1 + 0.05 * w.coverage) * b.area,
     angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area,
     pierce: Math.floor(w.coverage / 3) + e * 2,
     count:
@@ -194,6 +194,7 @@ export function buildStage(s) {
   s.stageTime = 0;
   s.phase = 'field';
   s.spawnBudget = 0;
+  s.emberOrigin = null;
   s.landingGroups = 0;
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
@@ -700,16 +701,33 @@ function targets(s) {
     ? [...s.enemies.filter((e) => e.hp > 0), s.boss]
     : s.enemies.filter((e) => e.hp > 0);
 }
-function blast(s, x, y, radius, amount, source, direct = false, depth = 0) {
+function blast(s, x, y, radius, amount, source, direct = false, depth = 0, visual = {}) {
   fx(
     s,
     source === 'carbon' || source === 'thermo' ? 'fireblast' : source === 'pickup' ? 'pulse' : 'blast',
     x,
     y,
-    { radius, source, life: 0.35, maxLife: 0.35 },
+    { radius, source, ...visual, life: 0.35, maxLife: 0.35 },
   );
   for (const e of targets(s))
     if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth);
+}
+// Leave a continuous path even between volleys. Overlapping coals share a damage tick.
+function leaveTrail(s, w) {
+  const p = s.player;
+  if (!p.moving || (s.emberOrigin && dist(p, s.emberOrigin) < 38)) return;
+  const st = stats(s, w);
+  s.emberOrigin = { x: p.x, y: p.y };
+  s.hazards.push({
+    type: 'ember', trail: true, ...s.emberOrigin, radius: 44 * st.area,
+    damage: st.damage * 2.5, life: 2.15, tick: 0,
+  });
+}
+function rocketImpact(s, bullet, x, y) {
+  blast(s, x, y, bullet.radius, bullet.damage, 'R', true, 0, {
+    evolved: bullet.evolved, volley: bullet.volley,
+  });
+  if (bullet.evolved) emit(s, 'turret-impact');
 }
 function fire(s, w) {
   const st = stats(s, w),
@@ -782,19 +800,7 @@ function fire(s, w) {
         damage(s, e, root, 'F', true);
       }
     }
-    if (w.evolved && dist(s.player, s.emberOrigin || { x: 0, y: 0 }) >= 50) {
-      s.emberOrigin = { x: s.player.x, y: s.player.y };
-      s.hazards.push({
-        type: 'ember',
-        x: s.player.x,
-        y: s.player.y,
-        radius: 45 * st.area,
-        damage: root * 2,
-        life: 1.8,
-        tick: 0,
-      });
-    }
-    emit(s, 'inferno-jet');
+    emit(s, w.evolved ? 'inferno-spread' : 'inferno-jet');
   } else if (w.id === 'L') {
     const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
     fx(s, 'laser', origin.x, origin.y, { tx: end.x, ty: end.y, life: 0.2, maxLife: 0.2 });
@@ -848,6 +854,7 @@ function fire(s, w) {
         pierce: w.id === 'H' ? st.pierce : 0,
         radius: w.id === 'R' ? st.radius : 0,
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
+        ...(w.id === 'R' && w.evolved ? { lockId: e.id, delay: i * 0.12 } : {}),
         volley,
         fusion: s.fusion,
         evolved: w.evolved,
@@ -1221,6 +1228,7 @@ export function choose(s, index) {
     for (const axis of c.axes) w[axis] += QUALITY[c.quality].points;
     if (w.level === 6) {
       w.evolved = true;
+      w.cooldown = 0;
       emit(s, 'evolve', { id: w.id });
       fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
     }
@@ -1385,7 +1393,7 @@ function landingGroup(s) {
   for (const p of points) spawnEnemy(s, 'infantry', p);
   return true;
 }
-export function step(s, dt, input = {}) {
+export function step(s, dt, input = {}, onCollected) {
   if (s.status !== 'playing') return;
   dt = clamp(dt, 0, 0.04);
   s.t += dt;
@@ -1427,6 +1435,7 @@ export function step(s, dt, input = {}) {
     s.nextElite += 120;
   }
   for (const w of s.weapons) {
+    if (w.id === 'F' && w.evolved) leaveTrail(s, w);
     w.cooldown -= dt;
     if (w.cooldown <= 0) {
       if (fire(s, w)) w.cooldown = 1 / stats(s, w).frequency;
@@ -1497,13 +1506,28 @@ export function step(s, dt, input = {}) {
   const hits = targets(s);
   for (const bullet of s.projectiles) {
     if (bullet.life <= 0) continue;
+    if (bullet.delay > 0) {
+      bullet.delay -= dt;
+      if (bullet.delay > 0) continue;
+      bullet.born = s.t;
+      emit(s, 'turret-sweep');
+    }
+    // The evolved volley passes the front line and bursts inside its selected pack.
+    if (bullet.lockId != null) {
+      const lock = hits.find(e => e.id === bullet.lockId && e.hp > 0);
+      if (lock) {
+        bullet.target.x = lock.x;
+        bullet.target.y = lock.y;
+        bullet.angle = Math.atan2(lock.y - bullet.y, lock.x - bullet.x);
+      }
+    }
     const before = { x: bullet.x, y: bullet.y };
     bullet.life -= dt;
     bullet.x += Math.cos(bullet.angle) * bullet.speed * dt;
     bullet.y += Math.sin(bullet.angle) * bullet.speed * dt;
     if (!passable(s, bullet.x, bullet.y, 1)) {
       bullet.life = 0;
-      if (bullet.source === 'R') blast(s, bullet.x, bullet.y, bullet.radius, bullet.damage, 'R', true);
+      if (bullet.source === 'R') rocketImpact(s, bullet, bullet.x, bullet.y);
       if (bullet.source === 'capture' && rank(s, 'capture_lens')) {
         for (let i = 0; i < 2; i++)
           projectile(s, bullet, bullet.angle + (i ? 1 : -1) * 0.7, bullet.damage * 0.3, 'lens', {
@@ -1523,6 +1547,7 @@ export function step(s, dt, input = {}) {
     const target = hits.find(
       (e) =>
         e.hp > 0 &&
+        (bullet.lockId == null || bullet.lockId === e.id) &&
         !bullet.hits.includes(e.id) &&
         segmentDistance(before, bullet, e) < e.r + (bullet.source === 'R' ? 7 : 3),
     );
@@ -1530,7 +1555,7 @@ export function step(s, dt, input = {}) {
     if (bullet.source === 'R' && (target || atTarget || bullet.life <= 0)) {
       const x = target?.x || bullet.x,
         y = target?.y || bullet.y;
-      blast(s, x, y, bullet.radius, bullet.damage, 'R', true);
+      rocketImpact(s, bullet, x, y);
       if (s.fusion === 'conduction' && (s.directCount || 0) >= 6 && s.t >= (s.conductionAt || 0)) {
         s.conductionAt = s.t + 1.5;
         chain(s, target || { id: -1, x, y }, bullet.damage * 0.6, 6, 'fusion-conduction');
@@ -1597,6 +1622,10 @@ export function step(s, dt, input = {}) {
         h.tick = 0.2;
         for (const e of targets(s))
           if (dist(h, e) < h.radius + e.r) {
+            if (h.trail) {
+              if (e.nextTrailHit > s.t) continue;
+              e.nextTrailHit = s.t + 0.19;
+            }
             e.burnUntil = Math.max(e.burnUntil, s.t + 0.4);
             damage(s, e, h.damage * 0.2, 'embers');
           }
@@ -1633,7 +1662,9 @@ export function step(s, dt, input = {}) {
       d.x += (p.x - d.x) * k;
       d.y += (p.y - d.y) * k;
       if (dist(d, p) < 20) {
+        const before = onCollected && [p.hp, p.shield, s.counts.kills[s.stage], s.counts.xpCollected];
         collectDrop(s, d);
+        onCollected?.(s, d, before);
         d.expires = 0;
       }
     }
