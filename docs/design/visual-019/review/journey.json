@@ -1,0 +1,21 @@
+{
+  "events": [
+    [
+      174,
+      "level"
+    ],
+    [
+      1173,
+      "gate"
+    ]
+  ],
+  "ticks": 1171,
+  "hp": 52,
+  "level": 9,
+  "bosses": [
+    0
+  ],
+  "extracted": true,
+  "kills": 69,
+  "xp": 32
+}

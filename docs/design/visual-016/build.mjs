@@ -1,11 +1,12 @@
+import { fileURLToPath } from 'node:url';
 // Build an offline design review against 8865224 from the game root. No runtime files are written.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 // The design PR has a different runtime. Use the exact reviewed snapshot without changing branches.
-const base='886522417beb2f33fc18b4884643d59f52a6ce3c';
-const source = file => execFileSync('git',['show',base+':src/'+file+'.js'],{encoding:'utf8'});
+const base = '886522417beb2f33fc18b4884643d59f52a6ce3c';
+const source = (file) => execFileSync('git', ['show', base + ':src/' + file + '.js'], { encoding: 'utf8' });
 const text = (f) => readFile(f, 'utf8');
 const here = (f) => text(new URL(f, import.meta.url));
 const modules = {};
@@ -136,12 +137,18 @@ render(
   "if (!reduced && f.kind !== 'pulse')",
   "if (!reduced && f.kind !== 'pulse' && !(opt.pass>=6&&f.source==='thermo'))",
 );
-const html = await here('index.html');
-const body = html.replace(
-  '/*PAYLOAD*/',
-  () =>
-    `globalThis.framesArt=${JSON.stringify(assets)};const modules=${JSON.stringify(modules).replaceAll('<', '\\u003c')};`,
-);
-assert.ok(body.length > 3000000);
-await mkdir('outputs', { recursive: true });
-await writeFile(resolve('outputs/RIFT-01-06.html'), body);
+export function bundle(html) {
+  const body = html.replace(
+    '/*PAYLOAD*/',
+    () =>
+      `globalThis.framesArt=${JSON.stringify(assets)};const modules=${JSON.stringify(modules).replaceAll('<', '\\u003c')};`,
+  );
+  assert.ok(body.length > 3000000);
+  return body;
+}
+export { modules, render, sub };
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const body = bundle(await here('index.html'));
+  await mkdir('outputs', { recursive: true });
+  await writeFile(resolve('outputs/RIFT-01-06.html'), body);
+}

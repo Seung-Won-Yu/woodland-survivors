@@ -4,6 +4,8 @@
 
 [바로 플레이](https://seung-won-yu.github.io/woodland-survivors/) · [00 게임 방향](docs/RIFT-V2-GAME-DESIGN.md) · [01-1 해안 시안](docs/RIFT-ART-DIRECTION-01-1.md) · [01-2 해안 이동 검증](docs/RIFT-COAST-MOTION-01-2.md) · [01-3 대원 크기](docs/RIFT-OPERATOR-01-3.md) · [01-3~6 해안 전후 비교](docs/RIFT-COAST-REVIEW-01-3-6.md) · [독립 리뷰와 검증표](docs/RIFT-DESIGN-REVIEW-1.2.md) · [디자인·아이템 명세](docs/RIFT-VISUAL-DESIGN-1.1.md)
 
+[해안 훈련장 01-7~9 · 획득 비교, 보급 훈련, 장갑차 격파](docs/RIFT-COAST-REVIEW-01-7-9.md)
+
 ## 한 판의 흐름
 
 **대원 선택 → 스테이지 1 해안 → 2 철도 → 3 항구 → 귀환·연구 → 새 출격**
