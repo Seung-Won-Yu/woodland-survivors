@@ -187,6 +187,7 @@ export function redeemHarborPass(profile, s, id) {
   if (!(profile.harborPass > 0) || profile.active || s.t || s.stage || s.kit || !['F', 'R'].includes(id))
     return false;
   s.kit = id;
+  s.coastPick = id;
   s.weapons = [weapon(id)];
   s.usedWeapons = [id];
   grantRelic(s, id === 'F' ? 'carbon_catalyst' : 'split_fuse');
@@ -1538,8 +1539,9 @@ export function choose(s, index) {
   if (c.kind === 'weapon') {
     if (s.weapons.length >= 3 || s.weapons.some((w) => w.id === c.id)) return false;
     s.weapons.push(weapon(c.id));
-    if (s.stage === 0 && overlay.type === 'supply' && !s.coastPick) {
-      s.coastPick = c.id;
+    if (s.stage === 0 && overlay.type === 'supply' && !s.coastLink) {
+      // The pass already committed a lead. The free rack chooses its partner.
+      s.coastPick = s.kit || c.id;
       s.coastLink = coastPlan(s)?.pair?.[2];
     }
     if (!s.usedWeapons.includes(c.id)) s.usedWeapons.push(c.id);

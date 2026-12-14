@@ -964,3 +964,23 @@ test('only a successful final extraction banks a kit and reload cannot grant it 
     assert.equal(p.harborPass, 0);
   }
 });
+
+test('a redeemed kit stays first through the free rack and then promotes the selected partner', () => {
+  for (const id of ['F', 'R']) for (const second of ['H', id === 'F' ? 'R' : 'F']) {
+    const run = createRun(17);
+    assert.ok(redeemHarborPass({ ...emptyProfile(), harborPass: 1 }, run, id));
+    assert.equal(levelOffers(run)[0].id, id);
+    at(run, 'supply');
+    interact(run);
+    assert.ok(choose(run, run.offers.findIndex(o => o.id === second)));
+    assert.equal(coastPlan(run).partner.id, second);
+    for (let i = 1; i < 6; i++) {
+      gainXp(run, xpNeeded(run.level));
+      openLevel(run);
+      assert.equal(run.offers[0].id, id);
+      assert.ok(choose(run, 0));
+    }
+    assert.ok(run.weapons[0].evolved);
+    assert.equal(levelOffers(run)[0].id, second);
+  }
+});

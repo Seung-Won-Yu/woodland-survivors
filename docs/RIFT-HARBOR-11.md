@@ -49,3 +49,9 @@
 
 - 모델은 `node scripts/coast-campaign-probe.mjs`와 `node scripts/harbor-probe.mjs`로 실행한다. 후자는 이전 model.js 경로를 인자로 받을 수 있으며 같은 폴더에 당시 data.js가 필요하다.
 - 브라우저는 빌드 후 Playwright 모듈과 Chromium headless shell 경로를 각각 `RIFT_PLAYWRIGHT_MODULE`, `RIFT_CHROMIUM_EXECUTABLE`에 지정한다. `RIFT_HARBOR=1 node scripts/coast-campaign-browser.mjs F 16`에서 F를 R로 바꿔 비교한다. 마지막 인자로 배포 URL을 줄 수 있다. 모바일 화면에서 저장 상태를 읽고 터치 입력을 보내며, 출격 시드만 고정한다.
+
+### 귀환 보상 사용 후 첫 90초
+
+희귀 출격 세트로 시작하면 고른 화염 또는 로켓을 먼저 진화시킨다. 무료 보급에서 고른 합체 상대는 그 다음 강화 후보가 된다. 일반 출격의 선택 순서는 유지한다.
+
+`node scripts/harbor-redeploy-probe.mjs`는 최종 귀환 정산 상태를 만든 뒤 시드 17·103·106에 각 세트로 출격한다. H를 무료 보급으로 선택하고 주력 강화, 가까운 XP 회수를 우선한다. 처음에는 H가 강화 후보를 먼저 차지해 세트 무기 6개 중 4개만 90초 이내에 진화했다. 우선순위 조정 후 같은 조건에서 화염은 38~42초, 로켓은 41~43초에 모두 진화했다. 좌표를 읽는 모델 결과다.
