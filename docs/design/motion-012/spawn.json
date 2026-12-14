@@ -1,0 +1,767 @@
+[
+  {
+    "w": 320,
+    "seed": 16,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 844258696
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 844258696
+    }
+  },
+  {
+    "w": 320,
+    "seed": 16,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 90,
+      "spawnRng": 2395096118
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2395096118
+    }
+  },
+  {
+    "w": 320,
+    "seed": 16,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 70,
+      "spawnRng": 2727857161
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2727857161
+    }
+  },
+  {
+    "w": 320,
+    "seed": 16,
+    "name": "corner",
+    "before": {
+      "count": 510,
+      "inside": 225,
+      "border": 291,
+      "spawnRng": 3126563060
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3126563060
+    }
+  },
+  {
+    "w": 320,
+    "seed": 16,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 14,
+      "border": 63,
+      "spawnRng": 1959859152
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1959859152
+    }
+  },
+  {
+    "w": 320,
+    "seed": 7,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4142934856
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4142934856
+    }
+  },
+  {
+    "w": 320,
+    "seed": 7,
+    "name": "left",
+    "before": {
+      "count": 511,
+      "inside": 0,
+      "border": 92,
+      "spawnRng": 2695950961
+    },
+    "after": {
+      "count": 511,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2695950961
+    }
+  },
+  {
+    "w": 320,
+    "seed": 7,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 70,
+      "spawnRng": 1615339060
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1615339060
+    }
+  },
+  {
+    "w": 320,
+    "seed": 7,
+    "name": "corner",
+    "before": {
+      "count": 504,
+      "inside": 206,
+      "border": 271,
+      "spawnRng": 2971282646
+    },
+    "after": {
+      "count": 504,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2971282646
+    }
+  },
+  {
+    "w": 320,
+    "seed": 7,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 11,
+      "border": 58,
+      "spawnRng": 3380428488
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3380428488
+    }
+  },
+  {
+    "w": 320,
+    "seed": 91,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3426238219
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3426238219
+    }
+  },
+  {
+    "w": 320,
+    "seed": 91,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 96,
+      "spawnRng": 3978379734
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3978379734
+    }
+  },
+  {
+    "w": 320,
+    "seed": 91,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 79,
+      "spawnRng": 3707981278
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3707981278
+    }
+  },
+  {
+    "w": 320,
+    "seed": 91,
+    "name": "corner",
+    "before": {
+      "count": 510,
+      "inside": 226,
+      "border": 292,
+      "spawnRng": 2666445863
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2666445863
+    }
+  },
+  {
+    "w": 320,
+    "seed": 91,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 12,
+      "border": 69,
+      "spawnRng": 4084484703
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4084484703
+    }
+  },
+  {
+    "w": 390,
+    "seed": 16,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 37,
+      "spawnRng": 1449144008
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1449144008
+    }
+  },
+  {
+    "w": 390,
+    "seed": 16,
+    "name": "left",
+    "before": {
+      "count": 510,
+      "inside": 35,
+      "border": 192,
+      "spawnRng": 618530366
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 618530366
+    }
+  },
+  {
+    "w": 390,
+    "seed": 16,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 26,
+      "border": 178,
+      "spawnRng": 2427050914
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2427050914
+    }
+  },
+  {
+    "w": 390,
+    "seed": 16,
+    "name": "corner",
+    "before": {
+      "count": 510,
+      "inside": 226,
+      "border": 292,
+      "spawnRng": 4267039981
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4267039981
+    }
+  },
+  {
+    "w": 390,
+    "seed": 16,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 50,
+      "spawnRng": 1959859152
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1959859152
+    }
+  },
+  {
+    "w": 390,
+    "seed": 7,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 37,
+      "spawnRng": 2189485197
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2189485197
+    }
+  },
+  {
+    "w": 390,
+    "seed": 7,
+    "name": "left",
+    "before": {
+      "count": 511,
+      "inside": 43,
+      "border": 173,
+      "spawnRng": 2667235084
+    },
+    "after": {
+      "count": 511,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2667235084
+    }
+  },
+  {
+    "w": 390,
+    "seed": 7,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 30,
+      "border": 166,
+      "spawnRng": 633513599
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 633513599
+    }
+  },
+  {
+    "w": 390,
+    "seed": 7,
+    "name": "corner",
+    "before": {
+      "count": 504,
+      "inside": 206,
+      "border": 271,
+      "spawnRng": 1348981354
+    },
+    "after": {
+      "count": 504,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1348981354
+    }
+  },
+  {
+    "w": 390,
+    "seed": 7,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 51,
+      "spawnRng": 3380428488
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3380428488
+    }
+  },
+  {
+    "w": 390,
+    "seed": 91,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 42,
+      "spawnRng": 1522898730
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1522898730
+    }
+  },
+  {
+    "w": 390,
+    "seed": 91,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 43,
+      "border": 199,
+      "spawnRng": 2913185583
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2913185583
+    }
+  },
+  {
+    "w": 390,
+    "seed": 91,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 45,
+      "border": 193,
+      "spawnRng": 3452071387
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3452071387
+    }
+  },
+  {
+    "w": 390,
+    "seed": 91,
+    "name": "corner",
+    "before": {
+      "count": 510,
+      "inside": 226,
+      "border": 292,
+      "spawnRng": 2666445863
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2666445863
+    }
+  },
+  {
+    "w": 390,
+    "seed": 91,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 54,
+      "spawnRng": 4084484703
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4084484703
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 16,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 19,
+      "border": 142,
+      "spawnRng": 1968883894
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1968883894
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 16,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 128,
+      "border": 323,
+      "spawnRng": 1930067360
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1930067360
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 16,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 35,
+      "spawnRng": 2922417737
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 2922417737
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 16,
+    "name": "corner",
+    "before": {
+      "count": 510,
+      "inside": 305,
+      "border": 510,
+      "spawnRng": 113341564
+    },
+    "after": {
+      "count": 510,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 113341564
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 16,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 52,
+      "spawnRng": 1959859152
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1959859152
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 7,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 17,
+      "border": 137,
+      "spawnRng": 885608015
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 885608015
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 7,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 123,
+      "border": 337,
+      "spawnRng": 1944469827
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1944469827
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 7,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 26,
+      "spawnRng": 633513599
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 633513599
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 7,
+    "name": "corner",
+    "before": {
+      "count": 504,
+      "inside": 301,
+      "border": 504,
+      "spawnRng": 650959409
+    },
+    "after": {
+      "count": 504,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 650959409
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 7,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 50,
+      "spawnRng": 3380428488
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3380428488
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 91,
+    "name": "rack",
+    "before": {
+      "count": 512,
+      "inside": 22,
+      "border": 135,
+      "spawnRng": 3552233118
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3552233118
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 91,
+    "name": "left",
+    "before": {
+      "count": 512,
+      "inside": 107,
+      "border": 326,
+      "spawnRng": 1858484813
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1858484813
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 91,
+    "name": "right",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 30,
+      "spawnRng": 3986762063
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 3986762063
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 91,
+    "name": "corner",
+    "before": {
+      "count": 511,
+      "inside": 322,
+      "border": 511,
+      "spawnRng": 1987984937
+    },
+    "after": {
+      "count": 511,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 1987984937
+    }
+  },
+  {
+    "w": 1280,
+    "seed": 91,
+    "name": "middle",
+    "before": {
+      "count": 512,
+      "inside": 0,
+      "border": 52,
+      "spawnRng": 4084484703
+    },
+    "after": {
+      "count": 512,
+      "inside": 0,
+      "border": 0,
+      "spawnRng": 4084484703
+    }
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "scene": "rack",
+    "w": 320,
+    "h": 568,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 30.9,
+        "percent": 5.4
+      },
+      {
+        "height": 72,
+        "pixels": 39.7,
+        "percent": 7
+      },
+      {
+        "height": 88,
+        "pixels": 48.6,
+        "percent": 8.5
+      }
+    ]
+  },
+  {
+    "scene": "exit",
+    "w": 320,
+    "h": 568,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 30.9,
+        "percent": 5.4
+      },
+      {
+        "height": 72,
+        "pixels": 39.7,
+        "percent": 7
+      },
+      {
+        "height": 88,
+        "pixels": 48.6,
+        "percent": 8.5
+      }
+    ]
+  },
+  {
+    "scene": "rack",
+    "w": 390,
+    "h": 844,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 37.7,
+        "percent": 4.5
+      },
+      {
+        "height": 72,
+        "pixels": 48.4,
+        "percent": 5.7
+      },
+      {
+        "height": 88,
+        "pixels": 59.2,
+        "percent": 7
+      }
+    ]
+  },
+  {
+    "scene": "exit",
+    "w": 390,
+    "h": 844,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 37.7,
+        "percent": 4.5
+      },
+      {
+        "height": 72,
+        "pixels": 48.4,
+        "percent": 5.7
+      },
+      {
+        "height": 88,
+        "pixels": 59.2,
+        "percent": 7
+      }
+    ]
+  },
+  {
+    "scene": "rack",
+    "w": 1280,
+    "h": 800,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 65.2,
+        "percent": 8.1
+      },
+      {
+        "height": 72,
+        "pixels": 83.8,
+        "percent": 10.5
+      },
+      {
+        "height": 88,
+        "pixels": 102.4,
+        "percent": 12.8
+      }
+    ]
+  },
+  {
+    "scene": "exit",
+    "w": 1280,
+    "h": 800,
+    "list": [
+      {
+        "height": 56,
+        "pixels": 65.2,
+        "percent": 8.1
+      },
+      {
+        "height": 72,
+        "pixels": 83.8,
+        "percent": 10.5
+      },
+      {
+        "height": 88,
+        "pixels": 102.4,
+        "percent": 12.8
+      }
+    ]
+  }
+]

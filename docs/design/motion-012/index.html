@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RIFT · 해안 전투 검토</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffca6b;
+      --mint: #86e1ce;
+      --quiet: #afbfbe;
+      --line: #39484c;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #11191d;
+      color: #f8f1de;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1260px;
+      margin: auto;
+      padding: 22px 24px 32px;
+    }
+    header,
+    nav,
+    section,
+    fieldset,
+    figcaption,
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    header,
+    section,
+    figcaption,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.04em;
+    }
+    h1 b {
+      font: 900 28px monospace;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-right: 16px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: var(--quiet);
+    }
+    nav {
+      margin: 16px 0;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      min-height: 44px;
+      cursor: pointer;
+      color: inherit;
+      background: #1e2b30;
+      border: 1px solid var(--line);
+      padding: 7px 16px;
+      touch-action: manipulation;
+    }
+    button[aria-pressed='true'] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1c2427;
+      font-weight: 800;
+    }
+    button:focus-visible {
+      outline: 3px solid var(--mint);
+      outline-offset: 2px;
+    }
+    button:hover {
+      border-color: var(--mint);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    section {
+      gap: 10px;
+    }
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      gap: 4px;
+      min-width: 0;
+    }
+    fieldset button {
+      min-height: 40px;
+      padding: 5px 12px;
+    }
+    fieldset button[aria-pressed='true'] {
+      background: #213c3b;
+      color: var(--mint);
+      border-color: #62b9ab;
+    }
+    #question {
+      margin: 18px 0 8px;
+      font-size: clamp(18px, 2.4vw, 24px);
+      line-height: 1.4;
+    }
+    p {
+      margin: 0 0 14px;
+      color: #c5d1d0;
+    }
+    #shots {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      flex: 0 1 var(--w);
+      max-width: 100%;
+    }
+    figcaption {
+      font-size: 14px;
+      padding: 8px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    figcaption b {
+      color: var(--gold);
+    }
+    .pic {
+      position: relative;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      outline: 1px solid var(--line);
+    }
+    .ring {
+      position: absolute;
+      left: 55.2%;
+      top: 13.2%;
+      width: 16%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 2px dashed #fff3b9;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #34261299;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 20px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #pick {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      main {
+        padding: 12px;
+      }
+      header {
+        padding-bottom: 10px;
+      }
+      nav {
+        margin: 12px 0;
+      }
+      nav,
+      fieldset {
+        width: 100%;
+        gap: 4px;
+      }
+      button,
+      fieldset button {
+        flex: 1 1 auto;
+        padding: 6px 4px;
+        font-size: 13px;
+        min-height: 44px;
+      }
+      #question {
+        margin-top: 13px;
+      }
+      p {
+        font-size: 14px;
+      }
+      #pick {
+        display: flex;
+      }
+      figure:not(.active) {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1><b>RIFT</b>해안 전투 검토</h1>
+      <small>01–2 / 01–3　·　0.202 실험판</small>
+    </header>
+    <nav aria-label="검토 항목">
+      <button data-tab="size">대원 크기</button><button data-tab="route">보급과 퇴로</button
+      ><button data-tab="edge">적 등장 위치</button>
+    </nav>
+    <section>
+      <fieldset id="device" aria-label="화면 크기">
+        <button data-w="320">320 × 568</button><button data-w="390">390 × 844</button
+        ><button data-w="1280">1280 × 800</button>
+      </fieldset>
+      <fieldset id="scene" aria-label="비교 장면">
+        <button data-scene="rack">보급 앞</button><button data-scene="exit">오른쪽으로 이동 후</button>
+      </fieldset>
+      <fieldset id="moment" aria-label="생성 전후">
+        <button data-n="24">생성 직전</button><button data-n="25">생성 순간</button
+        ><button data-n="60">이동 1초</button>
+      </fieldset>
+    </section>
+    <div aria-live="polite">
+      <h2 id="question"></h2>
+      <p id="note"></p>
+    </div>
+    <fieldset id="pick" aria-label="한 장씩 비교"></fieldset>
+    <div id="shots"></div>
+    <footer><span id="legend"></span><span>브라우저 캡처 · 터치 입력 모의실험 · 실기기 확인 전</span></footer>
+  </main>
+  <script>
+    const assets = {};
+    const $ = (id) => document.getElementById(id);
+    let tab = 'size',
+      scene = 'rack',
+      w = 320,
+      n = 25,
+      index = 1;
+    const sizes = { 320: 568, 390: 844, 1280: 800 };
+    function draw() {
+      $('device').hidden = tab !== 'size';
+      $('device').parentElement.hidden = tab === 'route';
+      $('scene').hidden = tab !== 'size';
+      $('moment').hidden = tab !== 'edge';
+      let cards, question, note, legend, frame;
+      if (tab === 'size') {
+        question =
+          scene === 'rack' ? '대원과 보급대가 한눈에 구분되는가?' : '적과 마주쳤을 때 내 위치가 보이는가?';
+        note =
+          scene === 'rack'
+            ? '가장 큰 안에서는 민트색 XP가 머리에 겹칩니다. 발 위치와 판정은 세 안 모두 같습니다.'
+            : '시드 16에서 오른쪽 아래로 1초 이동했습니다. 대원과 왼쪽 적 사이의 빈틈을 비교하세요.';
+        legend =
+          (w === 1280 ? 'PC는 대원 주변 480 × 420만 잘라 표시했습니다.' : '세로 화면 전체를 표시했습니다.') +
+          ' 표기한 높이는 원본 기준입니다.';
+        frame = w === 1280 ? 480 : w;
+        cards = [56, 72, 88].map((h, i) => {
+          const px = (h * w) / (w < 650 ? 580 : 1100);
+          return [
+            ['기존 56', '후보 72', '확대 88'][i],
+            px.toFixed(1) + ' px · ' + ((100 * px) / sizes[w]).toFixed(1) + '%',
+            'size-' + scene + '-' + w + '-' + h,
+          ];
+        });
+      } else if (tab === 'route') {
+        frame = 320;
+        question = '보급을 지나쳐도 아래쪽 추격대가 보이는가?';
+        note =
+          '시야 폭은 그대로입니다. 대원을 위로 올리고 보급 버튼을 조작부 사이에 넣었습니다. 왼쪽 퇴로에서는 XP 3개를 주워 레벨이 올랐습니다.';
+        legend = '시드 16 · 320 × 568 · 대원 크기 56 · 이동 중 레벨업은 첫 번째 선택지로 진행';
+        cards = [
+          ['기존', '양쪽 가림', '320-current-start'],
+          ['조정 후', '두 길 노출', '320-candidate-start'],
+          ['왼쪽 이동 후', 'Lv.2 · HP 88', '320-candidate-left'],
+        ];
+      } else {
+        frame = 390;
+        question = '맵 끝에서 적이 갑자기 나타나는가?';
+        note = {
+          24: '두 화면의 점선 안은 비어 있습니다. 생성 순간으로 넘겨 보세요.',
+          25: '기존 화면에서는 점선 안에 적이 생겼습니다. 실험판은 같은 적을 카메라 바깥에 배치했습니다.',
+          60: '두 경우 모두 적 두 명이 생성됐습니다. 기존 화면의 첫 적은 모래밭에 있고 실험판의 첫 적은 아직 위쪽 화면 밖입니다.',
+        }[n];
+        legend = '시드 91 · 390 × 844 · 점선은 비교용 표시 · 이동 ' + n + '/60초';
+        cards = ['current', 'candidate'].map((k, i) => [
+          i ? '카메라 기준' : '기존 대원 기준',
+          n === 24 ? '생성 전' : i ? '화면 밖' : '화면 안',
+          '390-' + k + '-edge-' + n,
+        ]);
+      }
+      $('question').textContent = question;
+      $('note').textContent = note;
+      $('legend').textContent = legend;
+      $('shots').replaceChildren();
+      $('pick').replaceChildren();
+      cards.forEach(([name, detail, file], i) => {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.dataset.pick = i;
+        $('pick').append(b);
+        const figure = document.createElement('figure');
+        figure.className = i === index ? 'active' : '';
+        figure.style.setProperty('--w', frame + 'px');
+        figure.innerHTML =
+          '<figcaption><b>' +
+          name +
+          '</b><small>' +
+          detail +
+          '</small></figcaption><div class="pic"><img alt="' +
+          name +
+          ' · ' +
+          question +
+          '">' +
+          (tab === 'edge' && n < 60 ? '<i class="ring"></i>' : '') +
+          '</div>';
+        figure.querySelector('img').src = assets[file] || file + '.png';
+        $('shots').append(figure);
+      });
+      for (const b of document.querySelectorAll('button')) {
+        const d = b.dataset;
+        b.setAttribute(
+          'aria-pressed',
+          String(d.tab === tab || d.scene === scene || +d.w === w || +d.n === n || +d.pick === index),
+        );
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if (d.tab) {
+        tab = d.tab;
+        index = tab === 'edge' ? 0 : 1;
+      }
+      if (d.w) w = +d.w;
+      if (d.n) n = +d.n;
+      if (d.scene) scene = d.scene;
+      if (d.pick !== undefined) index = +d.pick;
+      draw();
+      if (d.pick !== undefined) $('pick').children[index].focus({ preventScroll: true });
+    });
+    draw();
+  </script>
+</html>
