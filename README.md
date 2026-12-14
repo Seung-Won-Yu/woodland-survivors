@@ -6,6 +6,10 @@
 
 [해안 훈련장 01-7~9 · 획득 비교, 보급 훈련, 장갑차 격파](docs/RIFT-COAST-REVIEW-01-7-9.md)
 
+**새 훈련판**　[해안 훈련장 ZIP 다운로드](https://github.com/Seung-Won-Yu/woodland-survivors/raw/refs/heads/codex/rift-design-review-12/docs/downloads/RIFT-coast.zip) · [화염과 로켓 동선 비교](docs/RIFT-COAST-STEP-02.md)
+
+압축을 풀고 `RIFT-coast.html`을 브라우저로 열어 **08 보급 훈련**을 선택하세요. 전투 중 Ⅱ → 보급 재선택으로 같은 배치에서 다른 무기를 고를 수 있습니다. 훈련 기록은 본편에 저장되지 않습니다.
+
 ## 한 판의 흐름
 
 **대원 선택 → 스테이지 1 해안 → 2 철도 → 3 항구 → 귀환·연구 → 새 출격**

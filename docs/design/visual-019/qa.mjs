@@ -172,6 +172,9 @@ try {
       await shot('pause' + w);
       assert.equal(await page.evaluate(() => lab.s.t), frozen);
       await page.tap('#restart');
+      await page.waitForSelector('.offer');
+      assert.equal(await page.evaluate(() => lab.frame), 0);
+      await page.tap('#back');
       await page.evaluate(() => {
         lab.s.xp = 7;
         lab.s.drops.push({ type: 'xp', x: 515, y: 1830, expires: 99, value: 15 });
@@ -196,6 +199,9 @@ try {
       await page.waitForFunction(() => lab.active);
       await page.tap('#pause');
       await page.tap('#restart');
+      await page.waitForSelector('.offer');
+      assert.equal(await page.evaluate(() => lab.frame), 0);
+      await page.tap('#back');
       console.log('hud', w);
     }
   }
@@ -208,6 +214,23 @@ try {
       const r = await page.locator(id).boundingBox();
       return { x: Math.floor(r.x + r.width / 2), y: Math.floor(r.y + r.height / 2), id: 2 };
     };
+    await select(8);
+    await page.tap('#near');
+    for (const [index, x, y] of [[0, 56, 607], [1, 122, 541]]) {
+      await page.locator('.offer').nth(index).tap();
+      const finger = { x: 89, y: 574, id: 1 };
+      await touch('touchStart', finger);
+      await touch('touchMove', { x, y, id: 1 });
+      await page.waitForFunction(() => lab.frame >= 28);
+      await touch('touchEnd');
+      await page.tap('#pause');
+      const dx = await page.evaluate(() => lab.s.player.x - 515);
+      assert.ok(index ? dx > 0 : dx < 0);
+      if (!index) await page.tap('#restart');
+    }
+    assert.match(await page.textContent('#legend'), /실선 로켓.*점선 화염/);
+    await shot('route-comparison');
+    await page.tap('#resume');
     await select(8);
     await page.keyboard.down('d');
     await page.keyboard.press('Space');

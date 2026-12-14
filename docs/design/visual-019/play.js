@@ -119,6 +119,8 @@ function tick() {
   const [x, y] = vector();
   step(s, 1 / 60, stage === 7 ? (frame < 42 ? { x, y } : {}) : movement());
   frame++;
+  if (stage === 8 && frame <= 90 * 60 && frame % 6 === 0)
+    routeTrace.push({ x: s.player.x, y: s.player.y });
   if (stage === 7 && s.status === 'choice') choose(s, 0);
   if (stage !== 7) checkMenu();
   s.events.length = 0;
@@ -159,6 +161,7 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 function scene(n) {
+  previousRoute = null;
   clearMove();
   panel.close();
   $('home').hidden = true;
@@ -259,9 +262,9 @@ let pointer = null,
   started = false,
   lastGear = '';
 const explain = {
-  F: '앞으로 퍼지는 불길',
+  F: '가까이 붙은 적을 부채꼴로 태웁니다.',
   H: '가까운 적에게 연속 사격',
-  R: '밀집한 무리부터 폭발',
+  R: '밀집한 무리를 노려 폭발합니다.',
   S: '가까운 적에게 산탄 8발',
   D: '주위를 도는 드론',
   L: '직선 관통 광선',
@@ -290,7 +293,26 @@ function setupLive(p) {
   s.charge = 60;
   s.weapons = [weapon('H')];
   s.sites.push({ id: 'supply', type: 'supply', x: p.x - 76, y: p.y - 35 });
-  if (stage === 8) s.enemies = s.enemies.slice(-12);
+  if (stage === 8) {
+    routeTrace = [{ x: p.x, y: p.y }];
+    firstSupply = '';
+    // Two groups share one seed. Neither the formation nor the drops depend on the pick.
+    s.enemies = [];
+    s.drops = s.drops.filter(d => d.type !== 'xp');
+    Object.assign(s.drops.find(d => d.type === 'magnet'), { x: p.x - 186, y: p.y - 211 });
+    Object.assign(s.drops.find(d => d.type === 'bomb'), { x: p.x + 204, y: p.y + 194 });
+    for (const [x, y, cols, rows, gap] of [
+      [-154, 49, 3, 2, 32],
+      [134, -172, 3, 3, 16],
+      [-45, 268, 3, 2, 34],
+    ]) {
+      for (let i = 0; i < cols * rows; i++)
+        spawnEnemy(s, 'infantry', {
+          x: p.x + x + (i % cols) * gap,
+          y: p.y + y + Math.floor(i / cols) * gap,
+        });
+    }
+  }
   if (stage === 9) {
     s.weapons = [
       { ...weapon('F'), level: 5, power: 4, tempo: 3, coverage: 2 },
@@ -436,6 +458,7 @@ function reset() {
   panel.close();
   init();
 }
+let firstSupply = '', routeTrace = [], previousRoute = null;
 function drawMap() {
   const c = $('map').getContext('2d');
   const p = s.player,
@@ -445,9 +468,10 @@ function drawMap() {
       s.boss && { ...s.boss, type: 'boss' },
       s.wreck && !s.wreck.used && { ...s.wreck, type: 'wreck' },
     ].filter(Boolean);
+  const paths = stage === 8 ? [routeTrace, previousRoute?.points || []] : [];
   const scale = Math.min(
-    0.18,
-    ...targets.map((o) => Math.min(172 / (Math.abs(o.x - p.x) || 1), 61 / (Math.abs(o.y - p.y) || 1))),
+    stage === 8 ? 0.42 : 0.18,
+    ...targets.concat(...paths).map((o) => Math.min(172 / (Math.abs(o.x - p.x) || 1), 61 / (Math.abs(o.y - p.y) || 1))),
   );
   c.fillStyle = '#584e3a';
   c.fillRect(0, 0, 400, 152);
@@ -457,6 +481,19 @@ function drawMap() {
   for (let i = 0; i < 400; i += 24) {
     c.fillRect(i, 0, 1, 152);
     c.fillRect(0, i, 400, 1);
+  }
+  if (stage === 8) {
+    c.save();
+    c.lineWidth = 3;
+    for (const i of [1, 0]) {
+      c.strokeStyle = i ? '#ffcf72' : '#7df4d3';
+      c.setLineDash(i ? [5, 4] : []);
+      c.beginPath();
+      for (const point of paths[i])
+        c.lineTo(200 + (point.x - p.x) * scale, 76 + (point.y - p.y) * scale);
+      c.stroke();
+    }
+    c.restore();
   }
   for (const e of s.enemies) {
     c.fillStyle = '#fa8562';
@@ -472,6 +509,10 @@ function drawMap() {
     c.fillRect(x - 4, y - 4, 8, 8);
   }
   $('legend').textContent = '● 내 위치　■ ' + (targets.map((o) => names[o.type]).join(' · ') || '목표 없음');
+  if (stage === 8) {
+    $('legend').textContent = '첫 90초 · 실선 ' + (firstSupply || '현재') +
+      (previousRoute ? ' / 점선 ' + previousRoute.name : ' · 다시 고르면 이전 길과 비교');
+  }
   c.fillStyle = '#7df4d3';
   c.beginPath();
   c.arc(200, 76, 5, 0, Math.PI * 2);
@@ -506,6 +547,15 @@ function pauseGame() {
   $('leave').onclick = home;
   $('resume').onclick = resume;
   $('restart').onclick = reset;
+  if (stage === 8) {
+    $('restart').textContent = '보급 재선택';
+    $('restart').onclick = () => {
+      if (routeTrace.length > 1)
+        previousRoute = { name: firstSupply || '이전', points: routeTrace };
+      reset();
+      use('interact');
+    };
+  }
 }
 function detail(c) {
   const w = s.weapons.find((w) => w.id === c.id);
@@ -611,7 +661,10 @@ function menu(exclude = false) {
         if (banish(s, +b.dataset.i)) menu();
         return;
       }
+      const pick = s.offers[+b.dataset.i];
       if (!choose(s, +b.dataset.i)) return;
+      if (stage === 8 && !level && !firstSupply)
+        firstSupply = ({ F: '화염', R: '로켓' })[pick.id] || '전리품';
       if (s.status === 'choice') {
         choosing = true;
         menu();
