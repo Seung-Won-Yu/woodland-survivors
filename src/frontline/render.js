@@ -1,4 +1,4 @@
-import { railGround, paintRelay } from './rail-art.js';
+import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
 import { shore } from './training/shore.js';
 import { paint as paintLoot } from './training/loot.js';
@@ -123,10 +123,12 @@ export function createRenderer(canvas, art, training = null) {
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
     if (training && width > height) scale = Math.min(scale, height / 725);
+    const junction = !training && s.stage === 1 && s.rail && junctionView(width, height, s.player, scale);
+    if (junction) scale = junction.scale;
     s.view = { width: width / scale, height: height / scale };
     cam = {
       x: clamp(s.player.x, s.view.width / 2, MAP.width - s.view.width / 2),
-      y: clamp(s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
+      y: clamp(junction ? junction.y : s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
     };
     const left = cam.x - s.view.width / 2,
       top = cam.y - s.view.height / 2;

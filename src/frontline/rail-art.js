@@ -179,3 +179,14 @@ export function railGuide(s, preferred) {
     'R',
   ];
 }
+
+// Lead into the crossing before the call. Position-based framing also works on
+// a resumed run, without a camera jump when the boss appears or dies.
+export function junctionView(width, height, player, baseScale) {
+  const scale = Math.max(width / 4800, Math.min(baseScale, height / 820));
+  const dy = player.y - 620;
+  const fade = Math.max(0, Math.min(1, (850 - Math.abs(dy)) / 440));
+  const reserve = width <= 700 && height > 500 ? 64 : 20;
+  const lead = Math.max(-125, Math.min(height / scale * 0.205, dy * 0.52 + reserve));
+  return { scale, y: player.y - lead * fade };
+}

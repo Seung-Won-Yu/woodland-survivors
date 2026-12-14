@@ -848,3 +848,16 @@ test('an unlit vent does not give ignition protection or cancel a salvo', () => 
   assert.ok(!s.counts.ignitions && !s.player.shield);
   assert.ok(s.hazards.some((h) => h.type === 'line'));
 });
+
+test('junction framing keeps the train below its HUD at the signal on short and wide screens', async () => {
+  const { junctionView } = await import('../src/frontline/rail-art.js');
+  for (const [w, h, hudBottom] of [[320, 568, 175], [390, 844, 175], [844, 390, 88], [1366, 768, 98]]) {
+    const baseScale = w / (w < 650 ? 580 : 1100);
+    const frame = junctionView(w, h, { y: 900 }, baseScale);
+    const centerY = Math.max(h / (2 * frame.scale), frame.y);
+    const screenY = y => h / 2 + (y - centerY) * frame.scale;
+    assert.ok(screenY(620 - 64) > hudBottom, 'train visible at width ' + w);
+    assert.ok(screenY(900) < h - 90, 'player above equipment at width ' + w);
+    assert.equal(junctionView(w, h, { y: 3050 }, baseScale).y, 3050);
+  }
+});
