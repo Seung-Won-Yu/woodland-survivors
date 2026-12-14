@@ -5,7 +5,12 @@ export function startDrill(model, seed, id, evolved = true) {
   s.t = s.stageTime = 90;
   s.nextElite = 120;
   s.landingGroups = 4;
-  s.props = [];
+  s.fixedDrill = true;
+  s.nextDrop = s.t + DURATION / 60 + 1; // Avoid incidental magnets or bombs deciding the comparison.
+  s.props = [
+    ['palm', -218, -254, 92], ['bunker', 235, 295, 127], ['crate', 168, 309, 55],
+    ['rock', -205, 224, 64], ['barrel', 209, -330, 34], ['palm', -26, 554, 99],
+  ].map(([type, x, y, w]) => ({type, x: 930 + x, y: 1830 + y, w, solid:false}));
   s.sites = [];
   s.enemies = [];
   s.drops = [];
@@ -23,10 +28,12 @@ export function startDrill(model, seed, id, evolved = true) {
   ]) {
     for (let i = 0; i < cols * rows; i++)
       model.spawnEnemy(s, 'infantry', {
-        x: s.player.x + x + (i % cols) * 29 + 4 * Math.cos(seed + i),
-        y: s.player.y + y + Math.floor(i / cols) * 28 + 4 * Math.sin(seed + i),
+        x: s.player.x + x + (i % cols) * 29 + 13 * Math.cos(seed + i),
+        y: s.player.y + y + Math.floor(i / cols) * 28 + 11 * Math.sin(seed + i),
       });
   }
+  // The control (L5) receives the exact same formations as L6.
+  s.surge = { start: s.t, wave: 0 };
   if (evolved) {
     s.status = 'choice';
     s.overlay = { type: 'level' };

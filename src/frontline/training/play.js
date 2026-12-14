@@ -76,12 +76,16 @@ function drillResult() {
   const kills = s.counts.kills[0];
   const other = drillId === 'F' ? 'R' : 'F';
   const names = { F: '화염 궤적', R: '시차 폭격' };
-  const line = id => names[id] + '　' + drillResults[id] + ' KO';
-  drillResults[drillId] = kills;
+  const line = id => names[id] + '　' + drillResults[id].kills + ' KO';
+  const detail = id => id === 'F' ? '잔불로 ' + drillResults[id].special + '마리 처치'
+    : '두 곳에 나눠 폭격 ' + drillResults[id].special + '회';
+  drillResults[drillId] = {
+    kills, special: (drillId === 'F' ? s.counts.emberKills : s.counts.splitVolleys) || 0,
+  };
   openPanel(frame >= DURATION ? '돌파 완료' : '훈련 종료', '해안 훈련장　/　' + (frame / 60).toFixed(1) + '초',
-    '<div class="report"><strong>' + line(drillId) + '</strong><p>회수 XP ' +
+    '<div class="report"><strong>' + line(drillId) + '</strong><p class=signature>' + detail(drillId) + '</p><p>회수 XP ' +
     s.counts.xpCollected + '　·　남은 HP ' + Math.ceil(s.player.hp) + '</p></div>' +
-    (other in drillResults ? '<p>직전 비교　' + line(other) + '</p>' : '') +
+    (other in drillResults ? '<p>직전 비교　' + line(other) + '<br>' + detail(other) + '</p>' : '') +
     '<div class="line"><button id="swap" class="prime">' + names[other] + ' 도전</button></div>' +
     '<div class="line"><button id="again">다시 도전</button><button id="back">훈련장</button></div>');
   $('back').onclick = home;

@@ -209,6 +209,9 @@ export function createRenderer(canvas, art, training = null) {
       V.contacts(c, s, visible, reduced);
       if (training.pass >= 7) paintLoot(c, s, visible, reduced, scale, training.feedback);
     }
+    for (const shot of s.projectiles) {
+      if (shot.order && shot.target && visible(shot.target)) V.lockMarker(c, shot);
+    }
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
@@ -589,7 +592,8 @@ export function createRenderer(canvas, art, training = null) {
     if (d.type === 'xp') {
       c.fillStyle = '#78dcd1';
       c.beginPath();
-      const r = d.value > 5 ? 7 : 4;
+      const reveal = reducedFrame ? 1 : Math.min(1, 0.3 + (s.t - (d.born ?? 0)) * 2.2);
+      const r = (d.value > 5 ? 7 : 4) * reveal;
       c.moveTo(d.x, d.y - r);
       c.lineTo(d.x + r, d.y);
       c.lineTo(d.x, d.y + r);

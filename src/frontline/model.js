@@ -195,6 +195,8 @@ export function buildStage(s) {
   s.phase = 'field';
   s.spawnBudget = 0;
   s.emberOrigin = null;
+  s.surge = null;
+  s.lastImpact = null;
   s.landingGroups = 0;
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
@@ -653,6 +655,7 @@ function kill(s, e, source, depth) {
   } else {
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
+    if (source === 'embers') s.counts.emberKills = (s.counts.emberKills || 0) + 1;
     s.counts.score += Math.floor((e.elite ? 25 : 1) * (1 + 0.1 * s.threat));
     const xp = e.elite ? 12 : 1;
     drop(s, 'xp', e.x, e.y, xp);
@@ -727,7 +730,16 @@ function rocketImpact(s, bullet, x, y) {
   blast(s, x, y, bullet.radius, bullet.damage, 'R', true, 0, {
     evolved: bullet.evolved, volley: bullet.volley,
   });
-  if (bullet.evolved) emit(s, 'turret-impact');
+  if (bullet.evolved) {
+    emit(s, 'turret-impact');
+    const prev = s.lastImpact;
+    if (prev && prev.volley === bullet.volley) {
+      if (!prev.split && Math.hypot(x - prev.x, y - prev.y) > bullet.radius * 1.5) {
+        s.counts.splitVolleys = (s.counts.splitVolleys || 0) + 1;
+        prev.split = true;
+      }
+    } else s.lastImpact = { x, y, volley: bullet.volley };
+  }
 }
 function fire(s, w) {
   const st = stats(s, w),
@@ -854,7 +866,7 @@ function fire(s, w) {
         pierce: w.id === 'H' ? st.pierce : 0,
         radius: w.id === 'R' ? st.radius : 0,
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
-        ...(w.id === 'R' && w.evolved ? { lockId: e.id, delay: i * 0.12 } : {}),
+        ...(w.id === 'R' && w.evolved ? { lockId: e.id, order: i + 1, delay: i * 0.12 } : {}),
         volley,
         fusion: s.fusion,
         evolved: w.evolved,
@@ -1227,10 +1239,7 @@ export function choose(s, index) {
     w.level++;
     for (const axis of c.axes) w[axis] += QUALITY[c.quality].points;
     if (w.level === 6) {
-      w.evolved = true;
-      w.cooldown = 0;
-      emit(s, 'evolve', { id: w.id });
-      fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
+      evolve(s, w);
     }
   }
   if (c.kind === 'weapon') {
@@ -1294,7 +1303,7 @@ export function choose(s, index) {
       w.level++;
       w.power++;
       w.tempo++;
-      if (w.level >= 6) w.evolved = true;
+      if (w.level === 6) evolve(s, w);
     } else s.gold += 40;
     emit(s, 'choose');
   }
@@ -1393,6 +1402,61 @@ function landingGroup(s) {
   for (const p of points) spawnEnemy(s, 'infantry', p);
   return true;
 }
+function evolve(s, w) {
+  w.evolved = true;
+  w.cooldown = 0;
+  emit(s, 'evolve', { id: w.id });
+  fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
+  if (['F', 'R'].includes(w.id) && s.phase === 'field' && !s.surge)
+    s.surge = { start: s.t, wave: 0 };
+}
+
+// Split packs enter from the short axis of the viewport. Never spawn on top of a
+// player at the coast or through a solid prop. Boss and gate phases end the surge.
+function surgeStep(s) {
+  const surge = s.surge;
+  if (!surge) return;
+  const elapsed = s.t - surge.start;
+  if (elapsed >= 15 || s.phase !== 'field' || s.boss || s.gate) {
+    s.surge = null;
+    return;
+  }
+  if (elapsed < surge.wave * 2 || surge.wave >= 7) return;
+  const wave = surge.wave++;
+  const { width, height } = s.view;
+  const horizontal = width <= height;
+  const center = horizontal
+    ? clamp(s.player.x, width/2, MAP.width - width/2)
+    : clamp(s.player.y, height/2, MAP.height - height/2);
+  const flank = (hash(s.seed + ':surge') + wave) % 2 ? 1 : -1;
+  for (const sign of [flank, -flank]) {
+    const pursue = sign === flank && wave % 3 !== 1;
+    const count = pursue ? 9 : 12;
+    const lane = (wave % 3 - 1) * 117 * sign;
+    for (let i = 0; i < count && s.enemies.length < 280; i++) {
+      const depth = 44 + Math.floor(i / 3) * 31;
+      const offset = lane + (i % 3 - 1) * (pursue ? 43 : 30) + Math.sin(i + wave) * 10;
+      // If the waterline or a wagon blocks a lane, try a parallel row, then
+      // the opposite edge. Keep every fallback outside the same camera bounds.
+      let pos;
+      for (const side of [sign, -sign]) {
+        for (const shift of [0, 128, -128, 256, -256]) {
+          const gap = depth + (side === sign ? 0 : 124);
+          const x = horizontal ? center + side * (width / 2 + gap) : s.player.x + offset + shift;
+          const y = horizontal ? s.player.y + offset + shift : center + side * (height / 2 + gap);
+          if (passable(s, x, y)) {
+            pos = { x, y };
+            break;
+          }
+        }
+        if (pos) break;
+      }
+      if (!pos) continue;
+      const e = spawnEnemy(s, pursue ? 'runner' : 'infantry', pos);
+      if (!pursue) e.speed = 92;
+    }
+  }
+}
 export function step(s, dt, input = {}, onCollected) {
   if (s.status !== 'playing') return;
   dt = clamp(dt, 0, 0.04);
@@ -1413,26 +1477,29 @@ export function step(s, dt, input = {}, onCollected) {
   p.dashCooldown = Math.max(0, p.dashCooldown - dt);
   p.invincible = Math.max(0, p.invincible - dt);
   if (s.t > p.shieldUntil) p.shield = 0;
-  let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
-  if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
-    rate *= 1.5;
-  if (s.stageTime >= REGIONS[s.stage].baseSeconds)
-    rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
-  s.spawnBudget += rate * dt;
-  if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
-    s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
-    if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
-  }
-  while (s.spawnBudget >= 1 && s.enemies.length < 280) {
-    s.spawnBudget--;
-    const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
-    const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
-    spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
-  }
-  if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
-  if (s.stageTime >= s.nextElite) {
-    spawnEnemy(s, 'elite');
-    s.nextElite += 120;
+  surgeStep(s);
+  if (!s.fixedDrill) {
+    let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
+    if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
+      rate *= 1.5;
+    if (s.stageTime >= REGIONS[s.stage].baseSeconds)
+      rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
+    s.spawnBudget += rate * dt;
+    if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
+      s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
+      if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
+    }
+    while (s.spawnBudget >= 1 && s.enemies.length < 280) {
+      s.spawnBudget--;
+      const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
+      const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
+      spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
+    }
+    if (s.enemies.length >= 280) s.spawnBudget = Math.min(1, s.spawnBudget);
+    if (s.stageTime >= s.nextElite) {
+      spawnEnemy(s, 'elite');
+      s.nextElite += 120;
+    }
   }
   for (const w of s.weapons) {
     if (w.id === 'F' && w.evolved) leaveTrail(s, w);

@@ -525,3 +525,29 @@ export function ripple(c, f, reduced) {
   }
   c.restore();
 }
+
+// Broken yellow corners mark friendly targets. Red attack warnings are drawn later.
+export function lockMarker(c, shot) {
+  c.save();
+  c.translate(shot.target.x, shot.target.y - 14);
+  const r = 21;
+  for (const [width, color] of [[5, '#30251c'], [2.5, '#ffdc65']]) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.beginPath();
+    for (let i = 0; i < 4; i++) {
+      c.moveTo(-r, -r + 10);
+      c.lineTo(-r, -r);
+      c.lineTo(-r + 10, -r);
+      c.rotate(TAU / 4);
+    }
+    c.stroke();
+  }
+  c.fillStyle = '#312316';
+  c.fillRect(-9, -r - 15, 18, 18);
+  c.fillStyle = '#ffdc65';
+  c.font = 'bold 15px Galmuri, monospace';
+  c.textAlign = 'center';
+  c.fillText(String(shot.order), 0, -r);
+  c.restore();
+}

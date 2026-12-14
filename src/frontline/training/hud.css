@@ -889,3 +889,4 @@ body[data-page='10'] #gear { display: none; }
   #home p { display: none; }
   #home .line { margin-top: 6px; }
 }
+.report .signature { color: var(--gold); font-size: 16px; margin: 8px 0; }

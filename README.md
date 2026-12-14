@@ -4,6 +4,10 @@
 
 [바로 플레이](https://seung-won-yu.github.io/woodland-survivors/) · [현재 게임 기획](docs/RIFT-V2-GAME-DESIGN.md) · [디자인·아이템 명세](docs/RIFT-VISUAL-DESIGN-1.1.md)
 
+**[진화 돌파 15초 바로 플레이](https://seung-won-yu.github.io/woodland-survivors/training.html#evolution)** · [해안 훈련장](https://seung-won-yu.github.io/woodland-survivors/training.html) · [STEP 03–04 변경점과 비교 기록](docs/RIFT-EVOLUTION-03-04.md)
+
+0.203에서는 화염으로 지나온 길을 불태우거나 로켓으로 두 무리를 연달아 폭격할 수 있습니다. 본편 필드에서 진화하면 화면 밖에서 증원이 밀려옵니다. 로비의 훈련장에서 두 무기를 같은 적 배치로 비교해 보세요.
+
 ## 한 판의 흐름
 
 **대원 선택 → 스테이지 1 해안 → 2 철도 → 3 항구 → 귀환·연구 → 새 출격**

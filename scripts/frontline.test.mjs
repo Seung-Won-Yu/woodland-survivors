@@ -526,3 +526,54 @@ test('evolved rocket pair hits separate moving packs with distinct timed impacts
   assert.ok(Math.abs(hits[0].y - hits[1].y) > 180);
   assert.equal(s.counts.kills[0], 6);
 });
+
+test('evolution surge enters beyond the viewport at corners, even with blocked lanes', () => {
+  for (const stage of [0, 1, 2]) {
+    for (const [width, height] of [[580,1255],[1100,620]]) {
+      for (const x of [320, 4580]) for (const y of [160, 3440]) {
+        const s = createRun(16);
+        s.view = { width, height };
+        s.stage = stage;
+        Object.assign(s.player, {x,y});
+        const cx = Math.max(width/2, Math.min(x, 4800-width/2));
+        const cy = Math.max(height/2, Math.min(y, 3600-height/2));
+        s.props = [{x:cx+width/2+50,y,solid:true,w:150}];
+        s.weapons = [{ ...weapon('F'), level: 5 }];
+        s.offers = [{kind:'rank', id:'F', axes:['power'], quality:0}];
+        s.status = 'choice';
+        s.overlay = {type:'level'};
+        choose(s,0);
+        step(s,1/60);
+        assert.equal(s.enemies.length,21);
+        assert.ok(s.enemies.every(e => Math.abs(e.x-cx)>width/2 || Math.abs(e.y-cy)>height/2));
+        s.phase = 'clear';
+        step(s,1/60);
+        assert.equal(s.surge,null);
+      }
+    }
+  }
+});
+
+test('15 second drill compares identical formations and counts actual weapon outcomes', async () => {
+  const { startDrill, DURATION } = await import('../src/frontline/training/drill.js');
+  const model = await import('../src/frontline/model.js');
+  for (const seed of [16,27,81]) {
+    const runs = ['F','R'].map(id => startDrill(model,seed,id));
+    for (const s of runs) {
+      s.view = {width:580,height:1255};
+      assert.ok(s.events.some(e => e.type === 'evolve'));
+      for (let frame = 0; frame < DURATION; frame++) {
+        const [x,y] = [[1,0],[0,1],[-1,0],[0,-1]][Math.floor(frame/60)%4];
+        step(s,1/60,{x,y});
+      }
+      assert.equal(s.status,'playing');
+      assert.equal(s.enemySequence,243);
+      assert.ok(s.counts.kills[0] > 180);
+      assert.ok(s.enemies.length < 280);
+    }
+    assert.ok(runs[0].counts.emberKills > 20);
+    assert.ok(runs[1].counts.splitVolleys >= 7);
+    assert.equal(runs[1].counts.emberKills,undefined);
+    assert.equal(runs[0].counts.splitVolleys,undefined);
+  }
+});

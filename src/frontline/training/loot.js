@@ -198,7 +198,9 @@ export function paint(c, s, visible, less, scale, f) {
       c.fillRect(1, -1, 11, 2);
       c.restore();
     }
+    if (small && !less) c.globalAlpha = Math.min(1, 0.18 + (s.t - (d.born ?? 0)) * 2.6);
     c.drawImage(sprite, Math.round(d.x - w / 2), Math.round(y), w, h);
+    c.globalAlpha = 1;
   }
   const g = f.gift,
     age = s.t - (g?.t ?? -1);
