@@ -13,7 +13,9 @@ const browser = await chromium.launch({ headless: true, executablePath });
 const server = createPreviewServer();
 const id = process.argv[2] || 'F',
   seed = Number(process.argv[3] || 16);
-const out = 'outputs/step05/' + (process.argv[4] ? 'live-' : '') + id + seed + '/';
+const rail = process.env.RIFT_RAIL === '1';
+const out =
+  (rail ? 'outputs/step10/' : 'outputs/step05/') + (process.argv[4] ? 'live-' : '') + id + seed + '/';
 const log = [],
   errors = [];
 try {
@@ -64,9 +66,10 @@ try {
     cleared = false,
     closed = false,
     evolved = 0,
+    railEntry,
     fusionAt,
     fusionKills;
-  while (Date.now() - start < 230000) {
+  while (Date.now() - start < 295000) {
     const s = await read();
     if (!s) throw Error('Run ended');
     const p = s.player;
@@ -75,7 +78,15 @@ try {
     const dist = (o) => Math.hypot(o.x - p.x, o.y - p.y);
     const gear = s.weapons.map((w) => w.id + w.level).join('/');
     if (s.t >= seen || (s.phase === 'clear' && !cleared)) {
-      log.push([Math.round(s.t), s.phase, gear, p.hp, s.counts.kills[0], s.counts.xpCollected, s.boss?.hp]);
+      log.push([
+        Math.round(s.t),
+        s.phase,
+        gear,
+        p.hp,
+        s.counts.kills[s.stage],
+        s.counts.xpCollected,
+        s.boss?.hp,
+      ]);
       seen = s.t + 10;
     }
     if (await page.locator('#ui').isVisible()) {
@@ -86,12 +97,17 @@ try {
       }
       const labels = await cards.allTextContents();
       const title = await page.locator('#choice-title').innerText();
-      const desired = s.weapons.find((w) => w.id === id)?.evolved ? 'H' : id;
+      const desired = !s.stage && s.weapons.find((w) => w.id === id)?.evolved ? 'H' : id;
       let index = labels.findIndex((t) => t.includes(' ' + desired + ' · L') && t.includes('→'));
       if (title.includes('무장 보급'))
         index = labels.findIndex((t) => t.includes(id === 'F' ? '화염방사기' : '로켓'));
       if (title.includes('개조'))
         index = labels.findIndex((t) => t.includes('무기 합체') || t.includes('현장 보정'));
+      if (title.includes('전선 돌파')) {
+        await shot(s.stage ? 'rail-gate' : 'gate');
+        index = labels.findIndex((t) => t.includes(s.stage ? '귀환' : '철도 차단'));
+        assert.ok(index >= 0, labels.join(' '));
+      }
       if (index < 0) index = labels.findIndex((t) => t.includes('강화'));
       if (index < 0) index = 0;
       const label = labels[index];
@@ -105,13 +121,76 @@ try {
               : 'upgrade',
       );
       await cards.nth(index).tap();
+      if (s.stage === 1 && title.includes('전선 돌파')) {
+        await page.waitForSelector('.result-sheet');
+        await shot('extract');
+        assert.ok((await page.locator('.result-sheet').innerText()).includes('귀환 성공'));
+        closed = true;
+        break;
+      }
       continue;
     }
     const rack = s.sites.find((o) => o.type === 'supply'),
       beacon = s.sites.find((o) => o.type === 'beacon');
     let target,
       interact = false;
-    if (s.phase === 'clear') {
+    if (s.stage === 1) {
+      if (!railEntry) {
+        railEntry = s.t;
+        log.push(['rail entry', s.fusion, p.hp, s.level]);
+      }
+      if (s.stageTime > 0.8) await shot('rail');
+      if (s.phase === 'clear') {
+        await shot('rail-win');
+        if (!log.some((row) => row[0] === 'train')) {
+          log.push([
+            'train',
+            s.rail.route,
+            Math.round(s.stageTime),
+            p.hp,
+            s.level,
+            s.counts.kills[1],
+            s.counts.ventHits,
+            s.counts.railBreaks,
+            s.counts.ignitions,
+            s.counts.overloads,
+          ]);
+          assert.equal(s.rail.route, id);
+          assert.ok(id === 'F' ? s.counts.ignitions >= 1 : s.counts.overloads === 2);
+        }
+        target = s.gate;
+        interact = dist(target) < 62;
+      } else if (s.boss) {
+        const b = s.boss;
+        await shot('train');
+        if (s.hazards.some((h) => h.type === 'line')) await shot('crossing');
+        if (s.counts.ventHits || s.counts.railBreaks) await shot('break');
+        if (id === 'F') {
+          target =
+            s.t >= s.rail.cooldown
+              ? { x: b.x + s.rail.side * 125, y: b.y + 45 }
+              : { x: b.x + s.rail.side * 35, y: b.y + 137 };
+        } else target = { x: b.x + Math.sin(s.t * 1.9) * 105, y: b.y + 242 + 58 * Math.sin(s.t * 2) };
+        const line = s.hazards.find(
+          (h) => h.type === 'line' && h.life < 0.38 && Math.abs(h.x === h.tx ? p.x - h.x : p.y - h.y) < 60,
+        );
+        if (line)
+          target =
+            line.x === line.tx
+              ? { x: p.x + (p.x > line.x ? 85 : -85), y: p.y }
+              : { x: p.x, y: p.y + (p.y > line.y ? 85 : -85) };
+        if (s.charge >= 60 && dist(b) < 280 && (await page.locator('#support').isEnabled()))
+          await page.tap('#support');
+      } else if (!s.rail.route) {
+        if (s.stageTime > 4.6) await shot('siding');
+        if (id === 'F') target = s.rail.passes % 2 ? { x: 1950, y: 1980 } : { x: 1850, y: 2320 };
+        else target = { x: 2800 + 100 * Math.sin(s.t * 1.8), y: 2260 + 66 * Math.cos(s.t * 1.5) };
+      } else {
+        await shot('reward');
+        target = beacon;
+        interact = dist(target) < 70;
+      }
+    } else if (s.phase === 'clear') {
       if (!cleared) {
         cleared = true;
         await shot('victory');
@@ -130,39 +209,46 @@ try {
         }
         if (s.t - fusionAt > 6) await shot('counter');
         if (s.t - fusionAt >= 15) {
-          closed = true;
-          log.push(['fusion 15s', s.counts.kills[0] - fusionKills, p.hp]);
-          break;
+          if (!log.some((row) => row[0] === 'fusion 15s'))
+            log.push(['fusion 15s', s.counts.kills[0] - fusionKills, p.hp]);
+          if (!rail) {
+            closed = true;
+            break;
+          }
+          target = s.gate;
+          interact = dist(target) < 62;
         }
       }
     }
-    if (fusionAt) target = { x: p.x + 100 * Math.cos(s.t * 1.5), y: p.y + 100 * Math.sin(s.t * 1.5) };
-    else if (!rack.used) {
-      target = rack;
-      interact = dist(rack) < 80;
-    } else if (s.boss) {
-      await shot('boss');
-      if (s.boss.windupUntil > s.t) await shot('charge');
-      if (s.boss.recoveringUntil > s.t) await shot('recovery');
-      const a = Math.atan2(p.y - s.boss.y, p.x - s.boss.x) + 0.59;
-      target = { x: s.boss.x + 125 * Math.cos(a), y: s.boss.y + 125 * Math.sin(a) };
-      if (s.charge >= 60 && dist(s.boss) < 285 && (await page.locator('#support').isEnabled()))
-        await page.tap('#support');
-    } else if ((s.t > 75 && evolved && s.t - evolved >= 15) || s.t > 110) {
-      target = beacon;
-      interact = dist(beacon) < 76;
-    } else {
-      if (!evolved && s.weapons.find((w) => w.id === id)?.evolved) {
-        evolved = s.t;
-        log.push(['evolved', id, Math.round(evolved), s.counts.kills[0]]);
+    if (!target) {
+      if (fusionAt) target = { x: p.x + 100 * Math.cos(s.t * 1.5), y: p.y + 100 * Math.sin(s.t * 1.5) };
+      else if (!rack.used) {
+        target = rack;
+        interact = dist(rack) < 80;
+      } else if (s.boss) {
+        await shot('boss');
+        if (s.boss.windupUntil > s.t) await shot('charge');
+        if (s.boss.recoveringUntil > s.t) await shot('recovery');
+        const a = Math.atan2(p.y - s.boss.y, p.x - s.boss.x) + 0.59;
+        target = { x: s.boss.x + 125 * Math.cos(a), y: s.boss.y + 125 * Math.sin(a) };
+        if (s.charge >= 60 && dist(s.boss) < 285 && (await page.locator('#support').isEnabled()))
+          await page.tap('#support');
+      } else if ((s.t > 75 && evolved && s.t - evolved >= 15) || s.t > 110) {
+        target = beacon;
+        interact = dist(beacon) < 76;
+      } else {
+        if (!evolved && s.weapons.find((w) => w.id === id)?.evolved) {
+          evolved = s.t;
+          log.push(['evolved', id, Math.round(evolved), s.counts.kills[0]]);
+        }
+        if (evolved && s.t >= evolved + 2) await shot('surge');
+        if (s.t > 10) await shot('field');
+        target = s.drops.filter((d) => d.type === 'xp' && dist(d) < 260).sort((a, b) => dist(a) - dist(b))[0];
+        if (!target) target = { x: 800 + 170 * Math.cos(s.t), y: 2600 + 170 * Math.sin(s.t) };
       }
-      if (evolved && s.t >= evolved + 2) await shot('surge');
-      if (s.t > 10) await shot('field');
-      target = s.drops.filter((d) => d.type === 'xp' && dist(d) < 260).sort((a, b) => dist(a) - dist(b))[0];
-      if (!target) target = { x: 800 + 170 * Math.cos(s.t), y: 2600 + 170 * Math.sin(s.t) };
     }
     if (interact && (await page.locator('#interact').isVisible())) {
-      await shot(rack.used ? 'beacon' : 'rack-near');
+      await shot(s.stage ? 'rail-contact' : rack.used ? 'beacon' : 'rack-near');
       await page
         .locator('#interact')
         .tap({ timeout: 600 })

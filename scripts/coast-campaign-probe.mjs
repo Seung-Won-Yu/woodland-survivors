@@ -1,7 +1,7 @@
 // Model-only controlled route. Uses exact positions of drops, sites and the boss (oracle).
 import { pathToFileURL } from 'node:url';
 const M = await import(process.argv[2] ? pathToFileURL(process.argv[2]) : '../src/frontline/model.js');
-function sample(seed, id) {
+export function sample(seed, id, onFusion) {
   const s = M.createRun(seed),
     p = s.player;
   s.view = { width: 580, height: (580 * 844) / 390 };
@@ -60,6 +60,7 @@ function sample(seed, id) {
       }
       fused = s.fusion;
       if (!fused) break;
+      if (onFusion) return onFusion(s, M);
       fusionKO = s.counts.kills[0];
     }
     if (fused && s.t - clear >= 15) {
@@ -116,7 +117,9 @@ function sample(seed, id) {
     score: s.counts.score,
   };
 }
-for (const seed of [16, 102, 103, 104, 105, 106, 107, 108, 109, 27, 81]
-  .filter((seed) => M.supplyWeapons(M.createRun(seed)).join('') === 'FR')
-  .slice(0, 3))
-  for (const id of ['F', 'R']) console.log(JSON.stringify(sample(seed, id)));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  for (const seed of [16, 102, 103, 104, 105, 106, 107, 108, 109, 27, 81]
+    .filter((seed) => M.supplyWeapons(M.createRun(seed)).join('') === 'FR')
+    .slice(0, 3))
+    for (const id of ['F', 'R']) console.log(JSON.stringify(sample(seed, id)));
+}

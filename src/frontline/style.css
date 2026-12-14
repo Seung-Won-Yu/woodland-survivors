@@ -2040,3 +2040,8 @@ body:has(#ui:not([hidden])) #toast { visibility: hidden; }
   #stage-banner:not(:empty) { top: 25%; }
   #stage-banner b { font-size: 25px; }
 }
+#coast-signal[data-mode='F'] { box-shadow: inset 4px 0 #ffad52, 0 3px #121d2288; }
+#coast-signal[data-mode='F'] span { color: #ffbf75; }
+#coast-signal[data-mode='R'] { box-shadow: inset -4px 0 #73e4ee, 0 3px #121d2288; }
+#coast-signal[data-mode='R'] b { color: #73e4ee; }
+#coast-signal[data-mode='R'] i { background: #73e4ee; }

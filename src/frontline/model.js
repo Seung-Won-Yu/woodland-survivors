@@ -192,6 +192,7 @@ export function buildStage(s) {
   s.sites = [];
   s.props = [];
   s.stageTime = 0;
+  s.rail = null;
   s.phase = 'field';
   s.spawnBudget = 0;
   s.emberOrigin = null;
@@ -292,9 +293,124 @@ export function buildStage(s) {
     }
     s.props = s.props.filter((p) => clear.every((o) => dist(p, o) >= 105));
   } else {
+    if (s.stage === 1) prepareRail(s);
     drop(s, 'bomb', s.spawn.x - 90, 2940);
     drop(s, 'magnet', s.spawn.x + 210, 2690);
   }
+}
+// Two optional sidings. Missions can be abandoned for the central signal at any time.
+export const YARD = [{ x: 1850, y: 2320 }, { x: 1950, y: 1980 }];
+export const TOWERS = [{ x: 2650, y: 2060 }, { x: 2950, y: 2060 }];
+export function railPreference(s) {
+  const score = id => {
+    const w = s.weapons.find(w => w.id === id);
+    return w ? w.level + (s.fusionPair?.includes(id) ? 12 : 0) : 0;
+  };
+  return score('F') === score('R') ? null : score('F') > score('R') ? 'F' : 'R';
+}
+export function railVent(s) {
+  return { x: s.boss.x + s.rail.side * 125, y: s.boss.y + 45 };
+}
+function tower(s, x, y, link) {
+  const e = spawnEnemy(s, 'relay', { x, y });
+  e.relay = link;
+  e.hp = e.maxHp = (link === 'train' ? 410 : 530) * (1 + s.threat * 0.05);
+  e.r = 26;
+  e.speed = 0;
+  return e;
+}
+function prepareRail(s) {
+  s.rail = { passes: 0, charge: 0, side: -1, cooldown: 0, route: null, broken: 0, wave: 0 };
+  // Keep the two task areas, the approach to the central beacon and the boss arena passable.
+  s.props = s.props.filter(o => o.x < 1460 || o.x > 3340 || o.y < 230 || o.y > 3190);
+  for (const x of [1685, 2115])
+    for (const y of [1800, 2030, 2260, 2490]) s.props.push({ type: 'wagon', x, y, w: 158, solid: true });
+  for (const o of s.sites) {
+    if (o.type === 'risk') Object.assign(o, { x: 1530, y: 2610 });
+    if (o.type === 'event') Object.assign(o, { x: 3230, y: 2390 });
+    if (o.type === 'vendor') Object.assign(o, { x: 1750, y: 1130 });
+    if (o.type === 'forge') Object.assign(o, { x: 3100, y: 1050 });
+    if (!['chest','parts'].includes(o.type)) continue;
+    if (o.x > 1450 && o.x < 3340) {
+      const i = s.sites.indexOf(o);
+      o.x = 1550 + (i % 6) * 318;
+      o.y = 1200 + Math.floor(i / 6) * 150;
+    }
+  }
+}
+function completeSiding(s, route) {
+  const r = s.rail;
+  if (r.route || s.phase !== 'field') return;
+  r.route = route;
+  r.rewardAt = s.t;
+  // A detour is worthwhile even if the player skipped the coastal weapon rack.
+  const matching = s.weapons.some(w => w.id === route);
+  grantRelic(s, matching ? (route === 'F' ? 'carbon_catalyst' : 'split_fuse') : 'feed_link');
+  for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 2;
+  const xp = clamp(Math.ceil(xpNeeded(s.level) - s.xp), 48, 96);
+  drop(s, 'xp', s.player.x, s.player.y, xp);
+  s.counts.xpCreated += xp;
+  heal(s, 12);
+  fx(s, 'pulse', s.player.x, s.player.y, { radius: 240, life: 0.6, maxLife: 0.6 });
+  for (const e of s.enemies) if (e.relay === 'yard') e.hp = 0;
+}
+function railField(s) {
+  const r = s.rail, p = s.player;
+  if (r.route) return;
+  const point = YARD[r.passes % 2];
+  if (dist(p,point) < 83 && p.moving) {
+    r.passes++;
+    const flame = s.weapons.find(w => w.id === 'F');
+    r.charge += flame?.evolved ? 2 : 1;
+    fx(s, 'fireblast', point.x, point.y, { radius: 90 });
+    emit(s,'turret-impact');
+    if (r.charge >= 10) return completeSiding(s,'F');
+  }
+  const east = Math.hypot(p.x - 2800, p.y - 2060) < 470;
+  const west = Math.hypot(p.x - 1900, p.y - 2150) < 440;
+  if (east && !r.armed) {
+    r.armed = true;
+    for (const t of TOWERS) tower(s,t.x,t.y,'yard');
+  }
+  if (r.armed && r.broken >= 2) return completeSiding(s,'R');
+  if ((!west && !east) || s.t < r.wave) return;
+  r.wave = s.t + 3.5;
+  // Pursuit down the service aisle or two staggered packs on the open sidings.
+  const gap = s.view.height / 2 + 35;
+  for (let i = 0; i < 12 && s.enemies.length < 225; i++) {
+    const x = (west ? 1900 : i < 6 ? 2650 : 2950) + ((i % 3) - 1) * 36;
+    const y = p.y + (west && i >= 6 ? 1 : -1) * (gap + 38 * Math.floor(i / 3));
+    if (passable(s,x,y)) {
+      const enemy = spawnEnemy(s,west ? 'runner' : 'infantry',{x,y});
+      enemy.speed = west ? 161 : 126;
+    }
+  }
+}
+function railBossStep(s,e,dt) {
+  const r = s.rail;
+  if (!r) return;
+  // The train shunts across the junction and stops for each telegraphed crossing.
+  if (e.warmup <= 0 && !(e.stun > s.t) && !(e.railStop > s.t)) {
+    e.x += e.travel * dt * 54;
+    if (Math.abs(e.x - e.homeX) >= 150) e.travel = e.x > e.homeX ? -1 : 1;
+  }
+  if (r.route !== 'F' || s.t < r.cooldown || dist(s.player,railVent(s)) > 72) return;
+  const burning = e.burnUntil > s.t || s.hazards.some(h => h.trail && dist(h,s.player) < 65);
+  r.side *= -1;
+  r.cooldown = s.t + 3.6;
+  if (burning) {
+    s.hazards = s.hazards.filter(h => !(h.rail && h.type === 'line'));
+    e.cooldown = Math.max(e.cooldown,1.3);
+    s.player.shield = Math.max(s.player.shield, 8);
+    s.player.shieldUntil = Math.max(s.player.shieldUntil, s.t + 2.5);
+    s.counts.ignitions = (s.counts.ignitions || 0) + 1;
+  }
+  e.exposed = s.t + 2.2;
+  e.railStop = s.t + 1.35;
+  s.counts.ventHits = (s.counts.ventHits || 0) + 1;
+  fx(s,'fireblast',e.x,e.y,{radius:145});
+  emit(s,'turret-impact');
+  damage(s,e,e.maxHp*(burning ? 0.065 : 0.033),'vent');
 }
 export function segmentDistance(a, b, p) {
   const dx = b.x - a.x,
@@ -446,7 +562,11 @@ export function levelOffers(s) {
     return { kind: 'rank', id: w.id, axes: [a, b], quality: Math.max(0, quality(s, r)) };
   };
   if (available.length) {
-    const priority = coastPlan(s)?.next;
+    const priority =
+      coastPlan(s)?.next ||
+      (s.stage === 1 &&
+        s.rail &&
+        (available.find((w) => w.id === s.rail.route) || available.find((w) => w.id === railPreference(s))));
     const first = upgrade(priority || pick(r, available));
     if (priority) first.focus = true;
     offers.push(first);
@@ -582,6 +702,12 @@ function behindHull(s, e) {
 }
 export function damage(s, e, amount, source, direct = false, depth = 0) {
   if (e.hp <= 0) return;
+  if (e.relay && source === 'R') {
+    // A split volley can earth both relays, delaying the next marked strike.
+    e.chargedUntil = s.t + 2.5;
+    e.cooldown = Math.max(e.cooldown, 1.25);
+    amount *= 1.65;
+  }
   let dealt = amount,
     weak = false;
   const overheated = s.stage === 0 && e.boss && e.recoveringUntil > s.t;
@@ -647,6 +773,21 @@ function chain(s, origin, amount, count, source, depth = 1) {
 function kill(s, e, source, depth) {
   if (e.dead) return;
   e.dead = true;
+  if (e.relay) {
+    fx(s, 'blast', e.x, e.y, { radius: 100 });
+    emit(s, 'turret-impact');
+    if (e.relay === 'yard') s.rail.broken++;
+    else if (s.boss) {
+      const b = s.boss;
+      s.counts.railBreaks = (s.counts.railBreaks || 0) + 1;
+      b.exposed = b.railStop = s.t + 3;
+      fx(s, 'laser', e.x, e.y, { tx: b.x, ty: b.y, life: 0.45, maxLife: 0.45 });
+      const charged = e.chargedUntil > s.t;
+      if (charged) s.counts.overloads = (s.counts.overloads || 0) + 1;
+      damage(s, b, b.maxHp * (charged ? 0.19 : 0.08), 'blackout');
+    }
+    return;
+  }
   s.charge = Math.min(100, s.charge + (e.boss ? 25 : e.elite ? 8 : 0.6));
   if (e.boss) {
     s.counts.bosses.push(s.stage);
@@ -659,6 +800,10 @@ function kill(s, e, source, depth) {
     s.wreck = { ...(exits[1] || { x:e.x, y:e.y }), used:false };
     s.forgeToken = !s.forged;
     s.boss = null;
+    if (s.stage === 1) {
+      for (const relay of s.enemies) if (relay.relay) relay.hp = 0;
+      s.hazards = s.hazards.filter(h => !h.rail);
+    }
     for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
     s.counts.xpCreated += 60;
     drop(s, 'xp', e.x, e.y, 60);
@@ -799,6 +944,10 @@ function fire(s, w) {
   const boss = s.boss;
   if (s.stage === 0 && boss && near.includes(boss) &&
       (boss.recoveringUntil > s.t || (!boss.weakBroken && behindHull(s, boss)))) target = boss;
+  const relays = s.stage === 1 ? near.filter((e) => e.relay) : [];
+  if (s.stage === 1 && boss && near.includes(boss) && (boss.exposed > s.t || w.id === 'F' || w.id === 'R'))
+    target = boss;
+  if (relays.length && (w.id === 'R' || !boss || dist(relays[0], s.player) < 180)) target = relays[0];
   const angle = Math.atan2(target.y - s.player.y, target.x - s.player.x),
     origin = { x: s.player.x, y: s.player.y };
   s.player.dir = angle;
@@ -867,6 +1016,7 @@ function fire(s, w) {
       if (w.id === 'R') {
         if (i)
           e =
+            relays.find(p => !aimed.includes(p)) ||
             clusters.find((p) => aimed.every((a) => dist(a, p) > st.radius * 1.5)) ||
             clusters.find((p) => !aimed.includes(p)) ||
             target;
@@ -994,9 +1144,21 @@ export function summonBoss(s) {
     warmup: 2,
     hit: 0,
   };
-  if (s.stage === 0) {
+  if (s.stage === 1 && s.rail) {
+    const b = s.boss;
+    if (dist(s.player, { x: 2400, y: 900 }) < 95) {
+      b.x = 2400;
+      b.y = 620;
+    }
+    b.homeX = b.x;
+    b.travel = 1;
+    b.cooldown = 1.4;
+    for (const e of s.enemies) if (e.relay) e.hp = 0;
+    if (s.rail.route === 'R') for (const sign of [-1, 1]) tower(s, b.x + sign * 162, b.y + 45, 'train');
+  }
+  if (s.stage < 2) {
     // Keep nearby defenders and elites. Excess troops peel away during the intro.
-    const soldiers = s.enemies.filter(e => !e.elite).sort((a,b) => dist(a,s.player) - dist(b,s.player));
+    const soldiers = s.enemies.filter(e => !e.elite && !e.relay).sort((a,b) => dist(a,s.player) - dist(b,s.player));
     const slots = Math.max(0, 24 - (s.enemies.length - soldiers.length));
     for (const e of soldiers.slice(slots)) e.retreatUntil = s.t + 1.2;
     s.surge = null;
@@ -1018,6 +1180,10 @@ function bossStep(s, dt) {
       -dt * 0.8,
       dt * 0.8,
     );
+  }
+  if (s.stage === 1) {
+    railBossStep(s,e,dt);
+    if (!s.boss) return;
   }
   if ((e.stun || 0) > s.t) return;
   if (e.warmup > 0) {
@@ -1069,20 +1235,24 @@ function bossStep(s, dt) {
     }
   }
   if (s.stage === 1) {
-    const vertical = e.cycle % 2 === 0,
-      offset = e.weakBroken ? 0 : 90;
-    for (const n of offset ? [-1, 1] : [0])
+    const vertical = e.cycle % 2 === 0;
+    e.railStop = s.t + 1.15;
+    const lines = e.weakBroken ? [0] : [-140, 0, 140];
+    for (const offset of lines)
       s.hazards.push({
         type: 'line',
-        x: vertical ? s.player.x + n * offset : 400,
-        y: vertical ? 350 : s.player.y + n * offset,
-        tx: vertical ? s.player.x + n * offset : 4400,
-        ty: vertical ? 3250 : s.player.y + n * offset,
-        width: 34,
-        life: 1,
-        damage: 20,
+        rail: true,
+        center: offset === 0,
+        triple: lines.length === 3,
+        x: vertical ? s.player.x + offset : 180,
+        y: vertical ? 120 : s.player.y + offset,
+        tx: vertical ? s.player.x + offset : MAP.width - 180,
+        ty: vertical ? MAP.height - 120 : s.player.y + offset,
+        width: 36,
+        life: 1.15,
+        damage: 14,
       });
-    e.exposed = s.t + 1.8;
+    e.exposed = Math.max(e.exposed || 0, s.t + 2.25);
     emit(s, 'boss-warning');
   }
   if (s.stage === 2) {
@@ -1522,6 +1692,7 @@ export function step(s, dt, input = {}, onCollected) {
   p.dashCooldown = Math.max(0, p.dashCooldown - dt);
   p.invincible = Math.max(0, p.invincible - dt);
   if (s.t > p.shieldUntil) p.shield = 0;
+  if (s.stage === 1 && s.rail && s.phase === 'field') railField(s);
   surgeStep(s);
   if (!s.fixedDrill) {
     let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
@@ -1530,9 +1701,9 @@ export function step(s, dt, input = {}, onCollected) {
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
       rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
     // Let existing escorts thin out without vanishing on screen or banking a spawn burst.
-    const duel = s.stage === 0 && s.phase === 'boss';
+    const duel = s.stage < 2 && s.phase === 'boss';
     const cap = duel ? 24 : 280;
-    s.spawnBudget += (duel ? Math.min(rate, 1.6) : rate) * dt;
+    s.spawnBudget += (duel ? Math.min(rate, s.stage ? 2.6 : 1.6) : rate) * dt;
     if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
       s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
       if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
@@ -1593,6 +1764,16 @@ export function step(s, dt, input = {}, onCollected) {
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.hit = Math.max(0, e.hit - dt);
+    if (e.relay) {
+      if (e.burnUntil > s.t) damage(s, e, e.burn * dt, 'burn');
+      if (e.hp <= 0) continue;
+      e.cooldown -= dt;
+      if (e.cooldown <= 0 && dist(p,e) < 420) {
+        s.hazards.push({ type:'mortar', rail:true, x:p.x, y:p.y, radius:46, life:1.2, damage:9 });
+        e.cooldown = 4.6;
+      }
+      continue;
+    }
     if (e.retreatUntil) {
       if (s.t >= e.retreatUntil) e.hp = 0;
       const away = Math.atan2(e.y - p.y, e.x - p.x);
@@ -1713,7 +1894,7 @@ export function step(s, dt, input = {}, onCollected) {
       damage(s, target, bullet.damage * reduction, bullet.source, Object.hasOwn(GUNS, bullet.source));
       if (rank(s, 'heavy_weight')) {
         const kick = 10 * rank(s, 'heavy_weight');
-        if (!target.boss)
+        if (!target.boss && !target.relay)
           move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
       }
       bullet.hits.push(target.id);
@@ -1779,7 +1960,7 @@ export function step(s, dt, input = {}, onCollected) {
       radius = d.type === 'xp' ? b.pickup : d.type === 'gold' ? 35 : 25;
     // Crossing an XP trail commits those gems to the player even through a turn.
     // Only the forward arc gets the reach bonus. Standing still retains normal pickup.
-    if (s.stage === 0 && !s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + 106 &&
+    if (s.stage < 2 && !s.fixedDrill && d.type === 'xp' && p.moving && distance < radius + (s.stage ? 80 : 106) &&
         (d.x - p.x) * ix + (d.y - p.y) * iy > distance * len * 0.55) d.pulled = true;
     if (d.pulled || d.magnetUntil > s.t || distance < radius) {
       const speed = d.magnetUntil > s.t ? Math.max(420, distance / Math.max(0.05, d.magnetUntil - s.t)) : 500;

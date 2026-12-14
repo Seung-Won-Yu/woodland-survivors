@@ -1,3 +1,4 @@
+import { railGuide } from './rail-art.js';
 import {
   VERSION,
   STAGES,
@@ -12,6 +13,7 @@ import {
   RISKS,
 } from './data.js';
 import {
+  railPreference,
   coastPlan,
   createRun,
   step,
@@ -325,7 +327,9 @@ function card(c, index) {
     const copy = {
       advance: [
         `스테이지 ${run.stage + 2} · ${STAGES[run.stage + 1]}`,
-        '장비와 성장을 유지하고 전진',
+        run.stage ? '장비와 성장을 유지하고 전진' : railPreference(run)==='F' ?
+          '왼쪽 차량기지 · 점화로 포격 차단' : railPreference(run)==='R' ?
+          '오른쪽 신호소 · 중계기 동시 폭파' : '차량기지와 신호소 중 자유 선택',
         '최대HP 15% 정비 회복 · 남은 바닥 보상은 두고 이동',
       ],
       extract: ['귀환', '이번 성과 정산 · 연구 자격 반출', '다음 출격은 새 시드·L1'],
@@ -410,7 +414,7 @@ function pauseMenu(inventory = false) {
   );
 }
 function mapView() {
-  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도: 무장 랙, 잠긴 전리품 상자, 부품, 보스 호출"><rect width="4800" height="3600" fill="#334b52"/>${run.sites
+  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도: 무장 랙, 잠긴 전리품 상자, 부품, 보스 호출"><rect width="4800" height="3600" fill="#334b52"/>${run.rail ? '<path d="M2400 3050L1900 2600V1700L2400 900" stroke="#ffb051" stroke-width="42" fill="none"/><path d="M2400 3050L2800 2600V1700L2400 900" stroke="#73e4ee" stroke-width="42" fill="none"/><g font-size="165" font-weight="bold"><text x="1150" y="2160" fill="#ffce86">차량기지</text><text x="3050" y="2160" fill="#92f2ff">신호소</text></g>' : ''}${run.sites
     .filter((o) => !o.used)
     .map(mapSiteSymbol)
     .join(
@@ -429,8 +433,43 @@ function showResult() {
     `<section class="sheet result-sheet"><span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span><h1>${run.won ? '작전 완수' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-kills">${run.counts.kills.reduce((a, b) => a + b, 0).toLocaleString()} <small>KO</small></p><p>${run.counts.score.toLocaleString()}점 · ${clock(run.t)}</p><div class="credit-reward"><strong>+${run.payout} C</strong><span>확보한 성과 · 보유 ${profile.credits} C</span></div>${run.extracted && run.capturesUsed.length ? `<p class="new-research">노획 병기 도안 자격 확보<br><small>연구하면 다음 판 첫 보급 후보에 등장</small></p>` : `<p class="result-next">${run.usedWeapons.length >= 2 ? '시작 무기 선택 해금 · 다음 판에 다른 무장으로' : '다음 판에는 다른 무기를 발견해 보세요'}</p>`}<button class="primary" data-action="home">새 출격 <span>▶</span></button><div class="result-links"><button data-action="research">연구 보기</button><button data-action="records">판 기록</button></div></section>`,
   );
 }
-function coastSignal() {
+function bossHint(s) {
+  const b = s.boss;
+  if (s.stage === 1) {
+    const line = s.hazards.find(h => h.type === 'line' && h.rail);
+    if (line) return line.x === line.tx ? '세로 경보 · 좌우로 회피' : '가로 경보 · 위아래로 회피';
+    if (s.rail?.route === 'F') {
+      if (s.t < s.rail.cooldown) return '반대편으로 이동';
+      return s.weapons.some(w => w.id === 'F') ? '배기구 점화 · 포격 차단' : '빛나는 배기구 통과';
+    }
+    if (s.rail?.route === 'R' && s.enemies.some(e => e.relay)) return '거리를 벌려 중계기 파괴';
+    return b.exposed > s.t ? '장갑 노출 · 집중 공격' : '교차 포격 주의';
+  }
+  if (!s.stage) {
+    if (b.charge) return '돌진 중 · 측면으로 회피';
+    if (b.windupUntil > s.t) return '돌진 예고 · 붉은 사선 밖으로';
+    if (b.recoveringUntil > s.t) return '과열 · 후면 피해 ×2.1';
+  }
+  if (b.weakBroken) return '부위 파괴 · 공격 패턴 약화';
+  return s.stage ? '낙하 지점에서 이탈 · 재장전 때 약점 공략' : '부채 탄막 · 측후면으로 우회';
+}
+function fieldSignal() {
   const el = $('coast-signal');
+  if (run.rail && run.phase === 'field') {
+    el.hidden = false;
+    const [point, title, detail, mode] = railGuide(run, railPreference(run));
+    const dx = point && point.x - run.player.x,
+      dy = point && point.y - run.player.y;
+    const arrow = el.firstElementChild;
+    arrow.hidden = !point;
+    el.dataset.mode = mode;
+    arrow.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    const m = Math.ceil(Math.hypot(dx, dy) / 22);
+    el.querySelector('span').textContent = title + (point && m > 4 ? ' ' + m + 'm' : '');
+    el.lastElementChild.textContent = detail;
+    return;
+  }
+  el.firstElementChild.hidden=false;
   el.hidden = run.stage !== 0 || !!run.boss || !!run.residual || !!run.captureTask;
   if (el.hidden) return;
   const rack = run.sites.find(o => o.type === 'supply' && !o.used);
@@ -508,7 +547,7 @@ function sync() {
         .join('') +
       (run.capture ? `<span class="weapon-slot captured"><b>▱</b><small>노획</small></span>` : '');
   }
-  coastSignal();
+  fieldSignal();
   $('forge').hidden = !run.forgeToken || run.forged;
   if (!$('forge').hidden) {
     const label = coastPlan(run)?.ready ? '무기 합체' : '병기 개조';
@@ -522,20 +561,7 @@ function sync() {
   if (run.boss) {
     $('boss-name').textContent = BOSSES[run.stage];
     $('boss-hp').value = run.boss.hp / run.boss.maxHp;
-    $('boss-hint').textContent = run.boss.weakBroken &&
-      (run.stage !== 0 || (!run.boss.charge && !(run.boss.windupUntil > run.t) && !(run.boss.recoveringUntil > run.t)))
-      ? '부위 파괴 · 공격 패턴 약화'
-      : [
-          run.boss.charge
-            ? '돌진 중 · 측면으로 회피'
-            : run.boss.windupUntil > run.t
-              ? '돌진 예고 · 붉은 사선 밖으로'
-              : run.boss.recoveringUntil > run.t
-                ? '과열 · 후면 피해 ×2.1'
-                : '부채 탄막 · 측후면으로 우회',
-          '예고된 차선 밖으로 이동 · 교차 사격 주의',
-          '낙하 지점에서 이탈 · 재장전 때 약점 공략',
-        ][run.stage];
+    $('boss-hint').textContent = bossHint(run);
   }
   const o = nearby(run),
     info = siteInfo(run, o);
@@ -544,6 +570,15 @@ function sync() {
     info.detail = plan?.ready ? plan.pair[3] + ' · 격파 후 합체' :
       plan?.pair ? '합체 재료 진화 ' + (+plan.lead.evolved + +plan.partner.evolved) + '/2 · 바로 도전 가능' : '격파 시 개조권 획득';
   }
+  if (o?.type === 'beacon' && run.rail) {
+    const route = run.rail.route;
+    info.detail =
+      route === 'F'
+        ? '배기구 교대 통과 · 점화 시 보호막'
+        : route === 'R'
+          ? '양쪽 중계기 파괴 · 로켓으로 과부하'
+          : '측선 보상 없이 바로 도전';
+  }
   $('interact').hidden = !info;
   $('interact').disabled = !!info?.blocked;
   $('interact').innerHTML = info
@@ -551,7 +586,7 @@ function sync() {
     : '';
   if (info) $('interact').style.setProperty('--site-color', info.color);
   $('support').disabled = run.charge < 60;
-  $('support').innerHTML = `지원<small>${Math.floor(run.charge)}/60</small>`;
+  $('support').innerHTML = run.charge>=60 ? '지원<small>준비</small>' : `지원<small>${Math.floor(run.charge)}/60</small>`;
   $('dash').disabled = p.dashCooldown > 0;
   $('dash').innerHTML =
     `회피<small>${p.dashCooldown > 0 ? p.dashCooldown.toFixed(1) + '초' : '준비'}</small>`;
@@ -875,7 +910,7 @@ function frame(now) {
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
         $('stage-banner').innerHTML = `<small>STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
-        bannerUntil = now + (run.stage ? 2600 : 600);
+        bannerUntil = now + (run.stage === 2 ? 2600 : 600);
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
         $('toast').innerHTML =

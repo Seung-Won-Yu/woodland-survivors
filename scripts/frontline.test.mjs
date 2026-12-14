@@ -5,6 +5,7 @@ import { VERSION, REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
 import {
   createRun,
   coastPlan,
+  buildStage, YARD, railVent, railPreference,
   levelOffers,
   xpNeeded,
   step,
@@ -696,4 +697,154 @@ test('optional fusion waves never lock the gate or follow the player to rail', (
   assert.equal(s.surge, null);
   assert.equal(s.stage, 1);
   assert.equal(s.fusion, 'incendiary');
+});
+
+function railRun(id) {
+  const s = createRun(16);
+  s.stage = 1;
+  buildStage(s);
+  s.weapons = ['H', id].map((key) => ({ ...weapon(key), level: 6, evolved: true }));
+  return s;
+}
+test('the service track requires alternating pads and rewards the detour once', () => {
+  const s = railRun('F');
+  assert.equal(railPreference(s), 'F');
+  const pass = (i) => {
+    Object.assign(s.player, YARD[i % 2]);
+    step(s, 1 / 60, { x: 1 });
+  };
+  pass(0);
+  pass(0);
+  assert.equal(s.rail.charge, 2);
+  for (let i = 1; i < 5; i++) pass(i);
+  assert.equal(s.rail.route, 'F');
+  assert.equal(s.relics.carbon_catalyst, 1);
+  assert.equal(s.counts.xpCollected, 48);
+  const r = railRun('R');
+  Object.assign(r.player, YARD[0]);
+  step(r, 1 / 60, { x: 1 });
+  assert.equal(r.rail.charge, 1);
+});
+test('rail vents alternate, cancel a marked crossing on ignition and respect cooldown', () => {
+  const s = railRun('F');
+  s.rail.route = 'F';
+  at(s, 'beacon');
+  interact(s);
+  const b = s.boss;
+  Object.assign(s.player, railVent(s));
+  s.hazards.push({ type: 'line', rail: true, x: 0, y: 0, tx: 0, ty: 4000, width: 36, life: 1, damage: 14 });
+  step(s, 1 / 60, { x: 1 });
+  assert.equal(s.counts.ignitions, 1);
+  assert.equal(s.player.shield, 8);
+  assert.ok(!s.hazards.some((h) => h.type === 'line'));
+  assert.ok(b.hp < b.maxHp);
+  assert.ok(railVent(s).x > b.x);
+  Object.assign(s.player, railVent(s));
+  advance(s, 0.25);
+  assert.equal(s.counts.ventHits, 1);
+});
+test('split rockets target both signal towers and a saved pair grants a single signal reward', () => {
+  let s = railRun('R');
+  Object.assign(s.player, { x: 2800, y: 2260 });
+  step(s, 1 / 60);
+  const relayIds = s.enemies.filter((e) => e.relay).map((e) => e.id);
+  assert.equal(relayIds.length, 2);
+  assert.deepEqual(
+    new Set(s.projectiles.filter((p) => p.source === 'R').map((p) => p.lockId)),
+    new Set(relayIds),
+  );
+  const storage = memory(),
+    profile = emptyProfile();
+  profile.active = s;
+  saveProfile(profile, storage);
+  s = readProfile(storage).profile.active;
+  for (const e of s.enemies.filter((e) => e.relay)) damage(s, e, 1e5, 'R', true);
+  step(s, 1 / 60);
+  assert.equal(s.rail.route, 'R');
+  assert.equal(s.relics.split_fuse, 1);
+  assert.equal(s.counts.kills[1], 0);
+});
+test('linked towers discharge once, train death cancels fire, port has no rail state', () => {
+  const s = railRun('R');
+  s.rail.route = 'R';
+  at(s, 'beacon');
+  interact(s);
+  const b = s.boss;
+  const towers = s.enemies.filter((e) => e.relay === 'train');
+  assert.equal(towers.length, 2);
+  damage(s, towers[0], 10, 'R', true);
+  damage(s, towers[0], 1e5, 'H');
+  damage(s, towers[0], 1e5, 'R');
+  assert.equal(s.counts.railBreaks, 1);
+  assert.equal(s.counts.overloads, 1);
+  assert.ok(Math.abs(b.hp / b.maxHp - 0.81) < 1e-6);
+  s.hazards.push({ type: 'line', rail: true, life: 0.1 });
+  damage(s, b, 1e6, 'test');
+  assert.ok(!s.hazards.some((h) => h.rail));
+  assert.equal(towers[1].hp, 0);
+  Object.assign(s.player, s.gate);
+  interact(s);
+  select(s, 'advance');
+  assert.equal(s.stage, 2);
+  assert.equal(s.rail, null);
+  assert.equal(s.enemies.length, 0);
+});
+test('direct approach stays open and broken rail armor removes outer strikes', () => {
+  const s = railRun('F');
+  at(s, 'beacon');
+  interact(s);
+  assert.ok(s.boss && !s.rail.route);
+  const b = s.boss;
+  b.warmup = 0;
+  for (const broken of [false, true]) {
+    b.cooldown = 0;
+    b.weakBroken = broken;
+    s.hazards = [];
+    step(s, 1 / 60);
+    const lines = s.hazards.filter((h) => h.type === 'line');
+    assert.equal(lines.length, broken ? 1 : 3);
+    assert.ok(lines.some((h) => segmentDistance(h, { x: h.tx, y: h.ty }, s.player) < 2));
+  }
+});
+test('completed siding offers its weapon at L6 through L9 and respects exclusions and level cap', () => {
+  for (const id of ['F', 'R']) {
+    const s = railRun(id);
+    s.rail.route = id;
+    for (let i = 6; i < 10; i++) {
+      s.weapons[1].level = i;
+      const offer = levelOffers(s)[0];
+      assert.ok(offer.focus && offer.id === id);
+    }
+    s.excluded.push(id);
+    assert.ok(!levelOffers(s).some((o) => o.id === id));
+    s.excluded = [];
+    s.weapons[1].level = 10;
+    assert.ok(!levelOffers(s).some((o) => o.id === id));
+  }
+});
+test('missing or stale rocket charge only gives a partial relay discharge', () => {
+  const s = railRun('F');
+  s.rail.route = 'R';
+  at(s, 'beacon');
+  interact(s);
+  const b = s.boss,
+    towers = s.enemies.filter((e) => e.relay);
+  damage(s, towers[0], 1, 'R', true);
+  advance(s, 2.6);
+  const hp = b.hp;
+  for (const e of towers) damage(s, e, 9999, 'H');
+  assert.equal(s.counts.overloads, undefined);
+  assert.ok(Math.abs(hp - b.hp - b.maxHp * 0.16) < 1e-5);
+});
+test('an unlit vent does not give ignition protection or cancel a salvo', () => {
+  const s = railRun('R');
+  s.rail.route = 'F';
+  at(s, 'beacon');
+  interact(s);
+  Object.assign(s.player, railVent(s));
+  s.hazards.push({ type: 'line', rail: true, x: 0, y: 0, tx: 0, ty: 4000, width: 36, life: 1, damage: 14 });
+  step(s, 1 / 60);
+  assert.equal(s.counts.ventHits, 1);
+  assert.ok(!s.counts.ignitions && !s.player.shield);
+  assert.ok(s.hazards.some((h) => h.type === 'line'));
 });
