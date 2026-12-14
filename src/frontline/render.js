@@ -1,3 +1,4 @@
+import { railGround, paintRelay } from './rail-art.js';
 import * as V from './training/visual.js';
 import { shore } from './training/shore.js';
 import { paint as paintLoot } from './training/loot.js';
@@ -152,16 +153,7 @@ export function createRenderer(canvas, art, training = null) {
       c.fillStyle = '#9a91634a';
       c.fillRect(3200, 0, 230, MAP.height);
     } else if (s.stage === 1) {
-      for (const x of [1900, 2800]) {
-        c.fillStyle = '#434c44';
-        c.fillRect(x - 48, 0, 96, MAP.height);
-        c.fillStyle = '#88918a';
-        c.fillRect(x - 35, 0, 4, MAP.height);
-        c.fillRect(x + 31, 0, 4, MAP.height);
-        c.fillStyle = '#403c32';
-        for (let y = Math.floor(top / 45) * 45; y < top + s.view.height; y += 45)
-          c.fillRect(x - 45, y, 90, 9);
-      }
+      railGround(c,s,top,reduced,label);
     } else {
       c.fillStyle = PAL[2][2];
       c.fillRect(0, 0, 180, MAP.height);
@@ -228,6 +220,26 @@ export function createRenderer(canvas, art, training = null) {
       c.lineWidth = 3;
       c.strokeStyle = '#ff7467';
       c.fillStyle = `rgba(255,100,80,${h.type === 'charge' ? 0.12 : alpha})`;
+      if (h.rail && h.type === 'line' && h.center && h.triple) {
+        // Only the spaces between this particular salvo are clear of its hitbox.
+        c.save();
+        const vertical = h.x === h.tx;
+        c.translate(vertical ? h.x : s.player.x, vertical ? s.player.y : h.y);
+        if (!vertical) c.rotate(Math.PI / 2);
+        for (const side of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(62 * side, -9);
+          c.lineTo(74 * side, 0);
+          c.lineTo(62 * side, 9);
+          c.strokeStyle = '#203b44';
+          c.lineWidth = 8;
+          c.stroke();
+          c.strokeStyle = '#b1e7ee';
+          c.lineWidth = 4;
+          c.stroke();
+        }
+        c.restore();
+      }
       if (h.type === 'line' || h.type === 'charge') {
         const a = Math.atan2(h.ty - h.y, h.tx - h.x);
         c.translate(h.x, h.y);
@@ -235,6 +247,18 @@ export function createRenderer(canvas, art, training = null) {
         c.fillRect(0, -h.width / 2, Math.hypot(h.tx - h.x, h.ty - h.y), h.width);
         const reach = Math.hypot(h.tx - h.x, h.ty - h.y);
         c.strokeRect(0, -h.width / 2, reach, h.width);
+        if (h.rail) {
+          c.fillStyle = '#be302c33';
+          c.fillRect(0, -h.width / 2 - 14, reach, h.width + 28);
+          for (const sign of [-1, 1]) {
+            c.fillStyle = '#4b201d';
+            c.fillRect(0, sign * (h.width / 2 + 14) - 4, reach, 8);
+            c.fillStyle = '#ffae7e';
+            for (let x = 0; x < reach; x += 34) c.fillRect(x, sign * (h.width / 2 + 14) - 2, 23, 4);
+          }
+          c.fillStyle = '#ffe4bb';
+          c.fillRect(0, -2, reach, 4);
+        }
         if (h.type === 'charge') {
           c.fillStyle = '#ba271533';
           c.fillRect(0, -h.width / 2, reach, h.width);
@@ -460,14 +484,14 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    (training || !s.stage ? V.outlineActor : actor)(
+    (training || s.stage < 2 ? V.outlineActor : actor)(
       c,
       art.operators,
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
       p.x,
       p.y,
-      training || !s.stage ? 72 : 56,
+      training || s.stage < 2 ? 72 : 56,
       p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
     );
     c.restore();
@@ -493,7 +517,8 @@ export function createRenderer(canvas, art, training = null) {
   }
   function paintEnemy(e, s) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
-    if ((training || !s.stage) && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
+    if (e.relay) return paintRelay(c,e,s.t,reducedFrame);
+    if ((training || s.stage < 2) && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
     const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
     c.save();
     if (e.hit > 0) {
@@ -843,7 +868,7 @@ export function createRenderer(canvas, art, training = null) {
     c.restore();
   }
   function drawPointer(s, left, top) {
-    if (!training && !s.stage) return;
+    if (!training && (!s.stage || (s.rail && !s.gate))) return;
     if (
       !s.stage &&
       s.phase === 'field' &&
