@@ -1,3 +1,4 @@
+import { harborGround, paintTide } from './harbor-art.js';
 import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
 import { shore } from './training/shore.js';
@@ -123,7 +124,7 @@ export function createRenderer(canvas, art, training = null) {
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
     if (training && width > height) scale = Math.min(scale, height / 725);
-    const junction = !training && s.stage === 1 && s.rail && junctionView(width, height, s.player, scale);
+    const junction = !training && (s.rail || s.stage === 2) && junctionView(width, height, s.player, scale);
     if (junction) scale = junction.scale;
     s.view = { width: width / scale, height: height / scale };
     cam = {
@@ -157,6 +158,7 @@ export function createRenderer(canvas, art, training = null) {
     } else if (s.stage === 1) {
       railGround(c,s,top,reduced,label);
     } else {
+      harborGround(c,s,top,label);
       c.fillStyle = PAL[2][2];
       c.fillRect(0, 0, 180, MAP.height);
       c.strokeStyle = '#bdb37b66';
@@ -214,6 +216,11 @@ export function createRenderer(canvas, art, training = null) {
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
+      if (h.type === 'tide') {
+        paintTide(c,h,reduced);
+        c.restore();
+        continue;
+      }
       if (training && ['mortar', 'circle'].includes(h.type)) {
         c.restore();
         continue;
@@ -486,14 +493,14 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    (training || s.stage < 2 ? V.outlineActor : actor)(
+    V.outlineActor(
       c,
       art.operators,
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
       p.x,
       p.y,
-      training || s.stage < 2 ? 72 : 56,
+      72,
       p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
     );
     c.restore();
@@ -520,7 +527,7 @@ export function createRenderer(canvas, art, training = null) {
   function paintEnemy(e, s) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
     if (e.relay) return paintRelay(c,e,s.t,reducedFrame);
-    if ((training || s.stage < 2) && e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
+    if (e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
     const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
     c.save();
     if (e.hit > 0) {
@@ -576,7 +583,11 @@ export function createRenderer(canvas, art, training = null) {
       });
     else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
     else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
-    if (!e.weakBroken || (s.stage === 0 && e.recoveringUntil > s.t)) {
+    if (s.stage === 2 && e.exposed > s.t) {
+      circle(c,e.x,e.y-25,23,'#1f454b','#95ffef');
+      circle(c,e.x,e.y-25,12,'#fff1ac','#ffe085');
+      label('핵 노출',e.x,e.y-62,'#95ffef');
+    } else if (!e.weakBroken || (s.stage === 0 && e.recoveringUntil > s.t)) {
       const x = e.x - Math.cos(body) * 58,
         y = e.y - Math.sin(body) * 35 - 10;
       c.save();
@@ -870,7 +881,7 @@ export function createRenderer(canvas, art, training = null) {
     c.restore();
   }
   function drawPointer(s, left, top) {
-    if (!training && (!s.stage || (s.rail && !s.gate))) return;
+    if (!training && (!s.stage || s.stage === 2 || (s.rail && !s.gate))) return;
     if (
       !s.stage &&
       s.phase === 'field' &&

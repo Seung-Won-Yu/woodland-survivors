@@ -13,7 +13,7 @@ import {
   RISKS,
 } from './data.js';
 import {
-  railPreference,
+  DOCK, redeemHarborPass, railPreference,
   coastPlan,
   createRun,
   step,
@@ -117,7 +117,7 @@ function home() {
   audio.suspend();
   const active = profile.active;
   panel(
-    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '약점을 쏘아 관통 사격' : '부품을 모아 전리품 획득'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">출격 <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
+    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '약점을 쏘아 관통 사격' : '부품을 모아 전리품 획득'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '출격'} <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
   );
 }
 function prepareArt() {
@@ -134,7 +134,7 @@ function prepareArt() {
       });
   return artPromise;
 }
-async function launch(continuing = false) {
+async function launch(continuing = false, kit = null) {
   if (loadBusy) return;
   loadBusy = true;
   panel(
@@ -151,7 +151,7 @@ async function launch(continuing = false) {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       run = createRun(seed, hero, profile);
       run.reserved = profile.reserved;
-      if (starter && profile.stats.weapons.length >= 2) {
+      if (!redeemHarborPass(profile, run, kit) && starter && profile.stats.weapons.length >= 2) {
         run.weapons = [{ ...run.weapons[0], id: starter }];
         run.usedWeapons = [starter];
       }
@@ -280,6 +280,9 @@ function card(c, index) {
     detail = `${r.condition}${run.relics[c.id] && c.kind !== 'received' ? ` · x${run.relics[c.id]} → x${run.relics[c.id] + 1}` : ''}`;
     image = icon(c.id);
     category = rarity(r);
+    if (run.overlay.type === 'dock') {
+      detail = c.alarm ? '위협 +1 · 보스 HP +5% / 격파 점수 +10%' : '정비 · HP 32 회복';
+    }
     quality = ['common', 'rare', 'epic', 'legendary'].indexOf(r.rarity);
   } else if (c.kind === 'risk') {
     const r = RISKS.find((r) => r.id === c.id);
@@ -327,12 +330,12 @@ function card(c, index) {
     const copy = {
       advance: [
         `스테이지 ${run.stage + 2} · ${STAGES[run.stage + 1]}`,
-        run.stage ? '장비와 성장을 유지하고 전진' : railPreference(run)==='F' ?
+        run.stage ? '왼쪽 부두에서 희귀 보급 · 중앙은 보스 직행' : railPreference(run)==='F' ?
           '왼쪽 차량기지 · 점화로 포격 차단' : railPreference(run)==='R' ?
           '오른쪽 신호소 · 중계기 동시 폭파' : '차량기지와 신호소 중 자유 선택',
         '최대HP 15% 정비 회복 · 남은 바닥 보상은 두고 이동',
       ],
-      extract: ['귀환', '이번 성과 정산 · 연구 자격 반출', '다음 출격은 새 시드·L1'],
+      extract: ['귀환', run.stage === 2 ? '다음 출격용 희귀 무장 1세트 확보' : '이번 성과 정산 · 연구 자격 반출', '다음 출격은 새 시드·L1'],
       stay: ['계속 전투', '남은 보급·XP·잔류 보상을 노림', '시간이 지날수록 추격이 거세집니다'],
       salvage: ['포탑 분해', 'HP 30% 회복 · 주무기 1단계 강화', '노획 기회를 포기하고 즉시 전력 확보'],
       heal: ['야전 정비', '최대HP +4 · HP 12 회복', '선택 즉시 적용'],
@@ -353,7 +356,7 @@ function card(c, index) {
   const level = c.kind === 'rank' ? run.weapons.find(w => w.id === c.id).level : 0;
   const rail = level && level < 6 ? '<i class="rank-rail" aria-hidden="true">' +
     Array.from({length:6}, (_,i) => '<i class="' + (i < level ? 'owned' : i === level ? 'gain' : '') + '"></i>').join('') + '</i>' : '';
-  return `<button class="offer${level === 5 || c.kind === 'fusion' ? ' power-step' : c.focus || c.kind === 'tune' ? ' plan-step' : ''}" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' ? ' loss' : ''}">${esc(detail)}</span>${rail}</span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
+  return `<button class="offer${level === 5 || c.kind === 'fusion' ? ' power-step' : c.focus || c.kind === 'tune' ? ' plan-step' : ''}" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' || c.alarm ? ' loss' : ''}">${esc(detail)}</span>${rail}</span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
 }
 function forgeHint() {
   const plan = coastPlan(run);
@@ -369,6 +372,7 @@ function showChoice() {
         gate: '전선 돌파',
         wreck: '적의 화력을 가져가라',
         forge: '병기 개조',
+        dock: '부두 보급',
         emergency: '긴급 보급',
         risk: '위험 거래',
         vendor: '야전 거래',
@@ -384,7 +388,7 @@ function showChoice() {
     return;
   }
   panel(
-    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? `<p class="inline-note">${forgeHint()}</p>` : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : `<button data-action="close-choice">${type === 'forge' ? '개조권 보관' : '전투로 돌아가기'}</button>`}</footer></section>`,
+    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'dock' ? 'XP +48 · 바닥 XP 회수' : type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? `<p class="inline-note">${forgeHint()}</p>` : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot', 'dock'].includes(type) ? '' : `<button data-action="close-choice">${type === 'forge' ? '개조권 보관' : '전투로 돌아가기'}</button>`}</footer></section>`,
   );
 }
 function pauseMenu(inventory = false) {
@@ -414,14 +418,35 @@ function pauseMenu(inventory = false) {
   );
 }
 function mapView() {
-  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도: 무장 랙, 잠긴 전리품 상자, 부품, 보스 호출"><rect width="4800" height="3600" fill="#334b52"/>${run.rail ? '<path d="M2400 3050L1900 2600V1700L2400 900" stroke="#ffb051" stroke-width="42" fill="none"/><path d="M2400 3050L2800 2600V1700L2400 900" stroke="#73e4ee" stroke-width="42" fill="none"/><g font-size="165" font-weight="bold"><text x="1150" y="2160" fill="#ffce86">차량기지</text><text x="3050" y="2160" fill="#92f2ff">신호소</text></g>' : ''}${run.sites
+  return `<svg class="field-map" viewBox="0 0 4800 3600" role="img" aria-label="현재 전장 지도: 무장 랙, 잠긴 전리품 상자, 부품, 보스 호출"><rect width="4800" height="3600" fill="#334b52"/>${run.harbor && !run.harbor.secured && run.phase === 'field' ? `<circle cx="${DOCK.x}" cy="${DOCK.y}" r="${DOCK.radius}" stroke="#ffce86" stroke-width="35" fill="none"/><text x="1220" y="2310" font-size="165" fill="#ffce86">부두</text>` : ''}${run.rail ? '<path d="M2400 3050L1900 2600V1700L2400 900" stroke="#ffb051" stroke-width="42" fill="none"/><path d="M2400 3050L2800 2600V1700L2400 900" stroke="#73e4ee" stroke-width="42" fill="none"/><g font-size="165" font-weight="bold"><text x="1150" y="2160" fill="#ffce86">차량기지</text><text x="3050" y="2160" fill="#92f2ff">신호소</text></g>' : ''}${run.sites
     .filter((o) => !o.used)
     .map(mapSiteSymbol)
     .join(
       '',
     )}${run.gate ? `<rect x="${run.gate.x - 60}" y="${run.gate.y - 60}" width="120" height="120" fill="#9ae0c9"/>` : ''}<circle cx="${run.player.x}" cy="${run.player.y}" r="65" fill="#fff2cd" stroke="#18252c" stroke-width="30"/></svg>`;
 }
+function kitChoices() {
+  return `<div class="sortie-kits">
+    <button data-kit="F">${weaponArt('F')}<span>화염 + 탄화 촉매<small>연소 처치 시 주변 폭발</small></span><b>출격</b></button>
+    <button data-kit="R">${weaponArt('R')}<span>로켓 + 분열 신관<small>폭발 시 파편 추가 발사</small></span><b>출격</b></button>
+  </div>`;
+}
+function victoryReport(unlocked) {
+  const loot = RELICS.find((r) => r.id === run.harborLoot);
+  const build = LINKS.find((link) => link[2] === run.fusion)?.[3] || run.weapons.map((w) => w.id).join(' + ');
+  return `<section class="sheet result-sheet finale">
+    <span class="overline">STAGE 3 / 3　·　항구 지휘부</span>
+    <h1>작전 완수 <small>+${run.payout} C</small></h1>
+    <div class="score-line">${run.counts.kills.reduce((n, k) => n + k, 0).toLocaleString()} KO　${run.counts.score.toLocaleString()}점　${clock(run.t)}</div>
+    <div class="haul">${loot ? icon(loot.id) : ''}<span>Lv.${run.level} · ${build}<strong>이번 판 한정　${loot ? loot.name : '50 G'}</strong></span></div>
+    <b class="overline">희귀 무장으로 바로 재출격</b>
+    <p>새 시드 · Lv.1 · 한 세트만 1회 사용</p>
+    ${kitChoices()}
+    <div class="result-links"><button data-action="home">보관 후 로비</button><button data-action="research">${unlocked ? '연구 해금 · ' + unlocked.name : '연구 보기'}</button><button data-action="records">기록</button></div>
+  </section>`;
+}
 function showResult() {
+  const eligible = new Set(researchOptions(profile).filter(x => x.eligible).map(x=>x.id));
   settle(profile, run);
   saveProfile(profile, storage);
   view = 'result';
@@ -429,12 +454,34 @@ function showResult() {
   $('controls').hidden = true;
   $('hud').hidden = true;
   audio.suspend();
+  if (run.won && run.extracted) {
+    const unlocked = researchOptions(profile).find(x => x.eligible && !eligible.has(x.id));
+    panel(victoryReport(unlocked));
+    return;
+  }
   panel(
-    `<section class="sheet result-sheet"><span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span><h1>${run.won ? '작전 완수' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-kills">${run.counts.kills.reduce((a, b) => a + b, 0).toLocaleString()} <small>KO</small></p><p>${run.counts.score.toLocaleString()}점 · ${clock(run.t)}</p><div class="credit-reward"><strong>+${run.payout} C</strong><span>확보한 성과 · 보유 ${profile.credits} C</span></div>${run.extracted && run.capturesUsed.length ? `<p class="new-research">노획 병기 도안 자격 확보<br><small>연구하면 다음 판 첫 보급 후보에 등장</small></p>` : `<p class="result-next">${run.usedWeapons.length >= 2 ? '시작 무기 선택 해금 · 다음 판에 다른 무장으로' : '다음 판에는 다른 무기를 발견해 보세요'}</p>`}<button class="primary" data-action="home">새 출격 <span>▶</span></button><div class="result-links"><button data-action="research">연구 보기</button><button data-action="records">판 기록</button></div></section>`,
+    `<section class="sheet result-sheet"><span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span><h1>${run.won ? '항구 격파 · 귀환 실패' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-kills">${run.counts.kills.reduce((a, b) => a + b, 0).toLocaleString()} <small>KO</small></p><p>${run.counts.score.toLocaleString()}점 · ${clock(run.t)}</p><div class="credit-reward"><strong>+${run.payout} C</strong><span>확보한 성과 · 보유 ${profile.credits} C</span></div>${run.extracted && run.capturesUsed.length ? `<p class="new-research">노획 병기 도안 자격 확보<br><small>연구하면 다음 판 첫 보급 후보에 등장</small></p>` : `<p class="result-next">${run.usedWeapons.length >= 2 ? '시작 무기 선택 해금 · 다음 판에 다른 무장으로' : '다음 판에는 다른 무기를 발견해 보세요'}</p>`}<button class="primary" data-action="home">새 출격 <span>▶</span></button><div class="result-links"><button data-action="research">연구 보기</button><button data-action="records">판 기록</button></div></section>`,
   );
 }
 function bossHint(s) {
   const b = s.boss;
+  if (s.stage === 2) {
+    const h = s.hazards.find((h) => h.harbor);
+    if (h?.type === 'tide') return h.inner ? '외곽 폭발 · 안으로 진입' : '중심 폭발 · 밖으로 이탈';
+    if (h) return '포격 고정 · 옆으로 이동';
+    if (b.exposed > s.t) {
+      if (b.hitCycle === b.cycle) return '피격 · 핵이 곧 닫힙니다';
+      const d = Math.hypot(s.player.x - b.x, s.player.y - b.y);
+      if (railPreference(s) === 'F') return d < 165 ? '핵 노출 · 화염 ×2.25' : '핵 노출 · 더 가까이';
+      if (railPreference(s) === 'R') return d >= 180 ? '핵 노출 · 로켓 ×3' : '핵 노출 · 거리 벌리기';
+      return '핵 노출 · 집중 공격';
+    }
+    return railPreference(s) === 'R'
+      ? '핵 노출 · 원거리 로켓 ×3'
+      : railPreference(s) === 'F'
+        ? '핵 노출 · 근접 화염 ×2.25'
+        : '폭발 회피 후 핵 공략';
+  }
   if (s.stage === 1) {
     const line = s.hazards.find(h => h.type === 'line' && h.rail);
     if (line) return line.x === line.tx ? '세로 경보 · 좌우로 회피' : '가로 경보 · 위아래로 회피';
@@ -455,6 +502,30 @@ function bossHint(s) {
 }
 function fieldSignal() {
   const el = $('coast-signal');
+  if (run.stage === 2 && !run.boss && !run.captureTask && !run.residual) {
+    const dock = run.harbor,
+      p = run.player;
+    const optional = dock && !dock.secured && !run.gate && p.y > 1850;
+    const west = optional && p.x < 2240;
+    const point = run.gate || (west ? DOCK : run.sites.find((o) => o.type === 'beacon'));
+    const d = Math.hypot(point.x - p.x, point.y - p.y);
+    el.hidden = false;
+    el.dataset.mode = run.gate ? 'clear' : west ? 'F' : 'field';
+    const arrow = el.firstElementChild;
+    arrow.hidden = !!(west && d <= DOCK.radius);
+    arrow.style.transform = 'rotate(' + Math.atan2(point.y - p.y, point.x - p.x) + 'rad)';
+    el.querySelector('span').textContent = west
+      ? '부두 안에서 처치 ' + dock.progress + '/' + DOCK.goal
+      : (run.gate ? '귀환' : '최종 보스') + ' ' + Math.ceil(d / 22) + 'm';
+    el.lastElementChild.textContent = run.gate
+      ? '희귀 무장 반출'
+      : west
+        ? '희귀 보급'
+        : optional
+          ? '↖ 부두 · 희귀 보급'
+          : '폭발 회피 후 반격';
+    return;
+  }
   if (run.rail && run.phase === 'field') {
     el.hidden = false;
     const [point, title, detail, mode] = railGuide(run, railPreference(run));
@@ -559,12 +630,14 @@ function sync() {
   }
   $('boss-hud').hidden = !run.boss;
   if (run.boss) {
-    $('boss-name').textContent = BOSSES[run.stage];
+    $('boss-name').textContent = BOSSES[run.stage] + (run.stage === 2 && run.boss.hp <= run.boss.maxHp/2 ? ' · 폭주' : '');
     $('boss-hp').value = run.boss.hp / run.boss.maxHp;
     $('boss-hint').textContent = bossHint(run);
   }
   const o = nearby(run),
     info = siteInfo(run, o);
+  if (o?.type === 'beacon' && run.stage === 2)
+    info.detail = '안팎으로 폭발 회피 · 핵 노출 때 반격';
   if (o?.type === 'beacon' && !run.stage) {
     const plan = coastPlan(run);
     info.detail = plan?.ready ? plan.pair[3] + ' · 격파 후 합체' :
@@ -654,7 +727,9 @@ ui.addEventListener('click', async (e) => {
   if (e.detail > 0 && pointerButton !== b) return;
   pointerButton = null;
   if (profile.settings.sound) audio.unlock();
-  if (b.dataset.hero) {
+  if (b.dataset.kit) {
+    if (profile.harborPass && !profile.active) await launch(false, b.dataset.kit);
+  } else if (b.dataset.hero) {
     hero = b.dataset.hero;
     home();
   } else if (b.dataset.starter) {
@@ -683,6 +758,11 @@ ui.addEventListener('click', async (e) => {
         home();
         break;
       case 'launch':
+        if (!profile.harborPass) await launch();
+        else panel(shell('희귀 무장 출격', `<p>보유 ${profile.harborPass}회 · 선택 즉시 Lv.1 출격</p>${kitChoices()}
+          <button data-action="keep-kit">보관하고 기본 무장으로 출격</button>`));
+        break;
+      case 'keep-kit':
         await launch();
         break;
       case 'continue':
@@ -910,11 +990,11 @@ function frame(now) {
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
         $('stage-banner').innerHTML = `<small>STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
-        bannerUntil = now + (run.stage === 2 ? 2600 : 600);
+        bannerUntil = now + (run.stage === 2 ? 1200 : 600);
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
         $('toast').innerHTML =
-          `<span class="loot-toast-art">${icon(e.id)}</span><span><b>${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
+          `<span class="loot-toast-art">${icon(e.id)}</span><span><b>${run.harborLoot === e.id && run.t-run.clearedAt<1 ? '항구 · '+rarity(r)+' ' : ''}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
         toastUntil = now + 3500;
       } else if (e.type === 'evolve') {
         $('stage-banner').innerHTML =

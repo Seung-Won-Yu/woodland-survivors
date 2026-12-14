@@ -1,3 +1,4 @@
+import { steer } from './harbor-steering.mjs';
 // Fresh mobile context. Pin only the launch seed. Read actual saves to steer, never write one.
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,9 +14,14 @@ const browser = await chromium.launch({ headless: true, executablePath });
 const server = createPreviewServer();
 const id = process.argv[2] || 'F',
   seed = Number(process.argv[3] || 16);
-const rail = process.env.RIFT_RAIL === '1';
+const harbor = process.env.RIFT_HARBOR === '1';
+const rail = harbor || process.env.RIFT_RAIL === '1';
 const out =
-  (rail ? 'outputs/step10/' : 'outputs/step05/') + (process.argv[4] ? 'live-' : '') + id + seed + '/';
+  (harbor ? 'outputs/step11/' : rail ? 'outputs/step10/' : 'outputs/step05/') +
+  (process.argv[4] ? 'live-' : '') +
+  id +
+  seed +
+  '/';
 const log = [],
   errors = [];
 try {
@@ -38,13 +44,14 @@ try {
     const random = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = (bytes) => {
       if (bytes instanceof Uint32Array && bytes.length === 1) {
-        bytes[0] = seed;
+        bytes[0] = seed++;
         return bytes;
       }
       return random(bytes);
     };
   }, seed);
   await page.goto(process.argv[4] || 'http://127.0.0.1:' + server.address().port + '/woodland-survivors/');
+  log.push(['release', await page.locator('script[type=module]').first().getAttribute('src')]);
   const shots = new Set();
   const shot = async (key) => {
     if (!shots.has(key)) {
@@ -69,9 +76,12 @@ try {
     railEntry,
     fusionAt,
     fusionKills;
-  while (Date.now() - start < 295000) {
+  while (Date.now() - start < 385000) {
     const s = await read();
-    if (!s) throw Error('Run ended');
+    if (!s) {
+      await shot('end');
+      throw Error('Run ended');
+    }
     const p = s.player;
     assert.equal(s.seed, seed);
     assert.equal(s.version, VERSION);
@@ -104,12 +114,19 @@ try {
       if (title.includes('개조'))
         index = labels.findIndex((t) => t.includes('무기 합체') || t.includes('현장 보정'));
       if (title.includes('전선 돌파')) {
-        await shot(s.stage ? 'rail-gate' : 'gate');
-        index = labels.findIndex((t) => t.includes(s.stage ? '귀환' : '철도 차단'));
+        await shot(s.stage === 2 ? 'port-gate' : s.stage ? 'rail-gate' : 'gate');
+        index = labels.findIndex((t) =>
+          t.includes(s.stage === 1 && harbor ? '항구 지휘부' : s.stage ? '귀환' : '철도 차단'),
+        );
         assert.ok(index >= 0, labels.join(' '));
       }
       if (index < 0) index = labels.findIndex((t) => t.includes('강화'));
       if (index < 0) index = 0;
+      if (title.includes('부두')) {
+        await shot('cache');
+        index = p.hp < 70 ? labels.findIndex((t) => t.includes('정비')) : 0;
+        if (index < 0) index = 0;
+      }
       const label = labels[index];
       await shot(
         title.includes('무장 보급')
@@ -121,10 +138,25 @@ try {
               : 'upgrade',
       );
       await cards.nth(index).tap();
-      if (s.stage === 1 && title.includes('전선 돌파')) {
+      if (s.stage === (harbor ? 2 : 1) && title.includes('전선 돌파')) {
         await page.waitForSelector('.result-sheet');
         await shot('extract');
-        assert.ok((await page.locator('.result-sheet').innerText()).includes('귀환 성공'));
+        const report = await page.locator('.result-sheet').innerText();
+        if (harbor) {
+          assert.ok(report.includes('작전 완수'));
+          const kit = id === 'F' ? 'R' : 'F';
+          await page.tap('[data-kit="' + kit + '"]');
+          await page.waitForSelector('#stick');
+          const next = await read();
+          assert.equal(next.seed, seed + 1);
+          assert.equal(next.level, 1);
+          assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).harborPass, STORAGE_KEY), 0);
+          assert.ok(s.harbor?.secured, 'Missed the dock cache');
+          assert.equal(next.weapons[0].id, kit);
+          assert.equal(next.relics[kit === 'F' ? 'carbon_catalyst' : 'split_fuse'], 1);
+          log.push(['redeploy', report, next.seed, next.kit, next.level, next.relics]);
+          await shot('again');
+        } else assert.ok(report.includes('귀환 성공'));
         closed = true;
         break;
       }
@@ -134,7 +166,23 @@ try {
       beacon = s.sites.find((o) => o.type === 'beacon');
     let target,
       interact = false;
-    if (s.stage === 1) {
+    if (s.stage === 2) {
+      if (!log.some((r) => r[0] === 'port')) log.push(['port', Math.round(s.t), p.hp, s.level]);
+      target = steer(s, id, true);
+      interact = !s.boss && dist(target) < 62 && (!!s.gate || target.y === 900);
+      if (s.stageTime > 2) await shot('port');
+      if (s.harbor?.progress > 0) await shot('dock');
+      if (s.boss) {
+        if (s.hazards.some((h) => h.type === 'tide')) await shot('tide');
+        if (s.boss.exposed > s.t) await shot('core');
+        if (s.boss.hp < s.boss.maxHp / 2 && s.hazards.some((h) => h.harbor)) await shot('final');
+        if (s.charge >= 60 && dist(s.boss) < 280 && (await page.locator('#support').isEnabled()))
+          await page.tap('#support');
+      } else if (s.gate && !log.some((r) => r[0] === 'victory')) {
+        log.push(['victory', s.harbor, s.harborLoot, Math.round(s.t), p.hp, s.level, s.counts.kills]);
+        await shot('port-win');
+      }
+    } else if (s.stage === 1) {
       if (!railEntry) {
         railEntry = s.t;
         log.push(['rail entry', s.fusion, p.hp, s.level]);

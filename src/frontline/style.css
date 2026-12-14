@@ -2045,3 +2045,41 @@ body:has(#ui:not([hidden])) #toast { visibility: hidden; }
 #coast-signal[data-mode='R'] { box-shadow: inset -4px 0 #73e4ee, 0 3px #121d2288; }
 #coast-signal[data-mode='R'] b { color: #73e4ee; }
 #coast-signal[data-mode='R'] i { background: #73e4ee; }
+
+/* Harbor debrief. Keep the one-run equipment separate from the spent loot. */
+.finale { width: min(490px,100%); padding: clamp(14px,3vh,28px); }
+.finale h1 { display:flex; justify-content:space-between; align-items:center; font-size:clamp(25px,4.8vh,38px); margin:6px 0; }
+.finale h1 small { font-size:.62em; color:var(--xp); }
+.finale .score-line { font-size:14px; }
+.finale .haul {
+  display:flex; align-items:center; gap:10px; margin:clamp(10px,2vh,20px) 0;
+  padding:9px; border-block:1px solid #526670; background:#0f1b25b3;
+  color:var(--muted); font-size:13px;
+}
+.haul svg { width:38px; }
+.haul strong { display:block; color:var(--ink); margin-top:4px; }
+.finale p { margin:4px 0; font-size:13px; color:var(--muted); }
+.sortie-kits { display:grid; gap:8px; margin:12px 0; }
+.sortie-kits button {
+  --kit:#ffb161;
+  display:grid; grid-template-columns: clamp(40px,15vw,68px) 1fr 30px;
+  align-items:center; text-align:left; gap:8px; padding:10px 8px;
+  background:linear-gradient(104deg,#573829 0%, #2b363b 65%); border-left:4px solid var(--kit);
+  font-size:clamp(14px,4vw,18px); color:var(--kit); font-weight:bold;
+}
+.sortie-kits [data-kit=R] { --kit:var(--xp); background:linear-gradient(104deg,#16494d,#283843 65%); }
+.sortie-kits .weapon-art { width:100%; height:44px; }
+.sortie-kits small { display:block; margin-top:4px; font-size:clamp(11px,3vw,13px); color:var(--ink); font-weight:400; }
+.sortie-kits button:is(:hover,:active,:focus-visible,.pressed) { border-color:var(--kit); filter:brightness(1.2); }
+.finale .result-links { margin:0; align-items:center; }
+.finale .result-links button { font-size:13px; padding:4px 6px; }
+@media(max-height:510px) and (min-width:650px){
+  .finale { width:min(760px,100%); display:grid; grid-template-columns: .9fr 1fr; gap:4px 20px; align-items:center; }
+  .finale > :nth-child(-n+4) {grid-column:1;}
+  .finale > b {grid-area:1/2;}
+  .finale > p {grid-area:2/2;}
+  .finale .sortie-kits {grid-area:3/2/5/3; margin:0;}
+  .finale .result-links {grid-column:1/-1;}
+}
+
+.sortie-kits button b { font-size:13px; text-align:right; }
