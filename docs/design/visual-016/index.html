@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    RIFT · 해안 실험실 03–06
+  </title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10191d;
+      --line: #34494c;
+      --gold: #ffcb68;
+      --mint: #89e6d2;
+      --fg: #fff5d9;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      margin: 0;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1320px;
+      padding: 15px 24px;
+      margin: auto;
+    }
+    header,
+    nav,
+    .bar,
+    .group,
+    figcaption,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    header,
+    .bar,
+    figcaption,
+    footer {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    h1 b {
+      font: bold 29px monospace;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    header {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    small,
+    footer {
+      color: #abc2bd;
+      font-size: 13px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      color: var(--fg);
+      border: 1px solid #465b5e;
+      background: #203034;
+      min-height: 40px;
+      font: inherit;
+      font-size: 14px;
+      padding: 4px 13px;
+      touch-action: manipulation;
+    }
+    button[aria-pressed='true'] {
+      background: #23423f;
+      color: var(--mint);
+      border-color: #5bafa1;
+    }
+    nav button[aria-pressed='true'] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #172326;
+      font-weight: bold;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--gold);
+    }
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+    .bar {
+      margin: 10px 0;
+    }
+    .group {
+      gap: 4px;
+    }
+    p {
+      margin: 8px 0 12px;
+      font-size: 14px;
+      color: #cedbd1;
+      border-left: 3px solid var(--gold);
+      padding-left: 11px;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    #views {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    figcaption {
+      padding: 0 0 6px;
+      color: var(--gold);
+      font-size: 14px;
+    }
+    figcaption span {
+      font: 12px monospace;
+      color: #aac2c0;
+    }
+    figure:first-child figcaption {
+      color: #bbccc9;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      outline: 1px solid var(--line);
+      image-rendering: pixelated;
+      touch-action: none;
+      background: #203036;
+    }
+    .gray canvas {
+      filter: grayscale(1);
+    }
+    footer {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    #timeline {
+      flex: 1;
+      accent-color: var(--gold);
+      min-width: 90px;
+      cursor: pointer;
+    }
+    #time {
+      font: 13px monospace;
+      min-width: 48px;
+    }
+    #tog {
+      display: none;
+    }
+    #transport {
+      width: min(850px, 100%);
+      margin: 13px auto;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (min-width: 761px) {
+      figure {
+        width: min(var(--width), calc((100% - 20px) / 2), max(250px, calc((100dvh - 295px) * var(--ratio))));
+      }
+    }
+    @media (max-width: 760px) {
+      main {
+        padding: 10px 12px;
+      }
+      header {
+        padding-bottom: 6px;
+      }
+      header small,
+      figcaption,
+      footer span:last-child {
+        display: none;
+      }
+      nav,
+      .bar {
+        width: 100%;
+      }
+      nav button,
+      button,
+      select {
+        min-height: 44px;
+        padding: 4px 7px;
+        font-size: 13px;
+      }
+      nav button {
+        flex: 1;
+      }
+      nav,
+      .bar {
+        margin: 7px 0;
+        gap: 4px;
+      }
+      #tog {
+        display: flex;
+      }
+      #views figure {
+        width: min(100%, var(--width));
+      }
+      #views figure:not(.show) {
+        display: none;
+      }
+      p {
+        font-size: 13px;
+        margin: 7px 0;
+      }
+      footer {
+        margin-top: 10px;
+      }
+      h1 b {
+        font-size: 23px;
+      }
+      h1 {
+        font-size: 16px;
+      }
+      .group {
+        flex-wrap: wrap;
+      }
+      #transport {
+        margin: 7px auto;
+      }
+      #time {
+        font-size: 12px;
+      }
+    }
+    #views.zoom figure {
+      width: min(100%, calc(var(--width) * 1.28));
+    }
+    #views.zoom canvas {
+      height: clamp(260px, 54dvh, 650px);
+      object-fit: cover;
+    }
+    @media (min-width: 761px) {
+      #views.zoom figure {
+        max-width: 48%;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1><b>RIFT</b> 해안 실험실</h1>
+      <small>시드 16　 /　0.202　 /　그래픽 검토용</small>
+    </header>
+    <div class="bar">
+      <nav id="tabs" aria-label="검토 단계">
+        <button data-stage="3">03 대원</button><button data-stage="4">04 적</button
+        ><button data-stage="5">05 해안</button><button data-stage="6">06 타격</button>
+      </nav>
+      <div class="group">
+        <select id="screen" aria-label="게임 화면 크기">
+          <option value="320">320 × 568</option>
+          <option selected value="390">390 × 844</option>
+          <option value="1280">1280 × 800</option></select
+        ><button id="zoom" aria-pressed="false">확대</button
+        ><button id="gray" aria-pressed="false">흑백</button
+        ><button id="less" aria-pressed="false">모션 줄이기</button>
+      </div>
+    </div>
+    <div class="bar">
+      <div id="choices" class="group" role="group" aria-label="장면 선택"></div>
+      <div id="tog" class="group"><button data-ab="0">A 이전</button><button data-ab="1">B 후보</button></div>
+    </div>
+    <p id="note" aria-live="polite">해안 장면을 준비하고 있습니다.</p>
+    <div id="transport" class="group">
+      <button disabled id="play">재생</button><button id="reset">처음</button
+      ><input id="timeline" aria-label="장면 시간" type="range" value="0" min="0" max="240" /><output
+        id="time"
+        >0.00s</output
+      >
+    </div>
+    <div id="views">
+      <figure>
+        <figcaption><strong>A　이전</strong><span id="before"></span></figcaption>
+        <canvas aria-label="이전 단계"></canvas>
+      </figure>
+      <figure class="show">
+        <figcaption><strong>B　후보</strong><span id="after"></span></figcaption>
+        <canvas aria-label="이번 단계"></canvas>
+      </figure>
+    </div>
+    <footer><span id="readout"></span><span>화면을 누르면 재생 · 정지　/　← → 한 프레임</span></footer>
+  </main>
+  <script type="module">
+    /*PAYLOAD*/
+    try {
+      const urls = {};
+      for (const [name, src] of Object.entries(modules)) {
+        const code = src.replace(/from (['"])(\.\.?\/[^'"]+)\.js\1/g, (_, q, p) => {
+          const key = new URL(p, 'https://lab/' + name).pathname.slice(1);
+          if (!urls[key]) throw Error(key);
+          return 'from ' + q + urls[key] + q;
+        });
+        urls[name] = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      }
+      await import(urls['frontline/study']);
+    } catch (e) {
+      document.getElementById('note').textContent = '불러오기 실패 · ' + e.message;
+      throw e;
+    }
+  </script>
+</html>

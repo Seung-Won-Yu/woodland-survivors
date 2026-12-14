@@ -1,0 +1,189 @@
+{
+  "normal": [
+    {
+      "i": 2,
+      "ticks": 240,
+      "seconds": 4,
+      "p95": 19.6,
+      "hp": 94,
+      "kills": 30,
+      "xp": 8
+    },
+    {
+      "i": 3,
+      "ticks": 900,
+      "seconds": 15,
+      "p95": 19.3,
+      "hp": 88,
+      "kills": 33,
+      "xp": 10
+    },
+    {
+      "i": 4,
+      "ticks": 900,
+      "seconds": 15.01,
+      "p95": 18.4,
+      "hp": 100,
+      "kills": 48,
+      "xp": 9
+    },
+    {
+      "i": 5,
+      "ticks": 240,
+      "seconds": 4,
+      "p95": 18.2,
+      "hp": 94,
+      "kills": 35,
+      "xp": 8
+    }
+  ],
+  "consistency": [
+    {
+      "width": 390,
+      "i": 0,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 88,
+      "kills": 27,
+      "xp": 5
+    },
+    {
+      "width": 390,
+      "i": 1,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 23,
+      "xp": 8
+    },
+    {
+      "width": 390,
+      "i": 2,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 30,
+      "xp": 8
+    },
+    {
+      "width": 390,
+      "i": 3,
+      "ticks": 900,
+      "equal": true,
+      "samples": 151,
+      "hp": 88,
+      "kills": 33,
+      "xp": 10
+    },
+    {
+      "width": 390,
+      "i": 4,
+      "ticks": 900,
+      "equal": true,
+      "samples": 151,
+      "hp": 100,
+      "kills": 48,
+      "xp": 9
+    },
+    {
+      "width": 390,
+      "i": 5,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 35,
+      "xp": 8
+    },
+    {
+      "width": 320,
+      "i": 0,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 88,
+      "kills": 27,
+      "xp": 5
+    },
+    {
+      "width": 320,
+      "i": 1,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 23,
+      "xp": 8
+    },
+    {
+      "width": 320,
+      "i": 2,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 30,
+      "xp": 8
+    },
+    {
+      "width": 320,
+      "i": 3,
+      "ticks": 900,
+      "equal": true,
+      "samples": 151,
+      "hp": 88,
+      "kills": 34,
+      "xp": 10
+    },
+    {
+      "width": 320,
+      "i": 4,
+      "ticks": 900,
+      "equal": true,
+      "samples": 151,
+      "hp": 100,
+      "kills": 48,
+      "xp": 9
+    },
+    {
+      "width": 320,
+      "i": 5,
+      "ticks": 240,
+      "equal": true,
+      "samples": 41,
+      "hp": 94,
+      "kills": 35,
+      "xp": 8
+    }
+  ],
+  "stress": [
+    {
+      "side": 0,
+      "p95": 24.7,
+      "median": 20.5,
+      "counts": [
+        160,
+        320,
+        180
+      ]
+    },
+    {
+      "side": 1,
+      "p95": 19.6,
+      "median": 16.5,
+      "counts": [
+        160,
+        320,
+        180
+      ]
+    }
+  ],
+  "viewports": [
+    320,
+    390,
+    1280
+  ]
+}
