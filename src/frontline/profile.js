@@ -63,8 +63,8 @@ export function readProfile(storage) {
       !Array.isArray(p.stats.evolutions)
     )
       throw Error('프로필 형식');
-    // 0.201 adds presentation metadata and a stable tank heading; the saved run schema is compatible.
-    if (p.active?.version === '0.200.0') p.active.version = VERSION;
+    // Existing stages keep their saved sites and any open choice.
+    if (['0.200.0', '0.201.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (

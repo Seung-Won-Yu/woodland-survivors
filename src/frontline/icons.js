@@ -33,3 +33,21 @@ export const weaponArt = (id) =>
     : `<span class="weapon-art weapon-${id}" aria-hidden="true"></span>`;
 export const uiIcon = (id) =>
   `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${{ advance: 'M10 52h15V34h17V16h12 M44 6l10 10-10 10', extract: 'M29 8H11v48h18 M23 32h32 M43 20l12 12-12 12', stay: 'M12 24V12h12 M40 12h12v12 M52 40v12H40 M24 52H12V40 M32 24l8 8-8 8-8-8z', decline: 'M10 48l32-32 M28 16h14v14' }[id] || 'M16 16h32v32H16z'}" fill="none" stroke="#dcba7b" stroke-width="4" stroke-linecap="square"/></svg>`;
+
+// Tiny side-view firing strips, visible without animation or hover.
+export function attackPreview(id) {
+  const effects = {
+    F: '<path fill="#db532b" d="M43 29l20-6-4-5 19 4-7-9 22 5-3-6 20 9-4 4 12 6-15 5 6 5-24-1 6 5-28-10z"/><path fill="#ffaf35" d="M40 29l41-5-5-4 21 6 13 5-18 3 7 3-29-4z"/><path fill="#fff3a0" d="M40 29l46-2 9 4-31 0z"/>',
+    R: '<path stroke="#ede4bf" stroke-dasharray="11 3" d="M40 30h77"/><path fill="#ff7934" d="M109 29l-10-9 13 2-1-15 9 12 13-8-3 13 13 5-11 4 3 12-13-5-5 9-4-11-16 1z"/><path fill="#ffdf73" d="M113 24l5-6 4 6 7-3-1 7 8 3-12 3-5 6-2-7-12-2z"/><path fill="#fff" d="M116 27h9v6h-9z"/>',
+    S: '<path stroke="currentColor" stroke-width="2" stroke-dasharray="5 7" d="M42 29l64-20M42 29l77-10M42 29h81M42 29l71 10M42 29l63 17"/>',
+    H: '<path stroke="#ffda7c" stroke-width="2" stroke-dasharray="14 5" d="M42 30h99"/><path fill="#fff6c4" d="M106 31l-5-9 9 5 7-5-3 9 6 7-11-4-9 3z"/>',
+    D: '<path stroke="currentColor" stroke-width="2" stroke-dasharray="10 4" d="M40 15l90 26M40 44l90-27"/>',
+  };
+  const targets = id === 'F' || id === 'S' ? [87, 102, 117] : [111, 125, 137];
+  const foe =
+    '<path fill="#101920" stroke="#899594" stroke-width="1" d="M-5 0v-6h2v-5h-2v-5h2v-2h6v2h2v5H3v2h2v6h2v3H2v-3h-3v3z"/><path fill="#ff8162" d="M-5-14h5v2h-5z"/>';
+  return `<svg class="kit-strip" viewBox="0 0 150 60" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="#0e1b24" d="M0 50h49v-3h32v-2h14v-4h47v3h8v16H0z"/>
+  ${targets.map((x, i) => `<g transform="translate(${x} ${i === 1 ? 36 : 43})">${foe}</g>`).join('')}
+  <g class="kit-flash">${effects[id]}</g></svg>`;
+}

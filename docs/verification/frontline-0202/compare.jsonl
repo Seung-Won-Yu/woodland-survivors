@@ -1,0 +1,12 @@
+{"seed":16,"id":"F","radius":95,"sec":90,"first":{"sec":3.38,"range":163},"ko":258,"xp":33,"meanPickupFromStart":105,"hits":5,"nearSec":24,"blockedSec":0,"level":3}
+{"seed":16,"id":"R","radius":95,"sec":90,"first":{"sec":2.85,"range":304},"ko":260,"xp":40,"meanPickupFromStart":110,"hits":6,"nearSec":20,"blockedSec":0,"level":4}
+{"seed":16,"id":"F","radius":215,"sec":62,"first":{"sec":5.72,"range":149},"ko":158,"xp":72,"meanPickupFromStart":167,"hits":17,"nearSec":21,"blockedSec":0,"level":5}
+{"seed":16,"id":"R","radius":215,"sec":73,"first":{"sec":1.25,"range":309},"ko":200,"xp":91,"meanPickupFromStart":177,"hits":17,"nearSec":24,"blockedSec":0,"level":6}
+{"seed":102,"id":"F","radius":95,"sec":90,"first":{"sec":3.58,"range":153},"ko":257,"xp":40,"meanPickupFromStart":80,"hits":2,"nearSec":22,"blockedSec":0,"level":4}
+{"seed":102,"id":"R","radius":95,"sec":90,"first":{"sec":2.98,"range":306},"ko":257,"xp":65,"meanPickupFromStart":74,"hits":9,"nearSec":31,"blockedSec":0,"level":5}
+{"seed":102,"id":"F","radius":215,"sec":90,"first":{"sec":6.05,"range":163},"ko":258,"xp":108,"meanPickupFromStart":115,"hits":16,"nearSec":27,"blockedSec":0,"level":6}
+{"seed":102,"id":"R","radius":215,"sec":63,"first":{"sec":1.12,"range":313},"ko":159,"xp":71,"meanPickupFromStart":123,"hits":17,"nearSec":21,"blockedSec":0,"level":5}
+{"seed":105,"id":"F","radius":95,"sec":90,"first":{"sec":5.45,"range":149},"ko":255,"xp":61,"meanPickupFromStart":228,"hits":10,"nearSec":27,"blockedSec":0,"level":5}
+{"seed":105,"id":"R","radius":95,"sec":63,"first":{"sec":2.72,"range":309},"ko":155,"xp":48,"meanPickupFromStart":214,"hits":17,"nearSec":23,"blockedSec":0,"level":4}
+{"seed":105,"id":"F","radius":215,"sec":78,"first":{"sec":11.12,"range":154},"ko":209,"xp":74,"meanPickupFromStart":387,"hits":17,"nearSec":27,"blockedSec":0,"level":5}
+{"seed":105,"id":"R","radius":215,"sec":67,"first":{"sec":10.45,"range":304},"ko":177,"xp":67,"meanPickupFromStart":376,"hits":17,"nearSec":26,"blockedSec":0,"level":5}

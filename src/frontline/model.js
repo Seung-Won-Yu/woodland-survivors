@@ -1,4 +1,4 @@
-import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP } from './data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS } from './data.js';
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const xpNeeded = (l) => 8 + 4 * (l - 1) + Math.floor((l - 1) ** 2 / 8);
@@ -194,6 +194,7 @@ export function buildStage(s) {
   s.stageTime = 0;
   s.phase = 'field';
   s.spawnBudget = 0;
+  s.landingGroups = 0;
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
   s.gate = null;
@@ -261,8 +262,36 @@ export function buildStage(s) {
       { x: 370, y: 2720, type: 'palm', w: 90 },
       { x: 870, y: 2760, type: 'bunker', w: 90 },
     );
-  drop(s, 'bomb', s.spawn.x - 90, 2940, 1);
-  drop(s, 'magnet', s.spawn.x + 210, 2690, 1);
+  if (s.stage === 0) {
+    const rack = s.sites.find((o) => o.type === 'supply');
+    // Separate stream. Moving the landing must not reroll later enemies or loot.
+    const layout = stream(`${s.seed}:landing`);
+    const [dx, dy, mx] = pick(layout, [
+      [130, -130, 70],
+      [-125, -115, 160],
+      [145, -42, -35],
+      [-130, -48, 85],
+    ]);
+    Object.assign(rack, { x: s.spawn.x + dx, y: s.spawn.y + dy });
+    drop(s, 'bomb', s.spawn.x - Math.sign(dx) * 120, s.spawn.y - (dy < -80 ? 50 : 130));
+    drop(s, 'magnet', s.spawn.x + mx, s.spawn.y - 340);
+    const clear = [rack, s.spawn, ...s.drops];
+    for (const o of s.sites) {
+      if (o === rack || !clear.some((p) => dist(p, o) < 150)) continue;
+      // Beach has no solid props. Keep a free interaction radius around the landing.
+      for (let i = 0; i < 48; i++) {
+        const p = { x: 800 + random(layout) * 600, y: 1700 + random(layout) * 800 };
+        if (s.sites.every((other) => other === o || dist(other, p) >= 155)) {
+          Object.assign(o, p);
+          break;
+        }
+      }
+    }
+    s.props = s.props.filter((p) => clear.every((o) => dist(p, o) >= 105));
+  } else {
+    drop(s, 'bomb', s.spawn.x - 90, 2940);
+    drop(s, 'magnet', s.spawn.x + 210, 2690);
+  }
 }
 export function segmentDistance(a, b, p) {
   const dx = b.x - a.x,
@@ -569,7 +598,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
     fx(s, 'number', e.x, e.y - 45, { value: Math.round(dealt), color: '#ffe3a8' });
   }
   e.hp -= dealt;
-  e.hit = 0.09;
+  if (source !== 'burn' && source !== 'embers') e.hit = 0.09;
   e.hitAngle = Math.atan2(e.y - s.player.y, e.x - s.player.x);
   s.counts.damage[source] = (s.counts.damage[source] || 0) + Math.min(dealt, e.hp + dealt);
   if (weak) fx(s, 'weak', e.x, e.y - 20);
@@ -688,15 +717,18 @@ function fire(s, w) {
     near = all.sort((a, b) => dist(a, s.player) - dist(b, s.player));
   if (!near.length) return false;
   let target = near[0];
-  if (w.id === 'R')
-    target = near.reduce(
-      (best, e) =>
-        near.filter((t) => dist(e, t) < st.radius).length >
-        near.filter((t) => dist(best, t) < st.radius).length
-          ? e
-          : best,
-      target,
-    );
+  // Rank clusters once per volley. Prefer a second distinct group after evolution.
+  const clusters =
+    w.id === 'R'
+      ? near
+          .map((e) => ({
+            e,
+            count: near.reduce((n, t) => n + Number((e.x - t.x) ** 2 + (e.y - t.y) ** 2 < st.radius ** 2), 0),
+          }))
+          .sort((a, b) => b.count - a.count)
+          .map(({ e }) => e)
+      : [];
+  if (clusters.length) target = clusters[0];
   if (w.id === 'F') {
     const covered = (t) =>
       near.filter(
@@ -729,6 +761,7 @@ function fire(s, w) {
     const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
     fx(s, 'flame', origin.x, origin.y, {
       angle,
+      aimRange: dist(target, origin),
       radius: st.range,
       width: st.angle,
       evolved: w.evolved,
@@ -794,8 +827,17 @@ function fire(s, w) {
     emit(s, 'rifle-hit');
   } else {
     const volley = ++s.shotSequence;
+    const aimed = [];
     for (let i = 0; i < st.count; i++) {
-      const e = w.id === 'R' ? near[i % near.length] : target;
+      let e = target;
+      if (w.id === 'R') {
+        if (i)
+          e =
+            clusters.find((p) => aimed.every((a) => dist(a, p) > st.radius * 1.5)) ||
+            clusters.find((p) => !aimed.includes(p)) ||
+            target;
+        aimed.push(e);
+      }
       const a =
         w.id === 'S'
           ? angle + ((i - (st.count - 1) / 2) * (0.65 + st.angle * 0.12)) / st.count
@@ -853,6 +895,7 @@ function fire(s, w) {
 function projectile(s, origin, angle, damage, source, extra = {}) {
   s.projectiles.push({
     id: ++s.shotSequence,
+    born: s.t,
     x: origin.x,
     y: origin.y,
     angle,
@@ -1028,6 +1071,34 @@ function twoRelics(s, key, min = 0) {
     second = relicRoll(s, key + ':2', min, first ? [first] : []);
   return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
 }
+export function supplyWeapons(s) {
+  if (s.weapons.length >= 3) return [];
+  const owns = (id) => s.weapons.some((w) => w.id === id);
+  const free = (id) => !owns(id) && !s.excluded.includes(id);
+  const close = ['F', 'S'].filter(free),
+    far = ['R', 'H', 'D'].filter(free);
+  const pairs = close.flatMap((a) => far.map((b) => [a, b]));
+  const linked = pairs.filter((pair) =>
+    LINKS.some(([a, b]) => (owns(a) && pair.includes(b)) || (owns(b) && pair.includes(a))),
+  );
+  const pool = linked.length ? linked : pairs;
+  return pool.length
+    ? pool[hash(`${s.seed}:supply:${s.stage}`) % pool.length]
+    : [...close, ...far].slice(0, 2);
+}
+function rackRelics(s) {
+  // A choice should work with the current loadout even if the other two cards are skipped.
+  const owns = (id) => s.weapons.some((w) => w.id === id);
+  const exclude = [];
+  if (!owns('F')) exclude.push('carbon_catalyst');
+  if (!owns('R')) exclude.push('split_fuse');
+  if (!owns('F') || !owns('R')) exclude.push('thermobaric_heart');
+  if (!rank(s, 'conduction_coil')) exclude.push('storm_relay', 'resonance_transmitter');
+  if (!s.capture) exclude.push('capture_lens');
+  const first = relicRoll(s, 'first', 0, exclude);
+  const second = relicRoll(s, 'first:2', 0, [...exclude, first]);
+  return [first, second].filter(Boolean).map((id) => ({ kind: 'relic', id }));
+}
 export function interact(s) {
   if (s.status !== 'playing') return false;
   const o = nearby(s);
@@ -1049,14 +1120,15 @@ export function interact(s) {
       ]);
       break;
     case 'supply': {
-      const offers = ['F', 'R', 'H']
-        .filter((id) => !s.weapons.some((w) => w.id === id))
-        .map((id) => ({ kind: 'weapon', id }));
-      const reserved =
-        s.stage === 0 && !s.reservationUsed && s.reserved && s.research.includes(s.reserved)
-          ? { kind: 'capture-supply', id: s.reserved }
-          : twoRelics(s, 'first')[0];
-      open(s, 'supply', [...offers.slice(0, 2), ...(reserved ? [reserved] : [])], { site: o.id });
+      const offers = supplyWeapons(s).map((id) => ({ kind: 'weapon', id }));
+      const reserved = s.stage === 0 && !s.reservationUsed && s.reserved && s.research.includes(s.reserved);
+      for (const relic of rackRelics(s)) {
+        if (offers.length >= (reserved ? 2 : 3)) break;
+        offers.push(relic);
+      }
+      if (offers.length < (reserved ? 2 : 3)) offers.push({ kind: 'heal', id: 'heal' });
+      if (reserved) offers.push({ kind: 'capture-supply', id: s.reserved });
+      open(s, 'supply', offers, { site: o.id });
       break;
     }
     case 'chest': {
@@ -1125,11 +1197,7 @@ export function interact(s) {
 export function forgeOffers(s) {
   const evolved = s.weapons.filter((w) => w.evolved),
     offers = [];
-  for (const [a, b, id] of [
-    ['H', 'R', 'conduction'],
-    ['F', 'R', 'thermobaric'],
-    ['H', 'F', 'incendiary'],
-  ])
+  for (const [a, b, id] of LINKS)
     if (evolved.some((w) => w.id === a) && evolved.some((w) => w.id === b))
       offers.push({ kind: 'fusion', id, pair: [a, b] });
   for (const w of evolved) offers.push({ kind: 'overcharge', id: w.id });
@@ -1299,6 +1367,24 @@ export function action(s, id) {
   }
   return false;
 }
+// Spend six ordinary spawn slots as a visible formation. The rest arrive singly.
+function landingGroup(s) {
+  const { width, height } = s.view;
+  const cx = clamp(s.player.x, width / 2, MAP.width - width / 2);
+  const cy = clamp(s.player.y, height / 2, MAP.height - height / 2);
+  const right = (hash(s.seed + ':flank') + s.landingGroups) % 2 === 0;
+  const points = Array.from({ length: 6 }, (_, i) => {
+    const depth = 46 + 32 * Math.floor(i / 3);
+    const spread = ((i % 3) - 1) * 29;
+    return right
+      ? { x: cx + width / 2 + depth, y: s.player.y + spread }
+      : { x: s.player.x + spread, y: cy - height / 2 - depth };
+  });
+  s.landingGroups++;
+  if (points.some((p) => !passable(s, p.x, p.y))) return false;
+  for (const p of points) spawnEnemy(s, 'infantry', p);
+  return true;
+}
 export function step(s, dt, input = {}) {
   if (s.status !== 'playing') return;
   dt = clamp(dt, 0, 0.04);
@@ -1325,6 +1411,10 @@ export function step(s, dt, input = {}) {
   if (s.stageTime >= REGIONS[s.stage].baseSeconds)
     rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
   s.spawnBudget += rate * dt;
+  if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
+    s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
+    if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
+  }
   while (s.spawnBudget >= 1 && s.enemies.length < 280) {
     s.spawnBudget--;
     const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
@@ -1481,7 +1571,12 @@ export function step(s, dt, input = {}) {
           move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
       }
       bullet.hits.push(target.id);
-      fx(s, 'hit', target.x, target.y - 15, { angle: bullet.angle });
+      fx(s, 'hit', target.x, target.y - 15, {
+        angle: bullet.angle,
+        source: bullet.source,
+        life: 0.14,
+        maxLife: 0.14,
+      });
       if (bullet.pierce-- <= 0) bullet.life = 0;
     }
   }

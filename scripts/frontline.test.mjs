@@ -394,3 +394,105 @@ test('flame plume remains finite, bounded by its attack radius and deterministic
         }
       }
 });
+
+test('coast landing and offers vary by seed without consuming combat randomness', async () => {
+  const { supplyWeapons, dist } = await import('../src/frontline/model.js');
+  const layouts = new Set();
+  for (const [id, expected] of [
+    ['H', ['FD', 'FR', 'SR']],
+    ['F', ['SH', 'SR']],
+    ['R', ['FD', 'FH', 'SH']],
+  ]) {
+    const found = new Set();
+    for (let seed = 1; seed <= 128; seed++) {
+      const s = createRun(seed);
+      s.weapons = [weapon(id)];
+      const o = s.sites.find((o) => o.type === 'supply');
+      const [bomb, magnet] = s.drops;
+      layouts.add([o.x, o.y].join());
+      assert.ok((o.x - s.spawn.x) * (bomb.x - s.spawn.x) < 0 && magnet.y < o.y);
+      assert.ok(o.x > 304 && dist(o, s.spawn) > 95 && dist(o, s.spawn) < 200);
+      assert.ok(s.sites.every((p) => p === o || dist(p, o) >= 150));
+      const before = s.rng;
+      const pair = supplyWeapons(s);
+      found.add(pair.join(''));
+      at(s, 'supply');
+      interact(s);
+      assert.equal(s.rng, before);
+      assert.deepEqual(
+        s.offers.slice(0, 2).map((c) => c.id),
+        pair,
+      );
+      assert.equal(s.offers.length, 3);
+      assert.ok(
+        !['thermobaric_heart', 'storm_relay', 'resonance_transmitter', 'capture_lens'].includes(
+          s.offers[2].id,
+        ),
+      );
+      if (id !== 'F') assert.notEqual(s.offers[2].id, 'carbon_catalyst');
+      if (id !== 'R') assert.notEqual(s.offers[2].id, 'split_fuse');
+    }
+    assert.deepEqual([...found].sort(), expected);
+  }
+  assert.equal(layouts.size, 4);
+  assert.deepEqual(supplyWeapons(createRun(16)), ['F', 'R']);
+});
+
+test('full and excluded racks have no duplicate or unselectable rewards', () => {
+  for (const slots of [['H'], ['H', 'S', 'D']]) {
+    const s = createRun(16);
+    s.weapons = slots.map(weapon);
+    s.excluded = ['F', 'D'];
+    at(s, 'supply');
+    interact(s);
+    assert.equal(new Set(s.offers.map((c) => c.id)).size, s.offers.length);
+    s.offers.forEach((c, i) => {
+      assert.ok(!s.excluded.includes(c.id));
+      const trial = structuredClone(s);
+      assert.equal(choose(trial, i), true);
+      assert.ok(trial.sites.find((o) => o.type === 'supply').used);
+    });
+  }
+});
+test('near runner vs distant pack: ignition, cluster strike and split volley', () => {
+  for (const id of ['F', 'R', 'R6']) {
+    const s = createRun(16);
+    s.weapons = [{ ...weapon(id[0]), evolved: id === 'R6', level: id === 'R6' ? 6 : 1 }];
+    const foes = [
+      [75, 0],
+      [0, -192],
+      [18, -192],
+      [-18, -192],
+      [0, -222],
+    ].map(([x, y]) => {
+      const e = spawnEnemy(s, 'infantry', { x: 500 + x, y: 3050 + y });
+      e.speed = 0;
+      return e;
+    });
+    step(s, 1 / 60);
+    if (id === 'F') {
+      assert.ok(foes[0].burnUntil > 0);
+      assert.ok(foes.slice(1).every((e) => e.burnUntil === 0));
+    } else {
+      assert.equal(s.projectiles[0].target.y, 2858);
+      if (id === 'R6') assert.equal(s.projectiles[1].target.x, 575);
+    }
+    advance(s, 0.75);
+    assert.equal(s.counts.kills[0], { F: 1, R: 4, R6: 5 }[id]);
+  }
+});
+test('first squad enters outside the viewport and uses existing spawn budget', () => {
+  for (const [width, height] of [
+    [580, 1255],
+    [1100, 620],
+  ]) {
+    const s = createRun(16);
+    s.view = { width, height };
+    advance(s, 1.1);
+    const right = Math.max(s.player.x + width / 2, width);
+    const top = Math.min(s.player.y - height / 2, 3600 - height);
+    assert.ok(s.enemies.filter((e) => e.x > right || e.y < top).length >= 6);
+    advance(s, 3.9);
+    assert.equal(s.enemySequence, 12);
+  }
+});

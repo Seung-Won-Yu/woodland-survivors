@@ -91,80 +91,264 @@ export function plumePieces(f, time, reduced = false) {
     }
   return pieces;
 }
-export function paintFlame(c, f, time, reduced = false) {
+// Projectiles are already in local flight coordinates. Life/age are simulation time.
+export function paintShot(c, p, time, reduced) {
+  const age = Math.max(0, time - (p.born ?? 0));
+  const path = age * p.speed;
+  const clock = reduced ? 0 : Math.floor(time * 18);
+  if (p.source === 'R') {
+    const charged = p.fusion === 'conduction';
+    const color = charged ? '#60dcff' : p.fusion === 'thermobaric' ? '#ff612c' : '#ffb33f';
+    if (!reduced) {
+      // Each smoke knot stays behind at the point where it was emitted.
+      for (let i = 0; i < 7; i++) {
+        const d = 17 + i * 12 + (path % 12);
+        if (d > path) break;
+        const knot = Math.floor(path / 12) - i;
+        const side = Math.round((wobble(knot, p.id) - 0.5) * (5 + i * 2));
+        const size = 4 + i;
+        c.fillStyle = i < 2 ? '#fff5c191' : i < 5 ? '#e4d4b479' : '#56443938';
+        c.fillRect(-d - size, side - size, size * 2, size * 2);
+        c.fillRect(-d - size - 3, side - size + 3, size * 2 + 6, size * 2 - 6);
+      }
+    }
+    const tail = Math.min(path + 10, (p.evolved ? 50 : 35) + (clock % 3) * 4);
+    poly(
+      c,
+      [
+        [-9, -5],
+        [-tail * 0.7, -3],
+        [-tail, 0],
+        [-tail * 0.65, 3],
+        [-10, 5],
+      ],
+      color,
+    );
+    poly(
+      c,
+      [
+        [-10, -3],
+        [-tail * 0.77, 0],
+        [-10, 3],
+      ],
+      '#fff8cb',
+    );
+    // Dark casing, clipped nose, contrasting fins and a hot exhaust.
+    poly(
+      c,
+      [
+        [-14, -8],
+        [-5, -5],
+        [5, -5],
+        [13, 0],
+        [5, 5],
+        [-5, 5],
+        [-14, 8],
+        [-11, 0],
+      ],
+      '#393437',
+      '#231f24',
+    );
+    c.fillStyle = '#b1bfc0';
+    c.fillRect(-7, -4, 11, 7);
+    c.fillStyle = '#f8efcd';
+    c.fillRect(-6, -4, 10, 2);
+    c.fillStyle = color;
+    c.fillRect(-10, -5, 3, 10);
+    poly(
+      c,
+      [
+        [4, -4],
+        [11, 0],
+        [4, 4],
+      ],
+      color,
+    );
+    if (p.evolved) {
+      c.fillStyle = charged ? '#d8faff' : '#fff1b9';
+      c.fillRect(-2, -5, 3, 10);
+      for (const side of [-1, 1]) c.fillRect(-Math.min(32, path), side * 7, Math.min(20, path), 2);
+    }
+    return;
+  }
+  const cold = ['D', 'capture', 'lens'].includes(p.source);
+  const scatter = ['S', 'split'].includes(p.source);
+  const heavy = p.source === 'suppression' || p.evolved;
+  const length = Math.min(path + 4, reduced ? 13 : scatter ? 12 : heavy ? 44 : cold ? 24 : 30);
+  const w = heavy ? 3.5 : scatter ? 1.8 : 2.5;
+  const color = cold ? '#62d6ff' : p.fusion === 'incendiary' ? '#ff8037' : '#ffbd49';
+  if (!reduced && !scatter)
+    poly(
+      c,
+      [
+        [-length, 0],
+        [-2, -w * 1.6],
+        [3, 0],
+        [-2, w * 1.6],
+      ],
+      cold ? '#245e8da3' : '#a54b1e99',
+    );
+  poly(
+    c,
+    [
+      [-length, 0],
+      [-4, -w],
+      [3, -w],
+      [6, 0],
+      [3, w],
+      [-4, w],
+    ],
+    color,
+  );
+  c.fillStyle = cold ? '#e1fcff' : '#fff9cf';
+  c.fillRect(-Math.min(8, length * 0.55), -1.4, Math.min(8, length * 0.55) + 4, 2.8);
+  if (p.source === 'capture') c.fillRect(-length, -3, 3, 6);
+  if (p.fusion === 'incendiary' && !reduced) {
+    c.fillStyle = '#ff8c3a';
+    c.fillRect(-length * 0.75, clock % 2 ? 4 : -6, 4, 3);
+  }
+}
+
+// Three overlapping stages: ignition, rolling fire, then a clear centre with flying flecks.
+export function paintDetonation(c, f, reduced) {
+  const t = clamp01(1 - f.life / f.maxLife),
+    r = f.radius,
+    rim = r * (1 - (1 - t) ** 3);
+  c.translate(f.x, f.y - 12);
+  c.lineWidth = 2;
+  ring(c, 0, 0, reduced ? r : rim, '#ffebaa');
+  if (reduced) {
+    ring(c, 0, 0, r * 0.63, '#ffab44');
+    return;
+  }
+  const seed = Math.floor(f.x + f.y);
+  for (let i = 0; i < 8; i++) {
+    const a = i * 2.4 + seed;
+    const d = r * (0.17 + t * 0.54) * (0.65 + 0.35 * wobble(seed, i));
+    const x = Math.cos(a) * d,
+      y = Math.sin(a) * d;
+    const size = r * (0.24 + 0.13 * wobble(i, seed)) * (1 - t * t);
+    const hot = t < 0.28 + 0.28 * wobble(i + 2, seed);
+    c.fillStyle = hot ? '#a64025' : '#543b32ae';
+    c.fillRect(x - size, y - size * 0.64, size * 2, size * 1.28);
+    c.fillRect(x - size * 0.68, y - size, size * 1.36, size * 2);
+    c.fillStyle = hot ? '#ff8c24' : '#a974478f';
+    c.fillRect(x - size * 0.73, y - size * 0.72, size * 1.36, size * 1.14);
+    c.fillStyle = hot ? '#ffe176' : '#f7a846';
+    c.fillRect(x - size * 0.51, y - size * 0.8, size * 0.87, size * 0.53);
+    const range = r * (0.22 + 0.76 * t);
+    c.save();
+    c.rotate(a);
+    c.fillStyle = '#fff0aa';
+    c.fillRect(range * 0.79, -1, range * 0.2, 2);
+    c.fillStyle = '#773822';
+    c.fillRect(range, 0, 3, 3);
+    c.restore();
+  }
+  if (t < 0.46) {
+    const points = [];
+    for (let i = 0; i < 18; i++) {
+      const a = (i * TAU) / 18,
+        size = r * (i % 2 ? 0.25 : 0.88) * (1 - t / 0.46);
+      points.push([size * Math.cos(a), size * Math.sin(a)]);
+    }
+    poly(c, points, '#fff5bd');
+  }
+}
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
+
+export function paintFlame(c, f, time, reduced = false, player = f) {
   c.save();
   c.translate(f.x, f.y - 15);
   c.rotate(f.angle);
-  const fade = Math.min(1, f.life / Math.min(0.08, f.maxLife));
-  c.globalAlpha *= fade;
-  // Scalloped tongues of fuel, advected along the stream instead of a solid sector.
-  for (const p of plumePieces(f, time, reduced)) {
-    const r = p.size,
-      k = p.phase,
-      tip = r * (1.2 + 0.2 * Math.sin(time * 18 + p.lane));
-    c.globalAlpha = fade * (0.9 - k * 0.28);
+  const clock = reduced ? 0 : Math.floor(time * 22) / 22;
+  let fade = Math.min(1, f.life / 0.075);
+  // Bend the root toward a moving player, keeping the far end anchored to the hit.
+  const dx = player.x - f.x,
+    dy = player.y - f.y;
+  const length = f.radius;
+  const drift = Math.hypot(dx, dy);
+  if (drift > 1) {
+    const x = dx * Math.cos(f.angle) + dy * Math.sin(f.angle);
+    const y = dy * Math.cos(f.angle) - dx * Math.sin(f.angle);
+    const root = Math.min(1, (length * 0.48) / drift);
+    fade *= root;
+    c.transform(1 - (root * x) / length, (-root * y) / length, 0, 1, root * x, root * y);
+  }
+  const hot = f.fusion === 'thermobaric';
+  const lanes = reduced ? 1 : f.evolved ? 3 : 2;
+  const pieces = plumePieces(f, clock, reduced);
+  c.globalAlpha = fade * 0.9;
+  // Join all the jets at the muzzle. Each core tapers into a separately moving tongue.
+  for (let lane = 0; lane < lanes; lane++) {
+    const a = lanes === 1 ? 0 : (lane / (lanes - 1) - 0.5) * f.width * 0.66;
+    c.save();
+    c.rotate(a);
+    const jet = length * (0.8 + 0.09 * Math.sin(clock * 16 + lane * 5));
+    const w = Math.min(jet * 0.1, 14);
     poly(
       c,
       [
-        [p.x - r, p.y - r * 0.35],
-        [p.x - r * 0.4, p.y - r * 0.85],
-        [p.x + r * 0.3, p.y - r * 0.65],
-        [p.x + tip, p.y],
-        [p.x + r * 0.3, p.y + r * 0.75],
-        [p.x - r * 0.6, p.y + r * 0.8],
+        [13, -2],
+        [jet * 0.42, -w],
+        [jet * 0.6, -w * 0.62],
+        [jet * 0.86, -w * 1.3],
+        [jet, 0],
+        [jet * 0.77, w],
+        [jet * 0.5, w * 0.7],
+        [13, 3],
       ],
-      k > 0.65 ? '#e46d25' : '#f59c3d',
+      hot ? '#e7521d' : '#f37520',
     );
-    poly(
-      c,
-      [
-        [p.x - r * 0.65, p.y - r * 0.2],
-        [p.x + r * 0.2, p.y - r * 0.5],
-        [p.x + r * 0.75, p.y],
-        [p.x, p.y + r * 0.4],
-      ],
-      k > 0.7 ? '#f7b84a' : '#ffe194',
-    );
+    c.restore();
+  }
+  // Layer whole colour passes to keep the front connected instead of a string of beads.
+  for (const [scale, shade] of [
+    [1, '#bc3c18'],
+    [0.86, '#ff791b'],
+    [0.6, '#ffc43e'],
+    [0.32, '#fff3a0'],
+  ]) {
+    c.fillStyle = shade;
+    for (const p of pieces) {
+      if (p.x < 14 || (p.phase > 0.82 && scale < 0.4)) continue;
+      const r = p.size * scale,
+        x = Math.round(p.x - r * (1 - scale)),
+        y = Math.round(p.y);
+      c.fillRect(x - r, y - r * 0.56, 2 * r, 1.12 * r);
+      c.fillRect(x - r * 0.64, y - r * 0.82, r * 1.24, r * 1.64);
+      c.fillRect(x + r * 0.68, y - r * 0.28, r * 0.68, r * 0.55);
+    }
   }
   c.globalAlpha = fade;
-  const length = f.radius * (f.evolved ? 0.65 : 0.48),
-    half = Math.min(16, f.radius * 0.06);
-  const points = [[8, -3]];
-  for (let i = 1; i < 6; i++) {
-    const t = i / 5;
-    points.push([8 + t * length, -half * (1 - t * 0.8) + Math.sin(time * 22 + i * 3) * 2]);
+  for (let lane = 0; lane < lanes; lane++) {
+    const tilt = lanes === 1 ? 0 : (lane / (lanes - 1) - 0.5) * f.width * 0.64;
+    c.save();
+    c.rotate(tilt);
+    const tip = length * (0.54 + 0.08 * Math.sin(clock * 19 + lane));
+    poly(
+      c,
+      [
+        [15, -2],
+        [tip * 0.56, -6],
+        [tip * 0.48, -1],
+        [tip, -3],
+        [tip * 0.7, 2],
+        [tip * 0.73, 6],
+        [15, 2],
+      ],
+      hot ? '#fffbee' : '#fff7b7',
+    );
+    c.restore();
   }
-  for (let i = 5; i >= 1; i--) {
-    const t = i / 5;
-    points.push([8 + t * length, half * (1 - t * 0.8) + Math.cos(time * 20 + i * 2) * 2]);
-  }
-  points.push([8, 3]);
-  poly(c, points, f.evolved ? '#fff4c8' : '#ffe3a0');
-  c.fillStyle = '#fff8dc';
-  c.fillRect(10, -3, 17, 6);
-  c.fillStyle = '#e88631';
-  c.fillRect(4, -5, 7, 10);
-  if (f.fusion === 'thermobaric') {
-    c.strokeStyle = '#fff1c1';
-    c.lineWidth = 2;
-    for (let i = 0; i < 2; i++) {
-      const x = 35 + ((time * 100 + i * 35) % 65);
-      c.beginPath();
-      c.moveTo(x, -8);
-      c.lineTo(x + 4, 0);
-      c.lineTo(x, 8);
-      c.stroke();
+  if (!reduced)
+    for (let i = 0; i < 12; i++) {
+      const t = (clock * 1.75 + i * 0.173) % 1;
+      const angle = Math.sin(i * 7.72) * f.width * 0.46;
+      const reach = length * (0.28 + 0.69 * t);
+      c.fillStyle = i % 2 ? '#ffb533' : '#fff2a2';
+      c.fillRect(Math.cos(angle) * reach - 5, Math.sin(angle) * reach, 5, 2.5);
     }
-  }
-  if (!reduced) {
-    c.fillStyle = '#ffd58a';
-    for (let i = 0; i < 5; i++) {
-      const t = (time * 1.9 + i * 0.21) % 1,
-        x = t * f.radius * 0.9,
-        y = Math.sin(i * 3.7 + time * 7) * x * Math.sin(f.width * 0.35);
-      c.fillRect(x, y, 2, 2);
-    }
-  }
   c.restore();
 }
 export function paintEmbers(c, h, time, reduced = false) {
@@ -200,7 +384,7 @@ export function paintEmbers(c, h, time, reduced = false) {
   }
   c.restore();
 }
-export function paintSupply(c, o, s, art, drawKit) {
+export function paintSupply(c, o, s, art, drawKit, guns) {
   c.save();
   c.translate(o.x, o.y);
   c.lineWidth = 2;
@@ -266,9 +450,14 @@ export function paintSupply(c, o, s, art, drawKit) {
     c.strokeStyle = '#badbd566';
     c.lineWidth = 2;
     c.strokeRect(-34, -64, 67, 35);
-    const guns = ['F', 'R', 'H'].filter((id) => !s.weapons.some((w) => w.id === id));
-    drawKit(guns[0] || 'H', -2, -15, 68);
-    if (guns[1]) drawKit(guns[1], 15, -45, 48);
+    if (guns.length) {
+      drawKit(guns[0], -2, -12, 60);
+      if (guns[1]) drawKit(guns[1], 7, -46, 48);
+    } else {
+      c.fillStyle = '#f2bc5b';
+      c.fillRect(-6, -51, 12, 35);
+      c.fillRect(-17, -40, 34, 12);
+    }
     c.fillStyle = '#f2bc5b';
     c.fillRect(-49, -54, 7, 25);
     poly(
@@ -460,27 +649,37 @@ export function paintSupply(c, o, s, art, drawKit) {
 export function paintCoastDetails(c, s, left, top, view, waterPattern, reduced) {
   if (s.stage !== 0) return;
   c.save();
-  if (waterPattern) {
-    c.fillStyle = waterPattern;
-    c.globalAlpha = 0.5;
-    c.fillRect(0, top, 270, view.height);
-    c.globalAlpha = 1;
-  }
-  for (let y = Math.floor(top / 130) * 130; y < top + view.height + 100; y += 130) {
-    const t = reduced ? 0 : s.t * 0.65,
-      drift = Math.sin(t + y * 0.011) * 7;
-    c.strokeStyle = '#d7ddbd66';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(261 + drift, y);
-    c.quadraticCurveTo(278 + drift, y + 28, 265 + drift, y + 64);
-    c.stroke();
-    c.strokeStyle = '#73979a88';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(235 + drift, y + 12);
-    c.quadraticCurveTo(250 + drift, y + 44, 238 + drift, y + 73);
-    c.stroke();
+  if (left < 325) {
+    const t = reduced ? 0 : s.t * 0.75;
+    c.fillStyle = '#245465';
+    c.fillRect(0, top, 205, view.height);
+    if (waterPattern) {
+      c.globalAlpha = 0.55;
+      c.fillStyle = waterPattern;
+      c.fillRect(0, top, 205, view.height);
+      c.globalAlpha = 1;
+    }
+    const row = 6 + 1 / c.getTransform().a;
+    // Step the surf in world coordinates so the waterline stays put while the camera pans.
+    for (let y = Math.floor(top / 6) * 6; y < top + view.height; y += 6) {
+      const shore = 264 + Math.round((Math.sin(y * 0.018) * 12 + Math.sin(y * 0.047) * 5) / 3) * 3;
+      const crest = shore + Math.round(Math.sin(t + y * 0.029) * 2) * 3;
+      c.fillStyle = '#a7996f';
+      c.fillRect(204, y, shore - 166, row);
+      c.fillStyle = '#c7bc89';
+      c.fillRect(205, y, crest - 180, row);
+      c.fillStyle = '#326e7a';
+      c.fillRect(204, y, crest - 204, row);
+      c.fillStyle = '#508f90';
+      c.fillRect(crest - 32, y, 39, row);
+      c.fillStyle = '#8cb6a8';
+      c.fillRect(crest - 5, y, 16, row);
+      if (Math.sin(y * 0.08 + t) > -0.65) {
+        c.fillStyle = '#d6dfbc';
+        c.fillRect(crest + 6, y, 6, row);
+        c.fillRect(crest - 40 + Math.round(Math.sin(y * 0.07) * 4), y, 4, 3);
+      }
+    }
   }
   // Landfall wheel marks and driftwood are environmental evidence, never a prescribed route.
   for (const o of s.sites.filter((o) => ['supply', 'beacon', 'event'].includes(o.type))) {

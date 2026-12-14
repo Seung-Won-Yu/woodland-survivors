@@ -7,6 +7,7 @@ import {
   CAPTURES,
   QUALITY,
   GUNS,
+  LINKS,
   DOCTRINES,
   RISKS,
 } from './data.js';
@@ -27,7 +28,7 @@ import {
 import { emptyProfile, readProfile, saveProfile, settle, buyResearch, researchOptions } from './profile.js';
 import { createRenderer, loadArt } from './render.js';
 import { siteInfo, EVOLUTION_COPY, mapSiteSymbol, relicImpact } from './presentation.js';
-import { icon, weaponArt, uiIcon } from './icons.js';
+import { icon, weaponArt, uiIcon, attackPreview } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
 const $ = (id) => document.getElementById(id),
@@ -181,6 +182,33 @@ function rarity(relic) {
   const index = ['common', 'rare', 'epic', 'legendary'].indexOf(relic.rarity);
   return `<small class="quality" style="--quality:${QUALITY[index].color}">${'●'.repeat(index + 1)} ${QUALITY[index].name}</small>`;
 }
+const gear = {
+  F: ['근접', '가까이 모아 부채꼴로 점화', '진화 · 지나온 길에 잔불'],
+  R: ['원거리', '거리를 벌려 밀집한 무리 폭파', '진화 · 두 무리 동시 폭격'],
+  S: ['근접', '파고드는 적에게 산탄을 한꺼번에', '진화 · 산탄 2발 추가'],
+  H: ['중거리', '앞장선 적부터 빠르게 제압', '진화 · 두 명 더 관통'],
+  D: ['중거리', '양쪽 드론이 가까운 적을 추격 사격', '진화 · 드론 1기 추가'],
+};
+function supplyCard(c, index, title, effect, detail, image, category) {
+  const weapon = c.kind === 'weapon';
+  if (weapon) {
+    [category, effect, detail] = gear[c.id];
+    title = GUNS[c.id].name;
+    const link =
+      !run.forged &&
+      LINKS.find(([a, b]) =>
+        run.weapons.some((w) => (w.id === a && c.id === b) || (w.id === b && c.id === a)),
+      );
+    if (link) detail = `합체 경로 · ${link[0] === c.id ? link[1] : link[0]} + ${c.id} → ${link[3]}`;
+  } else if (c.kind === 'relic') {
+    category = `전리품 · ${category}`;
+  }
+  return `<button class="kit-option" data-choice="${index}" data-gear="${weapon ? c.id : 'item'}">
+    <span class="kit-window" aria-hidden="true">${weapon ? attackPreview(c.id) : ''}${image}</span>
+    <span class="kit-text"><span class="kit-type">${category}${weapon ? ' · ' + c.id : ''}</span>
+    <strong>${esc(title)}</strong><span>${esc(effect)}</span><small>${esc(detail)}</small></span>
+    <kbd aria-hidden="true">${index + 1}</kbd></button>`;
+}
 function card(c, index) {
   let title = '',
     effect = '',
@@ -257,7 +285,7 @@ function card(c, index) {
     image = icon('reinforced_casing');
     category = '위험 거래';
   } else if (c.kind === 'fusion') {
-    title = { conduction: '전도 탄막', thermobaric: '열압 소각', incendiary: '소이 관통' }[c.id];
+    title = LINKS.find((link) => link[2] === c.id)[3];
     effect = {
       conduction: 'H 사격이 R의 연쇄 전도를 충전',
       thermobaric: '연소 무리에 R이 닿으면 추가 폭압',
@@ -303,6 +331,7 @@ function card(c, index) {
       ? uiIcon(c.kind)
       : icon(c.kind === 'salvage' ? 'growth_wrench' : 'combat_bandage');
   }
+  if (run.overlay.type === 'supply') return supplyCard(c, index, title, effect, detail, image, category);
   const canBanish = choiceBanish && (c.kind === 'weapon' || (c.kind === 'doctrine' && !run.doctrines[c.id])),
     disabled =
       (c.price && run.gold < c.price) ||
@@ -315,7 +344,6 @@ function showChoice() {
     title =
       {
         level: '강화 선택',
-        supply: '현장 무장 보급',
         gate: '전선 돌파',
         wreck: '적의 화력을 가져가라',
         forge: '병기 개조',
@@ -325,8 +353,16 @@ function showChoice() {
         residual: '잔류 도전 보상',
         loot: '전리품 확보',
       }[type] || '보급 선택';
+  if (type === 'supply') {
+    panel(`<section class="field-kit" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+      <header><h1 id="choice-title">현장 무장 보급</h1><b>무료 · 1개 선택</b></header>
+      <div class="kit-options">${run.offers.map(card).join('')}</div>
+      <footer><span>무기 ${run.weapons.length}/3　${run.weapons.map((w) => w.id).join(' + ')}</span>
+      <button data-action="close-choice">나중에 받기</button></footer></section>`);
+    return;
+  }
   panel(
-    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : type === 'supply' ? ' supply-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'supply' ? '<p class="supply-intro">하나를 골라 장착하세요.</p>' : type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? '<p class="inline-note">합체는 진화한 무기 두 종이 필요합니다. 개조권을 보관해도 됩니다.</p>' : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : '<button data-action="close-choice">전투로 돌아가기</button>'}</footer></section>`,
+    `<section class="sheet choice-sheet${type === 'loot' ? ' loot-sheet' : ''}" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header><div><span class="overline">${type === 'level' ? `Lv.${run.level - run.pendingLevels + 1}` : `STAGE ${run.stage + 1}`}</span><h1 id="choice-title">${title}</h1></div><span class="paused-label">Ⅱ 전투 정지</span></header>${type === 'forge' && !run.offers.some((c) => c.kind === 'fusion') ? '<p class="inline-note">합체는 진화한 무기 두 종이 필요합니다. 개조권을 보관해도 됩니다.</p>' : ''}<div class="offers">${run.offers.map(card).join('')}</div><footer>${type === 'level' ? `<button data-action="reroll" ${!run.rerolls ? 'disabled' : ''}>재추첨 ${run.rerolls}</button><button data-action="banish" ${!run.banishes ? 'disabled' : ''}>${choiceBanish ? '제외 취소' : `후보 제외 ${run.banishes}`}</button>` : ['emergency', 'residual', 'loot'].includes(type) ? '' : '<button data-action="close-choice">전투로 돌아가기</button>'}</footer></section>`,
   );
 }
 function pauseMenu(inventory = false) {
