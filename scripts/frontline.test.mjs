@@ -1230,3 +1230,54 @@ test('parts pull local XP only, mark the reward source and stop progress at eigh
   assert.equal(s.parts, 0);
   assert.equal(s.partRewards, 8);
 });
+
+test('each impact pushes fragments away from its own centre, including a split fusion volley', async () => {
+  const { defeatPose } = await import('../src/frontline/impact-art.js');
+  const s = createRun(16);
+  s.weapons = [{ ...weapon('R'), level: 6, evolved: true }];
+  s.fusion = 'conduction';
+  for (const sign of [-1, 1])
+    for (const dx of [-22, 0, 22])
+      spawnEnemy(s, 'infantry', { x: 500 + dx, y: 3050 + 155 * sign });
+  const seen = new Set();
+  for (let i = 0; i < 42; i++) {
+    step(s, 1 / 60);
+    const blast = s.effects.findLast((f) => f.kind === 'blast' && f.source === 'R');
+    if (!blast || seen.has(blast)) continue;
+    seen.add(blast);
+    assert.equal(blast.fusion, 'conduction');
+    const debris = s.effects.filter((f) => f.kind === 'death' && Math.abs(f.y - blast.y) < 30);
+    assert.equal(debris.length, 3);
+    for (const f of debris) {
+      const mid = { ...f, life: f.maxLife / 2 };
+      const pose = defeatPose(mid, false);
+      assert.ok(Number.isFinite(pose.y));
+      if (f.x !== blast.x) assert.ok((pose.x - f.x) * (f.x - blast.x) > 0);
+      assert.equal(defeatPose(mid, true).x, f.x);
+      assert.equal(defeatPose(mid, true).y, f.y - 20);
+    }
+  }
+  assert.equal(seen.size, 2);
+});
+
+test('0.208 effects resume with the same drops, build and RNG, including a blast without a fusion label', async () => {
+  const { defeatPose } = await import('../src/frontline/impact-art.js');
+  const storage = memory(), p = emptyProfile(), s = createRun(16);
+  s.version = '0.208.0';
+  s.weapons.push({ ...weapon('F'), level: 6, evolved: true });
+  s.effects.push(
+    { kind: 'blast', source: 'R', life: 0.21, maxLife: 0.35, radius: 58, x: 510, y: 3010 },
+    { kind: 'death', source: 'embers', life: 0.18, maxLife: 0.25, x: 500, y: 3010, angle: 0 },
+  );
+  p.active = s;
+  saveProfile(p, storage);
+  const out = readProfile(storage).profile.active;
+  assert.equal(out.version, VERSION);
+  assert.deepEqual(out.weapons, s.weapons);
+  assert.deepEqual(out.drops, s.drops);
+  assert.deepEqual(out.effects, s.effects);
+  assert.equal(out.rng, s.rng);
+  const ember = out.effects.at(-1);
+  assert.ok(defeatPose(ember, false).burning);
+  assert.ok(defeatPose(ember, false).x < defeatPose({ ...ember, source: 'R' }, false).x);
+});

@@ -795,7 +795,7 @@ function behindHull(s, e) {
   const bearing = Math.atan2(s.player.y - e.y, s.player.x - e.x);
   return Math.cos(bearing - facing) < Math.cos(Math.PI * 0.6);
 }
-export function damage(s, e, amount, source, direct = false, depth = 0) {
+export function damage(s, e, amount, source, direct = false, depth = 0, impact = null) {
   if (e.hp <= 0) return;
   if (e.relay && source === 'R') {
     // A split volley can earth both relays, delaying the next marked strike.
@@ -849,7 +849,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0) {
   s.counts.damage[source] = (s.counts.damage[source] || 0) + Math.min(dealt, e.hp + dealt);
   if (weak) fx(s, 'weak', e.x, e.y - 20);
   if (e.hp <= 0) {
-    kill(s, e, source, depth);
+    kill(s, e, source, depth, impact);
     return;
   }
   if (direct && rank(s, 'conduction_coil') && depth < 1)
@@ -876,7 +876,7 @@ function chain(s, origin, amount, count, source, depth = 1) {
     from = target;
   }
 }
-function kill(s, e, source, depth) {
+function kill(s, e, source, depth, impact) {
   if (e.dead) return;
   e.dead = true;
   if (e.relay) {
@@ -965,7 +965,9 @@ function kill(s, e, source, depth) {
   }
   fx(s, 'death', e.x, e.y, {
     source,
-    angle: e.hitAngle || 0,
+    angle: impact && (e.x !== impact.x || e.y !== impact.y)
+      ? Math.atan2(e.y - impact.y, e.x - impact.x)
+      : e.hitAngle || 0,
     color: ['F', 'burn', 'embers', 'carbon', 'thermo'].includes(source) ? '#ed8b44' : '#c7bd98',
     life: 0.25,
     maxLife: 0.25,
@@ -985,8 +987,9 @@ function blast(s, x, y, radius, amount, source, direct = false, depth = 0, visua
     y,
     { radius, source, ...visual, life: 0.35, maxLife: 0.35 },
   );
+  const impact = { x, y };
   for (const e of targets(s))
-    if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth);
+    if (Math.hypot(e.x - x, e.y - y) < radius + e.r) damage(s, e, amount, source, direct, depth, impact);
 }
 // Leave a continuous path even between volleys. Overlapping coals share a damage tick.
 function leaveTrail(s, w) {
@@ -1001,7 +1004,7 @@ function leaveTrail(s, w) {
 }
 function rocketImpact(s, bullet, x, y) {
   blast(s, x, y, bullet.radius, bullet.damage, 'R', true, 0, {
-    evolved: bullet.evolved, volley: bullet.volley,
+    evolved: bullet.evolved, volley: bullet.volley, fusion: s.fusion,
   });
   if (bullet.evolved) {
     emit(s, 'turret-impact');
