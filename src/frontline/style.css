@@ -2101,3 +2101,18 @@ body:has(#ui:not([hidden])) #toast { visibility: hidden; }
     visibility: hidden;
   }
 }
+
+/* Keep the landfall title outside the supply and player silhouettes. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #stage-banner:has([data-stage="0"]):not(:empty) {
+    top: 80%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    background: #14252ad9;
+    border-left: 3px solid var(--action);
+  }
+  #stage-banner [data-stage="0"] { font-size: 12px; }
+  #stage-banner [data-stage="0"] + b { font-size: 16px; }
+}

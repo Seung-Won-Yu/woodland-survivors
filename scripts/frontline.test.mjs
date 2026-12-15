@@ -1281,3 +1281,26 @@ test('0.208 effects resume with the same drops, build and RNG, including a blast
   assert.ok(defeatPose(ember, false).burning);
   assert.ok(defeatPose(ember, false).x < defeatPose({ ...ember, source: 'R' }, false).x);
 });
+
+test('all four beach supply placements clear the landscape signal and stay in view', async () => {
+  const { landingView } = await import('../src/frontline/landfall.js');
+  const layouts = new Set();
+  for (const seed of [1, 2, 3, 16]) {
+    const s = createRun(seed);
+    const o = s.sites.find(site => site.type === 'supply');
+    layouts.add(o.x + ',' + o.y);
+    for (const [width, height] of [[568, 320], [844, 390], [1280, 800], [320, 568], [390, 844]]) {
+      const base = width / (width < 650 ? 580 : 1100);
+      const { scale, y } = landingView(width, height, base, s.player, s.spawn);
+      const cx = Math.max(s.player.x, width / scale / 2);
+      const cy = Math.min(y, 3600 - height / scale / 2);
+      const rackX = width / 2 + (o.x - cx) * scale;
+      const flagY = height / 2 + (o.y - 120 - cy) * scale;
+      assert.ok(rackX - 64 * scale > 0 && rackX + 64 * scale < width);
+      assert.ok(flagY > (height < 540 ? 40 : 95), 'flag visible at ' + width);
+      if (height > width || width === 1280) assert.equal(scale, base);
+      assert.equal(landingView(width, height, base, {x: 1300, y: 2200}, s.spawn).y, 2200);
+    }
+  }
+  assert.equal(layouts.size, 4);
+});
