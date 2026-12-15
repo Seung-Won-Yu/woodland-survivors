@@ -1,3 +1,4 @@
+import { paintFlame, paintDetonation, paintEmbers, paintDefeat } from './impact-art.js';
 import { patrolBadge, partBadge, recoveryPulse } from './patrol-art.js';
 import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
@@ -11,9 +12,6 @@ import { MAP, REGIONS, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
-  paintDetonation,
-  paintFlame,
-  paintEmbers,
   paintSupply,
   paintCoastDetails,
   siteInfo,
@@ -207,7 +205,7 @@ export function createRenderer(canvas, art, training = null) {
       ...s.props.filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
       ...s.sites.filter((o) => visible(o)).map((o) => ({ y: o.y, draw: () => site(o, s) })),
       ...s.enemies.filter((e) => visible(e)).map((e) => ({ y: e.y, draw: () => enemy(e, s) })),
-      { y: s.player.y, draw: () => hero(s) },
+      { y: s.player.y, draw: () => shadow(s.player.x, s.player.y, 38) },
     ];
     if (s.boss && visible(s.boss, 250)) sorted.push({ y: s.boss.y, draw: () => boss(s.boss, s) });
     if (s.wreck && visible(s.wreck)) sorted.push({ y: s.wreck.y, draw: () => wreck(s) });
@@ -226,8 +224,18 @@ export function createRenderer(canvas, art, training = null) {
     }
     if (s.capture) companion(c,s,reduced);
     const latestFlame = s.effects.findLast((f) => f.kind === 'flame');
-    for (const f of s.effects.filter((x) => visible(x, 500)))
-      if (f.kind !== 'flame' || f === latestFlame) effect(f, s, reduced);
+    const effects = s.effects.filter((f) => visible(f, 500));
+    for (const f of effects) {
+      if (f.kind === 'death' || (f.kind === 'flame' && f !== latestFlame)) continue;
+      effect(f, s, reduced);
+    }
+    // Show the last contacts over the blast, then the operator and incoming attacks.
+    for (let i = effects.length - 1, count = 0; i >= 0 && count < 16; i--) {
+      const f = effects[i];
+      if (f.kind !== 'death' || !visible(f, 60)) continue;
+      paintDefeat(c, f, reduced, count++ < 8);
+    }
+    hero(s);
     if (training) {
       V.contacts(c, s, visible, reduced);
       if (training.pass >= 7) paintLoot(c, s, visible, reduced, scale, training.feedback);
@@ -496,7 +504,6 @@ export function createRenderer(canvas, art, training = null) {
   }
   function hero(s) {
     const p = s.player;
-    shadow(p.x, p.y, 38);
     if (p.shield > 0) {
       c.globalAlpha = 0.65;
       circle(c, p.x, p.y - 22, 30, null, '#9bdde5');
@@ -826,14 +833,14 @@ export function createRenderer(canvas, art, training = null) {
       line();
       if (chain) circle(c, f.tx, f.ty, 4, '#e5faff');
     } else if (f.kind === 'flame') {
-      (training || f.evolved ? V.flame : paintFlame)(c, f, s.t, reduced, s.player);
+      paintFlame(c, f, s.t, reduced, s.player);
     } else if (f.kind === 'number' || f.kind === 'heal') {
       c.font = 'bold 17px Galmuri,sans-serif';
       c.textAlign = 'center';
       c.fillStyle = f.color || '#d6f4db';
       c.fillText((f.kind === 'heal' ? '+' : '') + f.value, f.x, f.y - 20 - (1 - k) * 20);
     } else if (f.kind === 'blast' && f.source === 'R') {
-      (training || f.evolved ? V.burst : paintDetonation)(c, f, reduced);
+      paintDetonation(c, f, reduced);
     } else if (['blast', 'fireblast', 'pulse', 'bomb', 'hostileblast'].includes(f.kind)) {
       const radius = f.radius || 50;
       circle(
@@ -884,20 +891,6 @@ export function createRenderer(canvas, art, training = null) {
       }
       c.fillStyle = '#fff9d7';
       c.fillRect(-3, -3, 6, 6);
-    } else if (f.kind === 'death') {
-      if (!reduced)
-        for (let i = 0; i < 5; i++) {
-          const a = (f.angle || 0) + (i - 2) * 0.7,
-            r = (1 - k) * (16 + i * 2),
-            x = f.x + Math.cos(a) * r,
-            y = f.y + Math.sin(a) * r * 0.7;
-          c.fillStyle = f.color;
-          c.save();
-          c.translate(x, y);
-          c.rotate(a);
-          c.fillRect(-2, -1, 4 + 2 * k, 2);
-          c.restore();
-        }
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');
     } else if (f.kind === 'hurt') {

@@ -1,7 +1,8 @@
 // Model-only controlled route. Uses exact positions of drops, sites and the boss (oracle).
 import { pathToFileURL } from 'node:url';
-const M = await import(process.argv[2] ? pathToFileURL(process.argv[2]) : '../src/frontline/model.js');
-export function sample(seed, id, onFusion) {
+const direct = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const M = await import(direct && process.argv[2] ? pathToFileURL(process.argv[2]) : '../src/frontline/model.js');
+export function sample(seed, id, onFusion, observe) {
   const s = M.createRun(seed),
     p = s.player;
   s.view = { width: 580, height: (580 * 844) / 390 };
@@ -97,6 +98,7 @@ export function sample(seed, id, onFusion) {
       input = { x: (target.x - p.x) / d, y: (target.y - p.y) / d };
     }
     M.step(s, 1 / 60, input);
+    observe?.(s);
     s.events.length = 0;
   }
   return {
@@ -117,7 +119,7 @@ export function sample(seed, id, onFusion) {
     score: s.counts.score,
   };
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (direct) {
   for (const seed of [16, 102, 103, 104, 105, 106, 107, 108, 109, 27, 81]
     .filter((seed) => M.supplyWeapons(M.createRun(seed)).join('') === 'FR')
     .slice(0, 3))
