@@ -1,11 +1,18 @@
 // Model-only controlled route. Uses exact positions of drops, sites and the boss (oracle).
 import { pathToFileURL } from 'node:url';
+import { landingView } from '../src/frontline/landfall.js';
 const direct = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const M = await import(direct && process.argv[2] ? pathToFileURL(process.argv[2]) : '../src/frontline/model.js');
 export function sample(seed, id, onFusion, observe) {
   const s = M.createRun(seed),
     p = s.player;
-  s.view = { width: 580, height: (580 * 844) / 390 };
+  // Optional browser dimensions for the CLI. Imports by other stage probes retain portrait framing.
+  const viewport = direct && process.env.RIFT_VIEWPORT;
+  if (viewport && !/^[1-9]\d*x[1-9]\d*$/.test(viewport)) throw Error('Expected RIFT_VIEWPORT=WIDTHxHEIGHT');
+  const [width, height] = (viewport || '390x844').split('x').map(Number);
+  const base = width / (width < 650 ? 580 : 1100);
+  const { scale } = landingView(width, height, base, p, s.spawn);
+  s.view = { width: width / scale, height: height / scale };
   const rack = s.sites.find((o) => o.type === 'supply'),
     beacon = s.sites.find((o) => o.type === 'beacon');
   const dist = (o) => M.dist(p, o);

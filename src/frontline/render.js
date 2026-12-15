@@ -1,19 +1,19 @@
+import { paintRack, paintCase, workstation } from './field-cache.js';
 import { paintFlame, paintDetonation, paintEmbers, paintDefeat } from './impact-art.js';
 import { patrolBadge, partBadge, recoveryPulse } from './patrol-art.js';
 import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
 import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
-import { shore } from './training/shore.js';
-import { paint as paintLoot } from './training/loot.js';
+import { landingView, landfall } from './landfall.js';
+import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
 import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
-  paintSupply,
-  paintCoastDetails,
+  chestPrice,
   siteInfo,
 } from './presentation.js';
 const TAU = Math.PI * 2;
@@ -124,12 +124,14 @@ export function createRenderer(canvas, art, training = null) {
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
     if (training && width > height) scale = Math.min(scale, height / 725);
-    const junction = !training && (s.rail || s.stage === 2) && junctionView(width, height, s.player, scale);
-    if (junction) scale = junction.scale;
+    const frame = !training && (s.stage === 0
+      ? landingView(width, height, scale, s.player, s.spawn)
+      : (s.rail || s.stage === 2) && junctionView(width, height, s.player, scale));
+    if (frame) scale = frame.scale;
     s.view = { width: width / scale, height: height / scale };
     cam = {
       x: clamp(s.player.x, s.view.width / 2, MAP.width - s.view.width / 2),
-      y: clamp(junction ? junction.y : s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
+      y: clamp(frame ? frame.y : s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
     };
     const left = cam.x - s.view.width / 2,
       top = cam.y - s.view.height / 2;
@@ -153,8 +155,7 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.fillStyle = PAL[s.stage][1];
     if (s.stage === 0) {
-      c.fillStyle = '#9a91634a';
-      c.fillRect(3200, 0, 230, MAP.height);
+      landfall(c, s, left, top, tiles[3], reduced, art);
     } else if (s.stage === 1) {
       railGround(c,s,top,reduced,label);
     } else {
@@ -168,13 +169,18 @@ export function createRenderer(canvas, art, training = null) {
         c.strokeRect(3200, y, 580, 270);
       }
     }
-    paintCoastDetails(c, s, left, top, s.view, tiles[3], reduced);
     c.strokeStyle = '#ece1b050';
     c.lineWidth = 4;
-    if (training || s.stage === 0) {
-      shore(c, s, left, top, reduced);
-      V.shore(c, s, left, top, reduced);
-    } else c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
+    if (!s.stage) {
+      // Beach props are passable. Keep them below combat and off the working piers.
+      for (const p of s.props) {
+        if (!visible(p) || (p.x < 390 && p.type !== 'palm')) continue;
+        if (p.type !== 'bunker' && p.type !== 'palm' &&
+            s.props.some(b => b.type === 'bunker' && dist(b, p) < 105)) continue;
+        prop(p);
+      }
+    }
+    if (s.stage !== 0) c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
     if (s.wreck && !s.wreck.used) {
@@ -202,7 +208,7 @@ export function createRenderer(canvas, art, training = null) {
         c.restore();
       }
     const sorted = [
-      ...s.props.filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
+      ...(s.stage ? s.props : []).filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
       ...s.sites.filter((o) => visible(o)).map((o) => ({ y: o.y, draw: () => site(o, s) })),
       ...s.enemies.filter((e) => visible(e)).map((e) => ({ y: e.y, draw: () => enemy(e, s) })),
       { y: s.player.y, draw: () => shadow(s.player.x, s.player.y, 38) },
@@ -434,6 +440,7 @@ export function createRenderer(canvas, art, training = null) {
   }
   function site(o, s) {
     if (o.used) {
+      if (o.type === 'supply') return paintRack(c, o);
       c.save();
       c.globalAlpha = 0.3;
       c.fillStyle = '#4d5146';
@@ -442,8 +449,10 @@ export function createRenderer(canvas, art, training = null) {
       return;
     }
     shadow(o.x, o.y, 65);
-    if (['supply', 'chest', 'parts', 'forge', 'risk', 'vendor'].includes(o.type))
-      paintSupply(c, o, s, art, drawKit, o.type === 'supply' ? supplyWeapons(s) : []);
+    const focus = nearby(s) === o;
+    if (o.type === 'supply') paintRack(c, o, supplyWeapons(s), drawKit, s.t, reducedFrame, focus);
+    else if (o.type === 'chest' || o.type === 'parts') paintCase(c, o, chestPrice(s) <= s.gold);
+    else if (['forge', 'risk', 'vendor'].includes(o.type)) workstation(c, art, o, s.forgeToken && !s.forged);
     else if (o.type === 'beacon') {
       environmentProp(c, art, 2, 1, o.x, o.y, 75);
       const live = s.phase === 'field';
@@ -473,26 +482,26 @@ export function createRenderer(canvas, art, training = null) {
       }
       c.restore();
     } else if (o.type === 'event') environmentProp(c, art, 1, 2, o.x, o.y, 85);
-    const info = siteInfo(s, o),
-      focus = nearby(s) === o;
+    const info = siteInfo(s, o);
     if (focus) {
       c.strokeStyle = info.color;
       c.lineWidth = 2;
+      const span = o.type === 'supply' ? 65 : 42;
       for (const sign of [-1, 1]) {
         c.beginPath();
-        c.moveTo(o.x + sign * 42, o.y - 8);
-        c.lineTo(o.x + sign * 42, o.y + 8);
-        c.lineTo(o.x + sign * 28, o.y + 8);
+        c.moveTo(o.x + sign * span, o.y - 8);
+        c.lineTo(o.x + sign * span, o.y + 8);
+        c.lineTo(o.x + sign * (span - 14), o.y + 8);
         c.stroke();
       }
     }
-    if ((training || !s.stage) && o.type === 'supply' && !o.used) V.flag(c, o, s.t, reducedFrame);
-    if (!training && (focus || (o.type === 'supply' && dist(o, s.player) < 350))) {
+    const guided = !s.stage && s.stageTime < 24 && width > height;
+    if (!training && !guided && o.type === 'supply' && !focus && dist(o, s.player) < 350) {
       c.save();
       const size = 12 / scale;
       c.font = `${size}px Galmuri,sans-serif`;
       c.textAlign = 'center';
-      const text = o.type === 'supply' ? '무장 보급 · 무료' : info.name;
+      const text = '무료 보급';
       const w = c.measureText(text).width,
         y = o.y + 29 / scale;
       c.fillStyle = '#172932e8';
@@ -744,35 +753,9 @@ export function createRenderer(canvas, art, training = null) {
       c.lineWidth=2;
       circle(c,d.x,y,22,'#092c4560','#adf7ff');
       partBadge(c,d.x,y);
-    } else if (d.type === 'bomb') {
-      circle(c, d.x, y, 13, '#29383c', '#e7c588');
-      c.fillStyle = '#e9c16f';
-      c.fillRect(d.x - 10, y - 3, 20, 5);
-      c.fillStyle = '#69756a';
-      c.fillRect(d.x - 5, y - 15, 10, 6);
-      c.strokeStyle = '#e4b65c';
-      c.beginPath();
-      c.moveTo(d.x, y - 10);
-      c.lineTo(d.x + 7, y - 22);
-      c.lineTo(d.x + 11, y - 19);
-      c.stroke();
-    } else if (d.type === 'magnet') {
-      c.strokeStyle = '#27383c';
-      c.lineWidth = 13;
-      c.beginPath();
-      c.arc(d.x, y - 2, 11, 0, Math.PI);
-      c.moveTo(d.x - 11, y - 2);
-      c.lineTo(d.x - 11, y - 13);
-      c.moveTo(d.x + 11, y - 2);
-      c.lineTo(d.x + 11, y - 13);
-      c.stroke();
-      c.strokeStyle = '#ffdd8e';
-      c.lineWidth = 8;
-      c.stroke();
-      c.fillStyle = '#f57e63';
-      c.fillRect(d.x - 15, y - 16, 8, 8);
-      c.fillStyle = '#8edaf5';
-      c.fillRect(d.x + 7, y - 16, 8, 8);
+    } else if (d.type === 'bomb' || d.type === 'magnet') {
+      const item = lootIcon(d.type);
+      c.drawImage(item, d.x - 22.5, y - 20, 45, item.height * 3);
     } else {
       c.fillStyle = d.type === 'heal' ? '#e9e4cf' : '#8edaf5';
       c.fillRect(d.x - 10, y - 9, 20, 18);

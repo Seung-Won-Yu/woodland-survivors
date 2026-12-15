@@ -1107,7 +1107,7 @@ function frame(now) {
     for (const e of events) {
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
-        $('stage-banner').innerHTML = `<small>STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
+        $('stage-banner').innerHTML = `<small data-stage="${run.stage}">STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
         bannerUntil = now + (run.stage === 2 ? 1200 : 600);
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id);
