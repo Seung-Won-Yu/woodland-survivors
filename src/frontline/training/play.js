@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const list = q => Array.from(document.querySelectorAll(q));
 $('lobby').onclick = () => location.assign('./');
 const art = await loadArt().catch(error => {
-  $('ready').textContent = '불러오기 실패 · 다시 시도';
+  $('ready').textContent = '다시 불러오기';
   const retry = $('ready').closest('button');
   retry.disabled = false;
   retry.onclick = () => location.reload();
@@ -60,10 +60,10 @@ function resize() {
 let drillId = 'F';
 const drillResults = {};
 function drillMenu() {
-  openPanel('진화 돌파', '시드 16　/　같은 해안에서 15초', `
-    <button class="offer trial" data-drill="F">${kit('F')}<span><strong>화염 궤적</strong>움직이며 잔불로 적을 유인하세요.</span></button>
-    <button class="offer trial" data-drill="R">${kit('R')}<span><strong>시차 폭격</strong>거리를 두고 두 무리를 노리세요.</span></button>
-    <p>드래그 또는 방향키로 이동 · 자동 사격</p>
+  openPanel('진화 돌파', '15초 동안 같은 적과 싸워요', `
+    <button class="offer trial" data-drill="F">${kit('F')}<span><strong>화염 궤적</strong>움직이며 잔불로 적을 끌어들여요</span></button>
+    <button class="offer trial" data-drill="R">${kit('R')}<span><strong>시차 폭격</strong>거리를 두고 두 무리를 노려요</span></button>
+    <p>끌거나 방향키로 이동해요. 사격은 자동이에요</p>
     <div class="line"><button id="back">훈련장</button></div>`);
   for (const b of list('[data-drill]')) b.onclick = () => {
     drillId = b.dataset.drill;
@@ -77,15 +77,15 @@ function drillResult() {
   const other = drillId === 'F' ? 'R' : 'F';
   const names = { F: '화염 궤적', R: '시차 폭격' };
   const line = id => names[id] + '　' + drillResults[id].kills + ' KO';
-  const detail = id => id === 'F' ? '잔불로 ' + drillResults[id].special + '마리 처치'
-    : '두 곳에 나눠 폭격 ' + drillResults[id].special + '회';
+  const detail = id => id === 'F' ? '잔불로 ' + drillResults[id].special + '명 잡음'
+    : '두 무리를 나눠 폭격 ' + drillResults[id].special + '회';
   drillResults[drillId] = {
     kills, special: (drillId === 'F' ? s.counts.emberKills : s.counts.splitVolleys) || 0,
   };
-  openPanel(frame >= DURATION ? '돌파 완료' : '훈련 종료', '해안 훈련장　/　' + (frame / 60).toFixed(1) + '초',
-    '<div class="report"><strong>' + line(drillId) + '</strong><p class=signature>' + detail(drillId) + '</p><p>회수 XP ' +
-    s.counts.xpCollected + '　·　남은 HP ' + Math.ceil(s.player.hp) + '</p></div>' +
-    (other in drillResults ? '<p>직전 비교　' + line(other) + '<br>' + detail(other) + '</p>' : '') +
+  openPanel(frame >= DURATION ? '돌파 완료' : '훈련 종료', (frame / 60).toFixed(1) + '초',
+    '<div class="report"><strong>' + line(drillId) + '</strong><p class=signature>' + detail(drillId) + '</p><p>모은 XP ' +
+    s.counts.xpCollected + ' · 남은 HP ' + Math.ceil(s.player.hp) + '</p></div>' +
+    (other in drillResults ? '<p>앞선 도전　' + line(other) + '<br>' + detail(other) + '</p>' : '') +
     '<div class="line"><button id="swap" class="prime">' + names[other] + ' 도전</button></div>' +
     '<div class="line"><button id="again">다시 도전</button><button id="back">훈련장</button></div>');
   $('back').onclick = home;
@@ -308,6 +308,8 @@ if (location.hash === '#check')
 import { RELICS } from '../data.js';
 import { banish } from '../model.js';
 import { relicImpact } from '../presentation.js';
+import { mark } from '../icons.js';
+for (const id of ['dash', 'support']) $(id).insertAdjacentHTML('afterbegin', mark(id));
 const panel = $('panel'),
   held = new Set(),
   field = $('field');
@@ -318,12 +320,12 @@ let pointer = null,
   started = false,
   lastGear = '';
 const explain = {
-  F: '가까이 붙은 적을 부채꼴로 태웁니다.',
-  H: '가까운 적에게 연속 사격',
-  R: '밀집한 무리를 노려 폭발합니다.',
-  S: '가까운 적에게 산탄 8발',
-  D: '주위를 도는 드론',
-  L: '직선 관통 광선',
+  F: '가까이 모아 부채꼴로 태워요',
+  H: '앞장선 적부터 빠르게 쏴요',
+  R: '거리를 벌리고 무리를 터뜨려요',
+  S: '파고드는 적에게 한꺼번에 쏴요',
+  D: '드론 두 대가 가까운 적을 쫓아요',
+  L: '긴 광선이 한 줄을 모두 맞혀요',
 };
 const kit = (id, alt = id) =>
   id === 'S'
@@ -439,6 +441,15 @@ function hud() {
     (delta > 0 ? '공세 ' : '추격 +') + stamp(Math.floor(seconds / 60)) + ':' + stamp(seconds % 60),
   );
   txt('tally', s.counts.kills[0] + ' KO　' + s.gold + ' G');
+  for (const [id, ok, line] of [
+    ['support', s.charge >= 60, s.charge >= 60 ? '준비' : Math.floor(s.charge) + '/60'],
+    ['dash', p.dashCooldown <= 0, p.dashCooldown > 0 ? p.dashCooldown.toFixed(1) + 's' : '준비'],
+  ]) {
+    const b = $(id);
+    b.classList.toggle('ready', ok);
+    b.setAttribute('aria-disabled', String(!ok));
+    b.lastChild.textContent = line;
+  }
   if (stage === 10) {
     txt('countdown', (Math.max(0, DURATION - frame) / 60).toFixed(1) + '초');
     txt('tally', s.counts.kills[0] + ' KO');
@@ -451,15 +462,6 @@ function hud() {
   }
   $('boss').hidden = !s.boss;
   if (s.boss) meter('enemyhp', s.boss.hp / s.boss.maxHp);
-  for (const [id, ok, line] of [
-    ['support', s.charge >= 60, s.charge >= 60 ? '준비' : Math.floor(s.charge) + '/60'],
-    ['dash', p.dashCooldown <= 0, p.dashCooldown > 0 ? p.dashCooldown.toFixed(1) + 's' : '준비'],
-  ]) {
-    const b = $(id);
-    b.classList.toggle('ready', ok);
-    b.setAttribute('aria-disabled', String(!ok));
-    b.lastChild.textContent = line;
-  }
   const target = nearby(s);
   $('near').hidden = !target || (target.type === 'wreck' && !!s.captureTask);
   if (s.captureTask) txt('hint', '포탑 노획  ' + s.captureTask.progress.toFixed(1) + ' / 6초');
@@ -467,7 +469,7 @@ function hud() {
   if (target)
     txt(
       'near',
-      { supply: '보급 열기 · 무료', beacon: '보스 호출', wreck: '잔해 조사', gate: '귀환 게이트' }[
+      { supply: '무료 보급 열기', beacon: '보스 호출', wreck: '잔해 살펴보기', gate: '귀환 게이트' }[
         target.type
       ],
     );
@@ -497,9 +499,9 @@ function hud() {
     txt(
       'hint',
       stage === 9
-        ? '장갑차를 격파하고 게이트로 귀환'
+        ? '보스를 불러 이기면 귀환해요'
         : matchMedia('(pointer:coarse)').matches
-          ? '드래그 이동 · 자동 공격'
+          ? '끌어서 이동해요. 사격은 자동이에요'
           : 'WASD 이동 · Space 회피 · E 보급 · Q 지원',
     );
 }
@@ -592,8 +594,8 @@ function pauseGame() {
   }
   if (panel.open) return;
   openPanel(
-    '전투 정지',
-    stage === 10 ? '진화 돌파　/　시드 16' : '해안 훈련장　/　Lv.' + s.level + '　XP ' + Math.floor(s.xp) + ' / ' + xpNeeded(s.level),
+    '잠시 멈춤',
+    stage === 10 ? '진화 돌파' : 'Lv.' + s.level + ' · XP ' + Math.floor(s.xp) + ' / ' + xpNeeded(s.level),
     '<canvas id="map" width="400" height="152" aria-label="주변 지도"></canvas><p id="legend"></p><p>' +
       s.weapons.map((w) => GUNS[w.id].name + ' L' + w.level + (w.evolved ? ' ★' : '')).join(' · ') +
       '</p>' +
@@ -605,16 +607,16 @@ function pauseGame() {
       '</p>' +
       '<p>' +
       (matchMedia('(pointer:coarse)').matches
-        ? '화면을 끌어서 이동 · 오른쪽 지원과 회피<br>가까이 가면 상호작용 버튼이 나타납니다.'
-        : '방향키로 이동 · 자동 공격<br>지원 Q · 회피 Space · 상호작용 E') +
-      '</p><div class="line"><button id="resume" class="prime">계속하기</button><button id="restart">다시 시작</button><button id="leave">훈련장</button></div>',
+        ? '화면을 끌어 이동하고 오른손으로 회피와 지원을 눌러요. 가까이 가면 버튼이 나와요'
+        : '이동 WASD · 회피 SPACE · 지원 Q · 상호작용 E') +
+      '</p><div class="line"><button id="resume" class="prime">훈련 계속</button><button id="restart">다시 시작</button><button id="leave">훈련장</button></div>',
   );
   drawMap();
   $('leave').onclick = home;
   $('resume').onclick = resume;
   $('restart').onclick = stage === 10 ? drillMenu : reset;
   if (stage === 8) {
-    $('restart').textContent = '보급 재선택';
+    $('restart').textContent = '다시 고르기';
     $('restart').onclick = () => {
       if (routeTrace.length > 1)
         previousRoute = { name: firstSupply || '이전', points: routeTrace };
@@ -660,11 +662,11 @@ function detail(c) {
     ];
   }
   return {
-    heal: ['회복', '응급처치', '최대 HP +4 · 체력 최대 12 회복', '+'],
-    capture: ['위험 +1', '포탑 노획', '6초간 잔해 근처에서 버티기', '★'],
-    salvage: ['즉시 정비', '분해', '체력 30% 회복 · 주무기 강화', '+'],
-    extract: ['훈련 종료', '귀환', '해안 훈련을 마칩니다', '↑'],
-    stay: ['잔류', '더 버티기', '계속해서 XP 회수', '↺'],
+    heal: ['회복', '응급처치', '최대 HP +4 · HP 12 회복', '+'],
+    capture: ['위험 +1', '포탑 노획', '원 안에서 6초를 버텨요', '★'],
+    salvage: ['즉시 정비', '분해', 'HP 30% 회복 · 주무기 강화', '+'],
+    extract: ['훈련 종료', '귀환', '훈련을 마쳐요', '↑'],
+    stay: ['이 전선에 남기', '더 싸우기', '남은 XP를 모아요', '↺'],
   }[c.kind];
 }
 function menu(exclude = false) {
@@ -672,7 +674,7 @@ function menu(exclude = false) {
   const prize =
     (feedback.gift && s.t - feedback.gift.t < 1.2 ? feedback.gift.text + '　' : '') +
     (s.t - feedback.xpAt < 0.85 ? 'XP +' + feedback.sum : '');
-  const title = { level: '강화 선택', supply: '무료 보급', wreck: '장갑차 잔해', gate: '해안 돌파' }[
+  const title = { level: '강화 선택', supply: '무료 보급', wreck: '보스 잔해', gate: '다음은 어디로' }[
     s.overlay.type
   ];
   const html = s.offers
@@ -702,7 +704,7 @@ function menu(exclude = false) {
   const actions = level
     ? '<button id="roll" ' +
       (!s.rerolls || exclude ? 'disabled' : '') +
-      '>재추첨 ' +
+      '>다시 뽑기 ' +
       s.rerolls +
       '</button><button id="ban" ' +
       (!s.banishes ||
@@ -710,14 +712,14 @@ function menu(exclude = false) {
         ? 'disabled'
         : '') +
       '>' +
-      (exclude ? '제외 취소' : '후보 제외 ' + s.banishes) +
+      (exclude ? '그만 빼기' : '후보 빼기 ' + s.banishes) +
       '</button>'
     : '<button id="back">닫기</button>';
   openPanel(
-    exclude ? '제외할 후보 선택' : title,
+    exclude ? '뺄 후보 고르기' : title,
     level
-      ? 'Lv.' + s.level + '　/　남은 선택 ' + s.pendingLevels + (prize ? '　' + prize : '')
-      : '한 가지 선택　/　전투 정지',
+      ? 'Lv.' + s.level + (s.pendingLevels > 1 ? ' · 남은 선택 ' + s.pendingLevels : '') + (prize ? ' · ' + prize : '')
+      : '하나만 골라요',
     html + '<div class="line">' + actions + '</div>',
   );
   for (const b of list('.offer'))
@@ -759,14 +761,14 @@ function checkMenu() {
   if (s.status === 'result') {
     openPanel(
       s.extracted ? '해안 귀환' : '훈련 종료',
-      '개인 기록에 저장되지 않습니다',
+      '기록에는 남지 않아요',
       '<div class="report"><strong>' +
-        (s.extracted ? 'MISSION CLEAR' : 'RETRY') +
+        (s.extracted ? '귀환했어요' : '쓰러졌어요') +
         '</strong><p>' +
         s.weapons.map((w) => GUNS[w.id].name + ' L' + w.level).join(' · ') +
         '</p></div><div class="summary"><span>처치<b>' +
         s.counts.kills[0] +
-        '</b></span><span>회수 XP<b>' +
+        '</b></span><span>모은 XP<b>' +
         s.counts.xpCollected +
         '</b></span><span>레벨<b>' +
         s.level +
@@ -862,7 +864,7 @@ panel.oncancel = (e) => {
   e.preventDefault();
   (
     panel.querySelector('#resume,#back') ||
-    (panel.querySelector('#ban:not(:disabled)')?.textContent === '제외 취소' && $('ban'))
+    (panel.querySelector('#ban:not(:disabled)')?.textContent === '그만 빼기' && $('ban'))
   )?.click();
 };
 document.addEventListener('keydown', (e) => {
