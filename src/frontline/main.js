@@ -36,11 +36,13 @@ import { icon, weaponArt, uiIcon, attackPreview } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
 import { createFeel, markPassed } from './feel.js';
+import { createPace } from './pace.js';
 const $ = (id) => document.getElementById(id),
   ui = $('ui'),
   keys = new Set(),
   audio = createAudio({ fieldMix: true }),
   feel = createFeel(),
+  pace = createPace(),
   danger = document.createElement('div'),
   esc = (t) =>
     String(t).replace(
@@ -469,18 +471,22 @@ function kitChoices() {
     <button data-kit="R">${weaponArt('R')}<span>로켓 + 분열 신관<small>폭발 시 파편 추가 발사</small></span><b>출격</b></button>
   </div>`;
 }
+function tally() {
+  const kills = run.counts.kills.reduce((n, k) => n + k, 0);
+  return `<dl class="tally"><div><dt>KO</dt><dd>${kills.toLocaleString()}</dd></div><div><dt>점수</dt><dd>${run.counts.score.toLocaleString()}</dd></div><div><dt>시간</dt><dd>${clock(run.t)}</dd></div><div class="pay"><dt>크레딧</dt><dd>+${run.payout}</dd></div></dl>`;
+}
 function victoryReport(unlocked) {
   const loot = RELICS.find((r) => r.id === run.harborLoot);
   const build = LINKS.find((link) => link[2] === run.fusion)?.[3] || run.weapons.map((w) => w.id).join(' + ');
-  return `<section class="sheet result-sheet finale">
-    <span class="overline">STAGE 3 / 3　·　항구 지휘부</span>
-    <h1>작전 완수 <small>+${run.payout} C</small></h1>
-    <div class="score-line">${run.counts.kills.reduce((n, k) => n + k, 0).toLocaleString()} KO　${run.counts.score.toLocaleString()}점　${clock(run.t)}</div>
-    <div class="haul">${loot ? icon(loot.id) : ''}<span>Lv.${run.level} · ${build}<strong>이번 판 한정　${loot ? loot.name : '50 G'}</strong></span></div>
-    <b class="overline">희귀 무장으로 바로 재출격</b>
-    <p>새 시드 · Lv.1 · 한 세트만 1회 사용</p>
-    ${kitChoices()}
-    <div class="result-links"><button data-action="home">보관 후 로비</button><button data-action="research">${unlocked ? '연구 해금 · ' + unlocked.name : '연구 보기'}</button><button data-action="records">기록</button></div>
+  return `<section class="sheet result-sheet finale"><div class="debrief">
+    <span class="overline">STAGE 3 · 항구 지휘부</span>
+    <h1>작전 완수</h1>
+    <p class="result-near">세 전선을 모두 뚫고 돌아왔어요</p>
+    ${tally()}
+    <div class="haul">${loot ? icon(loot.id) : ''}<span>Lv.${run.level} · ${build}<strong>항구에서 얻은 것 · ${loot ? loot.name : '50 G'}</strong></span></div></div>
+    ${researchGoal(unlocked)}
+    <div class="rearm"><small>희귀 무장 하나를 골라 바로 출격해요 · 1회</small>${kitChoices()}</div>
+    <div class="result-links"><button data-action="home">나중에 쓰기</button><button data-action="research">연구</button><button data-action="records">기록</button></div>
   </section>`;
 }
 function showResult() {
@@ -499,12 +505,11 @@ function showResult() {
     panel(victoryReport(unlocked));
     return;
   }
-  const kills = run.counts.kills.reduce((a, b) => a + b, 0);
   panel(`<section class="sheet result-sheet"><div class="debrief">
     <span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span>
     <h1>${run.won ? '항구 격파' : run.extracted ? '귀환 성공' : '전투 종료'}</h1>
     <p class="result-near">${nearMiss(run, record)}</p>
-    <dl class="tally"><div><dt>KO</dt><dd>${kills.toLocaleString()}</dd></div><div><dt>점수</dt><dd>${run.counts.score.toLocaleString()}</dd></div><div><dt>시간</dt><dd>${clock(run.t)}</dd></div><div class="pay"><dt>크레딧</dt><dd>+${run.payout}</dd></div></dl></div>
+    ${tally()}</div>
     ${researchGoal(blueprint)}
     ${profile.stats.weapons.length >= 2 ? `<div class="rearm"><small>시작 무기</small>${starterButtons()}</div>` : ''}
     <button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '다시 출격'} <span>▶</span></button>
@@ -518,7 +523,7 @@ function nearMiss(s, record) {
   if (s.extracted) return '모은 성과를 모두 챙겨 왔어요';
   if (s.boss) return `${BOSSES[s.stage]} 체력이 ${Math.max(1, Math.ceil((100 * s.boss.hp) / s.boss.maxHp))}% 남았어요`;
   const next = s.weapons.filter((w) => !w.evolved && w.level >= 3).sort((a, b) => b.level - a.level)[0];
-  if (s.gate) return s.stage < 2 ? `다음 전선은 ${STAGES[s.stage + 1]}이에요` : '귀환 게이트가 열려 있었어요';
+  if (s.gate) return s.stage < 2 ? `다음 전선은 ${s.stage ? '항구' : '철도'}예요` : '귀환 게이트가 열려 있었어요';
   if (next) return `${GUNS[next.id].name} 진화까지 ${6 - next.level}레벨 남았어요`;
   return s.weapons.some((w) => w.evolved) ? '무기가 진화했어요. 다음엔 보스를 불러 보세요' : '같은 무기를 L6까지 키우면 진화해요';
 }
@@ -530,7 +535,7 @@ function researchGoal(blueprint) {
       .sort((a, b) => a.cost - b.cost)[0];
   if (!next) return '';
   const ready = profile.credits >= next.cost;
-  return `<button class="goal${ready ? ' ready' : ''}" data-action="research" style="--fill:${Math.min(100, (100 * profile.credits) / next.cost).toFixed(0)}%"><span><small>${blueprint ? '새 도안' : '다음 연구'}</small> <b>${next.name}</b></span><small>${ready ? '지금 연구할 수 있어요' : `${profile.credits} / ${next.cost} C`}</small><i></i></button>`;
+  return `<button class="goal${ready ? ' ready' : ''}" data-action="research" style="--fill:${Math.min(100, (100 * profile.credits) / next.cost).toFixed(0)}%"><span><small>${blueprint ? (recovered[blueprint.id] ? '새 도안' : '새 연구') : '다음 연구'}</small> <b>${next.name}</b></span><small>${ready ? '지금 연구할 수 있어요' : `${profile.credits} / ${next.cost} C`}</small><i></i></button>`;
 }
 function starterButtons() {
   const chosen = starter || createRun(1, hero).weapons[0].id;
@@ -1135,7 +1140,6 @@ let lastCrowdSound = 0;
 let last = 0,
   accumulator = 0,
   hudAt = 0,
-  slowFrames = 0,
   koSeen = 0,
   dangerShown = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1143,14 +1147,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.12, (now - (last || now)) / 1000);
   last = now;
-  // Two seconds of mostly late frames, not a single hitch, lowers the canvas resolution.
-  if (run?.status === 'playing' && dt < 0.1) {
-    slowFrames = Math.max(0, slowFrames + (dt > 0.021 ? 1 : -2));
-    if (slowFrames > 90) {
-      renderer?.relax();
-      slowFrames = 0;
-    }
-  }
+  const change = run?.status === 'playing' && renderer ? pace(dt) : null;
+  if (change) renderer.relax(change === 'relax');
   if (view === 'play' && run) {
     const reduced = profile.settings.reduced || calm.matches;
     // A stop holds the picture, not the hands: held keys and a dash press still count.

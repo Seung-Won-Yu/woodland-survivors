@@ -1920,7 +1920,7 @@ function lineStep(s) {
         y: line.y - 26 - row * 40,
       };
       if (!passable(s, at.x, at.y)) continue;
-      const shield = !row && column % 3 === 1 && column / 3 < line.shields;
+      const shield = column % 3 === 1 && row * 4 + Math.floor(column / 3) < line.shields;
       const e = spawnEnemy(s, shield ? 'shield' : 'infantry', at);
       e.line = e.hold = true;
       e.dir = Math.atan2(p.y - at.y, p.x - at.x);

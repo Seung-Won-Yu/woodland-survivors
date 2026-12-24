@@ -944,10 +944,12 @@ export function createRenderer(canvas, art, training = null) {
     c.fillStyle = '#f3e9cf';
     c.fillText(s.gate ? '게이트' : '보스 호출', px, py + 22);
   }
-  // Phones draw every device pixel. If one cannot keep up, trade sharpness for steady motion once.
-  function relax() {
-    if (ratioCap <= 2 || dpr <= 2) return false;
-    ratioCap = 2;
+  // Phones draw every device pixel. A slow one can trade sharpness for steady motion.
+  // Returns whether the picture changed.
+  function relax(on = true) {
+    const cap = on ? 2 : 3;
+    if (cap === ratioCap || (on && dpr <= 2)) return false;
+    ratioCap = cap;
     resize();
     return true;
   }

@@ -1322,6 +1322,7 @@ test('a defended line waits at the wire, charges when approached and pays once i
     assert.equal(line.state, 'hold', 'stage ' + stage);
     const posted = s.enemies.filter((e) => e.line);
     assert.ok(posted.length >= line.garrison * 0.8);
+    assert.equal(posted.filter((e) => e.kind === 'shield').length, [4, 6, 8][stage]);
     const before = posted.map((e) => [e.x, e.y]);
     s.weapons.length = 0;
     advance(s, 0.5);
@@ -1415,4 +1416,27 @@ test('impact feedback always comes to rest and stays still with reduced motion',
   assert.ok(calm.danger(510, 1) > 0.5, 'the wound still reads');
   assert.equal(markPassed(98, 103), 100);
   assert.equal(markPassed(100, 103), 0);
+});
+
+test('sharpness drops only for a screen that gets faster with fewer pixels', async () => {
+  const { createPace } = await import('../src/frontline/pace.js');
+  const play = (frame, seconds = 12) => {
+    const pace = createPace(),
+      changes = [];
+    let relaxed = false;
+    for (let t = 0; t < seconds; ) {
+      const dt = frame(relaxed, t);
+      t += dt;
+      const change = pace(dt);
+      if (change) {
+        changes.push(change);
+        relaxed = change === 'relax';
+      }
+    }
+    return changes;
+  };
+  assert.deepEqual(play(() => 1 / 60), [], 'a steady phone keeps every pixel');
+  assert.deepEqual(play((_, t) => (Math.floor(t * 60) % 20 ? 1 / 60 : 1 / 25)), [], 'single hitches are ignored');
+  assert.deepEqual(play((relaxed) => (relaxed ? 1 / 60 : 1 / 30)), ['relax'], 'an overloaded phone stays smooth');
+  assert.deepEqual(play(() => 1 / 30), ['relax', 'restore'], 'a capped phone gets its picture back');
 });
