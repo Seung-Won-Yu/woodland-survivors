@@ -108,7 +108,7 @@ function init() {
   }
   s = createRun(16);
   s.t = s.stageTime = 12;
-  s.landingGroups = 3;
+  s.squads = 99;
   s.props = [];
   s.drops = [];
   s.sites = [];
