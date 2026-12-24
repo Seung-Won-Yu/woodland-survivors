@@ -12,7 +12,7 @@ const art = await loadArt().catch(error => {
   retry.onclick = () => location.reload();
   throw error;
 });
-import { receipt, icon } from './loot.js';
+import { receipt } from './loot.js';
 import { xpNeeded, action, stats, reroll } from '../model.js';
 import { GUNS, QUALITY, DOCTRINES, REGIONS } from '../data.js';
 const cfg = { pass: 7 },
@@ -308,7 +308,7 @@ if (location.hash === '#check')
 import { RELICS } from '../data.js';
 import { banish } from '../model.js';
 import { relicImpact } from '../presentation.js';
-import { mark } from '../icons.js';
+import { icon as itemIcon, mark, weaponArt } from '../icons.js';
 for (const id of ['dash', 'support']) $(id).insertAdjacentHTML('afterbegin', mark(id));
 const panel = $('panel'),
   held = new Set(),
@@ -327,24 +327,8 @@ const explain = {
   D: '드론 두 대가 가까운 적을 쫓아요',
   L: '긴 광선이 한 줄을 모두 맞혀요',
 };
-const kit = (id, alt = id) =>
-  id === 'S'
-    ? '<i class="kit shotgun"></i>'
-    : kitUrls[id]
-      ? '<i class="kit" style="background-image:url(' + kitUrls[id] + ')"></i>'
-      : '<i class="kit">' + alt + '</i>';
-document.head.appendChild(document.createElement('style')).textContent =
-  '.kit.shotgun{background-image:url(' + art.shotgun.src + ')}';
-const kitUrls = { D: icon('D').toDataURL() };
-for (const key of Object.keys(DOCTRINES)) kitUrls[key] = icon('manual').toDataURL();
-for (const r of RELICS) kitUrls[r.id] = icon('case').toDataURL();
-for (const [i, id] of ['H', 'R', 'F'].entries()) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 96;
-  const size = art.kit.width / 3;
-  canvas.getContext('2d').drawImage(art.kit, i * size, 0, size, size, 0, 0, 96, 96);
-  kitUrls[id] = canvas.toDataURL();
-}
+const CHOICE_ART = { heal: 'combat_bandage', capture: 'capture_lens', salvage: 'growth_wrench', extract: 'extract', stay: 'stay' };
+const kit = (id, kind) => (GUNS[id] ? weaponArt(id) : itemIcon(CHOICE_ART[kind] || id));
 function setupLive(p) {
   started = false;
   lastGear = '';
@@ -479,8 +463,8 @@ function hud() {
       s.weapons
         .map(
           (w) =>
-            '<span class="' +
-            (w.evolved ? 'evolved' : '') +
+            '<span class="slot' +
+            (w.evolved ? ' evolved' : '') +
             '" aria-label="' +
             GUNS[w.id].name +
             ' ' +
@@ -508,7 +492,7 @@ function hud() {
 function openPanel(title, info, contents) {
   active = false;
   clearMove();
-  panel.innerHTML = '<small>' + info + '</small><h2 id="title">' + title + '</h2>' + contents;
+  panel.innerHTML = '<small>' + info + '</small><h2 id="title" class="shout">' + title + '</h2>' + contents;
   if (!panel.open) panel.showModal();
   panel.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
   panel.scrollTop = 0;
@@ -627,17 +611,16 @@ function pauseGame() {
 }
 function detail(c) {
   const w = s.weapons.find((w) => w.id === c.id);
-  if (c.kind === 'weapon') return ['새 무기', GUNS[c.id].name + ' L1', explain[c.id], c.id];
+  if (c.kind === 'weapon') return ['새 무기', GUNS[c.id].name + ' L1', explain[c.id]];
   if (c.kind === 'doctrine')
     return [
       '교범',
       DOCTRINES[c.id].name + ' ' + ((s.doctrines[c.id] || 0) + 1) + '/5',
       DOCTRINES[c.id].desc,
-      'Ⅱ',
     ];
   if (c.kind === 'relic') {
     const item = RELICS.find((r) => r.id === c.id);
-    return ['전리품', item.name, relicImpact(s, c.id, 1) || item.effect, '◆'];
+    return ['전리품', item.name, relicImpact(s, c.id, 1) || item.effect];
   }
   if (c.kind === 'rank') {
     const q = QUALITY[c.quality],
@@ -658,15 +641,14 @@ function detail(c) {
       q.name + ' 강화' + (w.level === 5 ? ' · 진화' : ''),
       GUNS[c.id].name + ' L' + w.level + ' → L' + next.level,
       values.join(' · '),
-      c.id,
     ];
   }
   return {
-    heal: ['회복', '응급처치', '최대 HP +4 · HP 12 회복', '+'],
-    capture: ['위험 +1', '포탑 노획', '원 안에서 6초를 버텨요', '★'],
-    salvage: ['즉시 정비', '분해', 'HP 30% 회복 · 주무기 강화', '+'],
-    extract: ['훈련 종료', '귀환', '훈련을 마쳐요', '↑'],
-    stay: ['이 전선에 남기', '더 싸우기', '남은 XP를 모아요', '↺'],
+    heal: ['회복', '응급처치', '최대 HP +4 · HP 12 회복'],
+    capture: ['위험 +1', '포탑 노획', '원 안에서 6초를 버텨요'],
+    salvage: ['즉시 정비', '분해', 'HP 30% 회복 · 주무기 강화'],
+    extract: ['훈련 종료', '귀환', '훈련을 마쳐요'],
+    stay: ['이 전선에 남기', '더 싸우기', '남은 XP를 모아요'],
   }[c.kind];
 }
 function menu(exclude = false) {
@@ -674,13 +656,13 @@ function menu(exclude = false) {
   const prize =
     (feedback.gift && s.t - feedback.gift.t < 1.2 ? feedback.gift.text + '　' : '') +
     (s.t - feedback.xpAt < 0.85 ? 'XP +' + feedback.sum : '');
-  const title = { level: '강화 선택', supply: '무료 보급', wreck: '보스 잔해', gate: '다음은 어디로' }[
+  const title = { level: '레벨 업', supply: '무료 보급', wreck: '보스 잔해', gate: '다음은 어디로' }[
     s.overlay.type
   ];
   const html = s.offers
     .map((c, i) => {
       if (c.kind === 'advance') return '';
-      const [tag, name, line, symbol] = detail(c);
+      const [tag, name, line] = detail(c);
       const enabled = !exclude || (['weapon', 'doctrine'].includes(c.kind) && !s.doctrines[c.id]);
       return (
         '<button class="offer" data-i="' +
@@ -688,7 +670,7 @@ function menu(exclude = false) {
         '" ' +
         (enabled ? '' : 'disabled') +
         '>' +
-        kit(c.id, symbol) +
+        kit(c.id, c.kind) +
         '<span><small>' +
         tag +
         '</small><b>' +

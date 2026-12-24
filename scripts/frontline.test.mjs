@@ -1665,3 +1665,19 @@ test('the field guide always names one next thing to do', () => {
     if (g) assert.ok(g.name && !/undefined|NaN/.test(g.name + g.note));
   }
 });
+
+test('a streak grows inside its window, heats up at each step and burns out on the run clock', async () => {
+  const { STREAK, createStreak } = await import('../src/frontline/streak.js');
+  const streak = createStreak();
+  assert.equal(streak.add(0, 1), false);
+  assert.equal(streak.add(14, 1), false);
+  assert.equal(streak.add(1, 1 + STREAK.window / 2), true, 'the fifteenth kill is the first hot step');
+  const hot = streak.read(1 + STREAK.window / 2);
+  assert.deepEqual([hot.count, hot.heat, Math.round(hot.left * 100)], [15, 1, 100]);
+  assert.equal(streak.read(1 + STREAK.window).count, 15, 'a later kill extends the window');
+  assert.equal(streak.read(1 + STREAK.window * 1.5).count, 0);
+  assert.equal(streak.add(3, 9), false);
+  assert.equal(streak.read(9).count, 3, 'a broken streak starts over');
+  streak.reset();
+  assert.equal(streak.read(9).count, 0);
+});

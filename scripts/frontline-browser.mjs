@@ -108,7 +108,7 @@ try {
     p.active = s;
     const { ctx, page } = await context(p);
     await page.getByRole('button', { name: '전투 계속 ▶', exact: true }).click();
-    await page.getByRole('heading', { name: '강화 선택', exact: true }).waitFor();
+    await page.getByRole('heading', { name: '레벨 업', exact: true }).waitFor();
     await page.screenshot({ animations: 'disabled', path: out + `/mobile-${kind}-upgrade.png` });
     await page.locator('[data-choice="0"]').click();
     await page.waitForTimeout(1000);

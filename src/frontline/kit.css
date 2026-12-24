@@ -1,0 +1,87 @@
+/* RIFT interface kit: type, colour, riveted frames, buttons and item icons.
+   The campaign and the training ground both load this file first.
+   Frames and icons are drawn by scripts/draw-ui-kit.py. */
+@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11.woff2'); font-display: swap; }
+@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11-Bold.woff2'); font-weight: 700; font-display: swap; }
+:root {
+  /* Night steel, brass and signal light. Every colour comes from here. */
+  --deep: #101b25;
+  --panel: #1a282f;
+  --glass: #18252cf0;
+  --raised: #2b3940;
+  --rule: #526670;
+  --line: #71828a;
+  --ink: #f3e9cf;
+  --muted: #bac4c3;
+  --action: #f2bc5b;
+  --action-deep: #a47536;
+  --xp: #78dcd1;
+  --hp: #93d154;
+  --hot: #ffad52;
+  --cold: #73e4ee;
+  --danger: #ff7467;
+  --focus: #fff3cf;
+  --key: #0d141a;
+  /* Galmuri is drawn on a 12px grid. These six steps land on whole device pixels at 3x;
+     the wide set below does the same at 2x. Nothing outside the scale. The last one only shouts. */
+  --t1: 12px;
+  --t2: 16px;
+  --t3: 20px;
+  --t4: 28px;
+  --t5: 36px;
+  --t6: 44px;
+  /* One drawn pixel of the frames. */
+  --u: 2px;
+  --edge: 12px;
+  /* The hard black edge that keeps shouted text readable over a fight. */
+  --stroke: 2px 0 var(--key), -2px 0 var(--key), 0 2px var(--key), 0 -2px var(--key), 2px 2px var(--key),
+    -2px 2px var(--key), 2px -2px var(--key), -2px -2px var(--key), 0 4px var(--key), 2px 4px var(--key), -2px 4px var(--key);
+  color-scheme: dark;
+}
+@media (min-width: 701px) and (min-height: 521px) {
+  :root { --t2: 18px; --t3: 24px; --t4: 30px; --t6: 48px; --u: 3px; --edge: 24px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+small { font-size: var(--t1); color: var(--muted); }
+button, input, select { font: inherit; }
+
+/* Frames: a riveted plate for panels, a thin trim over the fight, a recess for items. */
+.plate { border: calc(6 * var(--u)) solid transparent; border-image: url('../../art/ui/plate.png') 7 / calc(7 * var(--u)); background: var(--panel) padding-box; image-rendering: pixelated; }
+.trim { border: calc(3 * var(--u)) solid transparent; border-image: url('../../art/ui/trim.png') 3; background: var(--glass) padding-box; image-rendering: pixelated; }
+.slot { border: calc(3 * var(--u)) solid transparent; border-image: url('../../art/ui/slot.png') 3 fill; image-rendering: pixelated; }
+.shout { color: var(--action); font-weight: 700; text-shadow: var(--stroke); }
+
+button {
+  min-height: 44px;
+  padding: 2px 14px;
+  color: var(--ink);
+  background: none;
+  border: calc(2 * var(--u)) solid transparent;
+  border-bottom-width: calc(4 * var(--u));
+  border-image: url('../../art/ui/button-steel.png') 2 2 4 fill;
+  image-rendering: pixelated;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button[aria-pressed='true'] { color: #ffe3a3; border-image-source: url('../../art/ui/button-picked.png'); }
+:is(.primary, .prime) { color: #2a1b0b; border-image-source: url('../../art/ui/button-brass.png'); font-weight: 700; }
+button:is(:active, .pressed):not(:disabled) { transform: translateY(var(--u)); filter: brightness(1.2); }
+button:disabled { opacity: 0.55; cursor: default; }
+:is(button, input, select, a):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  button:not(:disabled):hover { filter: brightness(1.12); }
+}
+
+/* Items: 24 px drawings, eight to a row. Show them at whole multiples of 24. */
+.item { --s: 48px; display: inline-block; flex-shrink: 0; width: var(--s); height: var(--s); background: url('../../art/ui/icons.png') calc(var(--s) * -1 * var(--c)) calc(var(--s) * -1 * var(--r)) / calc(var(--s) * 8) auto no-repeat; image-rendering: pixelated; }
+/* Weapon art: one 3 x 2 sheet read in thirds, so any box size works without its own offsets. */
+.weapon-art { display: inline-block; flex-shrink: 0; width: 60px; height: 48px; background: url('../../art/mission/field-kit-v018.webp') 0 0 / 300% auto no-repeat; image-rendering: pixelated; }
+.weapon-R { background-position: 50% 0; }
+.weapon-F { background-position: 100% 0; }
+.weapon-S { background: url('../../art/mission/shotgun-v193.webp') center / contain no-repeat; }
+.weapon-D, .weapon-L { background: url('../../art/ui/gadgets.png') 0 50% / 200% auto no-repeat; }
+.weapon-L { background-position: 100% 50%; }

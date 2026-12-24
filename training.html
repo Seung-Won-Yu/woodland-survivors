@@ -1,29 +1,29 @@
 <!doctype html><html lang="ko">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RIFT · 해안 훈련장</title>
-<link rel="stylesheet" href="./src/frontline/training/hud.css">
+<link rel="stylesheet" href="./src/frontline/kit.css"><link rel="stylesheet" href="./src/frontline/training/hud.css">
 <body data-page="0"><header><button id="homeKey" aria-label="훈련장으로">◀</button><strong>RIFT</strong><nav><button data-n="7">획득 비교</button><button data-n="8">보급 훈련</button><button data-n="9">장갑차 격파</button></nav><button id="audio" aria-pressed="false">소리</button><button id="less" aria-pressed="false">움직임 줄이기</button></header>
-<section id="home"><strong class="logo">RIFT</strong><div><h1>해안 훈련장</h1><p>무기와 보스 공격을 미리 연습해요.<br>기록에는 남지 않아요.</p>
+<section id="home"><strong class="logo shout">RIFT</strong><div><h1 class="shout">해안 훈련장</h1><p>무기와 보스 공격을 미리 연습해요.<br>기록에는 남지 않아요.</p>
 <button disabled class="main prime" data-open="10"><span><span id="ready">불러오는 중</span><small>15초</small></span><span aria-hidden="true">▶</span></button>
 <div class="choices"><button disabled data-open="9">장갑차 격파</button><button disabled data-open="8">보급 훈련</button><button disabled data-open="7">획득 비교</button><button id="lobby">본편으로</button></div></div></section>
 <main id="stage"><canvas id="field" tabindex="-1" aria-label="해안 전투"></canvas>
-<div id="toast" role="status" hidden></div><div id="gain" hidden></div><div id="note">훈련장 준비 중</div>
+<div id="toast" class="trim" role="status" hidden></div><div id="gain" class="trim" hidden></div><div id="note" class="trim">훈련장 준비 중</div>
 <div id="hud" hidden>
- <div id="vitals">
+ <div id="vitals" class="trim">
   <div class="line"><b id="level"></b><span id="hp"></span></div>
   <div class="meter"><i id="life"></i></div>
   <div class="meter xp"><i id="exp"></i></div>
-  <span id="guard" hidden></span>
+  <span id="guard" class="trim" hidden></span>
  </div>
- <div id="timer"><span id="countdown"></span><span id="tally"></span></div>
+ <div id="timer" class="trim"><span id="countdown"></span><span id="tally"></span></div>
  <button id="pause" aria-label="전투 정지 및 장비 확인">Ⅱ</button>
- <div id="boss" hidden>강습 장갑차 <div class="meter"><i id="enemyhp"></i></div></div>
+ <div id="boss" class="trim" hidden>강습 장갑차 <div class="meter"><i id="enemyhp"></i></div></div>
  <div id="gear"></div><div id="stick" hidden><i></i></div>
- <button id="near" class="prime" hidden></button>
- <div id="actions"><button id="support"><b>지원</b><small></small></button><button id="dash"><b>회피</b><small></small></button></div>
- <div id="hint">끌어서 이동해요. 사격은 자동이에요</div>
+ <button id="near" hidden></button>
+ <div id="actions"><button id="dash"><b>회피</b><small></small></button><button id="support"><b>지원</b><small></small></button></div>
+ <div id="hint" class="trim">끌어서 이동해요. 사격은 자동이에요</div>
 </div>
-<dialog id="panel" aria-labelledby="title"></dialog>
+<dialog id="panel" class="plate" aria-labelledby="title"></dialog>
 </main>
 <footer><select id="route" aria-label="획득 장면"><option>자석</option><option>폭탄</option><option>구급</option><option>만피 구급</option><option>보호막</option></select>
 <button id="ab">개선안</button><button id="play" class="prime">재생</button>

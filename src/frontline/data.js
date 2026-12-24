@@ -1,5 +1,5 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
-export const VERSION = '0.211.0';
+export const VERSION = '0.212.0';
 // Everything the game says about an operator. Rename one by editing `name`.
 export const HEROES = {
   hajin: {

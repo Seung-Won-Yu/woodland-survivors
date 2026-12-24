@@ -2,7 +2,7 @@
 import { BOSSES, CAPTURES, DOCTRINES, GUNS, LINKS, QUALITY, RELICS, RISKS, STAGES } from './data.js';
 import { railPreference, stats } from './model.js';
 import { EVOLUTION_COPY, relicImpact } from './presentation.js';
-import { attackPreview, icon, uiIcon, weaponArt } from './icons.js';
+import { attackPreview, icon, weaponArt } from './icons.js';
 import { captureIcon, recovered } from './capture-art.js';
 import { forgeHint } from './guide.js';
 import { esc, josa } from './text.js';
@@ -20,9 +20,6 @@ const GEAR = {
   H: ['중거리', '앞장선 적부터 빠르게 쏴요', '진화하면 두 명을 더 꿰뚫어요'],
   D: ['중거리', '드론 두 대가 가까운 적을 쫓아요', '진화하면 드론이 하나 늘어요'],
   L: ['원거리', '긴 광선이 한 줄을 모두 맞혀요', '진화하면 광선이 잠깐 남아요'],
-};
-const DOCTRINE_MARK = {
-  power: '↟', tempo: '»', coverage: '⋔', pickup: '∪', learning: '▤', luck: '✦', armor: '▱', precision: '⌖',
 };
 const FUSION = {
   conduction: ['로켓이 터지면 최대 6번 전기가 번져요', '기관총과 로켓의 공격은 그대로 이어져요'],
@@ -96,7 +93,7 @@ function gateCard(run, c) {
       ],
       detail: 'HP 15%를 채우고 떠나요. 바닥에 남은 것은 두고 가요',
       kind: '다음 전선',
-      image: uiIcon('advance'),
+      image: icon('advance'),
       tone: 'plan-step',
     };
   if (c.kind === 'extract')
@@ -105,14 +102,14 @@ function gateCard(run, c) {
       rows: [run.stage === 2 ? '다음 출격에 쓸 희귀 무장을 챙겨요' : '모은 크레딧과 도안을 챙겨요'],
       detail: '다음 판은 새 지형에서 Lv.1로 시작해요',
       kind: '여기서 마치기',
-      image: uiIcon('extract'),
+      image: icon('extract'),
     };
   return {
     title: '더 싸우기',
     rows: ['남은 보급과 XP를 모아요'],
     detail: '오래 머물수록 추격이 거세져요',
     kind: '이 전선에 남기',
-    image: uiIcon('stay'),
+    image: icon('stay'),
   };
 }
 function salvageCard(run) {
@@ -163,7 +160,7 @@ export function describe(run, c) {
         rows: [DOCTRINES[c.id].desc],
         detail: '모든 무기에 적용돼요 · 최대 L5',
         kind: '교범',
-        image: `<span class="doctrine-art">${DOCTRINE_MARK[c.id]}</span>`,
+        image: icon(c.id),
       };
     }
     case 'relic':
@@ -218,7 +215,7 @@ export function describe(run, c) {
     case 'heal':
       return { title: '야전 정비', rows: ['최대 HP +4', 'HP 12 회복'], detail: '바로 적용돼요', kind: '정비', image: icon('combat_bandage') };
     case 'decline':
-      return { title: '지나가기', rows: ['지금 장비 그대로'], detail: '아무것도 잃지 않아요', kind: '거절', image: uiIcon('decline') };
+      return { title: '지나가기', rows: ['지금 장비 그대로'], detail: '아무것도 잃지 않아요', kind: '거절', image: icon('decline') };
     default:
       return gateCard(run, c);
   }
@@ -237,13 +234,13 @@ function offer(run, c, index, banishing) {
   const rail = d.rail
     ? `<i class="rank-rail" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i < d.rail ? 'owned' : i === d.rail ? 'gain' : ''}"></i>`).join('')}</i>`
     : '';
-  return `<button class="offer ${d.tone || ''}" data-choice="${index}" style="--quality:${QUALITY[d.quality || 0].color}" ${disabled ? 'disabled' : ''}>
+  return `<button class="offer ${d.tone || ''}" data-choice="${index}" data-quality="${d.quality || 0}" style="--quality:${QUALITY[d.quality || 0].color}" ${disabled ? 'disabled' : ''}>
     <span class="offer-art">${d.image}</span>
     <span class="offer-content"><small>${d.kind}</small>
       <strong>${esc(d.title)}${d.step ? ` <span class="step">L${d.step[0]} → L${d.step[1]}</span>` : ''}</strong>
       ${d.rows.map(row).join('')}
       <span class="offer-detail${d.loss ? ' loss' : ''}">${esc(d.detail)}</span>${rail}</span>
-    <span class="offer-verb">${verb} <kbd>${index + 1}</kbd></span></button>`;
+    <span class="offer-verb"${c.price || banishing ? ' data-price' : ''}>${verb} <kbd>${index + 1}</kbd></span></button>`;
 }
 // The opening rack shows how a weapon fires, because nothing has been fired yet.
 function supply(run, c, index) {
@@ -263,7 +260,7 @@ function supply(run, c, index) {
 }
 
 const TITLE = {
-  level: '강화 선택',
+  level: '레벨 업',
   gate: '다음은 어디로',
   wreck: '보스 잔해',
   forge: '병기 개조',
@@ -280,7 +277,7 @@ export function choiceScreen(run, banishing) {
     level = type === 'level',
     supplying = type === 'supply';
   const over = level
-    ? `Lv.${run.level - run.pendingLevels + 1}`
+    ? `Lv.${run.level - run.pendingLevels + 1} · 하나를 골라요`
     : type === 'dock'
       ? 'XP +48 · 바닥 XP 회수'
       : `${run.stage + 1} · ${STAGES[run.stage]}`;
@@ -290,7 +287,7 @@ export function choiceScreen(run, banishing) {
       ? `보유 ${run.gold} G`
       : type === 'loot'
         ? ''
-        : '전투 정지';
+        : '';
   const note =
     type === 'wreck' && run.offers.length > 1
       ? '노획은 원 안에서 6초를 버텨야 해요. 맞으면 1초가 깎이고 20초가 지나면 사라져요.'
@@ -302,8 +299,8 @@ export function choiceScreen(run, banishing) {
     : ['emergency', 'residual', 'loot', 'dock'].includes(type)
       ? ''
       : `<button data-action="close-choice">${type === 'forge' ? '개조권 아껴 두기' : supplying ? '나중에 받기' : '전투로 돌아가기'}</button>`;
-  return `<section class="sheet choice-sheet ${type}-sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title">
-    <header><div><span class="overline">${over}</span><h1 id="choice-title">${TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
+  return `<section class="sheet plate choice-sheet ${type}-sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+    <header><div><span class="overline">${over}</span><h1 class="shout" id="choice-title">${TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
     ${note ? `<p class="inline-note">${note}</p>` : ''}
     <div class="${supplying ? 'kit-options' : 'offers'}">${run.offers.map((c, i) => (supplying ? supply : offer)(run, c, i, banishing)).join('')}</div>
     ${foot ? `<footer>${supplying ? `<span>지금 든 무기 · ${names(run.weapons)}</span>` : ''}${foot}</footer>` : ''}</section>`;
