@@ -1,5 +1,5 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
-export const VERSION = '0.214.0';
+export const VERSION = '0.214.1';
 // Everything the game says about an operator. Rename one by editing `name`.
 export const HEROES = {
   hajin: {
@@ -380,7 +380,7 @@ export const QUALITY = [
 // shot still does to the same man, `shove` how far the first pellet pushes him back.
 export const GUNS = {
   H: { name: '기관총', damage: 12, frequency: 5, range: 260, pierce: 1, color: '#ffe0a0' },
-  F: { name: '화염방사기', damage: 10, frequency: 1 / 0.3, range: 150, color: '#f7a343' },
+  F: { name: '화염방사기', damage: 10, frequency: 1 / 0.3, range: 165, color: '#f7a343' },
   R: { name: '로켓', damage: 32, frequency: 1 / 1.1, range: 300, color: '#f4bb7a' },
   S: { name: '산탄총', damage: 12, frequency: 1.5, range: 180, pierce: 1, repeat: 0.5, shove: 14, color: '#e6d6b3' },
   D: { name: '드론', damage: 22, frequency: 1, range: 180, pierce: 1, color: '#8edaf5' },

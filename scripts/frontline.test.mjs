@@ -859,6 +859,49 @@ test('rail vents alternate, cancel a marked crossing on ignition and respect coo
   advance(s, 0.25);
   assert.equal(s.counts.ventHits, 1);
 });
+test('the jet keeps the train alight and turns on whoever closes in behind', () => {
+  const duel = () => {
+    const s = railRun('F');
+    s.weapons = [{ ...weapon('F'), level: 6, evolved: true }];
+    at(s, 'beacon');
+    interact(s);
+    s.enemies = [];
+    s.boss.warmup = 9;
+    Object.assign(s.player, { x: s.boss.x, y: s.boss.y + 140 });
+    return s;
+  };
+  const aim = (s) => {
+    s.weapons[0].cooldown = 0;
+    step(s, 1 / 60);
+    return Math.sin(s.player.dir);
+  };
+  const s = duel();
+  const e = spawnEnemy(s, 'infantry', { x: s.player.x, y: s.player.y + 70 });
+  Object.assign(e, { speed: 0, hp: 9999, maxHp: 9999 });
+  assert.ok(aim(s) < -0.9, 'an unlit train comes first');
+  assert.ok(s.boss.burnUntil > s.t);
+  assert.ok(aim(s) > 0.9, 'then the soldier behind');
+  s.boss.burnUntil = s.t + 0.1;
+  assert.ok(aim(s) < -0.9, 'and back before the fire dies');
+  s.boss.exposed = s.t + 1;
+  assert.ok(aim(s) < -0.9, 'an open weak point always wins');
+  const alone = duel();
+  aim(alone);
+  assert.ok(aim(alone) < -0.9, 'nobody else around');
+});
+test('fire finishes a soldier but only singes armour', () => {
+  const burnt = (kind) => {
+    const s = createRun(16);
+    s.weapons = [weapon('F')];
+    s.player.invincible = 99;
+    const e = spawnEnemy(s, kind, { x: s.player.x + 90, y: s.player.y });
+    Object.assign(e, { speed: 0, hp: 9999, maxHp: 9999 });
+    step(s, 1 / 60);
+    return e.burn / stats(s, s.weapons[0]).damage;
+  };
+  assert.ok(Math.abs(burnt('infantry') - 0.7) < 1e-9);
+  assert.ok(Math.abs(burnt('elite') - 0.35) < 1e-9);
+});
 test('split rockets target both signal towers and a saved pair grants a single signal reward', () => {
   let s = railRun('R');
   Object.assign(s.player, { x: 2800, y: 2260 });

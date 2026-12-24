@@ -129,6 +129,9 @@ const ALT = {
   spin: 2.6,
   blade: 0.7,
 };
+// What stays alight once the jet has moved on, against the damage of one puff. A soldier who caught
+// fire should not live to reach the operator; anything armoured shrugs most of it off.
+const FIRE = { soldier: 0.7, armour: 0.35, trail: 4 };
 const second = (w) => w.evolved && w.form === 1;
 // Where drone `i` of `n` hangs. The field, the rack and the blades all read it here.
 export function droneAt(s, w, i, n) {
@@ -1153,7 +1156,7 @@ function leaveTrail(s, w) {
   s.emberOrigin = { x: p.x, y: p.y };
   s.hazards.push({
     type: 'ember', trail: true, ...s.emberOrigin, radius: 44 * st.area,
-    damage: st.damage * 2.5, life: 2.15, tick: 0,
+    damage: st.damage * FIRE.trail, life: 2.15, tick: 0,
   });
 }
 function rocketImpact(s, bullet, x, y) {
@@ -1242,8 +1245,11 @@ function fire(s, w) {
   if (s.stage === 0 && boss && near.includes(boss) &&
       (boss.recoveringUntil > s.t || (!boss.weakBroken && behindHull(s, boss)))) target = boss;
   const relays = s.stage === 1 ? near.filter((e) => e.relay) : [];
-  if (s.stage === 1 && boss && near.includes(boss) && (boss.exposed > s.t || w.id === 'F' || w.id === 'R'))
-    target = boss;
+  if (s.stage === 1 && boss && near.includes(boss)) {
+    // The jet keeps the train alight for the vents and spends the rest on whoever is closing in.
+    const lit = w.id === 'F' && boss.burnUntil > s.t + 0.25 && near.some((e) => !e.boss && !e.relay);
+    if (boss.exposed > s.t || w.id === 'R' || (w.id === 'F' && !lit)) target = boss;
+  }
   if (relays.length && (w.id === 'R' || !boss || dist(relays[0], s.player) < 180)) target = relays[0];
   const angle = Math.atan2(target.y - s.player.y, target.x - s.player.x),
     origin = { x: s.player.x, y: s.player.y };
@@ -1268,7 +1274,7 @@ function fire(s, w) {
         Math.abs(Math.atan2(Math.sin(a - angle), Math.cos(a - angle))) <
         st.angle / 2 + e.r / (dist(e, origin) || 1)
       ) {
-        e.burn = Math.max(e.burn, root * 0.35);
+        e.burn = Math.max(e.burn || 0, root * (e.boss || e.elite || e.relay ? FIRE.armour : FIRE.soldier));
         e.burnUntil = s.t + 2;
         e.lastRoot = root;
         damage(s, e, root, 'F', true);
