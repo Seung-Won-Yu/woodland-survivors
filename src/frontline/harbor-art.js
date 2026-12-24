@@ -46,31 +46,76 @@ export function harborGround(c, s, top, label) {
   for (const r of [165, 420]) ring(c, 2400, 620, r, '#c1d2bc47', 3);
   c.restore();
 }
-export function paintTide(c, h, reduced) {
+// The red covers the ground below everyone; the rim and arrows go over them.
+export function paintTide(c, h, reduced, floor = false) {
   c.save();
   c.translate(h.x, h.y);
-  const radius = h.inner || h.radius;
-  c.beginPath();
-  c.arc(0, 0, h.radius, 0, tau);
-  if (h.inner) {
-    c.moveTo(h.inner, 0);
-    c.arc(0, 0, h.inner, 0, tau);
+  const radius = h.inner || h.radius,
+    wedge = h.gap != null,
+    from = wedge ? h.gap + h.half : 0,
+    to = wedge ? h.gap - h.half + tau : tau;
+  if (floor) {
+    c.beginPath();
+    if (wedge) c.moveTo(0, 0);
+    c.arc(0, 0, h.radius, from, to);
+    if (h.inner) {
+      c.moveTo(h.inner, 0);
+      c.arc(0, 0, h.inner, 0, tau);
+    }
+    c.fillStyle = '#ea402d55';
+    c.fill('evenodd');
+    c.restore();
+    return;
   }
-  c.fillStyle = '#ea402d44';
-  c.fill('evenodd');
-  ring(c, 0, 0, radius, '#511e25', 10);
-  ring(c, 0, 0, radius, '#ff7961', 5);
-  if (h.inner) ring(c, 0, 0, h.radius, '#ff7961', 4);
+  const rim = (r, stroke, width) => {
+    c.beginPath();
+    c.arc(0, 0, r, from, to);
+    c.strokeStyle = stroke;
+    c.lineWidth = width;
+    c.stroke();
+  };
+  rim(radius, '#511e25', 10);
+  rim(radius, '#ff7961', 5);
+  if (h.inner) rim(h.radius, '#ff7961', 4);
   const d = h.inner ? 1 : -1;
-  if (!reduced) ring(c, 0, 0, radius + (d * 58 * h.life) / h.duration, '#ffd0a6', 2);
+  if (!reduced) rim(Math.max(1, radius + (d * (wedge ? radius : 58) * h.life) / h.duration), '#ffd0a6', 2);
   for (let i = 0; i < 16; i++) {
-    c.rotate(tau / 16);
+    const a = ((i + 1) * tau) / 16,
+      off = wedge ? Math.abs(Math.atan2(Math.sin(a - h.gap), Math.cos(a - h.gap))) : tau;
+    if (off < h.half) continue;
+    c.save();
+    c.rotate(a);
     c.fillStyle = '#ffeeb1';
     c.beginPath();
     c.moveTo(radius + d * 9, 0);
     c.lineTo(radius + d * 24, 7);
     c.lineTo(radius + d * 24, -7);
     c.fill();
+    c.restore();
+  }
+  if (wedge) {
+    // The dry wedge, in the colour that always means a safe or friendly mark.
+    c.rotate(h.gap);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.arc(0, 0, h.radius, -h.half, h.half);
+    c.closePath();
+    c.fillStyle = '#39fffe1c';
+    c.fill();
+    c.strokeStyle = '#17333a';
+    c.lineWidth = 9;
+    c.stroke();
+    c.strokeStyle = '#9ff4ea';
+    c.lineWidth = 4;
+    c.stroke();
+    for (let i = 0; i < 4; i++) {
+      const x = 130 + i * 72 - (reduced ? 0 : (h.life * 90) % 72);
+      c.beginPath();
+      c.moveTo(x + 12, -14);
+      c.lineTo(x, 0);
+      c.lineTo(x + 12, 14);
+      c.stroke();
+    }
   }
   c.restore();
 }

@@ -1,7 +1,8 @@
 // Model only. Plays the whole campaign with each gun in hand from the first second, same seeds and
 // same pilot, so a gun that quietly loses runs shows up next to the others. The pilot chases XP and
 // does not avoid enemies on the coast; it is a yardstick between guns, not a stand-in for a player.
-// node scripts/gun-balance-probe.mjs [guns] [seeds] [grade] [form]   e.g. S,D 16,102 2 1
+// node scripts/gun-balance-probe.mjs [guns] [seeds] [grade] [form] [tactic] [sky] [operator]   e.g. S,D 16,102 2 1
+// `tactic` holds one tactic from the first second (`none` for neither), `sky` lays one weather over all fronts.
 import { pathToFileURL } from 'node:url';
 import * as M from '../src/frontline/model.js';
 import { rail } from './rail-probe.mjs';
@@ -11,6 +12,10 @@ const VIEW = { width: 580, height: 1255 };
 const kills = (s) => s.counts.kills.reduce((a, b) => a + b, 0);
 // Which of the two L6 forms the fed gun takes.
 const FORM = import.meta.url === pathToFileURL(process.argv[1]).href ? Number(process.argv[5] || 0) : 0;
+const MAIN = import.meta.url === pathToFileURL(process.argv[1]).href,
+  TACTIC = MAIN && process.argv[6] !== '-' && process.argv[6],
+  SKY = MAIN && process.argv[7] !== '-' && process.argv[7],
+  PILOT = (MAIN && process.argv[8]) || 'hajin';
 const offer = (s, test) => s.offers.findIndex(test);
 // Feed one gun until it evolves, then the starting rifle.
 function pick(s, gun) {
@@ -25,12 +30,14 @@ const toward = (p, t) => {
 };
 
 export function coast(seed, gun, grade = 0) {
-  const s = M.createRun(seed, 'hajin', {}, grade),
+  const s = M.createRun(seed, PILOT, {}, grade),
     p = s.player,
     log = { lowest: p.hp, evolved: null };
   s.view = { ...VIEW };
+  if (TACTIC) s.tactics = [TACTIC, 'none'];
+  if (SKY) s.skies = [SKY, SKY, SKY];
   s.sites.find((o) => o.type === 'supply').used = true;
-  if (gun !== 'H') s.weapons.push(M.weapon(gun));
+  if (gun !== s.weapons[0].id) s.weapons.push(M.weapon(gun));
   const beacon = s.sites.find((o) => o.type === 'beacon');
   let input = {};
   for (let i = 0; i < 60 * 230 && s.status !== 'result'; i++) {
@@ -127,6 +134,7 @@ const harbor = (seed, gun, slow, out) => (from) => {
   out.home = !!(s.won && s.extracted);
   out.seconds = s.t;
   out.kills = kills(s);
+  out.bosses = s.counts.bossSeconds || [];
   return 0;
 };
 
@@ -138,7 +146,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const guns = (process.argv[2] || 'H,F,R,S,D,L').split(','),
     seeds = (process.argv[3] || '16,102,105,7,33,58,81,27').split(',').map(Number),
     grade = Number(process.argv[4] || 0);
-  console.log('무기 | 해안 생존 | 끝까지 귀환 | 멈춘 전선 1/2/3 | 진화 | 해안 보스 | 해안 최저 HP | 귀환한 판의 처치 · 시간');
+  console.log('무기 | 해안 생존 | 끝까지 귀환 | 멈춘 전선 1/2/3 | 진화 | 보스 해안/철도/항구 | 해안 최저 HP | 귀환한 판의 처치 · 시간');
   for (const gun of guns) {
     const starts = [],
       runs = [];
@@ -160,7 +168,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         `${home.length}/${runs.length}`,
         [1, 2, 3].map((k) => runs.filter((r) => !r.home && r.stage === k).length).join('/'),
         `${log('evolved')}초`,
-        `${log('boss')}초`,
+        [0, 1, 2].map((k) => middle(runs.map((r) => r.bosses?.[k]))).join('/') + '초',
         log('lowest'),
         `${middle(home.map((r) => r.kills))} · ${middle(home.map((r) => r.seconds))}초`,
       ].join(' | '),

@@ -8,8 +8,10 @@ const metres = (dx, dy) => Math.ceil(Math.hypot(dx, dy) / 22);
 
 export function bossHint(s) {
   const b = s.boss;
+  if (b.turnUntil > s.t) return '형태 전환 중';
   if (s.stage === 2) {
     const h = s.hazards.find((h) => h.harbor);
+    if (h?.gap != null) return '푸른 틈으로 피하기';
     if (h?.type === 'tide') return h.inner ? '바깥이 터져요 · 안으로' : '가운데가 터져요 · 밖으로';
     if (h) return '포격 고정 · 옆으로 피하기';
     if (b.exposed > s.t) {
@@ -30,6 +32,7 @@ export function bossHint(s) {
       s.hazards.some((h) => h.rail && h.center)
     )
       return '열차 쪽으로 회피 · 중앙 차단';
+    if (line?.lane) return '차례로 떨어져요 · 푸른 길로';
     if (s.rail?.counterUntil > s.t) return line ? '중앙 차단 · 붉은 선 주의' : '포격을 막았어요';
     if (line) return line.x === line.tx ? '세로 포격 · 좌우로' : '가로 포격 · 위아래로';
     if (s.rail?.route === 'F') {
@@ -40,8 +43,9 @@ export function bossHint(s) {
     return b.exposed > s.t ? '장갑 열림 · 집중 공격' : '교차 포격 주의';
   }
   if (b.charge) return '돌진 중 · 옆으로';
-  if (b.windupUntil > s.t) return '돌진 준비 · 붉은 선 밖으로';
+  if (b.windupUntil > s.t) return b.turned ? '연속 돌진 · 붉은 선 밖으로' : '돌진 준비 · 붉은 선 밖으로';
   if (b.recoveringUntil > s.t) return '과열 · 뒤쪽 피해 ×2.1';
+  if (b.turned && s.hazards.some((h) => h.type === 'mortar')) return '포탄 낙하 · 원 밖으로';
   return b.weakBroken ? '약점 파괴 · 공격이 느려졌어요' : '부채 탄막 · 뒤로 돌아가기';
 }
 

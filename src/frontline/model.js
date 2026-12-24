@@ -1,4 +1,4 @@
-import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS, HEROES, GRADES } from './data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS, HEROES, GRADES, TACTICS, TACTIC_AT, SKIES } from './data.js';
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const xpNeeded = (l) => 8 + 4 * (l - 1) + Math.floor((l - 1) ** 2 / 8);
@@ -44,17 +44,63 @@ export function fx(s, kind, x, y, data = {}) {
 const rank = (s, id) => s.relics[id] || 0,
   // The first page of a manual counts twice, so opening one is a real alternative to feeding the gun.
   doc = (s, id) => (s.doctrines[id] ? s.doctrines[id] + 1 : 0);
+// Tactics. `edge` says whether one is paying out this moment, for the rules and for the light on the HUD.
+const DIG = { after: 1, rate: 1.5 },
+  RUN = { after: 3, damage: 1.25 },
+  COUNTER = { seconds: 4, damage: 2 },
+  CLOSE = { within: 115, damage: 1.3 },
+  LAST = { below: 0.4, rate: 1.6 },
+  MINE = { radius: 92, fuse: 0.5, damage: 58 },
+  RAM = { reach: 34, damage: 48, shove: 38 },
+  HUNTER = { charge: 30 };
+const has = (s, id) => !!s.tactics?.includes(id);
+export function edge(s, id) {
+  if (!has(s, id)) return false;
+  if (id === 'dig') return s.player.still >= DIG.after;
+  if (id === 'run') return s.player.running >= RUN.after;
+  if (id === 'counter') return s.counterUntil > s.t;
+  if (id === 'last') return s.player.hp < s.player.maxHp * LAST.below;
+  if (id === 'mine' || id === 'ram') return s.player.dashCooldown <= 0;
+  return id === 'barrage' ? s.charge >= 60 : true;
+}
+// The weather of sortie `n`: the first one is clear, every later one has something on one front or more.
+export function skies(n) {
+  if (!(n > 1)) return [null, null, null];
+  const r = stream(`sky:${n}`),
+    kinds = Object.keys(SKIES),
+    out = [0, 1, 2].map(() => (random(r) < 0.5 ? kinds.splice(Math.floor(random(r) * kinds.length), 1)[0] : null));
+  if (!out.some(Boolean)) out[Math.floor(random(r) * 3)] = pick(r, kinds);
+  return out;
+}
+// Maru: kills within arm's reach build a plate.
+const PLATE = { within: 120, gain: 8, max: 16, seconds: 5 };
+function plate(s, e) {
+  if (dist(e, s.player) > PLATE.within + e.r) return;
+  s.closeKills = (s.closeKills || 0) + 1;
+  if (s.closeKills % HEROES.maru.steps) return;
+  s.player.shield = Math.max(s.player.shield, Math.min(PLATE.max, s.player.shield + PLATE.gain));
+  s.player.shieldUntil = s.t + PLATE.seconds;
+  fx(s, 'pulse', s.player.x, s.player.y, { radius: 46, life: 0.3, maxLife: 0.3 });
+}
+export const sky = (s) => s.skies?.[s.stage] || null;
+const RAIN = { fire: 0.85, charge: 1.7 },
+  STORM = { pace: 0.82, crowd: 1.25 };
 export function bonuses(s) {
   const n = (id) => rank(s, id);
   return {
     damage:
-      1 +
-      0.08 * doc(s, 'power') +
-      0.06 * n('reinforced_casing') +
-      0.02 * s.weakBreaks +
-      (s.risks.includes('glass') ? 0.3 : 0) +
-      s.overgrowth * 0.01,
-    speed: 1 + 0.07 * doc(s, 'tempo') + 0.04 * n('feed_link') + (s.risks.includes('pressure') ? 0.25 : 0),
+      (1 +
+        0.08 * doc(s, 'power') +
+        0.06 * n('reinforced_casing') +
+        0.02 * s.weakBreaks +
+        (s.risks.includes('glass') ? 0.3 : 0) +
+        s.overgrowth * 0.01) *
+      (edge(s, 'run') ? RUN.damage : 1) *
+      (edge(s, 'counter') ? COUNTER.damage : 1),
+    speed:
+      (1 + 0.07 * doc(s, 'tempo') + 0.04 * n('feed_link') + (s.risks.includes('pressure') ? 0.25 : 0)) *
+      (edge(s, 'dig') ? DIG.rate : 1) *
+      (edge(s, 'last') ? LAST.rate : 1),
     area: 1 + 0.08 * doc(s, 'coverage') + (0.8 * n('expanding_warhead')) / (n('expanding_warhead') + 4),
     pickup:
       40 *
@@ -107,7 +153,7 @@ export function stats(s, w) {
     e = w.evolved && !w.form ? 1 : 0,
     alt = w.evolved && w.form === 1;
   return {
-    damage: g.damage * (alt ? ALT.damage[w.id] || 1 : 1) * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
+    damage: g.damage * (w.id === 'F' && sky(s) === 'rain' ? RAIN.fire : 1) * (alt ? ALT.damage[w.id] || 1 : 1) * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
     frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
     range: g.range * (alt && w.id === 'F' ? ALT.reach : 1) * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
     area: b.area,
@@ -163,6 +209,8 @@ export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
     grade: level,
     weapons: [weapon(HEROES[operator].gun)],
     doctrines: {},
+    tactics: [],
+    skies: skies(profile.sequence),
     relics: {},
     risks: [],
     fusion: null,
@@ -495,7 +543,7 @@ function railBossStep(s,e,dt) {
   r.side *= -1;
   r.cooldown = s.t + 3.6;
   if (burning) {
-    s.hazards = s.hazards.filter(h => !(h.rail && h.type === 'line'));
+    s.hazards = s.hazards.filter(h => !(h.rail && ['line', 'open'].includes(h.type)));
     e.cooldown = Math.max(e.cooldown,1.3);
     s.player.shield = Math.max(s.player.shield, 8);
     s.player.shieldUntil = Math.max(s.player.shieldUntil, s.t + 2.5);
@@ -648,7 +696,25 @@ export function coastPlan(s) {
   const next = [lead, partner].find(w => w && !w.evolved && !s.excluded.includes(w.id));
   return { lead, partner, next, pair, ready: !!partner && lead.evolved && partner.evolved };
 }
+// Training moves the first one up to Lv.3 and adds a third.
+export const tacticLevels = (s) => [
+  s.research?.includes('early_tactic') ? 3 : TACTIC_AT[0],
+  TACTIC_AT[1],
+  ...(s.research?.includes('third_tactic') ? [21] : []),
+];
+// A tactic is due once its level is reached. A run saved before 0.214 gets the ones it missed.
+function tacticOffers(s) {
+  const now = s.level - Math.max(0, s.pendingLevels - 1),
+    held = s.tactics || [];
+  if (s.fixedDrill || held.length >= tacticLevels(s).filter((at) => now >= at).length) return null;
+  // Its own draw, so a tactic never reshuffles the gun cards that follow. A reroll moves it on.
+  const r = stream(`${s.seed}:tactic:${held.length}:${s.rerolls}`),
+    pool = Object.keys(TACTICS).filter((id) => !held.includes(id));
+  return Array.from({ length: 3 }, () => ({ kind: 'tactic', id: pool.splice(Math.floor(random(r) * pool.length), 1)[0] }));
+}
 export function levelOffers(s) {
+  const tactics = tacticOffers(s);
+  if (tactics) return tactics;
   const r = stream(`${s.seed}:level:${s.level - s.pendingLevels}:${s.offerSequence++}`),
     available = s.weapons.filter((w) => w.level < 10 && !s.excluded.includes(w.id)),
     guns = Object.keys(GUNS).filter(
@@ -777,7 +843,7 @@ export function collectDrop(s, d) {
       }
       break;
     case 'gold':
-      s.gold += d.value;
+      s.gold += d.value * (sky(s) === 'night' ? 2 : 1);
       break;
     case 'part':
       if (s.partRewards < 8) s.parts++;
@@ -865,7 +931,7 @@ function behindHull(s, e) {
   return Math.cos(bearing - facing) < Math.cos(Math.PI * 0.6);
 }
 export function damage(s, e, amount, source, direct = false, depth = 0, impact = null) {
-  if (e.hp <= 0) return;
+  if (e.hp <= 0 || e.turnUntil > s.t) return;
   if (e.relay && source === 'R') {
     // A split volley can earth both relays, delaying the next marked strike.
     e.chargedUntil = s.t + 2.5;
@@ -874,6 +940,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0, impact =
   }
   let dealt = amount * (e.dazedUntil > s.t ? RUSH.bonus : 1),
     weak = false;
+  if (GUNS[source] && has(s, 'close') && dist(s.player, e) < CLOSE.within + e.r) dealt *= CLOSE.damage;
   const overheated = s.stage === 0 && e.boss && e.recoveringUntil > s.t;
   const openCore = e.boss && s.stage === 2 && e.exposed > s.t;
   if (openCore && direct) {
@@ -911,6 +978,13 @@ export function damage(s, e, amount, source, direct = false, depth = 0, impact =
   if (direct && random(s) < bonuses(s).crit) {
     dealt *= 2;
     fx(s, 'number', e.x, e.y - 45, { value: Math.round(dealt), color: '#ffe3a8' });
+  }
+  if (e.boss && !e.turned && e.hp - dealt <= e.maxHp * TURN.at) {
+    // A fight saved past the half way mark by an older version just carries on.
+    if (e.hp > e.maxHp * TURN.at) {
+      dealt = e.hp - e.maxHp * TURN.at;
+      turnBoss(s, e);
+    } else e.turned = true;
   }
   e.hp -= dealt;
   if (source !== 'burn' && source !== 'embers') e.hit = 0.09;
@@ -963,9 +1037,19 @@ function kill(s, e, source, depth, impact) {
     }
     return;
   }
-  s.charge = Math.min(100, s.charge + (e.boss ? 25 : e.elite ? 8 : 0.6));
+  s.charge = Math.min(100, s.charge + (e.boss ? 25 : e.elite ? 8 : 0.6) * (sky(s) === 'rain' ? RAIN.charge : 1));
+  if (e.elite && has(s, 'hunter')) {
+    s.player.dashCooldown = 0;
+    s.charge = Math.min(100, s.charge + HUNTER.charge);
+  }
+  if (s.operator === 'maru') plate(s, e);
+  if (source === 'shell') s.counts.shellKills = (s.counts.shellKills || 0) + 1;
+  if (e.dazedUntil > s.t) s.counts.dazedKills = (s.counts.dazedKills || 0) + 1;
   if (e.boss) {
     s.counts.bosses.push(s.stage);
+    s.counts.bossSeconds = [...(s.counts.bossSeconds || []), +(s.t - (s.bossAt ?? s.t)).toFixed(1)];
+    if (s.research.includes('field_dressing')) heal(s, 25);
+    if (sky(s)) s.counts.skies = [...(s.counts.skies || []), sky(s)];
     s.counts.score += Math.floor([200, 300, 500][s.stage] * (1 + 0.1 * s.threat));
     s.phase = 'clear';
     s.clearedAt = s.t;
@@ -1388,6 +1472,10 @@ function slip(s) {
   if (p.slipped) return;
   p.slipped = true;
   s.charge = Math.min(100, s.charge + 6);
+  if (has(s, 'counter')) {
+    s.counterUntil = s.t + COUNTER.seconds;
+    fx(s, 'pulse', p.x, p.y, { radius: 90, life: 0.4, maxLife: 0.4 });
+  }
   s.counts.slips = (s.counts.slips || 0) + 1;
   fx(s, 'slip', p.x, p.y, { life: 0.75, maxLife: 0.75 });
   emit(s, 'slip');
@@ -1412,6 +1500,7 @@ function hitPlayer(s, amount) {
   hit -= absorbed;
   p.hp = Math.max(0, p.hp - hit);
   p.invincible = 0.45;
+  p.running = 0;
   if (s.captureTask) s.captureTask.progress = Math.max(0, s.captureTask.progress - 1);
   emit(s, 'hurt');
   fx(s, 'hurt', p.x, p.y, { life: 0.3, maxLife: 0.3 });
@@ -1427,6 +1516,33 @@ function hitPlayer(s, amount) {
     for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
     fx(s, 'pulse', p.x, p.y, { radius: 220, life: 1, maxLife: 1 });
   }
+}
+// Half way down every boss stops, sheds what it was doing and comes back with a second pattern.
+export const TURN = { at: 0.5, seconds: 1.5 };
+function turnBoss(s, e) {
+  e.turned = true;
+  e.turnUntil = s.t + TURN.seconds;
+  e.charge = null;
+  e.volley = null;
+  e.windupUntil = e.recoveringUntil = e.exposed = e.stun = 0;
+  e.cycle = 0;
+  e.cooldown = TURN.seconds + 0.35;
+  // `done` also stops the ones this very tick is still walking through.
+  for (const h of s.hazards) if (!['ember', 'beam', 'friendlyMortar'].includes(h.type) && !h.shell) h.done = true;
+  s.hazards = s.hazards.filter((h) => !h.done);
+  s.projectiles = s.projectiles.filter((p) => !p.enemy);
+  if (s.stage === 1 && s.rail?.route === 'R' && !s.enemies.some((o) => o.relay && o.hp > 0))
+    for (const sign of [-1, 1]) tower(s, e.x + sign * 162, e.y + 45, 'train');
+  // The shock clears a ring of infantry, so the new pattern starts on open ground.
+  for (const o of s.enemies) {
+    const away = Math.atan2(o.y - e.y, o.x - e.x);
+    if (!o.elite && !o.relay && dist(o, e) < 260) move(s, o, Math.cos(away) * 70, Math.sin(away) * 70, o.r);
+  }
+  // Its plating bursts open: something to patch up with, on the player's side of the wreckage.
+  const side = Math.atan2(s.player.y - e.y, s.player.x - e.x);
+  drop(s, 'heal', e.x + Math.cos(side) * 130, e.y + Math.sin(side) * 130);
+  fx(s, 'pulse', e.x, e.y, { radius: 280, life: 0.7, maxLife: 0.7 });
+  emit(s, 'boss-turn');
 }
 export function summonBoss(s) {
   if (s.phase !== 'field') return false;
@@ -1470,6 +1586,7 @@ export function summonBoss(s) {
     if (dist(s.player, { x: 2400, y: 900 }) < 95) Object.assign(b, { x: 2400, y: 620 });
   }
   disperseEscorts(s);
+  s.bossAt = s.t;
   s.phase = 'boss';
   emit(s, 'boss-arrival');
   return true;
@@ -1497,6 +1614,7 @@ function bossStep(s, dt) {
       dt * 0.8,
     );
   }
+  if (e.turnUntil > s.t) return;
   if (s.stage === 1) {
     railBossStep(s,e,dt);
     if (!s.boss) return;
@@ -1512,48 +1630,39 @@ function bossStep(s, dt) {
     e.charge.left -= dt;
     if (dist(e, s.player) < 75) hitPlayer(s, 24);
     if (e.charge.left <= 0) {
+      const again = e.charge.again;
       e.charge = null;
-      e.exposed = s.t + 2.5;
-      e.recoveringUntil = s.t + 2.5;
+      // The second charge locks on from where the first one stopped, then the engine boils over.
+      if (again) ramWarning(s, e, aim, 0.75);
+      else {
+        e.recoverFor = e.turned ? 3.4 : 2.5;
+        e.exposed = e.recoveringUntil = s.t + e.recoverFor;
+        e.cooldown = Math.max(e.cooldown, e.turned ? 2.2 : 0);
+      }
     }
     return;
+  }
+  if (e.volley && s.t >= e.volley) {
+    e.volley = null;
+    fan(s, e, 6);
   }
   e.cooldown -= dt;
   if (e.cooldown > 0) return;
   e.cycle++;
   e.cooldown = e.weakBroken ? 3.6 : 2.6;
   if (s.stage === 0) {
-    if (e.cycle % 3 === 0) {
-      const angle = e.hullAngle;
-      e.windupUntil = s.t + 1.1;
-      s.hazards.push({
-        type: 'charge',
-        x: e.x,
-        y: e.y,
-        tx: e.x + Math.cos(angle) * 450,
-        ty: e.y + Math.sin(angle) * 450,
-        width: 180,
-        life: 1.1,
-        boss: e.id,
-        angle,
-      });
-      emit(s, 'boss-warning');
-    } else {
-      const count = e.weakBroken ? 3 : 5;
-      for (let i = 0; i < count; i++)
-        projectile(s, e, e.dir + (i - (count - 1) / 2) * 0.28, 8, 'enemy', {
-          enemy: true,
-          speed: 150,
-          life: 4,
-          r: 6,
-        });
-      emit(s, 'warning');
+    if (e.turned && e.cycle % 3 === 2) shelling(s, e);
+    else if (e.cycle % 3 === (e.turned ? 1 : 0)) ramWarning(s, e, e.hullAngle, 1.1, e.turned);
+    else {
+      fan(s, e, e.weakBroken && !e.turned ? 3 : 5);
+      if (e.turned) e.volley = s.t + 0.5;
     }
   }
-  if (s.stage === 1) {
+  if (s.stage === 1 && e.turned && e.cycle % 2) rollingBarrage(s, e);
+  else if (s.stage === 1) {
     const vertical = e.cycle % 2 === 0;
     e.railStop = s.t + 1.15;
-    const lines = e.weakBroken ? [0] : [-140, 0, 140];
+    const lines = e.weakBroken && !e.turned ? [0] : [-140, 0, 140];
     for (const offset of lines)
       s.hazards.push({
         type: 'line',
@@ -1573,12 +1682,92 @@ function bossStep(s, dt) {
   }
   if (s.stage === 2) harborSalvo(s, e);
 }
+// Phase one spreads five rounds. Phase two sends a second row through the gaps of the first.
+function fan(s, e, count) {
+  for (let i = 0; i < count; i++)
+    projectile(s, e, e.dir + (i - (count - 1) / 2) * 0.28, 8, 'enemy', { enemy: true, speed: 150, life: 4, r: 6 });
+  emit(s, 'warning');
+}
+function ramWarning(s, e, angle, windup, again = false) {
+  e.windupUntil = s.t + windup;
+  e.hullAngle = angle;
+  s.hazards.push({
+    type: 'charge',
+    x: e.x,
+    y: e.y,
+    tx: e.x + Math.cos(angle) * 450,
+    ty: e.y + Math.sin(angle) * 450,
+    width: 180,
+    life: windup,
+    boss: e.id,
+    angle,
+    again,
+  });
+  emit(s, 'boss-warning');
+}
+// Five shells walk around the spot the player stood on. Leaving early is safe in any direction.
+function shelling(s, e) {
+  const p = s.player,
+    start = Math.atan2(p.y - e.y, p.x - e.x);
+  for (let i = 0; i < 5; i++) {
+    const a = start + (i * Math.PI) / 2,
+      r = i ? 118 : 0,
+      life = 1.15 + i * 0.16;
+    s.hazards.push({ type: 'mortar', x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, radius: 58, life, duration: life, damage: 12 });
+  }
+  emit(s, 'boss-warning');
+}
+// The train shells five broad lanes in turn and leaves one of them alone, marked in the friendly colour.
+const LANE = { step: 124, width: 96, first: 1.35, beat: 0.18 };
+function rollingBarrage(s, e) {
+  const p = s.player,
+    upright = e.cycle % 4 === 1,
+    gap = random(s) < 0.5 ? -1 : 1,
+    at = (offset) =>
+      upright
+        ? { x: p.x + offset, y: 120, tx: p.x + offset, ty: MAP.height - 120 }
+        : { x: 180, y: p.y + offset, tx: MAP.width - 180, ty: p.y + offset };
+  let turn = 0;
+  // From the far side towards the open lane, so running ahead of the fire is the answer.
+  for (const n of [-2 * gap, -gap, 0, 2 * gap]) {
+    const life = LANE.first + turn++ * LANE.beat;
+    s.hazards.push({ type: 'line', rail: true, lane: true, ...at(n * LANE.step), width: LANE.width, life, duration: life, damage: 16 });
+  }
+  const last = LANE.first + 3 * LANE.beat;
+  s.hazards.push({ type: 'open', rail: true, ...at(gap * LANE.step), width: LANE.step - 32, life: last, duration: last, side: gap });
+  e.railStop = s.t + last;
+  e.exposed = Math.max(e.exposed || 0, s.t + last + 1.6);
+  e.cooldown = 3.6;
+  emit(s, 'boss-warning');
+}
 // Tide bands use the player's centre. An identical pair of radii drives the warning and hit test.
+export function inWedge(h, o) {
+  if (h.gap == null) return false;
+  const off = Math.atan2(o.y - h.y, o.x - h.x) - h.gap;
+  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < h.half;
+}
 function harborSalvo(s, e) {
-  const final = e.hp <= e.maxHp / 2;
+  const final = e.turned || e.hp <= e.maxHp / 2;
   e.cooldown = final ? 2.85 : 3.45;
   const life = final ? 1.15 : 1.4;
-  if (e.cycle % 2) {
+  if (e.turned && e.cycle % 4 === 0) {
+    // The whole basin floods but for one wedge, a step to either side of where the player stands.
+    const bearing = Math.atan2(s.player.y - e.y, s.player.x - e.x);
+    s.hazards.push({
+      type: 'tide',
+      harbor: true,
+      x: e.x,
+      y: e.y,
+      inner: 0,
+      radius: 440,
+      gap: bearing + (random(s) < 0.5 ? -1 : 1) * 0.95,
+      half: 0.44,
+      life: 1.75,
+      duration: 1.75,
+      damage: 20,
+    });
+    e.cooldown = 3.5;
+  } else if (e.cycle % 2) {
     const outside = e.cycle % 4 === 3;
     s.hazards.push({
       type: 'tide',
@@ -1796,6 +1985,10 @@ export function choose(s, index) {
     if (!s.usedWeapons.includes(c.id)) s.usedWeapons.push(c.id);
     emit(s, 'weapon', { id: c.id });
   }
+  if (c.kind === 'tactic') {
+    s.tactics = [...(s.tactics || []), c.id];
+    emit(s, 'tactic', { id: c.id });
+  }
   if (c.kind === 'doctrine') {
     s.doctrines[c.id] = (s.doctrines[c.id] || 0) + 1;
     if (c.id === 'armor') {
@@ -1895,7 +2088,8 @@ export function choose(s, index) {
     return true;
   }
   if (overlay.site && c.kind !== 'decline') s.sites.find((o) => o.id === overlay.site).used = true;
-  if (overlay.type === 'level') s.pendingLevels = Math.max(0, s.pendingLevels - 1);
+  // A tactic comes on top of the level's own card, so taking one never delays a gun.
+  if (overlay.type === 'level' && c.kind !== 'tactic') s.pendingLevels = Math.max(0, s.pendingLevels - 1);
   s.status = 'playing';
   s.overlay = null;
   s.offers = [];
@@ -1945,12 +2139,27 @@ export function action(s, id) {
     s.player.invincible = Math.max(0.2, s.player.invincible);
     if (s.capture?.id === 'fan_turret') s.capture.counter = true;
     s.player.dashCooldown = 2;
+    if (has(s, 'mine'))
+      s.hazards.push({
+        type: 'friendlyMortar',
+        source: 'mine',
+        x: s.player.x,
+        y: s.player.y,
+        radius: MINE.radius,
+        life: MINE.fuse,
+        duration: MINE.fuse,
+        damage: MINE.damage * bonuses(s).damage,
+      });
     emit(s, 'whoosh');
     return true;
   }
   if (id === 'support' && s.charge >= 60) {
     s.charge -= 60;
-    blast(s, s.player.x, s.player.y, 330, stats(s, s.weapons[0]).damage * 5, 'support');
+    const { x, y } = s.player,
+      damage = stats(s, s.weapons[0]).damage * 5;
+    blast(s, x, y, 330, damage, 'support');
+    if (has(s, 'barrage'))
+      s.hazards.push({ type: 'friendlyMortar', source: 'support', x, y, radius: 280, life: 0.7, duration: 0.7, damage });
     emit(s, 'burst');
     return true;
   }
@@ -2193,6 +2402,17 @@ export function step(s, dt, input = {}, onCollected) {
     p.moveAngle = Math.atan2(iy, ix);
     move(s, p, (ix / Math.max(1, len)) * speed * dt, (iy / Math.max(1, len)) * speed * dt);
   }
+  p.still = p.moving ? 0 : (p.still || 0) + dt;
+  p.running = p.moving ? (p.running || 0) + dt : 0;
+  if (p.dash > 0 && has(s, 'ram'))
+    for (const e of s.enemies) {
+      if (e.hp <= 0 || e.ramUntil > s.t || dist(e, p) > e.r + RAM.reach) continue;
+      e.ramUntil = s.t + 0.5;
+      const away = Math.atan2(e.y - p.y, e.x - p.x);
+      if (!e.elite && !e.relay) move(s, e, Math.cos(away) * RAM.shove, Math.sin(away) * RAM.shove, e.r);
+      damage(s, e, RAM.damage * b.damage, 'ram');
+      fx(s, 'hit', e.x, e.y - 15, { angle: away, source: 'S', life: 0.16, maxLife: 0.16 });
+    }
   p.dash = Math.max(0, p.dash - dt);
   p.dashCooldown = Math.max(0, p.dashCooldown - dt);
   p.invincible = Math.max(0, p.invincible - dt);
@@ -2202,7 +2422,7 @@ export function step(s, dt, input = {}, onCollected) {
   if (!s.fixedDrill) lineStep(s);
   if (!s.fixedDrill) {
     let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] *
-      (1 + 0.12 * s.threat) * grade(s).spawn;
+      (1 + 0.12 * s.threat) * grade(s).spawn * (sky(s) === 'storm' ? STORM.crowd : 1);
     if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
       rate *= 1.5;
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
@@ -2236,6 +2456,7 @@ export function step(s, dt, input = {}, onCollected) {
     }
   }
   if (s.capture) captureStep(s, p, b, dt);
+  const pace = (s.slowUntil > s.t ? 0.4 : 1) * (sky(s) === 'storm' ? STORM.pace : 1);
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.hit = Math.max(0, e.hit - dt);
@@ -2273,8 +2494,8 @@ export function step(s, dt, input = {}, onCollected) {
       move(
         s,
         e,
-        Math.cos(a) * e.speed * dt * (s.slowUntil > s.t ? 0.4 : 1),
-        Math.sin(a) * e.speed * dt * (s.slowUntil > s.t ? 0.4 : 1),
+        Math.cos(a) * e.speed * dt * pace,
+        Math.sin(a) * e.speed * dt * pace,
         e.r,
       );
     if (reach < e.r + 14) hitPlayer(s, e.squad ? SQUAD.hit : 6);
@@ -2447,7 +2668,9 @@ export function step(s, dt, input = {}, onCollected) {
         if (!s.boss) continue;
         const d = dist(h, p);
         const inside = (o) =>
-          h.type === 'tide' ? dist(h, o) >= h.inner && dist(h, o) <= h.radius : dist(h, o) < h.radius + 14;
+          h.type === 'tide'
+            ? dist(h, o) >= h.inner && dist(h, o) <= h.radius && !inWedge(h, o)
+            : dist(h, o) < h.radius + 14;
         const danger = inside(p);
         if (dodged(s, inside)) slip(s);
         if (danger && p.dash <= 0) {
@@ -2464,9 +2687,10 @@ export function step(s, dt, input = {}, onCollected) {
         else fx(s, 'pulse', h.x, h.y, { radius: h.radius });
       } else if (h.type === 'charge' && s.boss) {
         if (dodged(s, (o) => segmentDistance(h, { x: h.tx, y: h.ty }, o) < h.width / 2)) slip(s);
-        s.boss.charge = { angle: h.angle, left: 1 };
+        s.boss.charge = { angle: h.angle, left: 1, again: h.again };
         s.boss.exposed = s.t + 3;
-      } else if (h.type === 'friendlyMortar') blast(s, h.x, h.y, h.radius, h.damage, 'capture');
+      } else if (h.type === 'open') continue;
+      else if (h.type === 'friendlyMortar') blast(s, h.x, h.y, h.radius, h.damage, h.source || 'capture');
       else {
         const inside = (o) =>
           h.type === 'line'

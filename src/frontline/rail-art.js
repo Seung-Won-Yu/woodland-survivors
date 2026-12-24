@@ -180,6 +180,55 @@ export function railGuide(s, preferred) {
   ];
 }
 
+// One lane of a rolling barrage. It fills from the middle as its turn comes up, which shows the
+// order they fire in. Four of these cover the screen, so each stays thin enough to see through.
+// The red lies on the ground so nobody standing in it is washed out. Only the edges go on top.
+export function paintLaneFloor(c, h, due) {
+  const reach = Math.hypot(h.tx - h.x, h.ty - h.y),
+    half = h.width / 2;
+  c.translate(h.x, h.y);
+  c.rotate(Math.atan2(h.ty - h.y, h.tx - h.x));
+  c.fillStyle = '#d8382a3d';
+  c.fillRect(0, -half, reach, h.width);
+  c.fillStyle = '#ff4e363d';
+  c.fillRect(0, -half * due, reach, h.width * due);
+}
+export function paintShelledLane(c, h) {
+  const reach = Math.hypot(h.tx - h.x, h.ty - h.y),
+    half = h.width / 2;
+  for (const side of [-1, 1]) {
+    c.fillStyle = '#4b201d';
+    c.fillRect(0, side * half - 3, reach, 6);
+    c.fillStyle = '#ff9a76';
+    for (let x = 0; x < reach; x += 34) c.fillRect(x, side * half - 1.5, 22, 3);
+  }
+}
+// The one lane a rolling barrage leaves alone. Arrows run along it around the player.
+export function paintOpenLane(c, h, s, reduced) {
+  const upright = h.x === h.tx,
+    p = s.player;
+  c.translate(upright ? h.x : p.x, upright ? p.y : h.y);
+  if (!upright) c.rotate(-Math.PI / 2);
+  const half = h.width / 2;
+  c.fillStyle = '#39fffe1f';
+  c.fillRect(-half, -700, h.width, 1400);
+  for (const [color, wide] of [['#17333a', 8], ['#9ff4ea', 4]]) {
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.beginPath();
+    for (const side of [-1, 1]) {
+      c.moveTo(side * half, -700);
+      c.lineTo(side * half, 700);
+    }
+    const drift = reduced ? 0 : (s.t * 60) % 90;
+    for (let y = -630 - drift; y < 700; y += 90) {
+      c.moveTo(-14, y + 12);
+      c.lineTo(0, y);
+      c.lineTo(14, y + 12);
+    }
+    c.stroke();
+  }
+}
 // Lead into the crossing before the call. Position-based framing also works on
 // a resumed run, without a camera jump when the boss appears or dies.
 export function junctionView(width, height, player, baseScale) {

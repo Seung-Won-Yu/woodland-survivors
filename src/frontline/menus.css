@@ -18,47 +18,104 @@
 .detail-sheet > footer { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 12px 16px 8px; border-top: 2px solid var(--key); }
 .detail-sheet > footer .primary { min-height: 52px; font-size: var(--t2); padding: 2px 16px; }
 .detail-sheet h2 small { margin-left: 8px; font-weight: 400; }
+.detail-sheet > header .credits .item { --s: 24px; }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .columns > section { display: grid; gap: 12px; }
 .columns h2:not(:first-child) { margin-top: 12px; }
 .art { display: grid; place-items: center; }
 
-.starting-guns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.starting-guns button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; font-size: var(--t1); }
-.growth, .how { display: grid; gap: 8px; }
-.growth li { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; }
-.growth b { color: var(--action); }
+.starting-guns { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.starting-guns button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px; font-size: var(--t1); }
+.how { display: grid; gap: 8px; }
 .how li { position: relative; padding-left: 20px; }
 .how li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; transform: rotate(45deg); background: var(--action); }
-.who { display: flex; align-items: center; gap: 12px; font-size: var(--t3); }
 
-.research-group { display: grid; gap: 8px; }
-.research-group + .research-group { margin-top: 8px; }
-.research-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.research-list article { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 4px 6px; border: calc(3 * var(--u)) solid transparent; border-image: url('../../art/ui/slot.png') 3 fill; image-rendering: pixelated; }
-.research-list .art :is(svg, .weapon-art) { width: 48px; height: 48px; }
-.research-list p { font-size: var(--t1); }
-.research-list article div { display: grid; gap: 2px; }
-.research-list button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 76px; padding: 0 6px; }
-.research-list .ready button:not(:disabled) { color: #2a1b0b; border-image-source: url('../../art/ui/button-brass.png'); font-weight: 700; }
-.research-list .locked .art { filter: grayscale(1) brightness(0.6); }
-.research-list .locked button { opacity: 1; color: var(--muted); border-image-source: url('../../art/ui/button-dark.png'); }
-.research-list .owned h3 { color: var(--xp); }
-.research-list .done { min-width: 72px; text-align: center; color: var(--xp); }
-.research-list button .mark { width: 16px; height: 16px; }
-.reserve { font-size: var(--t1); }
-.meter { height: 6px; background: linear-gradient(90deg, var(--xp) var(--fill), #41525a 0); }
+/* The three fronts as pictures. The lobby, the briefing and the gate card share them. */
+.front-pic { position: relative; display: block; background: 50% 50% / cover no-repeat; image-rendering: pixelated; overflow: hidden; }
+.front-0 { background-image: url('../../art/mission/front-0-v214.webp'); }
+.front-1 { background-image: url('../../art/mission/front-1-v214.webp'); }
+.front-2 { background-image: url('../../art/mission/front-2-v214.webp'); }
+.fronts-wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fronts-wide .front-pic { aspect-ratio: 16 / 9; box-shadow: 0 0 0 calc(1 * var(--u)) var(--key); }
+.fronts-wide li > span:last-child { display: grid; gap: 4px; padding-top: 10px; }
+.fronts-wide small { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.stamp { position: absolute; right: 6px; top: 6px; padding: 0 6px; font-size: var(--t1); line-height: 18px; font-style: normal; font-weight: 700; color: var(--action); border: 2px solid; text-shadow: var(--stroke); box-shadow: 0 0 0 2px var(--key), inset 0 0 0 2px var(--key); transform: rotate(-6deg); }
+.orders { display: grid; gap: 8px; }
+.order-list { display: grid; gap: 4px; }
+.order-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px 0 4px; background: var(--deep); }
+.order-list b { font-weight: 400; line-height: 1.35; }
+.order-list li > span:last-child { color: var(--action); font-weight: 700; white-space: nowrap; }
+.order-list .met b { color: var(--xp); }
+.recruit { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 12px 8px 4px; border-top: 2px solid var(--key); }
+.recruit .face { --s: 48px; filter: brightness(0.35); }
+.recruit span b { display: block; }
+.recruit > b { color: var(--action); }
+/* On the debrief the new operator steps out of the shadow and can be picked at once. */
+.recruit.here { margin: 0; padding: 4px 12px 4px 4px; text-align: left; border-top: 0; }
+.recruit.here .face { filter: none; }
+.recruit.here small { color: var(--ink); }
 
-.finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.finds li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 8px; padding: 2px 4px; border: calc(3 * var(--u)) solid transparent; border-image: url('../../art/ui/slot.png') 3 fill; image-rendering: pixelated; }
-.finds .art { position: relative; width: 40px; height: 40px; color: var(--rule); }
-.finds :is(b, small) { display: block; font-size: var(--t1); }
-.finds li:not(.known) b { color: var(--muted); font-weight: 400; }
-.finds .known b { color: var(--action); }
-.finds .weapon-art { width: 40px; height: 32px; }
-.finds .weapon-art:nth-last-child(2) { position: absolute; top: 0; }
-.finds .weapon-art + .weapon-art { position: absolute; bottom: -4px; }
-.finds .capture-art { width: 40px; }
+/* Loadout: the gun on the bench, then what it can turn into. */
+.bench-gun, .bench-item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.bench-gun .kit-window, .bench-item .kit-window { border: calc(1 * var(--u)) solid var(--key); }
+.bench-gun > div, .bench-item > div { display: grid; gap: 6px; align-content: center; }
+.bench-gun h2, .bench-item h2 { font-size: var(--t3); }
+[data-gear='F'] { --signal: var(--hot); }
+[data-gear='R'] { --signal: var(--cold); }
+:is([data-gear='S'], [data-gear='H']) { --signal: #ffda7c; }
+.gauges { display: grid; gap: 4px; }
+.gauges div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: center; font-size: var(--t1); color: var(--muted); }
+.gauges dd { height: 10px; background: linear-gradient(90deg, var(--action) var(--fill), #41525a 0); mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent 0 10%); }
+.branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.branches li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; }
+.branches li > span:last-child { display: grid; gap: 2px; }
+.branches .form-plan, .pair { width: 72px; height: 72px; box-shadow: 0 0 0 calc(1 * var(--u)) var(--key); }
+.pair { display: grid; place-items: center; background: #26383f; }
+.columns.bench { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.who-card { align-content: start; }
+.who-card h2 { font-size: var(--t3); }
+.who-art { position: relative; height: 200px; background: url('../../art/mission/hangar-v014.webp') 50% 82% / 560px auto; box-shadow: 0 0 0 calc(1 * var(--u)) var(--key); overflow: hidden; }
+.who-art .operator-image { inset: auto auto -6px 50%; width: 192px; height: 192px; margin-left: -96px; }
+
+/* Research: one drawing on the bench, the rest on shelves of the same crates. */
+.bench-item { grid-template-columns: 280px minmax(0, 1fr); min-height: 152px; }
+.bench-item .kit-window { aspect-ratio: auto; height: 152px; --lamp: var(--action); }
+.bench-item .kit-window .item { --s: 96px; }
+.bench-item .kit-window :is(.weapon-art, .capture-art) { position: static; width: 144px; height: 112px; transform: none; }
+.bench-item.locked .kit-window { --lamp: #7d8f94; }
+.bench-item.locked .kit-window > * { filter: brightness(0.5) saturate(0.4); }
+.bench-item button { min-height: 48px; max-width: 280px; padding: 0 16px; font-size: var(--t2); }
+.bench-item .primary { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.bench-item .mark { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; display: inline-block; }
+.bench-item .ok { color: var(--xp); }
+.meter { display: block; height: 8px; max-width: 280px; background: linear-gradient(90deg, var(--xp) var(--fill), #41525a 0); }
+.shelf { display: grid; gap: 8px; }
+.shelf > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.shelf button { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px 4px; border-image-source: url('../../art/ui/button-dark.png'); }
+.shelf button[aria-pressed='true'] { border-image-source: url('../../art/ui/button-picked.png'); }
+.shelf .art { width: 100%; height: 52px; }
+.shelf .art :is(.weapon-art, .capture-art) { width: 60px; height: 48px; }
+.shelf b { font-size: var(--t1); font-weight: 400; line-height: 1.3; }
+.shelf .ready small { color: var(--action); }
+.shelf .owned small { color: var(--xp); }
+.shelf .locked .art > * { filter: brightness(0.48) saturate(0.5); }
+
+/* Records: a wall of guns. An empty hook keeps the outline of what belongs there. */
+.wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin-top: 8px; }
+.wall li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 4px; }
+.wall .kit-window { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2.2; border: calc(1 * var(--u)) solid var(--key); --lamp: var(--action); }
+.wall .kit-window .weapon-art { position: static; width: 46%; transform: none; }
+.wall .kit-window .capture-art { width: 50%; }
+.wall li:not(.known) .kit-window { --lamp: #6f8288; }
+.wall li:not(.known) .kit-window > * { filter: brightness(0) opacity(0.62); }
+.wall li:not(.known) > b { color: var(--muted); font-weight: 400; }
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.plans > span { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 8px; }
+.plans :is(.form-plan, i) { width: 48px; height: 48px; box-shadow: 0 0 0 2px var(--key); }
+.plans i { display: grid; place-items: center; font-style: normal; color: var(--line); background: #1c2a32; }
+.plans small { line-height: 1.35; }
+.plans .form-plan + small { color: var(--ink); }
+.trophies .weapon-art + .weapon-art { margin-left: -8%; }
 .record-list, .gear { display: grid; }
 .record-list li, .gear li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 0; border-top: 2px solid var(--key); }
 .record-list li { grid-template-columns: 36px minmax(0, 1fr) auto; }
@@ -132,9 +189,14 @@
 .offer-art .item { --s: 96px; }
 .offer-art .weapon-art { width: 150px; height: 120px; }
 .offer-art .capture-art { width: 80%; max-height: 120px; }
+.offer-art .front-pic { position: absolute; inset: 0; filter: none; }
 /* Whole multiples of its 48 px map, so the squares stay square. */
 .offer-art .form-plan { width: 144px; height: 144px; margin: 8px 0; box-shadow: 0 0 0 calc(2 * var(--u)) var(--key); }
 .offer-art .weapon-art + .weapon-art { margin-left: -48px; }
+/* A card that changes how you fight, not how hard you hit. */
+.tactic-step { border-image-source: url('../../art/ui/card-3.png'); }
+.tactic-step .offer-art { --lamp: #5fd0cb; }
+.tactic-step .offer-content > small { color: var(--xp); }
 .power-step .offer-art { --lamp: var(--action); }
 .power-step .offer-art::before { content: ''; position: absolute; inset: -100%; background: repeating-conic-gradient(#ffdf8d40 0 15deg, transparent 0 30deg); filter: none; }
 .offer-content { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 12px 8px; }
@@ -196,6 +258,12 @@
   body:not(.calm) :is(.offer, .kit-option):nth-child(2) { animation-delay: 0.05s; }
   body:not(.calm) :is(.offer, .kit-option):nth-child(n + 3) { animation-delay: 0.1s; }
   body:not(.calm) .power-step .offer-art::before { animation: beam 9s linear infinite; }
+  /* Orders met are stamped one by one after the last frame of the fight has settled. */
+  body:not(.calm) .result-sheet .order-list .met .item { animation: stamp 0.18s steps(4) 0.25s backwards; }
+  body:not(.calm) .result-sheet .order-list .met:nth-child(2) .item { animation-delay: 0.4s; }
+  body:not(.calm) .result-sheet .order-list .met:nth-child(3) .item { animation-delay: 0.55s; }
+  body:not(.calm) .recruit.here { animation: deal 0.24s cubic-bezier(0.2, 1.5, 0.5, 1) 0.1s backwards; }
+  body:not(.calm) #tactics .on { animation: stamp 0.16s steps(3); }
   @keyframes stamp { from { transform: scale(1.6); opacity: 0; } }
   @keyframes deal { from { transform: translateY(-28px); opacity: 0; } }
   @keyframes beam { to { transform: rotate(1turn); } }
@@ -203,11 +271,19 @@
 
 /* Debrief. What happened, what it was worth, what is next, then straight back out. */
 .result-sheet { display: grid; gap: 16px; width: min(600px, 100%); padding: 12px 16px; overflow: auto; }
-.result-sheet h1 { margin-top: 4px; font-size: var(--t6); line-height: 1.25; }
+.result-sheet h1 { font-size: var(--t6); line-height: 1.15; }
+/* The last frame of the fight, pixel for pixel, with the verdict in its empty corner. */
+.last-shot { position: relative; height: 176px; margin: -12px -16px 0; background: var(--deep); border-bottom: calc(1 * var(--u)) solid var(--key); overflow: hidden; }
+.last-shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; image-rendering: pixelated; }
+.last-shot > div { position: absolute; inset: auto 0 0; display: grid; justify-items: start; padding: 44px 16px 8px; background: linear-gradient(transparent, #0d141ad9); }
+.last-shot .overline { color: var(--ink); text-shadow: var(--stroke); }
+.result-sheet .order-list li { min-height: 36px; grid-template-columns: 24px minmax(0, 1fr) auto; padding: 0 12px 0 8px; font-size: var(--t1); }
+.result-sheet .order-list .item { --s: 24px; }
 .debrief { display: grid; gap: 12px; }
 .result-near { color: #dfe2d2; }
 .result-near b { color: var(--action); }
 .tally { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; padding: 8px 12px; border: calc(3 * var(--u)) solid transparent; border-image: url('../../art/ui/slot.png') 3 fill; image-rendering: pixelated; }
+.tally :is(dt, dd) { white-space: nowrap; }
 .tally dt { font-size: var(--t1); color: var(--muted); }
 .tally dd { font-size: var(--t3); line-height: 1.3; font-weight: 700; }
 .tally .pay dd { color: var(--action); }
@@ -232,10 +308,31 @@
   .detail-sheet > footer { padding: 8px 4px 4px; }
   .detail-sheet > footer button { padding-inline: 4px; }
   .detail-sheet > footer .primary { padding-inline: 12px; }
-  .columns, .research-list { grid-template-columns: minmax(0, 1fr); }
-  .research-list article { gap: 8px; }
-  .research-list :is(button, .done) { min-width: 60px; }
-  .result-sheet { padding: 4px 6px; gap: 12px; }
+  .columns, .columns.bench { grid-template-columns: minmax(0, 1fr); }
+  .fronts-wide { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fronts-wide li { display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: 12px; align-items: center; }
+  .fronts-wide li > span:last-child { padding: 0; }
+  .fronts-wide small { display: block; line-height: 1.5; }
+  .fronts-wide small .item { margin-right: 6px; vertical-align: -8px; }
+  .bench-gun { gap: 12px; }
+  .bench-gun .kit-window { aspect-ratio: 1.5; }
+  .bench-gun .kit-strip { width: 118%; }
+  .branches { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bench-item { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; min-height: 148px; }
+  .bench-item .kit-window { height: 148px; }
+  .bench-item .kit-window :is(.weapon-art, .capture-art) { width: 96px; height: 78px; }
+  .shelf > div { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  .wall.trophies { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  .wall.trophies .kit-window { aspect-ratio: 1.35; }
+  .wall.trophies .weapon-art { width: 58%; }
+  .wall.trophies .weapon-art + .weapon-art { margin-left: -28%; }
+  .wall.trophies .capture-art { width: 74%; }
+  .plans > span { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .detail-sheet .tally { gap: 12px; padding: 8px 2px; }
+  .detail-sheet .tally dd { font-size: var(--t2); }
+  .result-sheet { padding: 4px 6px; gap: 10px; }
+  .last-shot { height: 164px; margin: -4px -6px 0; }
   .rearm .starting-guns button { grid-auto-flow: row; gap: 0; }
 }
 @media (pointer: coarse), (max-width: 700px) {
@@ -278,7 +375,8 @@
   .offer-content { gap: 0; padding-block: 2px; }
   .offer-content > strong, .kit-text strong { font-size: var(--t2); }
   .result-sheet { gap: 8px; }
-  .result-sheet h1 { font-size: var(--t4); }
+  .result-sheet h1 { font-size: var(--t5); }
+  .last-shot { height: 112px; }
 }
 @media (max-width: 700px) and (orientation: portrait) and (max-height: 619px) {
   .effect { font-size: var(--t1); }
@@ -291,7 +389,8 @@
   .choice-sheet h1 { font-size: var(--t4); }
   .detail-sheet > .body { padding: 4px 8px; }
   .detail-sheet > footer { padding: 6px 4px 2px; }
-  .columns, .research-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; }
+  .columns, .columns.bench { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; }
+  .last-shot { height: 132px; margin: 0; }
   .choice-sheet { gap: 6px; padding: 0 4px; }
   .choice-sheet > header > div { display: flex; align-items: baseline; gap: 12px; }
   .choice-sheet > footer button { min-height: 40px; }

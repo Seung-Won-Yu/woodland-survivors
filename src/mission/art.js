@@ -1,4 +1,4 @@
-const artNames=['operators-v211','enemies','vehicles','environment-v014','vehicle-layers-v015'];
+const artNames=['operators-v214','enemies','vehicles','environment-v014','vehicle-layers-v015'];
 const fieldArtNames=['front-terrain-v178','rail-boxcar-v120','rail-artillery-v120','port-command-v120','coast-armor-v192'];
 export const missionImageUrl=name=>new URL(`../../art/mission/${name}.webp`,import.meta.url).href;
 export const FIELD_ART_COUNT=artNames.length+fieldArtNames.length;
@@ -25,7 +25,7 @@ function sheet(im,rowCount=4){
 }
 let operatorAtlas=null;
 function loadOperators(priority){
- if(!operatorAtlas)operatorAtlas=image('operators-v211',priority).then(im=>sheet(im)).catch(error=>{operatorAtlas=null;throw error;});
+ if(!operatorAtlas)operatorAtlas=image('operators-v214',priority).then(im=>sheet(im,6)).catch(error=>{operatorAtlas=null;throw error;});
  return operatorAtlas;
 }
 export async function loadOperatorPortrait(){return {operators:await loadOperators('high')};}

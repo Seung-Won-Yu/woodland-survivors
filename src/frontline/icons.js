@@ -8,7 +8,8 @@ export const ITEMS = [
   'tempo', 'coverage', 'pickup', 'learning', 'luck',
   'armor', 'precision', 'advance', 'extract', 'stay',
   'medal', 'target', 'rifle', 'gold', 'credit',
-  'decline',
+  'decline', 'mine', 'ram', 'dig', 'run', 'counter', 'close', 'barrage',
+  'last', 'hunter', 'clear', 'night', 'rain', 'storm', 'order',
 ];
 // `size` is a multiple of 24 so every drawn pixel stays square. The crate stands in for an unknown id.
 export const icon = (id, size) => {

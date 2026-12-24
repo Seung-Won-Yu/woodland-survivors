@@ -1,7 +1,7 @@
 // The page: saved state, input, the frame loop and which screen is up. Markup lives in
 // screens.js, cards.js and hud.js; the rules live in model.js.
 import { recovered } from './capture-art.js';
-import { STAGES, STAGE_TIPS, RELICS, GUNS, FORMS, HEROES, GRADES } from './data.js';
+import { BOSSES, BOSS_TURNS, STAGES, STAGE_TIPS, RELICS, GUNS, FORMS, HEROES, GRADES, SKIES, TACTICS, enlisted, skyName } from './data.js';
 import {
   redeemHarborPass,
   createRun,
@@ -12,8 +12,10 @@ import {
   action,
   startResidual,
   finish,
+  sky,
 } from './model.js';
 import { readProfile, saveProfile, settle, buyResearch, researchOptions } from './profile.js';
+import { orderList } from './orders.js';
 import { createRenderer, loadArt } from './render.js';
 import { relicImpact } from './presentation.js';
 import { icon } from './icons.js';
@@ -55,6 +57,8 @@ const CUE = {
   suppression: 'turret-sweep',
   'mark-hit': 'xp',
   capture: 'forge-union',
+  tactic: 'evolve',
+  'boss-turn': 'rampage',
   'line-charge': 'horde',
   'line-broken': 'crowd-break',
   slip: 'guard-block',
@@ -98,7 +102,9 @@ let profile = loaded.profile,
   saveAt = 0,
   toastUntil = 0,
   bannerUntil = 0,
-  starter = null;
+  starter = null,
+  ordersMet = new Set(),
+  lastDraw = null;
 
 function save() {
   if (run && run.status !== 'result') profile.active = run;
@@ -107,6 +113,16 @@ function save() {
 function notify(text) {
   $('toast').textContent = text;
   toastUntil = performance.now() + 3500;
+}
+// Orders pay at the debrief. Meeting one is still news the moment it happens.
+function checkOrders(quiet) {
+  for (const o of orderList(profile, run))
+    if (o.met && !ordersMet.has(o.id)) {
+      ordersMet.add(o.id);
+      if (quiet) continue;
+      notify(`지령 완수 · ${o.text} · +${o.pay}\u00a0C`);
+      if (profile.settings.sound) audio.play('forge-union');
+    }
 }
 function banner(over, title, line, until) {
   $('stage-banner').innerHTML = `<small>${over}</small><b class="shout">${title}</b>${line ? `<span>${line}</span>` : ''}`;
@@ -212,6 +228,8 @@ async function launch(continuing = false, kit = null) {
     hud.reset();
     koSeen = run.counts.kills.reduce((a, b) => a + b, 0);
     chargeSeen = run.charge;
+    ordersMet = new Set();
+    checkOrders(true);
     save();
     if (profile.settings.sound) audio.unlock();
     sync();
@@ -235,9 +253,13 @@ function showPause() {
 function showResult() {
   const before = new Set(researchOptions(profile).filter((x) => x.eligible).map((x) => x.id)),
     record = profile.best,
-    gradeOpen = profile.gradeOpen;
+    gradeOpen = profile.gradeOpen,
+    medals = profile.orders.medals;
   settle(profile, run);
   saveProfile(profile, storage);
+  const shot = cutLastShot();
+  toastUntil = 0;
+  $('toast').textContent = '';
   view = 'result';
   document.body.dataset.scene = 'report';
   $('controls').hidden = true;
@@ -251,8 +273,30 @@ function showResult() {
       record,
       fresh: researchOptions(profile).find((x) => x.eligible && !before.has(x.id)),
       opened: profile.gradeOpen > gradeOpen ? profile.gradeOpen : 0,
+      joined: Object.keys(HEROES).find((id) => !enlisted(id, medals) && enlisted(id, profile.orders.medals)),
     }),
   );
+  const frame = $('last-shot');
+  if (!shot || !frame) return;
+  frame.width = shot.width;
+  frame.height = shot.height;
+  frame.getContext('2d').drawImage(shot, 0, 0);
+}
+// The strip of the field around the player, pixel for pixel, taken before the scene changes.
+function cutLastShot() {
+  const world = $('world'),
+    dpr = world.width / innerWidth || 1;
+  if (!lastDraw || !world.width) return null;
+  const { camera, scale } = lastDraw,
+    out = document.createElement('canvas');
+  out.width = Math.min(world.width, Math.round(600 * dpr));
+  out.height = Math.min(world.height, Math.round(200 * dpr));
+  const within = (v, size, full) => Math.round(Math.min(full - size, Math.max(0, v - size / 2)));
+  // Right of centre where there is room and a little high, so the title keeps the lower left.
+  const x = within(((run.player.x - camera.x) * scale + innerWidth / 2) * dpr - out.width * 0.2, out.width, world.width),
+    y = within(((run.player.y - camera.y) * scale + innerHeight / 2 - 22 * scale) * dpr + out.height * 0.14, out.height, world.height);
+  out.getContext('2d').drawImage(world, x, y, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
 }
 function sync() {
   if (!run || view !== 'play') return;
@@ -307,6 +351,7 @@ const ACTIONS = {
     saveProfile(profile, storage);
     home();
   },
+  briefing: () => detail('briefing', screens.briefing(profile)),
   research: () => detail('research', screens.research(profile)),
   records: () => detail('records', screens.records(profile)),
   loadout: () => detail('loadout', screens.loadout(profile, hero, starter)),
@@ -357,6 +402,8 @@ function press(b) {
   if (d.hero) {
     hero = profile.hero = d.hero;
     saveProfile(profile, storage);
+    // The debrief offers a new operator too, and the lobby has its own scene.
+    if (view !== 'lobby') home();
     return refresh(screens.lobby(profile, hero), `[data-hero="${hero}"]`);
   }
   if (d.grade) {
@@ -366,6 +413,7 @@ function press(b) {
   }
   if (d.starter) {
     starter = d.starter;
+    if (view === 'loadout') return refresh(screens.loadout(profile, hero, starter), `[data-starter="${starter}"]`);
     for (const option of ui.querySelectorAll('[data-starter]')) option.setAttribute('aria-pressed', option === b);
     return;
   }
@@ -374,7 +422,12 @@ function press(b) {
     if (d.reserve) profile.reserved = d.reserve;
     saveProfile(profile, storage);
     if (profile.settings.sound) audio.play('choose');
-    return refresh(screens.research(profile), `[data-reserve="${d.reserve || d.research}"]`);
+    return refresh(screens.research(profile, d.research || d.reserve), `[data-pick="${d.reserve || d.research}"]`);
+  }
+  if (d.pick) {
+    refresh(screens.research(profile, d.pick), `[data-pick="${d.pick}"]`);
+    // On a phone the shelf can be far below the bench it changes.
+    return ui.querySelector('.bench-item').scrollIntoView({ block: 'nearest' });
   }
   if (d.choice !== undefined) {
     if (choiceBanish) {
@@ -535,14 +588,20 @@ function frame(now) {
         if (run.status !== 'playing') break;
       }
     } else accumulator = 0;
-    renderer?.draw(run, { reduced, shake: feel.offset(now) });
+    lastDraw = renderer?.draw(run, { reduced, shake: feel.offset(now) });
     const events = run.events.splice(0);
     const sounds = new Set();
     for (const e of events) {
       feel.hit(e.type, now, reduced);
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
-        banner(`STAGE ${run.stage + 1}`, STAGES[run.stage], STAGE_TIPS[run.stage], now + 1900);
+        const weather = sky(run);
+        banner(
+          `STAGE ${run.stage + 1}`,
+          STAGES[run.stage],
+          weather ? `${skyName(weather, run.stage)} · ${SKIES[weather].line}` : STAGE_TIPS[run.stage],
+          now + (weather ? 2600 : 1900),
+        );
         $('stage-banner').firstElementChild.dataset.stage = run.stage;
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id),
@@ -556,6 +615,9 @@ function frame(now) {
         banner('무기 합체', fusionName(run.fusion), fusionLine(run.fusion), now + 2300);
       else if (e.type === 'capture') notify(`${recovered[e.id][0]} 장착 · ${recovered[e.id][2]}`);
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);
+      else if (e.type === 'boss-arrival') banner('보스 등장', BOSSES[run.stage], '', now + 1700);
+      else if (e.type === 'boss-turn') banner(BOSSES[run.stage], '형태 전환', BOSS_TURNS[run.stage], now + 2000);
+      else if (e.type === 'tactic') notify(`${TACTICS[e.id].name} · ${TACTICS[e.id].tip}`);
       else if (e.type === 'line-broken') banner('방어선 돌파', '전진!', 'XP 회수 · HP +12', now + 1500);
       if (e.type in BUZZ) buzz(BUZZ[e.type]);
       sounds.add(CUE[e.type] || e.type);
@@ -603,6 +665,7 @@ function frame(now) {
       if (run.status !== 'result') {
         music.follow(run);
         music.muffle(run.status !== 'playing');
+        checkOrders();
       }
       sync();
       hudAt = now + 80;
