@@ -12,7 +12,7 @@ import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { paintLine } from './line-art.js';
 import { wornGround } from './ground-art.js';
-import { MAP, REGIONS, CAPTURES } from './data.js';
+import { MAP, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
@@ -552,7 +552,7 @@ export function createRenderer(canvas, art, training = null) {
       c.restore();
     }
     const pose = [
-      (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
+      (s.operator === 'daon' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
     ];
     const mirror = p.dir < -Math.PI / 2 || p.dir > Math.PI / 2;
@@ -813,6 +813,20 @@ export function createRenderer(canvas, art, training = null) {
       c.stroke();
     }
   }
+  // An aimed attack passed through the dash: the ring opens and the call it fed is named.
+  function slip(f, t, reduced) {
+    const out = reduced ? 44 : 34 + 26 * (1 - (1 - t) ** 3);
+    for (let i = 0; i < 10; i++) {
+      c.save();
+      c.translate(f.x, f.y - 22);
+      c.rotate((i * TAU) / 10 + 0.2);
+      c.fillStyle = i % 2 ? '#fff6dc' : '#78dcd1';
+      const long = i % 2 ? 7 : 13;
+      c.fillRect(out, -1.5, reduced ? long : long * (1.2 - t), 3);
+      c.restore();
+    }
+    label('지원 +6', f.x, f.y - 78 - 12 / scale - (reduced ? 0 : 10 * t), '#9ff0e6');
+  }
   function effect(f, s, reduced) {
     if (training && (f.kind === 'hit' || (training.pass >= 7 &&
         (f.kind === 'bomb' || f === training.feedback.heal)))) return;
@@ -905,6 +919,8 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(-3, -3, 6, 6);
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');
+    } else if (f.kind === 'slip') {
+      slip(f, 1 - k, reduced);
     } else if (f.kind === 'hurt') {
       if (training) V.hurt(c, f, reduced);
       else circle(c, f.x, f.y - 20, 32, null, '#ff7467');

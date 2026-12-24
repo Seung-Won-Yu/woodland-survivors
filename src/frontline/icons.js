@@ -51,3 +51,13 @@ export function attackPreview(id) {
   ${targets.map((x, i) => `<g transform="translate(${x} ${i === 1 ? 36 : 43})">${foe}</g>`).join('')}
   <g class="kit-flash">${effects[id]}</g></svg>`;
 }
+
+// Solid marks for the two combat buttons and the menus. They inherit the text colour.
+const marks = {
+  dash: 'M4 20h12v5H4z M10 31h10v5H10z M4 42h12v5H4z M24 12h14l18 21-18 21H24l17-21z',
+  support: 'M29 6h6v12h-6z M22 20h20v6H22z M26 26h12v14l-6 12-6-12z M8 52h12v5H8z M44 52h12v5H44z M4 44h8v5H4z M52 44h8v5h-8z',
+  lock: 'M20 28v-9a12 12 0 0 1 24 0v9h6v28H14V28z M27 28h10v-9a5 5 0 0 0-10 0z',
+  star: 'M32 8l7 16 17 2-13 11 4 17-15-9-15 9 4-17L8 26l17-2z',
+};
+export const mark = (id) =>
+  `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${marks[id]}"/></svg>`;

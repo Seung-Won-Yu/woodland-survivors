@@ -1,4 +1,4 @@
-import { VERSION, CAPTURES, RELICS } from './data.js';
+import { VERSION, CAPTURES, RELICS, GRADES, OLD_HEROES } from './data.js';
 export const STORAGE_KEY = 'rift-frontline-profile-1.1';
 export const emptyProfile = () => ({
   version: 1,
@@ -8,6 +8,10 @@ export const emptyProfile = () => ({
   unlocks: [],
   reserved: null,
   harborPass: 0,
+  hero: 'hajin',
+  grade: 0,
+  gradeOpen: 0,
+  topGrade: -1,
   wins: 0,
   best: 0,
   recent: [],
@@ -22,8 +26,9 @@ export const emptyProfile = () => ({
     convoys: 0,
     captureElite: 0,
     railWeakHits: 0,
+    fusions: [],
   },
-  settings: { sound: true, reduced: false },
+  settings: { sound: true, reduced: false, haptics: true },
 });
 export function readProfile(storage) {
   let p = emptyProfile(),
@@ -65,6 +70,20 @@ export function readProfile(storage) {
     )
       throw Error('프로필 형식');
     if (!Number.isSafeInteger(p.harborPass) || p.harborPass < 0) p.harborPass = 0;
+    p.stats.fusions = [
+      ...new Set([...(Array.isArray(p.stats.fusions) ? p.stats.fusions : []), ...p.recent.map((r) => r.fusion)]),
+    ].filter(Boolean);
+    // Anyone who already brought the campaign home starts with the second grade open.
+    const top = GRADES.length - 1;
+    if (!Number.isInteger(p.gradeOpen) || p.gradeOpen < 0 || p.gradeOpen > top) p.gradeOpen = 0;
+    if (!Number.isInteger(p.topGrade)) p.topGrade = -1;
+    if (p.wins > 0) {
+      p.gradeOpen = Math.max(1, p.gradeOpen);
+      p.topGrade = Math.max(0, p.topGrade);
+    }
+    if (!Number.isInteger(p.grade) || p.grade < 0 || p.grade > p.gradeOpen) p.grade = 0;
+    for (const o of [p.active, ...p.recent]) if (o) o.operator = OLD_HEROES[o.operator] || o.operator;
+    p.hero = OLD_HEROES[p.hero] || p.hero;
     // Existing stages keep their saved sites and any open choice.
     if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0', '0.206.0', '0.207.0', '0.208.0', '0.209.0', '0.210.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
@@ -115,48 +134,57 @@ export function saveProfile(p, storage) {
     return false;
   }
 }
+// `progress` is [have, need] for goals that add up over several sorties.
 export function researchOptions(p) {
-  const list = CAPTURES.map((x) => ({
+  const list = CAPTURES.map((x, i) => ({
     id: x.id,
-    name: ['광각 포탑', '교차 포대', '공성 박격포'][CAPTURES.indexOf(x)] + ' 도안',
+    group: 'capture',
+    name: ['광각 포탑', '교차 포대', '공성 박격포'][i] + ' 도안',
     cost: x.researchCredits,
     eligible: p.unlocks.includes(x.id),
-    desc: '다음 판 첫 보급의 노획 병기 후보',
+    desc: '첫 보급에 이 병기가 나와요',
+    requirement: '이 병기를 노획해서 귀환하기',
   }));
   list.push(
     {
       id: 'supply_control',
+      group: 'supply',
       name: '보급 통제',
       cost: 40,
       eligible: p.stats.relics >= 10,
-      desc: '매판 재추첨 2 → 3회',
-      requirement: '전리품 누적 10회 획득',
+      desc: '강화 선택을 한 판에 3번까지 다시 뽑아요',
+      requirement: '전리품 10개 얻기',
+      progress: [p.stats.relics, 10],
     },
     {
       id: 'laser_pool',
+      group: 'supply',
       name: '레이저 무장',
       cost: 60,
       eligible: p.stats.railWeakHits >= 20,
-      desc: '강화·무장 보급에 레이저 후보 추가',
-      requirement: '철도 보스 약점 직접 적중 누적 20회',
+      desc: '보급과 강화에 레이저가 나와요',
+      requirement: '철도 보스 약점 20번 맞히기',
+      progress: [p.stats.railWeakHits, 20],
     },
   );
-  for (const [id, cost, requirement] of [
-    ['recycling_belt', 20, '한 판에서 G 300 소비'],
-    ['speed_boots', 20, '수송차 회수 누적 3회'],
-    ['precision_scope', 30, '약점 직접 적중 누적 100회'],
-    ['heavy_weight', 30, '무기 3종 진화 발견'],
-    ['capture_lens', 35, '노획 병기로 정예 누적 30명 처치'],
-    ['resonance_transmitter', 40, '연계 효과로 보병 누적 2,000명 처치'],
+  for (const [id, cost, requirement, progress] of [
+    ['recycling_belt', 20, '한 판에서 300 G 쓰기'],
+    ['speed_boots', 20, '수송차 3번 회수하기', [p.stats.convoys, 3]],
+    ['precision_scope', 30, '약점 100번 맞히기', [p.stats.weakHits, 100]],
+    ['heavy_weight', 30, '무기 3종 진화시키기', [p.stats.evolutions.length, 3]],
+    ['capture_lens', 35, '노획 병기로 정예 30명 잡기', [p.stats.captureElite, 30]],
+    ['resonance_transmitter', 40, '연쇄 효과로 보병 2,000명 잡기', [p.stats.procKills, 2000]],
   ]) {
     const r = RELICS.find((r) => r.id === id);
     list.push({
       id,
-      name: r.name + ' 후보',
+      group: 'relic',
+      name: r.name,
       cost,
       eligible: p.unlocks.includes(id),
-      desc: r.effect,
+      desc: `${r.condition} ${r.effect}`.replace(/^항상 /, ''),
       requirement,
+      progress,
     });
   }
   return list;
@@ -174,6 +202,10 @@ export function settle(p, s) {
   p.settled.push(s.id);
   p.credits += s.payout;
   if (s.won && s.extracted) p.harborPass++;
+  if (s.won) {
+    p.topGrade = Math.max(p.topGrade, s.grade || 0);
+    p.gradeOpen = Math.min(GRADES.length - 1, Math.max(p.gradeOpen, p.topGrade + 1));
+  }
   p.wins += s.won ? 1 : 0;
   p.best = Math.max(p.best, s.counts.score);
   p.stats.relics += s.counts.relics;
@@ -186,6 +218,7 @@ export function settle(p, s) {
     ...new Set([...p.stats.evolutions, ...s.weapons.filter((w) => w.evolved).map((w) => w.id)]),
   ];
   p.stats.weapons = [...new Set([...p.stats.weapons, ...s.usedWeapons])];
+  if (s.fusion) p.stats.fusions = [...new Set([...p.stats.fusions, s.fusion])];
   for (const i of s.counts.bosses) {
     const id = ['coast_clear', 'rail_clear', 'harbor_clear'][i];
     if (!p.unlocks.includes(id)) p.unlocks.push(id);
@@ -207,6 +240,7 @@ export function settle(p, s) {
     id: s.id,
     seed: s.seed,
     operator: s.operator,
+    grade: s.grade || 0,
     stage: s.stage,
     kills: s.counts.kills.reduce((a, b) => a + b, 0),
     score: s.counts.score,

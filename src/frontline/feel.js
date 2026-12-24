@@ -12,6 +12,7 @@ const TIERS = {
   'line-broken': [0.7, 90],
   'boss-arrival': [0.45, 0],
   'boss-defeated': [1, 140],
+  slip: [0.06, 45],
   evolve: [0.4, 0],
   'forge-union': [0.6, 0],
   crowd: [0.3, 0],

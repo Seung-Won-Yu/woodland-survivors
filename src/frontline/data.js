@@ -1,5 +1,43 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
 export const VERSION = '0.211.0';
+// Everything the game says about an operator. Rename one by editing `name`.
+export const HEROES = {
+  hajin: {
+    name: '하진',
+    gun: 'H',
+    row: 0,
+    trait: '관통탄',
+    steps: 3,
+    role: '표적 옆을 스치면 관통탄이 나가요',
+    how: [
+      '주황 표적을 단 적 옆으로 달리면 약점이 드러나요',
+      '표적이나 약점을 3번 맞히면 줄지어 선 적을 관통탄이 꿰뚫어요',
+      '정예와 보스의 약점을 부수면 피해가 2%씩 올라요',
+    ],
+  },
+  daon: {
+    name: '다온',
+    gun: 'R',
+    row: 2,
+    trait: '부품',
+    steps: 6,
+    role: '부품을 주우면 XP가 따라와요',
+    how: [
+      '파란 표식을 단 적과 정예, 군수함이 부품을 떨어뜨려요',
+      '주우면 주변 XP를 끌어오고 3초 동안 빨라져요',
+      '6개마다 전리품을 하나 더 얻어요. 한 판에 8번까지예요',
+    ],
+  },
+};
+// Saves made before 0.211 carry the old ids.
+export const OLD_HEROES = { marco: 'hajin', fio: 'daon', pio: 'daon' };
+// Grade 1 is the tuned campaign. Clearing one opens the next.
+export const GRADES = [
+  { name: '표준', note: '처음 세 전선', spawn: 1, hp: 1, boss: 1, elite: 1, hurt: 1, pay: 1 },
+  { name: '강화', note: '적이 더 많이 몰려와요', spawn: 1.25, hp: 1, boss: 1.25, elite: 1, hurt: 1, pay: 1.25 },
+  { name: '정예', note: '정예가 두 배로 나오고 적이 단단해요', spawn: 1.35, hp: 1.25, boss: 1.5, elite: 2, hurt: 1, pay: 1.5 },
+  { name: '한계', note: '맞으면 더 아프고 보스가 오래 버텨요', spawn: 1.35, hp: 1.25, boss: 1.7, elite: 2, hurt: 1.2, pay: 2 },
+];
 export const LINKS = [
   ['H', 'R', 'conduction', '전도 탄막'],
   ['F', 'R', 'thermobaric', '열압 소각'],
@@ -68,8 +106,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '급탄 링크',
-    effect: '공격 속도 증가',
-    condition: '항상 적용',
+    effect: '공격이 빨라져요',
+    condition: '모든 무기',
     unlock: false,
   },
   {
@@ -77,8 +115,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '강화 탄피',
-    effect: '공용 피해 증가',
-    condition: '항상 적용',
+    effect: '피해가 늘어요',
+    condition: '모든 무기',
     unlock: false,
   },
   {
@@ -86,8 +124,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '확장 탄두',
-    effect: '공격 영역 확대',
-    condition: '항상 적용',
+    effect: '공격 범위가 넓어져요',
+    condition: '모든 무기',
     unlock: false,
   },
   {
@@ -95,8 +133,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '자기 고리',
-    effect: 'XP 회수 반경 증가',
-    condition: '항상 적용',
+    effect: 'XP를 더 멀리서 끌어와요',
+    condition: '항상',
     unlock: false,
   },
   {
@@ -104,8 +142,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '강화 장갑',
-    effect: '방어 증가',
-    condition: '항상 적용',
+    effect: '받는 피해가 줄어요',
+    condition: '항상',
     unlock: false,
   },
   {
@@ -113,8 +151,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: 25,
     name: '행운 패치',
-    effect: '행운 증가',
-    condition: '항상 적용·중첩 상한 표시',
+    effect: '좋은 등급이 더 자주 나와요',
+    condition: '항상',
     unlock: false,
   },
   {
@@ -122,8 +160,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '궤도 파편',
-    effect: '직접 공격 누적으로 가까운 적에 파편',
-    condition: '직접 공격 카운트가 찼을 때',
+    effect: '가까운 적 둘에게 파편이 튀어요',
+    condition: '8번 쏠 때마다',
     unlock: false,
   },
   {
@@ -131,8 +169,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '전도 코일',
-    effect: '적중 확률로 적 사이 연쇄 피해',
-    condition: '적중 추첨 성공 시',
+    effect: '적 셋까지 전기가 번져요',
+    condition: '맞힐 때 확률로',
     unlock: false,
   },
   {
@@ -140,8 +178,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '탄화 촉매',
-    effect: '연소 처치 주변 폭발',
-    condition: '연소 공격 필요',
+    effect: '쓰러진 자리가 폭발해요',
+    condition: '불붙은 적을 잡을 때',
     unlock: false,
   },
   {
@@ -149,8 +187,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '분열 신관',
-    effect: '로켓 폭발에서 파편 분리',
-    condition: '로켓 R 필요',
+    effect: '파편이 갈라져 나가요',
+    condition: '로켓이 터질 때',
     unlock: false,
   },
   {
@@ -158,8 +196,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '회수 드론',
-    effect: 'XP 회수 누적으로 주무기 피해의 회수 펄스',
-    condition: 'XP 회수 충전 후',
+    effect: '주변 적에게 파동을 쏴요',
+    condition: 'XP를 6번 모을 때마다',
     unlock: false,
   },
   {
@@ -167,8 +205,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '전투 붕대',
-    effect: '정예 처치 시 회복',
-    condition: '정예 처치 시',
+    effect: 'HP를 회복해요',
+    condition: '정예를 잡을 때',
     unlock: false,
   },
   {
@@ -176,8 +214,8 @@ export const RELICS = [
     rarity: 'epic',
     stackCap: null,
     name: '열압 심장',
-    effect: '연소 적에 폭발 적중 시 추가 피해',
-    condition: '연소와 폭발 공격 필요',
+    effect: '한 번 더 크게 터져요',
+    condition: '불붙은 적에 로켓이 닿을 때',
     unlock: false,
   },
   {
@@ -185,8 +223,8 @@ export const RELICS = [
     rarity: 'epic',
     stackCap: 5,
     name: '폭풍 중계기',
-    effect: '전도 처치 후 후속 연결',
-    condition: '전도 처치 필요',
+    effect: '전기가 한 번 더 번져요',
+    condition: '전기로 적을 잡을 때',
     unlock: false,
   },
   {
@@ -194,8 +232,8 @@ export const RELICS = [
     rarity: 'epic',
     stackCap: null,
     name: '구급 발전기',
-    effect: '실제 회복량에 따라 충격파',
-    condition: '실제 HP 회복 필요',
+    effect: '회복한 만큼 충격파가 퍼져요',
+    condition: 'HP를 회복할 때',
     unlock: false,
   },
   {
@@ -203,8 +241,8 @@ export const RELICS = [
     rarity: 'epic',
     stackCap: 6,
     name: '성장 렌치',
-    effect: '획득 후 일정 레벨마다 전리품 추가',
-    condition: '획득 이후 레벨 성장·보상 상한 표시',
+    effect: '전리품을 하나 더 얻어요',
+    condition: '몇 레벨마다',
     unlock: false,
   },
   {
@@ -212,8 +250,8 @@ export const RELICS = [
     rarity: 'legendary',
     stackCap: 3,
     name: '탄막 발전기',
-    effect: '직접 공격 누적으로 부채꼴 탄막',
-    condition: '직접 공격 카운트가 찼을 때',
+    effect: '부채꼴로 탄막을 쏴요',
+    condition: '12번 쏠 때마다',
     unlock: false,
   },
   {
@@ -221,8 +259,8 @@ export const RELICS = [
     rarity: 'legendary',
     stackCap: 1,
     name: '역전 신호기',
-    effect: '저체력 생존 피격 시 감속·보호막·기존 XP 회수',
-    condition: '저체력 생존 피격·전장당 제한',
+    effect: '보호막이 생기고 적이 느려져요',
+    condition: 'HP 25% 아래에서 전선마다 한 번',
     unlock: false,
   },
   {
@@ -230,8 +268,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '재활용 벨트',
-    effect: '기본 XP 회수 누적으로 G 획득',
-    condition: 'XP 회수 누적 필요',
+    effect: 'G를 얻어요',
+    condition: 'XP를 50 모을 때마다',
     unlock: true,
   },
   {
@@ -239,8 +277,8 @@ export const RELICS = [
     rarity: 'common',
     stackCap: null,
     name: '급속 부츠',
-    effect: '이동 속도 증가',
-    condition: '항상 적용',
+    effect: '더 빨리 달려요',
+    condition: '항상',
     unlock: true,
   },
   {
@@ -248,8 +286,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '정밀 조준경',
-    effect: '약점 직접 피해 증가',
-    condition: '약점 직접 적중 필요',
+    effect: '약점 피해가 더 커져요',
+    condition: '약점을 맞힐 때',
     unlock: true,
   },
   {
@@ -257,8 +295,8 @@ export const RELICS = [
     rarity: 'rare',
     stackCap: null,
     name: '중량 추',
-    effect: '넉백·보스 경직 기여 증가',
-    condition: '적 적중 시',
+    effect: '적을 밀어내고 보스를 더 오래 멈춰요',
+    condition: '맞힐 때',
     unlock: true,
   },
   {
@@ -266,8 +304,8 @@ export const RELICS = [
     rarity: 'epic',
     stackCap: 3,
     name: '노획 렌즈',
-    effect: '노획 탄환 벽 적중 시 수류탄',
-    condition: '노획 병기·벽 적중 필요',
+    effect: '탄환이 둘로 갈라져요',
+    condition: '노획 병기가 벽을 맞힐 때',
     unlock: true,
   },
   {
@@ -275,8 +313,8 @@ export const RELICS = [
     rarity: 'legendary',
     stackCap: 2,
     name: '공명 송신기',
-    effect: '직접 적중의 지정 발동 추첨 추가',
-    condition: '대상 직접 적중 발동 효과 필요',
+    effect: '전기가 번질 기회가 늘어요',
+    condition: '맞힐 때 확률로',
     unlock: true,
   },
 ];
@@ -330,15 +368,15 @@ export const DOCTRINES = {
   power: { name: '화력', desc: '피해 +8%' },
   tempo: { name: '속사', desc: '공격 속도 +7%' },
   coverage: { name: '확장', desc: '공격 범위 +8%' },
-  pickup: { name: '회수', desc: 'XP 회수 반경 +20%' },
-  learning: { name: '학습', desc: '회수 XP +10%' },
+  pickup: { name: '회수', desc: 'XP 끌어오는 거리 +20%' },
+  learning: { name: '학습', desc: '얻는 XP +10%' },
   luck: { name: '행운', desc: '행운 +10' },
-  armor: { name: '방호', desc: '방어 +5 · 최대HP +4' },
+  armor: { name: '방호', desc: '방어 +5 · 최대 HP +4' },
   precision: { name: '정밀', desc: '치명타 확률 +4%' },
 };
 export const RISKS = [
   { id: 'glass', name: '유리 탄창', gain: '피해 +30%', loss: '받는 피해 +20%' },
-  { id: 'pressure', name: '고압 급탄', gain: '공격 속도 +25%', loss: '최대HP −15%' },
-  { id: 'magnet', name: '강력 자석', gain: '회수 반경 +70%', loss: '이동 속도 −12%' },
+  { id: 'pressure', name: '고압 급탄', gain: '공격 속도 +25%', loss: '최대 HP −15%' },
+  { id: 'magnet', name: '강력 자석', gain: 'XP 끌어오는 거리 +70%', loss: '이동 속도 −12%' },
 ];
 export const MAP = { width: 4800, height: 3600 };

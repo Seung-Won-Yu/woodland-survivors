@@ -31,7 +31,7 @@ async function open(run) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base);
   await page.getByRole('button', { name: '전투 계속 ▶', exact: true }).click();
-  await page.getByRole('button', { name: '전투 계속', exact: true }).click();
+  await page.locator('.primary[data-action=resume]').click();
   return { context, page };
 }
 async function state(page) {
@@ -44,7 +44,7 @@ async function freeze(page) {
 }
 try {
   for (const type of ['supply', 'chest', 'parts', 'forge', 'risk']) {
-    const s = createRun(16, 'fio');
+    const s = createRun(16, 'daon');
     const o = s.sites.find((o) => o.type === type);
     Object.assign(s.player, { x: o.x - 65, y: o.y + 10 });
     s.gold = 40;
@@ -90,7 +90,7 @@ try {
     await page.screenshot({ path: `${out}/${mode}-fire.png` });
     await page.waitForTimeout(2500);
     const early = await freeze(page);
-    await page.getByRole('button', { name: '전투 계속', exact: true }).click();
+    await page.locator('.primary[data-action=resume]').click();
     await page.waitForTimeout(12800);
     const after = await freeze(page);
     await page.screenshot({ path: `${out}/${mode}-after15.png` });

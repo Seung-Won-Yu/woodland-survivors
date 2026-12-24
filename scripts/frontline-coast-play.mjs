@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 const out = process.env.RIFT_QA_OUTPUT || 'output/playwright/frontline-0201-play';
 await mkdir(out, { recursive: true });
 const profile = emptyProfile();
-profile.active = createRun(16, 'marco');
+profile.active = createRun(16, 'hajin');
 profile.active.status = 'paused';
 const observations = [],
   errors = [];
@@ -31,7 +31,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.argv[2] || 'http://127.0.0.1:5200/');
   await page.getByRole('button', { name: '전투 계속 ▶', exact: true }).click();
-  await page.getByRole('button', { name: '전투 계속', exact: true }).click();
+  await page.locator('.primary[data-action=resume]').click();
   async function tapPlayable(selector) {
     try {
       if (!(await page.locator('#ui').isHidden())) return false;
@@ -55,19 +55,18 @@ try {
         labels = await cards.allTextContents();
       let index;
       if (
-        labels.some((x) => x.includes('전리품 확보')) ||
-        (await page.getByRole('heading', { name: '전리품 확보', exact: true }).isVisible())
+        await page.getByRole('heading', { name: '전리품', exact: true }).isVisible()
       )
         index = 0;
       else if (labels.some((x) => x.includes('열압 소각')))
         index = labels.findIndex((x) => x.includes('열압 소각'));
-      else if (labels.some((x) => x.includes('소이 기관포')))
-        index = labels.findIndex((x) => x.includes('소이 기관포'));
-      else if (labels.some((x) => x.includes('전도 연쇄탄')))
-        index = labels.findIndex((x) => x.includes('전도 연쇄탄'));
-      else if (await page.getByRole('heading', { name: '전선 돌파', exact: true }).isVisible())
-        index = labels.findIndex((x) => x.includes('스테이지 2'));
-      else if (await page.getByRole('heading', { name: '현장 무장 보급', exact: true }).isVisible())
+      else if (labels.some((x) => x.includes('소이 관통')))
+        index = labels.findIndex((x) => x.includes('소이 관통'));
+      else if (labels.some((x) => x.includes('전도 탄막')))
+        index = labels.findIndex((x) => x.includes('전도 탄막'));
+      else if (await page.getByRole('heading', { name: '다음은 어디로', exact: true }).isVisible())
+        index = labels.findIndex((x) => x.includes('다음 전선'));
+      else if (await page.getByRole('heading', { name: '무장 보급', exact: true }).isVisible())
         index = labels.findIndex((x) => x.includes('화염방사기'));
       else {
         const saved = await page.evaluate(

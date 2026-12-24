@@ -21,7 +21,7 @@ const browser = await chromium.launch({
 const out = 'output/playwright/frontline-0200';
 await mkdir(out, { recursive: true });
 const p = emptyProfile();
-p.active = createRun(16, 'marco');
+p.active = createRun(16, 'hajin');
 p.active.status = 'paused';
 const errors = [],
   observations = [];
@@ -41,7 +41,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.argv[2] || 'http://127.0.0.1:5200/');
   await page.getByRole('button', { name: '전투 계속 ▶', exact: true }).click();
-  await page.getByRole('button', { name: '전투 계속', exact: true }).click();
+  await page.locator('.primary[data-action=resume]').click();
   const client = await ctx.newCDPSession(page),
     box = await page.locator('#stick').boundingBox(),
     start = Date.now();

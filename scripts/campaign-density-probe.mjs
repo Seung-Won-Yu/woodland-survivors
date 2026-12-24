@@ -1,6 +1,6 @@
 // Whole campaign, three seeds x two builds x two reaction times. Reports how full the screen is,
 // how fast enemies fall and whether each run comes home. Usage:
-//   node scripts/campaign-density-probe.mjs [checkout to measure]
+//   [RIFT_GRADE=0..3] [RIFT_SEEDS=16,102,105] node scripts/campaign-density-probe.mjs [checkout to measure]
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const root = resolve(process.argv[2] || '.');
@@ -22,7 +22,8 @@ function segment(s) {
 }
 const totals = {};
 const runs = [];
-for (const seed of [16, 102, 105])
+const seeds = (process.env.RIFT_SEEDS || '16,102,105').split(',').map(Number);
+for (const seed of seeds)
   for (const id of ['F', 'R'])
     for (const delay of [12, 24]) {
       let last,
@@ -110,11 +111,15 @@ for (const seed of [16, 102, 105])
           };
           rail(save, track, id, id, delay, harbor(M, track));
         },
-        (s) => delay === 12 && watch(s),
+        (s) => {
+          // Harder grades can end on the coast, before the later pilots take over.
+          last = s;
+          if (delay === 12) watch(s);
+        },
       );
       const end = done || last;
-      runs.push({ seed, id, delay, home: !!(done?.won && done.extracted), seconds: Math.round(end.t), level: end.level,
-        hp: Math.round(end.player.hp), lowest: low.map(Math.round).join('/'), ko: kos(end) });
+      runs.push({ seed, id, delay, home: !!(done?.won && done.extracted), seconds: Math.round(end.t), level: end.level, stage: end.stage + 1,
+        hp: Math.round(end.player.hp), lowest: low.map(Math.round).join('/'), ko: kos(end), dodges: end.counts.slips || 0 });
     }
 console.log('구간 | 화면 안 적 평균 | 최고 | 초당 처치');
 for (const key of Object.keys(totals).sort()) {

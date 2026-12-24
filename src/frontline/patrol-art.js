@@ -24,7 +24,7 @@ export function partBadge(c, x, y) {
 export function patrolBadge(c, e, s) {
   c.save();
   c.translate(Math.round(e.x), Math.round(e.y) - 58);
-  if (s.operator === 'fio') {
+  if (s.operator === 'daon') {
     partBadge(c, 0, -8);
     c.fillStyle = '#102335';
     c.fillRect(-5, 6, 10, 5);

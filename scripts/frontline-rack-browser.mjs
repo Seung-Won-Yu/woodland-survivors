@@ -43,8 +43,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(process.argv[2] || 'http://127.0.0.1:5200/');
     const hit = async (locator) => (mobile ? locator.tap() : locator.click());
-    for (const name of ['전투 계속 ▶', '전투 계속'])
-      await hit(page.getByRole('button', { name, exact: true }));
+    for (const id of ['continue', 'resume']) await hit(page.locator(`.primary[data-action=${id}]`));
     await page.locator('#hud').waitFor();
     await page.evaluate(() => document.fonts.ready);
     if (mobile && height > width) {
@@ -58,7 +57,7 @@ try {
     }
     const interact = page.locator('#interact');
     await hit(interact);
-    const rack = page.locator('.field-kit');
+    const rack = page.locator('.supply-sheet');
     await rack.waitFor();
     const read = () => rack.locator('[data-gear]').evaluateAll((cards) => cards.map((el) => el.dataset.gear));
     assert.deepEqual(await read(), [...pair, 'item']);
@@ -126,8 +125,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     page.setDefaultTimeout(5000);
     await page.goto(process.argv[2] || 'http://127.0.0.1:5200/');
-    for (const name of ['전투 계속 ▶', '전투 계속'])
-      await page.getByRole('button', { name, exact: true }).tap();
+    for (const id of ['continue', 'resume']) await page.locator(`.primary[data-action=${id}]`).tap();
     await page.waitForTimeout(280);
     await page.screenshot({ path: out + (boss ? '/overlap.png' : '/flight.png') });
     await page.waitForTimeout(boss ? 120 : 245);

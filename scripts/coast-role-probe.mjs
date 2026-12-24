@@ -33,7 +33,7 @@ function play(seed, operator, policy) {
         }
         t = rack;
       } else if (policy === 'role') {
-        if (operator === 'fio')
+        if (operator === 'daon')
           t = s.drops
             .filter((d) => d.type === 'part' && distance(d) < 360)
             .sort((a, b) => distance(a) - distance(b))[0];
@@ -57,7 +57,7 @@ function play(seed, operator, policy) {
       input = { x: (t.x - p.x) / d, y: (t.y - p.y) / d };
     }
     M.step(s, 1 / 60, input);
-    const count = operator === 'fio' ? s.partRewards * 6 + s.parts : s.weakHits;
+    const count = operator === 'daon' ? s.partRewards * 6 + s.parts : s.weakHits;
     if (count > activations) {
       first ??= s.t;
       longest = Math.max(longest, s.t - previous);
@@ -77,7 +77,7 @@ function play(seed, operator, policy) {
     longest: Math.round(Math.max(longest, s.t - previous)),
     activations,
     payoff:
-      operator === 'fio' ? s.partRewards : s.counts.suppressions || Number(!!s.counts.damage.suppression),
+      operator === 'daon' ? s.partRewards : s.counts.suppressions || Number(!!s.counts.damage.suppression),
     moves,
     pierceDamage: Math.round(s.counts.damage.suppression || 0),
     spawned: s.enemySequence,
@@ -92,5 +92,5 @@ function play(seed, operator, policy) {
   };
 }
 for (const seed of [16, 102, 105])
-  for (const op of ['marco', 'fio'])
+  for (const op of ['hajin', 'daon'])
     for (const policy of ['idle', 'xp', 'role']) console.log(JSON.stringify(play(seed, op, policy)));
