@@ -22,13 +22,14 @@ export const emptyProfile = () => ({
     weakHits: 0,
     procKills: 0,
     evolutions: [],
+    forms: [],
     weapons: [],
     convoys: 0,
     captureElite: 0,
     railWeakHits: 0,
     fusions: [],
   },
-  settings: { sound: true, reduced: false, haptics: true },
+  settings: { sound: true, music: true, reduced: false, haptics: true },
 });
 // A run in progress survives an update. Every release since 0.200 reads the ones before it, so
 // this is a range: a hand-kept list lost the runs of 0.211 when 0.212 forgot to add it.
@@ -77,6 +78,8 @@ export function readProfile(storage) {
     p.stats.fusions = [
       ...new Set([...(Array.isArray(p.stats.fusions) ? p.stats.fusions : []), ...p.recent.map((r) => r.fusion)]),
     ].filter(Boolean);
+    // Evolutions found before 0.213 were all the first form.
+    if (!Array.isArray(p.stats.forms) || !p.stats.forms.length) p.stats.forms = p.stats.evolutions.map((id) => id + 0);
     // Anyone who already brought the campaign home starts with the second grade open.
     const top = GRADES.length - 1;
     if (!Number.isInteger(p.gradeOpen) || p.gradeOpen < 0 || p.gradeOpen > top) p.gradeOpen = 0;
@@ -218,6 +221,9 @@ export function settle(p, s) {
   p.stats.convoys += s.counts.convoys || 0;
   p.stats.captureElite += s.counts.captureElite || 0;
   p.stats.railWeakHits += s.counts.railWeakHits || 0;
+  p.stats.forms = [
+    ...new Set([...p.stats.forms, ...s.weapons.filter((w) => w.evolved).map((w) => w.id + (w.form || 0))]),
+  ];
   p.stats.evolutions = [
     ...new Set([...p.stats.evolutions, ...s.weapons.filter((w) => w.evolved).map((w) => w.id)]),
   ];

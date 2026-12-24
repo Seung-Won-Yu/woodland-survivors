@@ -49,7 +49,7 @@ export const REGIONS = [
     baseSeconds: 420,
     ordinaryHp: 22,
     eliteHp: 300,
-    bossHp: 2500,
+    bossHp: 3000,
     bossGold: 40,
     bossCredits: 10,
     spawnRates: [
@@ -349,6 +349,8 @@ export const CAPTURES = [
   },
 ];
 export const STAGES = ['해안 교두보', '철도 차단', '항구 지휘부'];
+// One line on arrival, about the soldier only this front has.
+export const STAGE_TIPS = ['', '박격포탄을 적 무리로 유인해요', '방패 돌진은 옆으로 비켜요'];
 export const BOSSES = ['강습 장갑차', '교차 포격 열차', '항구 지휘 병기'];
 export const QUALITY = [
   { name: '일반', color: '#b6c4c4', points: 1, weight: 60 },
@@ -359,22 +361,50 @@ export const QUALITY = [
 // `pierce` is how many more bodies a round passes through, `repeat` what a second pellet of one
 // shot still does to the same man, `shove` how far the first pellet pushes him back.
 export const GUNS = {
-  H: { name: '기관총', damage: 10, frequency: 5, range: 260, pierce: 1, color: '#ffe0a0' },
+  H: { name: '기관총', damage: 12, frequency: 5, range: 260, pierce: 1, color: '#ffe0a0' },
   F: { name: '화염방사기', damage: 10, frequency: 1 / 0.3, range: 150, color: '#f7a343' },
   R: { name: '로켓', damage: 32, frequency: 1 / 1.1, range: 300, color: '#f4bb7a' },
-  S: { name: '산탄총', damage: 10, frequency: 1.5, range: 170, pierce: 1, repeat: 0.5, shove: 14, color: '#e6d6b3' },
+  S: { name: '산탄총', damage: 12, frequency: 1.5, range: 180, pierce: 1, repeat: 0.5, shove: 14, color: '#e6d6b3' },
   D: { name: '드론', damage: 22, frequency: 1, range: 180, pierce: 1, color: '#8edaf5' },
   L: { name: '레이저', damage: 9, frequency: 5, range: 320, color: '#a7edf5' },
 };
+// Reaching L6 asks one question per gun. The first form does more of the same, the second wants
+// the player to stand or move differently. `form` on a weapon is the index here.
+export const FORMS = {
+  H: [
+    { name: '관통 총열', line: '두 명을 더 꿰뚫어요' },
+    { name: '등 뒤 사격', line: '등 뒤로도 함께 쏴요' },
+  ],
+  F: [
+    { name: '불길', line: '지나온 길에 불이 남아요' },
+    { name: '집속 분사', line: '좁고 길게, 더 뜨겁게 태워요' },
+  ],
+  R: [
+    { name: '연속 폭격', line: '두 무리를 차례로 폭격해요' },
+    { name: '대형 탄두', line: '한 발이 훨씬 크게 터져요' },
+  ],
+  S: [
+    { name: '산탄 추가', line: '산탄이 2발 늘어요' },
+    { name: '충격탄', line: '밀려난 적이 잠깐 멈춰요' },
+  ],
+  D: [
+    { name: '드론 증원', line: '드론이 하나 늘어요' },
+    { name: '회전 날', line: '빠르게 돌며 스친 적을 베어요' },
+  ],
+  L: [
+    { name: '잔광', line: '광선이 잠깐 남아요' },
+    { name: '쌍광선', line: '다른 쪽 적도 함께 꿰뚫어요' },
+  ],
+};
 export const DOCTRINES = {
-  power: { name: '화력', desc: '피해 +8%' },
-  tempo: { name: '속사', desc: '공격 속도 +7%' },
-  coverage: { name: '확장', desc: '공격 범위 +8%' },
-  pickup: { name: '회수', desc: 'XP 끌어오는 거리 +20%' },
-  learning: { name: '학습', desc: '얻는 XP +10%' },
-  luck: { name: '행운', desc: '행운 +10' },
-  armor: { name: '방호', desc: '방어 +5 · 최대 HP +4' },
-  precision: { name: '정밀', desc: '치명타 확률 +4%' },
+  power: { name: '화력', desc: '피해 +8%', first: '피해 +16%' },
+  tempo: { name: '속사', desc: '공격 속도 +7%', first: '공격 속도 +14%' },
+  coverage: { name: '확장', desc: '공격 범위 +8%', first: '공격 범위 +16%' },
+  pickup: { name: '회수', desc: 'XP 끌어오는 거리 +20%', first: 'XP 끌어오는 거리 +40%' },
+  learning: { name: '학습', desc: '얻는 XP +10%', first: '얻는 XP +20%' },
+  luck: { name: '행운', desc: '행운 +10', first: '행운 +20' },
+  armor: { name: '방호', desc: '방어 +5 · 최대 HP +4', first: '방어 +10 · 최대 HP +4' },
+  precision: { name: '정밀', desc: '치명타 확률 +4%', first: '치명타 확률 +8%' },
 };
 export const RISKS = [
   { id: 'glass', name: '유리 탄창', gain: '피해 +30%', loss: '받는 피해 +20%' },

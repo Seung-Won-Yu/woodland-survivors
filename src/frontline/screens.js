@@ -1,5 +1,5 @@
 // Menus outside the fight. Each function turns saved state into markup and changes nothing.
-import { BOSSES, CAPTURES, DOCTRINES, GRADES, GUNS, HEROES, LINKS, RELICS, STAGES, VERSION } from './data.js';
+import { BOSSES, CAPTURES, DOCTRINES, FORMS, GRADES, GUNS, HEROES, LINKS, RELICS, STAGES, VERSION } from './data.js';
 import { DOCK, stats } from './model.js';
 import { researchOptions } from './profile.js';
 import { SITE_STYLE, mapSiteSymbol, relicImpact } from './presentation.js';
@@ -129,13 +129,15 @@ const found = ([known, art, name, line, how]) =>
 export function records(profile) {
   const { stats: s } = profile;
   const finds = [
-    ...['H', 'F', 'R', 'S', 'D', 'L'].map((id) => [
-      s.evolutions.includes(id),
-      weaponArt(id),
-      `${GUNS[id].name} 진화`,
-      { H: '두 명 더 관통', F: '지나온 길에 불', R: '두 무리 폭격', S: '산탄 2발 추가', D: '드론 추가', L: '남는 광선' }[id],
-      '무기를 L6까지',
-    ]),
+    ...['H', 'F', 'R', 'S', 'D', 'L'].flatMap((id) =>
+      FORMS[id].map((form, i) => [
+        s.forms.includes(id + i),
+        weaponArt(id),
+        form.name,
+        `${GUNS[id].name} 진화`,
+        `${GUNS[id].name} L6`,
+      ]),
+    ),
     ...LINKS.map(([a, b, id]) => [
       s.fusions.includes(id),
       weaponArt(a) + weaponArt(b),
@@ -167,7 +169,7 @@ export function records(profile) {
 const toggle = (id, name, on, note = '') =>
   `<label class="setting"><span><b>${name}</b>${note ? `<small>${note}</small>` : ''}</span><input type="checkbox" role="switch" data-setting="${id}" ${on ? 'checked' : ''}></label>`;
 const switches = (profile, { haptics }) =>
-  `<div class="settings">${toggle('sound', '소리', profile.settings.sound)}${haptics ? toggle('haptics', '진동', profile.settings.haptics, '맞거나 보스를 잡을 때') : ''}${toggle('reduced', '움직임 줄이기', profile.settings.reduced, '흔들림과 번쩍임을 줄여요')}</div>`;
+  `<div class="settings">${toggle('sound', '소리', profile.settings.sound)}${toggle('music', '음악', profile.settings.music, '소리를 켜야 들려요')}${haptics ? toggle('haptics', '진동', profile.settings.haptics, '맞거나 보스를 잡을 때') : ''}${toggle('reduced', '움직임 줄이기', profile.settings.reduced, '흔들림과 번쩍임을 줄여요')}</div>`;
 const KEYS = [
   ['WASD', '이동'],
   ['SPACE', '회피'],

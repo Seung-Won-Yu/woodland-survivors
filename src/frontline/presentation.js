@@ -53,14 +53,6 @@ export function siteInfo(s, o) {
   }
   return { ...style, detail, blocked };
 }
-export const EVOLUTION_COPY = {
-  H: '두 명을 더 꿰뚫어요',
-  F: '지나온 길에 불이 남아요',
-  R: '두 무리를 차례로 폭격해요',
-  S: '산탄이 2발 늘어요',
-  D: '드론이 하나 늘어요',
-  L: '광선이 잠깐 남아요',
-};
 const poly = (c, points, fill, stroke) => {
   c.beginPath();
   points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));

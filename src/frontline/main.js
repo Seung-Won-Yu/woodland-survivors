@@ -1,7 +1,7 @@
 // The page: saved state, input, the frame loop and which screen is up. Markup lives in
 // screens.js, cards.js and hud.js; the rules live in model.js.
 import { recovered } from './capture-art.js';
-import { STAGES, RELICS, GUNS, HEROES, GRADES } from './data.js';
+import { STAGES, STAGE_TIPS, RELICS, GUNS, FORMS, HEROES, GRADES } from './data.js';
 import {
   redeemHarborPass,
   createRun,
@@ -15,10 +15,11 @@ import {
 } from './model.js';
 import { readProfile, saveProfile, settle, buyResearch, researchOptions } from './profile.js';
 import { createRenderer, loadArt } from './render.js';
-import { EVOLUTION_COPY, relicImpact } from './presentation.js';
+import { relicImpact } from './presentation.js';
 import { icon } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
+import { createMusic } from './music.js';
 import { createFeel, markPassed } from './feel.js';
 import { createStreak } from './streak.js';
 import { createPace } from './pace.js';
@@ -32,6 +33,7 @@ const $ = (id) => document.getElementById(id),
   danger = $('danger'),
   keys = new Set(),
   audio = createAudio({ fieldMix: true }),
+  music = createMusic(audio),
   feel = createFeel(),
   streak = createStreak(),
   pace = createPace(),
@@ -154,7 +156,8 @@ function home() {
   document.body.dataset.scene = 'lobby';
   $('hud').hidden = true;
   $('controls').hidden = true;
-  audio.suspend();
+  music.follow(null);
+  music.muffle(false);
   // Closing a menu hands focus back to the button that opened it.
   panel(screens.lobby(profile, hero), `[data-action=${from}]`);
 }
@@ -239,7 +242,8 @@ function showResult() {
   document.body.dataset.scene = 'report';
   $('controls').hidden = true;
   $('hud').hidden = true;
-  audio.suspend();
+  music.follow(null);
+  music.muffle(false);
   panel(
     screens.report(run, profile, {
       hero,
@@ -400,6 +404,7 @@ ui.addEventListener('change', (e) => {
     if (e.target.checked) audio.unlock();
     else audio.suspend();
   }
+  if (id === 'music') music.enable(e.target.checked);
   if (id === 'haptics') buzz(30);
   saveProfile(profile, storage);
 });
@@ -537,7 +542,7 @@ function frame(now) {
       feel.hit(e.type, now, reduced);
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
-        banner(`STAGE ${run.stage + 1}`, STAGES[run.stage], '', now + (run.stage === 2 ? 1200 : 600));
+        banner(`STAGE ${run.stage + 1}`, STAGES[run.stage], STAGE_TIPS[run.stage], now + 1900);
         $('stage-banner').firstElementChild.dataset.stage = run.stage;
       } else if (e.type === 'relic') {
         const r = RELICS.find((x) => x.id === e.id),
@@ -546,7 +551,7 @@ function frame(now) {
         $('toast').innerHTML = `<span class="loot-toast-art">${icon(e.id)}</span>
           <span><b>${from}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
         toastUntil = now + 3500;
-      } else if (e.type === 'evolve') banner('무기 진화', GUNS[e.id].name, EVOLUTION_COPY[e.id], now + 2300);
+      } else if (e.type === 'evolve') banner(`${GUNS[e.id].name} 진화`, FORMS[e.id][e.form || 0].name, FORMS[e.id][e.form || 0].line, now + 2300);
       else if (e.type === 'forge-union')
         banner('무기 합체', fusionName(run.fusion), fusionLine(run.fusion), now + 2300);
       else if (e.type === 'capture') notify(`${recovered[e.id][0]} 장착 · ${recovered[e.id][2]}`);
@@ -595,6 +600,10 @@ function frame(now) {
       if (priority) audio.play(priority);
     }
     if (now > hudAt || run.status !== 'playing') {
+      if (run.status !== 'result') {
+        music.follow(run);
+        music.muffle(run.status !== 'playing');
+      }
       sync();
       hudAt = now + 80;
     }
@@ -605,6 +614,8 @@ function frame(now) {
   }
 }
 home();
+music.enable(profile.settings.music);
+music.start();
 // Fetch the field while the player reads the lobby, after its own picture has arrived.
 const warmUp = () => prepareArt().catch(() => {});
 if (document.readyState === 'complete') warmUp();

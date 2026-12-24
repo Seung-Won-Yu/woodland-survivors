@@ -41,8 +41,8 @@ export async function loadMissionArt({priority='auto',onProgress}={}){
 }
 // The published front never draws the tank atlases above. Leave them off its download.
 export async function loadFrontArt(){
- const [operators,enemies,environment]=await Promise.all([loadOperators('auto'),...['enemies','environment-v014'].map(name=>image(name,'auto').then(im=>sheet(im)))]);
- return {operators,enemies,environment};
+ const [operators,enemies,environment,fronts]=await Promise.all([loadOperators('auto'),...['enemies','environment-v014','fronts-v213'].map(name=>image(name,'auto').then(im=>sheet(im)))]);
+ return {operators,enemies,environment,fronts};
 }
 export async function loadFieldArt(priority,onProgress){
  const [materials,railWagon,railBoss,portBoss,coastArmor]=await Promise.all(fieldArtNames.map(async name=>{

@@ -12,15 +12,22 @@ import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { paintLine } from './line-art.js';
 import { paintDrone } from './drone.js';
+import { paintLane, paintOpening } from './rush-art.js';
 import { wornGround } from './ground-art.js';
 import { MAP, CAPTURES } from './data.js';
-import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
+import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons, droneAt } from './model.js';
 import {
   paintShot,
   chestPrice,
   siteInfo,
 } from './presentation.js';
 const TAU = Math.PI * 2;
+// Main and highlight cloth of each front, for the helmet a fallen soldier leaves in the air.
+const HELMET = [
+  ['#3f6e42', '#93b86c'],
+  ['#76869a', '#dfe8ec'],
+  ['#343c46', '#7a8894'],
+];
 const PAL = [
   ['#b39b68', '#8c815d', '#31606b'],
   ['#696f66', '#535e58', '#3e4d4f'],
@@ -249,7 +256,7 @@ export function createRenderer(canvas, art, training = null) {
     for (let i = effects.length - 1, count = 0; i >= 0 && count < 16; i--) {
       const f = effects[i];
       if (f.kind !== 'death' || !visible(f, 60)) continue;
-      paintDefeat(c, f, reduced, count++ < 8);
+      paintDefeat(c, f, reduced, count++ < 8, HELMET[s.stage]);
     }
     hero(s);
     if (training) {
@@ -265,6 +272,7 @@ export function createRenderer(canvas, art, training = null) {
       c.restore();
     }
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
+    for (const e of s.enemies) if (e.rushAt && e.hp > 0) paintLane(c, e, s.t, reduced);
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
       if (h.type === 'tide') {
@@ -554,11 +562,13 @@ export function createRenderer(canvas, art, training = null) {
       const { count, frequency } = stats(s, drone),
         flash = drone.cooldown > 1 / frequency - 0.07;
       for (let i = 0; i < count; i++) {
-        const a = s.t + (i * TAU) / count,
-          x = p.x + Math.cos(a) * 80,
-          y = p.y + Math.sin(a) * 60;
+        const { x, y } = droneAt(s, drone, i, count);
         shadow(x, y + 30, 34);
-        paintDrone(c, x, y, 44, { spin: reducedFrame ? 0 : Math.floor(s.t * 24) + i, flash });
+        paintDrone(c, x, y, 44, {
+          spin: reducedFrame ? 0 : Math.floor(s.t * 24) + i,
+          flash,
+          blades: drone.evolved && drone.form === 1,
+        });
       }
     }
   }
@@ -573,8 +583,11 @@ export function createRenderer(canvas, art, training = null) {
   function paintEnemy(e, s) {
     shadow(e.x, e.y, e.elite ? 52 : 35);
     if (e.relay) return paintRelay(c,e,s.t,reducedFrame);
-    if (e.kind === 'runner') return V.runner(c, art, e, s.t, reducedFrame);
-    const row = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0;
+    // Each front dresses its own infantry. Mortar crews and officers look the same everywhere.
+    if (e.kind === 'runner') return V.runner(c, { atlas: art.fronts, row: s.stage }, e, s.t, reducedFrame);
+    const dock = s.stage === 2 && e.kind === 'shield',
+      special = e.elite ? 3 : e.kind === 'shield' ? 1 : e.kind === 'ranged' ? 2 : 0,
+      [atlas, row] = dock ? [art.fronts, 3] : special ? [art.enemies, special] : [art.fronts, s.stage];
     c.save();
     if (e.hit > 0) {
       if (!reducedFrame)
@@ -585,9 +598,9 @@ export function createRenderer(canvas, art, training = null) {
     }
     actor(
       c,
-      art.enemies,
+      atlas,
       row,
-      e.hold ? 0 : Math.floor(s.t * (e.kind === 'runner' ? 13 : 8) + e.id) % 4,
+      e.hold || e.rushAt || e.dazedUntil > s.t ? 0 : Math.floor(s.t * (e.rushing ? 16 : 8) + e.id) % 4,
       e.x,
       e.y,
       e.elite ? 70 : 52,
@@ -595,6 +608,7 @@ export function createRenderer(canvas, art, training = null) {
       e.hit > 0 ? (reducedFrame ? 'soft' : 'hit') : '',
     );
     c.restore();
+    if (e.dazedUntil > s.t) paintOpening(c, e, s.t, reducedFrame);
     if (e.elite) {
       c.fillStyle = '#18252c';
       c.fillRect(e.x - 24, e.y - 76, 48, 4);

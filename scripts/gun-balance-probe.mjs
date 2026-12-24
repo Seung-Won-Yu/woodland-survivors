@@ -1,7 +1,7 @@
 // Model only. Plays the whole campaign with each gun in hand from the first second, same seeds and
 // same pilot, so a gun that quietly loses runs shows up next to the others. The pilot chases XP and
 // does not avoid enemies on the coast; it is a yardstick between guns, not a stand-in for a player.
-// node scripts/gun-balance-probe.mjs [guns] [seeds] [grade]   e.g. S,D 16,102 2
+// node scripts/gun-balance-probe.mjs [guns] [seeds] [grade] [form]   e.g. S,D 16,102 2 1
 import { pathToFileURL } from 'node:url';
 import * as M from '../src/frontline/model.js';
 import { rail } from './rail-probe.mjs';
@@ -9,12 +9,14 @@ import { steer } from './harbor-steering.mjs';
 
 const VIEW = { width: 580, height: 1255 };
 const kills = (s) => s.counts.kills.reduce((a, b) => a + b, 0);
+// Which of the two L6 forms the fed gun takes.
+const FORM = import.meta.url === pathToFileURL(process.argv[1]).href ? Number(process.argv[5] || 0) : 0;
 const offer = (s, test) => s.offers.findIndex(test);
 // Feed one gun until it evolves, then the starting rifle.
 function pick(s, gun) {
   const done = s.weapons.find((w) => w.id === gun)?.evolved;
   const id = done && s.offers.some((o) => o.kind === 'rank' && o.id === 'H') ? 'H' : gun;
-  const exact = offer(s, (o) => o.kind === 'rank' && o.id === id);
+  const exact = offer(s, (o) => o.kind === 'rank' && o.id === id && (o.form == null || o.form === (id === gun ? FORM : 0)));
   return Math.max(0, exact < 0 ? offer(s, (o) => o.kind === 'rank') : exact);
 }
 const toward = (p, t) => {
@@ -153,7 +155,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       log = (key) => middle(starts.map((c) => c.log[key]));
     console.log(
       [
-        gun,
+        gun + (FORM ? '′' : ''),
         `${starts.filter((c) => c.alive).length}/${starts.length}`,
         `${home.length}/${runs.length}`,
         [1, 2, 3].map((k) => runs.filter((r) => !r.home && r.stage === k).length).join('/'),

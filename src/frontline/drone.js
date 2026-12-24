@@ -31,12 +31,20 @@ function sprite() {
   return body;
 }
 // `x`, `y` is where the barrels end, which is where its rounds leave.
-export function paintDrone(c, x, y, w, { spin = 0, flash = false } = {}) {
+export function paintDrone(c, x, y, w, { spin = 0, flash = false, blades = false } = {}) {
   const u = w / W;
   c.save();
   c.translate(x, y);
   c.scale(u, u);
   c.imageSmoothingEnabled = false;
+  if (blades) {
+    // Four saw teeth sweep around the hull, one notch per rotor frame.
+    for (let i = 0; i < 8; i++) {
+      const a = ((i + (spin % 2) / 2) * Math.PI) / 4;
+      c.fillStyle = i % 2 ? '#effcff' : '#75e5ee';
+      c.fillRect(Math.round(Math.cos(a) * 13) - 1, Math.round(-H / 2 + Math.sin(a) * 8) - 1, 3, 2);
+    }
+  }
   c.drawImage(sprite(), -W / 2, -H);
   const reach = spin % 2 ? 3 : 5;
   for (const side of [-1, 1]) {

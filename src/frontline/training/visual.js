@@ -7,7 +7,7 @@ function polygon(c, points, fill) {
   c.closePath();
   c.fill();
 }
-export function runner(c, art, e, t, reduced) {
+export function runner(c, { atlas, row }, e, t, reduced) {
   const sign = Math.cos(e.dir) < 0 ? -1 : 1;
   c.save();
   c.translate(e.x, e.y);
@@ -51,7 +51,7 @@ export function runner(c, art, e, t, reduced) {
   );
   c.restore();
   c.transform(1, 0, -0.25, 0.9, 0, 0);
-  actor(c, art.enemies, 0, Math.floor(t * 13 + e.id) % 4, 0, 0, 52, false, e.hit > 0 ? (reduced ? 'soft' : 'hit') : '');
+  actor(c, atlas, row, Math.floor(t * 13 + e.id) % 4, 0, 0, 52, false, e.hit > 0 ? (reduced ? 'soft' : 'hit') : '');
   c.restore();
 }
 export function rocket(c, p, time, reduced) {

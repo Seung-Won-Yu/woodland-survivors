@@ -1,8 +1,8 @@
 // Every choice the field stops for: supplies, level cards, forge, gate and trades.
-import { BOSSES, CAPTURES, DOCTRINES, GUNS, LINKS, QUALITY, RELICS, RISKS, STAGES } from './data.js';
+import { BOSSES, CAPTURES, DOCTRINES, FORMS, GUNS, LINKS, QUALITY, RELICS, RISKS, STAGES } from './data.js';
 import { railPreference, stats } from './model.js';
-import { EVOLUTION_COPY, relicImpact } from './presentation.js';
-import { attackPreview, icon, weaponArt } from './icons.js';
+import { relicImpact } from './presentation.js';
+import { attackPreview, formPlan, icon, weaponArt } from './icons.js';
 import { captureIcon, recovered } from './capture-art.js';
 import { forgeHint } from './guide.js';
 import { esc, josa } from './text.js';
@@ -14,13 +14,14 @@ export const rarity = (relic) =>
 const names = (weapons) => weapons.map((w) => GUNS[w.id].name).join(' + ');
 
 const GEAR = {
-  F: ['근접', '가까이 모아 부채꼴로 태워요', '진화하면 지나온 길에 불이 남아요'],
-  R: ['원거리', '거리를 벌리고 무리를 터뜨려요', '진화하면 두 무리를 차례로 쏴요'],
-  S: ['근접', '붙은 적을 한꺼번에 쏴 밀쳐내요', '진화하면 산탄이 2발 늘어요'],
-  H: ['중거리', '앞장선 적부터 빠르게 쏴요', '진화하면 두 명을 더 꿰뚫어요'],
-  D: ['중거리', '드론 두 대가 가까운 적을 쫓아요', '진화하면 드론이 하나 늘어요'],
-  L: ['원거리', '긴 광선이 한 줄을 모두 맞혀요', '진화하면 광선이 잠깐 남아요'],
+  F: ['근접', '가까이 모아 부채꼴로 태워요'],
+  R: ['원거리', '거리를 벌리고 무리를 터뜨려요'],
+  S: ['근접', '붙은 적을 한꺼번에 쏴 밀쳐내요'],
+  H: ['중거리', '앞장선 적부터 빠르게 쏴요'],
+  D: ['중거리', '드론 두 대가 가까운 적을 쫓아요'],
+  L: ['원거리', '긴 광선이 한 줄을 모두 맞혀요'],
 };
+const formNames = (id) => `진화 · ${FORMS[id].map((f) => f.name).join(' / ')}`;
 const FUSION = {
   conduction: ['로켓이 터지면 최대 6번 전기가 번져요', '기관총과 로켓의 공격은 그대로 이어져요'],
   thermobaric: ['불붙은 무리에 로켓이 닿으면 한 번 더 터져요', '화염방사기와 로켓의 공격은 그대로 이어져요'],
@@ -34,29 +35,29 @@ const change = (name, before, after, unit = '') => ({ name, before, after, unit 
 function rankCard(run, c) {
   const w = run.weapons.find((w) => w.id === c.id),
     before = stats(run, w),
-    next = { ...w, level: w.level + 1, evolved: w.level + 1 >= 6 };
+    next = { ...w, level: w.level + 1, evolved: w.level + 1 >= 6, form: c.form ?? w.form };
   for (const a of c.axes) next[a] += QUALITY[c.quality].points;
   const after = stats(run, next),
     evolving = w.level === 5;
+  const form = evolving && FORMS[c.id][c.form || 0];
   return {
-    title: GUNS[c.id].name,
+    title: form ? form.name : GUNS[c.id].name,
     step: [w.level, w.level + 1],
-    rows: c.axes.map((a) =>
-      a === 'power'
-        ? change('피해', +before.damage.toFixed(1), +after.damage.toFixed(1))
-        : a === 'tempo'
-          ? change('초당', before.frequency.toFixed(1), after.frequency.toFixed(1), '회')
-          : c.id === 'R'
-            ? change('폭발', Math.round(before.radius), Math.round(after.radius))
-            : change('사거리', Math.round(before.range), Math.round(after.range)),
-    ),
-    detail: evolving
-      ? GEAR[c.id][2]
-      : w.level < 5
-        ? `진화까지 ${6 - w.level}번`
-        : '바로 적용돼요',
-    image: weaponArt(c.id),
-    kind: evolving ? '지금 진화' : c.focus ? '집중 성장' : '무기 강화',
+    rows: [
+      ...(form ? [form.line] : []),
+      ...c.axes.map((a) =>
+        a === 'power'
+          ? change('피해', +before.damage.toFixed(1), +after.damage.toFixed(1))
+          : a === 'tempo'
+            ? change('초당', before.frequency.toFixed(1), after.frequency.toFixed(1), '회')
+            : c.id === 'R'
+              ? change('폭발', Math.round(before.radius), Math.round(after.radius))
+              : change('사거리', Math.round(before.range), Math.round(after.range)),
+      ),
+    ],
+    detail: evolving ? '' : w.level < 5 ? `진화까지 ${6 - w.level}번` : '바로 적용돼요',
+    image: form ? formPlan(c.id, c.form || 0) : weaponArt(c.id),
+    kind: evolving ? `${GUNS[c.id].name} 진화` : c.focus ? '집중 성장' : '무기 강화',
     quality: c.quality,
     rail: w.level < 6 ? w.level : 0,
     tone: evolving ? 'power-step' : c.focus ? 'plan-step' : '',
@@ -148,7 +149,7 @@ export function describe(run, c) {
       return {
         title: GUNS[c.id].name,
         rows: [GEAR[c.id][1]],
-        detail: `무기 ${run.weapons.length + 1}/3 · ${GEAR[c.id][2]}`,
+        detail: formNames(c.id),
         kind: `새 무기 · ${GEAR[c.id][0]}`,
         image: weaponArt(c.id),
       };
@@ -157,8 +158,8 @@ export function describe(run, c) {
       return {
         title: DOCTRINES[c.id].name,
         step: [n, n + 1],
-        rows: [DOCTRINES[c.id].desc],
-        detail: '모든 무기에 적용돼요 · 최대 L5',
+        rows: [n ? DOCTRINES[c.id].desc : DOCTRINES[c.id].first],
+        detail: n ? '모든 무기에 적용돼요 · 최대 L5' : '첫 단계는 두 배로 올라요',
         kind: '교범',
         image: icon(c.id),
       };
@@ -173,12 +174,12 @@ export function describe(run, c) {
     case 'tune': {
       const w = run.weapons.find((w) => w.id === c.id);
       return {
-        title: GUNS[c.id].name,
+        title: w.level === 5 ? FORMS[c.id][c.form || 0].name : GUNS[c.id].name,
         step: [w.level, w.level + 1],
-        rows: [w.level === 5 ? EVOLUTION_COPY[c.id] : '화력과 연사가 함께 올라요'],
+        rows: [w.level === 5 ? FORMS[c.id][c.form || 0].line : '화력과 연사가 함께 올라요'],
         detail: '한 번 무료예요. 개조권은 그대로 남아요',
         kind: '보스 전리품',
-        image: weaponArt(c.id),
+        image: w.level === 5 ? formPlan(c.id, c.form || 0) : weaponArt(c.id),
         tone: 'plan-step',
       };
     }
@@ -239,7 +240,7 @@ function offer(run, c, index, banishing) {
     <span class="offer-content"><small>${d.kind}</small>
       <strong>${esc(d.title)}${d.step ? ` <span class="step">L${d.step[0]} → L${d.step[1]}</span>` : ''}</strong>
       ${d.rows.map(row).join('')}
-      <span class="offer-detail${d.loss ? ' loss' : ''}">${esc(d.detail)}</span>${rail}</span>
+      ${d.detail ? `<span class="offer-detail${d.loss ? ' loss' : ''}">${esc(d.detail)}</span>` : ''}${rail}</span>
     <span class="offer-verb"${c.price || banishing ? ' data-price' : ''}>${verb} <kbd>${index + 1}</kbd></span></button>`;
 }
 // The opening rack shows how a weapon fires, because nothing has been fired yet.
@@ -255,7 +256,7 @@ function supply(run, c, index) {
     <span class="kit-window" aria-hidden="true">${weapon ? attackPreview(c.id) : ''}${d.image}</span>
     <span class="kit-text"><small class="kit-type">${weapon ? GEAR[c.id][0] : d.kind}</small>
       <strong>${esc(d.title)}</strong>${d.rows.map(row).join('')}
-      <small>${link ? `${josa(partner, '과/와')} 합체하면 ${link[3]}` : esc(weapon ? GEAR[c.id][2] : d.detail)}</small></span>
+      <small>${link ? `${josa(partner, '과/와')} 합체하면 ${link[3]}` : esc(weapon ? formNames(c.id) : d.detail)}</small></span>
     <kbd aria-hidden="true">${index + 1}</kbd></button>`;
 }
 
@@ -300,7 +301,7 @@ export function choiceScreen(run, banishing) {
       ? ''
       : `<button data-action="close-choice">${type === 'forge' ? '개조권 아껴 두기' : supplying ? '나중에 받기' : '전투로 돌아가기'}</button>`;
   return `<section class="sheet plate choice-sheet ${type}-sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title">
-    <header><div><span class="overline">${over}</span><h1 class="shout" id="choice-title">${TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
+    <header><div><span class="overline">${over}</span><h1 class="shout" id="choice-title">${level && run.offers.some((c) => c.form != null) ? '무기 진화' : TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
     ${note ? `<p class="inline-note">${note}</p>` : ''}
     <div class="${supplying ? 'kit-options' : 'offers'}">${run.offers.map((c, i) => (supplying ? supply : offer)(run, c, i, banishing)).join('')}</div>
     ${foot ? `<footer>${supplying ? `<span>지금 든 무기 · ${names(run.weapons)}</span>` : ''}${foot}</footer>` : ''}</section>`;
