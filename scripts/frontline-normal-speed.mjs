@@ -130,7 +130,11 @@ try {
     });
     active = true;
     lastPoint = point;
-    if (await page.locator('#support').isEnabled()) await page.locator('#support').tap();
+    if (await page.locator('#support').isEnabled())
+      await page.locator('#support').tap({ timeout: 700 }).catch(async (error) => {
+        // A level can open its menu between the check and the tap.
+        if (await page.locator('#ui').isHidden()) throw error;
+      });
     await page.waitForTimeout(350);
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [point] });
     active = false;
