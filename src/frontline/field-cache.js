@@ -1,4 +1,4 @@
-import { environmentProp } from '../mission/art.js';
+import { environmentProp } from './sprites.js';
 // Hand-pixelled cases share a brass frame. The lid and contents carry the state, even without colour.
 import { icon } from './training/loot.js';
 

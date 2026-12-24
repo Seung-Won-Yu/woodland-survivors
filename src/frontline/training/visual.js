@@ -1,40 +1,11 @@
-import { actor } from '../../mission/art.js';
+import { actor } from '../sprites.js';
 const TAU = Math.PI * 2;
-const masks = new Map();
 function polygon(c, points, fill) {
   c.fillStyle = fill;
   c.beginPath();
   for (const [x, y] of points) c.lineTo(x, y);
   c.closePath();
   c.fill();
-}
-export function outlineActor(c, atlas, row, frame, x, y, h, flip) {
-  const key = row * 4 + frame;
-  if (!masks.has(key)) {
-    const mask = document.createElement('canvas');
-    mask.width = 176;
-    mask.height = 90;
-    const g = mask.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    actor(g, atlas, row, frame, 88, 80, h);
-    g.globalCompositeOperation = 'source-in';
-    g.fillStyle = '#fff3be';
-    g.fillRect(0, 0, 176, 90);
-    masks.set(key, mask);
-  }
-  c.save();
-  c.translate(Math.round(x), Math.round(y));
-  if (flip) c.scale(-1, 1);
-  const mask = masks.get(key);
-  for (const [dx, dy] of [
-    [0, -2],
-    [-2, 0],
-    [2, 0],
-    [0, 2],
-  ])
-    c.drawImage(mask, dx - 88, dy - 80);
-  c.restore();
-  actor(c, atlas, row, frame, x, y, h, flip);
 }
 export function runner(c, art, e, t, reduced) {
   const sign = Math.cos(e.dir) < 0 ? -1 : 1;
@@ -80,8 +51,7 @@ export function runner(c, art, e, t, reduced) {
   );
   c.restore();
   c.transform(1, 0, -0.25, 0.9, 0, 0);
-  if (e.hit > 0) c.filter = 'brightness(1.65) saturate(.8)';
-  actor(c, art.enemies, 0, Math.floor(t * 13 + e.id) % 4, 0, 0, 52);
+  actor(c, art.enemies, 0, Math.floor(t * 13 + e.id) % 4, 0, 0, 52, false, e.hit > 0 ? (reduced ? 'soft' : 'hit') : '');
   c.restore();
 }
 export function rocket(c, p, time, reduced) {

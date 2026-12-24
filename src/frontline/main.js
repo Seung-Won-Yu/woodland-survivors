@@ -1076,11 +1076,20 @@ window.addEventListener('resize', () => {
 let lastCrowdSound = 0;
 let last = 0,
   accumulator = 0,
-  hudAt = 0;
+  hudAt = 0,
+  slowFrames = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.12, (now - (last || now)) / 1000);
   last = now;
+  // Two seconds of mostly late frames, not a single hitch, lowers the canvas resolution.
+  if (run?.status === 'playing' && dt < 0.1) {
+    slowFrames = Math.max(0, slowFrames + (dt > 0.021 ? 1 : -2));
+    if (slowFrames > 90) {
+      renderer?.relax();
+      slowFrames = 0;
+    }
+  }
   if (view === 'play' && run) {
     if (run.status === 'playing') {
       accumulator += dt;
@@ -1168,5 +1177,9 @@ function frame(now) {
   }
 }
 home();
+// Fetch the field while the player reads the lobby, after its own picture has arrived.
+const warmUp = () => prepareArt().catch(() => {});
+if (document.readyState === 'complete') warmUp();
+else addEventListener('load', warmUp, { once: true });
 if (loaded.warning) notify(loaded.warning);
 requestAnimationFrame(frame);

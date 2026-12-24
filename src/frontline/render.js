@@ -7,7 +7,8 @@ import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
 import { landingView, landfall } from './landfall.js';
 import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
-import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
+import { loadFrontArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
+import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
@@ -30,7 +31,7 @@ export async function loadArt() {
     return im;
   };
   const [actors, field, kit, shotgun] = await Promise.all([
-    loadMissionArt(),
+    loadFrontArt(),
     loadFieldArt('auto'),
     kitWork('field-kit-v018'),
     kitWork('shotgun-v193'),
@@ -78,7 +79,7 @@ function crop(im) {
 function image(c, im, x, y, width) {
   const b = crop(im);
   if (!b) return;
-  c.drawImage(im, b.x, b.y, b.w, b.h, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
+  blit(c, im, b, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
 }
 export function createRenderer(canvas, art, training = null) {
   const c = canvas.getContext('2d', { alpha: false });
@@ -88,11 +89,12 @@ export function createRenderer(canvas, art, training = null) {
     cam = { x: 2400, y: 3050 },
     scale = 1,
     tiles = [],
-    reducedFrame = false;
+    reducedFrame = false,
+    ratioCap = 3;
   function resize() {
     width = training?.w || innerWidth;
     height = training?.h || innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, ratioCap);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     if (training) return;
@@ -533,7 +535,7 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.save();
     if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    V.outlineActor(
+    outlineActor(
       c,
       art.operators,
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
@@ -576,7 +578,6 @@ export function createRenderer(canvas, art, training = null) {
           (Math.cos(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
           (Math.sin(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
         );
-      c.filter = 'brightness(1.65) saturate(.8)';
     }
     actor(
       c,
@@ -587,6 +588,7 @@ export function createRenderer(canvas, art, training = null) {
       e.y,
       e.elite ? 70 : 52,
       e.dir < -Math.PI / 2 || e.dir > Math.PI / 2,
+      e.hit > 0 ? (reducedFrame ? 'soft' : 'hit') : '',
     );
     c.restore();
     if (e.elite) {
@@ -915,5 +917,12 @@ export function createRenderer(canvas, art, training = null) {
     c.fillStyle = '#f3e9cf';
     c.fillText(s.gate ? '게이트' : '보스 호출', px, py + 22);
   }
-  return { draw, resize };
+  // Phones draw every device pixel. If one cannot keep up, trade sharpness for steady motion once.
+  function relax() {
+    if (ratioCap <= 2 || dpr <= 2) return false;
+    ratioCap = 2;
+    resize();
+    return true;
+  }
+  return { draw, resize, relax };
 }
