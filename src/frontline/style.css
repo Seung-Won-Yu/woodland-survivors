@@ -2116,3 +2116,15 @@ body:has(#ui:not([hidden])) #toast { visibility: hidden; }
   #stage-banner [data-stage="0"] { font-size: 12px; }
   #stage-banner [data-stage="0"] + b { font-size: 16px; }
 }
+
+/* Fresh wounds and low health colour the edge of the screen, never the middle of the fight. */
+#danger {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, #c92f1f8c 88%, #a81d15d9);
+}
+body:not([data-scene='field']) #danger { display: none; }
+#hud[data-low='true'] .hp-bar i { background: var(--danger); }

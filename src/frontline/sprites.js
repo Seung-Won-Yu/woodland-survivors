@@ -6,6 +6,7 @@ const store = new WeakMap();
 const TINT = {
   hit: ['#fff6dc', 0.72],
   soft: ['#fff6dc', 0.28],
+  ghost: ['#9fe6f2', 0.85],
 };
 function surface(width, height) {
   const canvas = document.createElement('canvas');

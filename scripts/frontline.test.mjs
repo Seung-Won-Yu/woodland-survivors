@@ -26,6 +26,7 @@ import {
   segmentDistance,
   collectDrop,
   startResidual,
+  lineLeft,
 } from '../src/frontline/model.js';
 import {
   emptyProfile,
@@ -1303,4 +1304,115 @@ test('all four beach supply placements clear the landscape signal and stay in vi
     }
   }
   assert.equal(layouts.size, 4);
+});
+
+test('a defended line waits at the wire, charges when approached and pays once it breaks', () => {
+  for (const stage of [0, 1, 2]) {
+    const s = createRun(16, 'marco');
+    s.stage = stage;
+    buildStage(s);
+    s.status = 'playing';
+    const { line, player: p } = s;
+    p.maxHp = 1e6;
+    p.hp = 9e5;
+    assert.equal(line.state, 'ahead');
+    p.x = line.x;
+    p.y = line.y + 440;
+    step(s, 1 / 60, {});
+    assert.equal(line.state, 'hold', 'stage ' + stage);
+    const posted = s.enemies.filter((e) => e.line);
+    assert.ok(posted.length >= line.garrison * 0.8);
+    const before = posted.map((e) => [e.x, e.y]);
+    s.weapons.length = 0;
+    advance(s, 0.5);
+    assert.deepEqual(posted.map((e) => [e.x, e.y]), before, 'the rank keeps its place');
+    p.y = line.y + 220;
+    advance(s, 1);
+    assert.equal(line.state, 'charge');
+    assert.ok(posted.some((e, i) => e.y > before[i][1] + 40));
+    advance(s, 5.5);
+    assert.equal(line.waves, 2);
+    let left = lineLeft(s);
+    for (const e of s.enemies.filter((e) => e.line)) {
+      if (!lineLeft(s)) break;
+      damage(s, e, 1e6, 'H');
+      assert.ok(lineLeft(s) <= left);
+      left = lineLeft(s);
+    }
+    const hp = p.hp;
+    const loose = s.drops.filter((d) => d.type === 'xp').length;
+    assert.ok(loose > 0);
+    step(s, 1 / 60, {});
+    assert.equal(line.state, 'broken');
+    assert.ok(p.hp > hp);
+    assert.ok(s.drops.filter((d) => d.type === 'xp').every((d) => d.magnetUntil > s.t));
+    assert.equal(s.events.filter((e) => e.type === 'line-broken').length, 1);
+    advance(s, 1);
+    assert.equal(s.counts.lines, 1);
+  }
+});
+
+test('walking around the line costs nothing and a boss call dismisses it', () => {
+  const s = createRun(16, 'marco');
+  const { line } = s;
+  s.player.hp = s.player.maxHp = 1e6;
+  s.player.x = line.x;
+  s.player.y = line.y + 440;
+  step(s, 1 / 60, {});
+  assert.equal(line.state, 'hold');
+  at(s, 'beacon');
+  assert.ok(summonBoss(s) !== false);
+  step(s, 1 / 60, {});
+  assert.equal(line.state, 'passed');
+  assert.equal(lineLeft(s), 0);
+});
+
+test('a 0.210 run without a line resumes, and its next front has one', () => {
+  const storage = memory();
+  const profile = emptyProfile();
+  const s = createRun(16, 'marco', profile);
+  advance(s, 12, { x: 1, y: -0.4 });
+  delete s.line;
+  s.version = '0.210.0';
+  s.status = 'paused';
+  profile.active = s;
+  saveProfile(profile, storage);
+  const { profile: loaded, warning } = readProfile(storage);
+  assert.ok(!warning);
+  const resumed = loaded.active;
+  assert.equal(resumed.version, VERSION);
+  resumed.status = 'playing';
+  advance(resumed, 3, { x: 0, y: -1 });
+  assert.equal(resumed.line, undefined);
+  resumed.stage = 1;
+  buildStage(resumed);
+  assert.equal(resumed.line.state, 'ahead');
+});
+
+test('impact feedback always comes to rest and stays still with reduced motion', async () => {
+  const { createFeel, markPassed } = await import('../src/frontline/feel.js');
+  const feel = createFeel();
+  feel.offset(1000);
+  feel.hit('boss-defeated', 1000);
+  assert.ok(feel.frozen(1050));
+  feel.hit('hurt', 1030);
+  assert.ok(!feel.frozen(1141), 'a second blow does not extend the stop');
+  feel.hit('elite-break', 1200);
+  assert.ok(!feel.frozen(1201), 'the player moves between beats');
+  let farthest = 0;
+  for (let t = 1016; t < 2200; t += 16) {
+    const { x, y } = feel.offset(t);
+    farthest = Math.max(farthest, Math.hypot(x, y));
+  }
+  assert.ok(farthest > 1 && farthest < 16);
+  assert.deepEqual(feel.offset(2300), { x: 0, y: 0 });
+  assert.equal(feel.danger(3000, 1), 0);
+  assert.ok(feel.danger(3000, 0.2) > 0);
+  const calm = createFeel();
+  calm.hit('hurt', 500, true);
+  assert.ok(!calm.frozen(501));
+  assert.deepEqual(calm.offset(510), { x: 0, y: 0 });
+  assert.ok(calm.danger(510, 1) > 0.5, 'the wound still reads');
+  assert.equal(markPassed(98, 103), 100);
+  assert.equal(markPassed(100, 103), 0);
 });

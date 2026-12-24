@@ -66,7 +66,7 @@ export function readProfile(storage) {
       throw Error('프로필 형식');
     if (!Number.isSafeInteger(p.harborPass) || p.harborPass < 0) p.harborPass = 0;
     // Existing stages keep their saved sites and any open choice.
-    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0', '0.206.0', '0.207.0', '0.208.0', '0.209.0'].includes(p.active?.version)) p.active.version = VERSION;
+    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0', '0.206.0', '0.207.0', '0.208.0', '0.209.0', '0.210.0'].includes(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (

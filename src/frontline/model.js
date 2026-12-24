@@ -31,7 +31,11 @@ function stream(seed) {
 const pick = (s, a) => a[Math.floor(random(s) * a.length)];
 export function emit(s, type, data = {}) {
   s.events.push({ type, ...data });
-  if (s.events.length > 40) s.events.shift();
+  // A crowded frame drops its routine sounds first, never the one that announces a reward.
+  if (s.events.length > 40) {
+    const routine = s.events.findIndex((e) => e.type === 'kill' || e.type === 'xp' || e.type === 'rifle-hit');
+    s.events.splice(Math.max(0, routine), 1);
+  }
 }
 export function fx(s, kind, x, y, data = {}) {
   s.effects.push({ kind, x, y, life: 0.3, maxLife: 0.3, ...data });
@@ -217,6 +221,7 @@ export function buildStage(s) {
   s.surge = null;
   s.lastImpact = null;
   s.landingGroups = 0;
+  s.line = { ...LINES[s.stage], state: 'ahead', sent: 0, progress: 0, waves: 0 };
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
   s.gate = null;
@@ -333,6 +338,13 @@ export function buildStage(s) {
     drop(s, 'magnet', s.spawn.x + 210, 2690);
   }
 }
+// One defended line crosses the way forward in every stage. Walking around it costs nothing;
+// breaking it returns the loose XP and a little health. Coordinates follow the road to the boss.
+export const LINES = [
+  { x: 1545, y: 1800, garrison: 36, shields: 4, flank: 8 },
+  { x: 2400, y: 2700, garrison: 40, shields: 6, flank: 10 },
+  { x: 2290, y: 2690, garrison: 44, shields: 8, flank: 10 },
+];
 export const DOCK = { x: 2040, y: 2240, radius: 218, goal: 60 };
 function dockReward(s) {
   const dock = s.harbor;
@@ -924,6 +936,7 @@ function kill(s, e, source, depth, impact) {
     grantRelic(s, reward);
   } else {
     if (e.marked && s.operator === 'fio') partDrop(s,e);
+    if (e.line && s.line) s.line.progress++;
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
     if (s.harbor && !s.harbor.secured && s.phase === 'field' && dist(s.player, DOCK) <= DOCK.radius)
@@ -1874,6 +1887,89 @@ function evolve(s, w) {
     s.surge = { start: s.t, wave: 0 };
 }
 
+// The garrison is already standing at the wire when it scrolls into view. It holds until the
+// player comes close, draws blood or lingers, then the whole rank charges with two flank waves.
+export const LINE_SHARE = 0.85;
+export function lineLeft(s) {
+  const line = s.line;
+  if (!line || !['hold', 'charge'].includes(line.state)) return 0;
+  const total = line.sent + (2 - line.waves) * line.flank;
+  return Math.max(0, Math.ceil(total * LINE_SHARE) - line.progress);
+}
+function lineStep(s) {
+  const line = s.line,
+    p = s.player;
+  if (!line || line.state === 'broken' || line.state === 'passed') return;
+  if (s.phase !== 'field') {
+    line.state = 'passed';
+    return;
+  }
+  const dx = Math.abs(p.x - line.x),
+    dy = Math.abs(p.y - line.y),
+    reach = Math.hypot(dx, dy);
+  const inView = (margin) => dx < s.view.width / 2 + margin && dy < s.view.height / 2 + margin;
+  if (line.state === 'ahead') {
+    if (!inView(130)) return;
+    line.state = 'hold';
+    const columns = 12;
+    for (let i = 0; i < line.garrison; i++) {
+      const row = Math.floor(i / columns),
+        column = i % columns;
+      const at = {
+        x: line.x + (column - (columns - 1) / 2) * 46 + (row % 2 ? 18 : -5),
+        y: line.y - 26 - row * 40,
+      };
+      if (!passable(s, at.x, at.y)) continue;
+      const shield = !row && column % 3 === 1 && column / 3 < line.shields;
+      const e = spawnEnemy(s, shield ? 'shield' : 'infantry', at);
+      e.line = e.hold = true;
+      e.dir = Math.atan2(p.y - at.y, p.x - at.x);
+      line.sent++;
+    }
+    return;
+  }
+  if (line.state === 'hold') {
+    const posted = s.enemies.filter((e) => e.hold);
+    if (!line.seenAt && inView(-40)) line.seenAt = s.t;
+    const waited = line.seenAt && s.t - line.seenAt > 7;
+    if (reach > 300 && !waited && posted.every((e) => e.hp >= e.maxHp)) return;
+    line.state = 'charge';
+    line.chargeAt = s.t;
+    for (const e of posted) {
+      e.hold = false;
+      e.speed = e.kind === 'shield' ? 84 : 98;
+    }
+    emit(s, 'line-charge');
+    return;
+  }
+  if (line.waves < 2 && s.t - line.chargeAt > 2.6 * (line.waves + 1)) {
+    const side = (hash(s.seed + ':line' + s.stage) + line.waves) % 2 ? 1 : -1;
+    line.waves++;
+    const { width, height } = s.view;
+    const upright = width <= height;
+    for (let i = 0; i < line.flank; i++) {
+      const depth = 40 + i * 19,
+        lane = Math.sin(i * 2.4 + line.waves) * 62 - 30;
+      const at = upright
+        ? { x: p.x + side * (width / 2 + depth), y: p.y + lane }
+        : { x: p.x + lane, y: p.y + side * (height / 2 + depth) };
+      if (!passable(s, at.x, at.y)) continue;
+      spawnEnemy(s, 'runner', at).line = true;
+      line.sent++;
+    }
+  }
+  // A few stragglers must not hold the reward back. Losing the crowd for good closes the task.
+  if (line.waves === 2 && !lineLeft(s)) {
+    line.state = 'broken';
+    line.brokenAt = s.t;
+    for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 2;
+    heal(s, 12);
+    fx(s, 'pulse', p.x, p.y, { radius: 280, life: 0.7, maxLife: 0.7 });
+    s.counts.lines = (s.counts.lines || 0) + 1;
+    emit(s, 'line-broken');
+  } else if (s.t - line.chargeAt > 45) line.state = 'passed';
+}
+
 // Split packs enter from the short axis of the viewport. Never spawn on top of a
 // player at the coast or through a solid prop. Fusion adds four optional waves at the open gate.
 function surgeStep(s) {
@@ -1945,6 +2041,7 @@ export function step(s, dt, input = {}, onCollected) {
   if (s.t > p.shieldUntil) p.shield = 0;
   if (s.stage === 1 && s.rail && s.phase === 'field') railField(s);
   surgeStep(s);
+  if (!s.fixedDrill) lineStep(s);
   if (!s.fixedDrill) {
     let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
     if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
@@ -2007,6 +2104,7 @@ export function step(s, dt, input = {}, onCollected) {
     e.dir += clamp(Math.atan2(Math.sin(a - e.dir), Math.cos(a - e.dir)), -dt * 1.7, dt * 1.7);
     if (s.t < (e.stun || 0)) continue;
     const reach = dist(e, p);
+    if (e.hold && reach >= e.r + 14) continue;
     if (e.kind === 'ranged' && reach < 300) {
       e.cooldown -= dt;
       if (e.cooldown <= 0) {

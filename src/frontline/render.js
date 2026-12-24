@@ -10,6 +10,8 @@ import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
 import { loadFrontArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
+import { paintLine } from './line-art.js';
+import { wornGround } from './ground-art.js';
 import { MAP, REGIONS, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
@@ -90,7 +92,8 @@ export function createRenderer(canvas, art, training = null) {
     scale = 1,
     tiles = [],
     reducedFrame = false,
-    ratioCap = 3;
+    ratioCap = 3,
+    steps = [];
   function resize() {
     width = training?.w || innerWidth;
     height = training?.h || innerHeight;
@@ -121,7 +124,7 @@ export function createRenderer(canvas, art, training = null) {
       tiles.push(c.createPattern(tile, 'repeat'));
     }
   }
-  function draw(s, { reduced = false } = {}) {
+  function draw(s, { reduced = false, shake = null } = {}) {
     reducedFrame = reduced;
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
@@ -135,8 +138,9 @@ export function createRenderer(canvas, art, training = null) {
       x: clamp(s.player.x, s.view.width / 2, MAP.width - s.view.width / 2),
       y: clamp(frame ? frame.y : s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
     };
-    const left = cam.x - s.view.width / 2,
-      top = cam.y - s.view.height / 2;
+    // Shake moves the whole picture by whole device pixels, never a body or its hit area.
+    const left = cam.x - s.view.width / 2 + (shake ? Math.round(shake.x * dpr) / dpr / scale : 0),
+      top = cam.y - s.view.height / 2 + (shake ? Math.round(shake.y * dpr) / dpr / scale : 0);
     const visible = (p, r = 160) =>
       p.x > left - r && p.x < left + s.view.width + r && p.y > top - r && p.y < top + s.view.height + r;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -159,8 +163,10 @@ export function createRenderer(canvas, art, training = null) {
     if (s.stage === 0) {
       landfall(c, s, left, top, tiles[3], reduced, art);
     } else if (s.stage === 1) {
+      wornGround(c, 1, left, top, s.view);
       railGround(c,s,top,reduced,label);
     } else {
+      wornGround(c, 2, left, top, s.view);
       harborGround(c,s,top,label);
       c.fillStyle = PAL[2][2];
       c.fillRect(0, 0, 180, MAP.height);
@@ -183,6 +189,7 @@ export function createRenderer(canvas, art, training = null) {
       }
     }
     if (s.stage !== 0) c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
+    if (s.line && Math.abs(s.line.y - cam.y) < s.view.height) paintLine(c, art, s, reduced);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
     if (s.wreck && !s.wreck.used) {
@@ -513,6 +520,28 @@ export function createRenderer(canvas, art, training = null) {
       c.restore();
     }
   }
+  // Afterimages and kicked-up dust mark where the dodge began and which way it went.
+  function dashTrail(s, pose, mirror) {
+    const p = s.player;
+    if (steps.length && (steps[0].run !== s.seed || steps.at(-1).t > s.t)) steps = [];
+    if (reducedFrame) return;
+    if (p.dash > 0 && (!steps.length || Math.hypot(steps.at(-1).x - p.x, steps.at(-1).y - p.y) > 34))
+      steps.push({ run: s.seed, x: p.x, y: p.y, pose, mirror, t: s.t });
+    steps = steps.filter((o) => s.t - o.t < 0.32);
+    for (const o of steps) {
+      const age = (s.t - o.t) / 0.32;
+      c.save();
+      c.globalAlpha = 0.72 * (1 - age);
+      actor(c, art.operators, ...o.pose, o.x, o.y, 72, o.mirror, 'ghost');
+      c.globalAlpha = 0.75 * (1 - age);
+      for (let i = -1; i <= 1; i++) {
+        const size = 4 + 5 * age - Math.abs(i);
+        c.fillStyle = i ? '#ead6a4' : '#fff2cf';
+        c.fillRect(o.x + i * (6 + 13 * age) - size / 2, o.y - 3 - 8 * age - size / 2, size, size);
+      }
+      c.restore();
+    }
+  }
   function hero(s) {
     const p = s.player;
     if (p.shield > 0) {
@@ -533,18 +562,15 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(-23, -8, 10, 3);
       c.restore();
     }
-    c.save();
-    if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    outlineActor(
-      c,
-      art.operators,
+    const pose = [
       (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
-      p.x,
-      p.y,
-      72,
-      p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
-    );
+    ];
+    const mirror = p.dir < -Math.PI / 2 || p.dir > Math.PI / 2;
+    dashTrail(s, pose, mirror);
+    c.save();
+    if (p.invincible > 0 && p.dash <= 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
+    outlineActor(c, art.operators, ...pose, p.x, p.y, 72, mirror);
     c.restore();
     const drone = s.weapons.find((w) => w.id === 'D');
     if (drone)
@@ -583,7 +609,7 @@ export function createRenderer(canvas, art, training = null) {
       c,
       art.enemies,
       row,
-      Math.floor(s.t * (e.kind === 'runner' ? 13 : 8) + e.id) % 4,
+      e.hold ? 0 : Math.floor(s.t * (e.kind === 'runner' ? 13 : 8) + e.id) % 4,
       e.x,
       e.y,
       e.elite ? 70 : 52,
@@ -693,21 +719,34 @@ export function createRenderer(canvas, art, training = null) {
     c.restore();
     if (!w.used) moduleAt(c, CAPTURES[s.stage].id, w.x, w.y - 24, 58);
   }
+  // The way out is a lit loading gantry: same ironwork as the port, lamps in the exit colour.
   function gate(g, s) {
-    c.fillStyle = '#223b44';
-    c.fillRect(g.x - 45, g.y - 55, 90, 66);
-    c.fillStyle = '#476870';
-    c.fillRect(g.x - 50, g.y - 58, 12, 75);
-    c.fillRect(g.x + 38, g.y - 58, 12, 75);
-    c.fillStyle = '#8edac8';
-    c.fillRect(g.x - 35, g.y - 52, 70, 4);
-    c.strokeStyle = '#a6ead8';
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(g.x - 16, g.y - 12);
-    c.lineTo(g.x, g.y - 28);
-    c.lineTo(g.x + 16, g.y - 12);
-    c.stroke();
+    const pulse = reducedFrame ? 1 : 0.72 + 0.28 * Math.sin(s.t * 5);
+    c.save();
+    shadow(g.x, g.y + 6, 150);
+    c.globalAlpha = 0.24 * pulse;
+    for (const [w, h] of [[64, 22], [46, 15], [28, 8]]) {
+      c.fillStyle = '#8edac8';
+      c.beginPath();
+      c.ellipse(g.x, g.y + 2, w, h, 0, 0, TAU);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    environmentProp(c, art, 3, 3, g.x, g.y + 10, 150);
+    for (let i = 0; i < 3; i++) {
+      const y = g.y + 2 - i * 13 - (reducedFrame ? 0 : (s.t * 16) % 13);
+      c.globalAlpha = 0.9 - i * 0.26;
+      for (const [color, wide] of [['#17333a', 9], ['#a6ead8', 5]]) {
+        c.strokeStyle = color;
+        c.lineWidth = wide;
+        c.beginPath();
+        c.moveTo(g.x - 15, y);
+        c.lineTo(g.x, y - 11);
+        c.lineTo(g.x + 15, y);
+        c.stroke();
+      }
+    }
+    c.restore();
   }
   function label(text, x, y, color) {
     c.font = '14px Galmuri,sans-serif';

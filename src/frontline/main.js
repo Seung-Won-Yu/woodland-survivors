@@ -14,7 +14,7 @@ import {
   RISKS,
 } from './data.js';
 import {
-  DOCK, RECOVERY, redeemHarborPass, railPreference,
+  DOCK, RECOVERY, redeemHarborPass, railPreference, lineLeft,
   coastPlan,
   createRun,
   step,
@@ -35,15 +35,20 @@ import { siteInfo, EVOLUTION_COPY, mapSiteSymbol, relicImpact } from './presenta
 import { icon, weaponArt, uiIcon, attackPreview } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
+import { createFeel, markPassed } from './feel.js';
 const $ = (id) => document.getElementById(id),
   ui = $('ui'),
   keys = new Set(),
   audio = createAudio({ fieldMix: true }),
+  feel = createFeel(),
+  danger = document.createElement('div'),
   esc = (t) =>
     String(t).replace(
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
+danger.id = 'danger';
+$('hud').before(danger);
 const clock = (t) =>
   `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
 let storage;
@@ -165,6 +170,8 @@ async function launch(continuing = false, kit = null) {
     ui.hidden = true;
     menuStamp = '';
     resetInput();
+    feel.reset();
+    koSeen = run.counts.kills.reduce((a, b) => a + b, 0);
     save();
     if (profile.settings.sound) audio.unlock();
     sync();
@@ -588,6 +595,18 @@ function fieldSignal() {
     el.lastElementChild.textContent = '항구 전진 / 귀환';
     return;
   }
+  const left = lineLeft(run);
+  if (left) {
+    const dx = run.line.x - run.player.x,
+      dy = run.line.y - run.player.y;
+    el.hidden = false;
+    el.dataset.mode = 'surge';
+    el.firstElementChild.hidden = run.line.state !== 'hold';
+    el.firstElementChild.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    el.querySelector('span').textContent = '방어선 · ' + left + '명 남음';
+    el.lastElementChild.textContent = run.line.state === 'hold' ? '다가가면 돌격해요' : '뚫으면 XP 회수 · HP +12';
+    return;
+  }
   if (run.stage === 2 && !run.boss && !run.captureTask && !run.residual) {
     const dock = run.harbor,
       p = run.player;
@@ -703,6 +722,7 @@ function sync() {
   $('hero-name').textContent = run.operator === 'marco' ? '마르코' : '피오';
   $('hero-level').textContent = `Lv.${run.level}`;
   $('hp-fill').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('hud').dataset.low = p.hp < p.maxHp * 0.3 ? 'true' : '';
   $('hp-text').textContent =
     `${Math.ceil(p.hp)} / ${Math.ceil(p.maxHp)}${p.shield > 0 ? ` +${Math.ceil(p.shield)}` : ''}`;
   $('xp-fill').style.width = `${(run.xp / xpNeeded(run.level)) * 100}%`;
@@ -1077,7 +1097,10 @@ let lastCrowdSound = 0;
 let last = 0,
   accumulator = 0,
   hudAt = 0,
-  slowFrames = 0;
+  slowFrames = 0,
+  koSeen = 0,
+  dangerShown = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.12, (now - (last || now)) / 1000);
@@ -1091,7 +1114,9 @@ function frame(now) {
     }
   }
   if (view === 'play' && run) {
-    if (run.status === 'playing') {
+    const reduced = profile.settings.reduced || calm.matches;
+    // A stop holds the picture, not the hands: held keys and a dash press still count.
+    if (run.status === 'playing' && !feel.frozen(now)) {
       accumulator += dt;
       let count = 0;
       while (accumulator >= 1 / 60 && count++ < 7) {
@@ -1108,12 +1133,11 @@ function frame(now) {
         if (run.status !== 'playing') break;
       }
     } else accumulator = 0;
-    renderer?.draw(run, {
-      reduced: profile.settings.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches,
-    });
+    renderer?.draw(run, { reduced, shake: feel.offset(now) });
     const events = run.events.splice(0);
     const sounds = new Set();
     for (const e of events) {
+      feel.hit(e.type, now, reduced);
       if (e.type === 'notice') notify(e.text);
       else if (e.type === 'stage') {
         $('stage-banner').innerHTML = `<small data-stage="${run.stage}">STAGE ${run.stage + 1}</small><b>${STAGES[run.stage]}</b>`;
@@ -1133,15 +1157,41 @@ function frame(now) {
         bannerUntil = now + 2300;
       } else if (e.type === 'capture') notify(recovered[e.id][0] + ' 장착 · ' + (e.id === 'fan_turret' ? '회피 사격 준비' : recovered[e.id][2]));
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);
+      else if (e.type === 'line-broken') {
+        $('stage-banner').innerHTML = '<small>방어선 돌파</small><b>전진!</b><span>XP 회수 · HP +12</span>';
+        bannerUntil = now + 1500;
+      }
       sounds.add(
-        { stage: 'front-entry', weapon: 'choose', relic: 'relic-proc', part: 'relic-proc', suppression:'turret-sweep', 'mark-hit':'xp', capture: 'forge-union' }[
+        { stage: 'front-entry', weapon: 'choose', relic: 'relic-proc', part: 'relic-proc', suppression:'turret-sweep', 'mark-hit':'xp', capture: 'forge-union', 'line-charge': 'horde', 'line-broken': 'crowd-break' }[
           e.type
         ] || e.type,
       );
     }
-    if (events.filter((e) => e.type === 'kill').length >= 4 && now - lastCrowdSound > 220) {
+    const falls = events.filter((e) => e.type === 'kill').length;
+    if (falls >= 4 && now - lastCrowdSound > 220) {
       sounds.add('crowd-break');
+      feel.hit(falls >= 8 ? 'rout' : 'crowd', now, reduced);
       lastCrowdSound = now;
+    }
+    if (falls) {
+      const total = run.counts.kills.reduce((a, b) => a + b, 0),
+        mark = markPassed(koSeen, total);
+      koSeen = total;
+      if (mark) {
+        $('ko').dataset.mark = mark;
+        $('ko').getAnimations?.().forEach((a) => a.cancel());
+        if (!reduced)
+          $('ko').animate(
+            [{ transform: 'scale(1.7)', color: '#fff6dc' }, { transform: 'scale(1)' }],
+            { duration: 520, easing: 'cubic-bezier(.2,1.4,.4,1)' },
+          );
+        sounds.add('rampage');
+      }
+    }
+    const edge = feel.danger(now, run.player.hp / run.player.maxHp);
+    if (Math.abs(edge - dangerShown) > 0.02 || (!edge && dangerShown)) {
+      danger.style.opacity = edge.toFixed(2);
+      dangerShown = edge;
     }
     if (profile.settings.sound) {
       const priority = [
@@ -1152,8 +1202,14 @@ function frame(now) {
         'forge-union',
         'evolve',
         'burst',
+        'elite-break',
+        'horde',
+        'front-entry',
+        'rampage',
         'level',
+        'heal',
         'relic-proc',
+        'whoosh',
         'crowd-break',
         'turret-impact',
         'turret-sweep',
