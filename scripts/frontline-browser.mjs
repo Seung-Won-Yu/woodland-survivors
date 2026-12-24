@@ -127,6 +127,8 @@ try {
     s.stage = stage;
     buildStage(s);
     summonBoss(s);
+    // A boss stops once at half health; this fixture starts after that.
+    s.boss.turned = true;
     damage(s, s.boss, 1e6, 'fixture');
     s.pendingLevels = 0;
     s.status = 'paused';

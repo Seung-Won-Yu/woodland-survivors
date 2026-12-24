@@ -1,5 +1,5 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
-export const VERSION = '0.213.0';
+export const VERSION = '0.214.0';
 // Everything the game says about an operator. Rename one by editing `name`.
 export const HEROES = {
   hajin: {
@@ -28,15 +28,31 @@ export const HEROES = {
       '6개마다 전리품을 하나 더 얻어요. 한 판에 8번까지예요',
     ],
   },
+  maru: {
+    name: '마루',
+    gun: 'S',
+    row: 4,
+    trait: '방탄판',
+    steps: 12,
+    medals: 5,
+    role: '코앞의 적을 쓰러뜨리면 보호막이 생겨요',
+    how: [
+      '몇 걸음 안에서 쓰러뜨린 적만 세요',
+      '12명마다 보호막을 8 얻고 16까지 쌓아요',
+      '보호막은 5초 동안 남아요. 계속 붙어서 이어 가세요',
+    ],
+  },
 };
+// Two operators are there from the start. The third joins after a few orders are done.
+export const enlisted = (id, medals) => medals >= (HEROES[id].medals || 0);
 // Saves made before 0.211 carry the old ids.
 export const OLD_HEROES = { marco: 'hajin', fio: 'daon', pio: 'daon' };
 // Grade 1 is the tuned campaign. Clearing one opens the next.
 export const GRADES = [
   { name: '표준', note: '처음 세 전선', spawn: 1, hp: 1, boss: 1, elite: 1, hurt: 1, pay: 1 },
-  { name: '강화', note: '적이 더 많이 몰려와요', spawn: 1.25, hp: 1, boss: 1.25, elite: 1, hurt: 1, pay: 1.25 },
-  { name: '정예', note: '정예가 두 배로 나오고 적이 단단해요', spawn: 1.35, hp: 1.25, boss: 1.5, elite: 2, hurt: 1, pay: 1.5 },
-  { name: '한계', note: '맞으면 더 아프고 보스가 오래 버텨요', spawn: 1.35, hp: 1.25, boss: 1.7, elite: 2, hurt: 1.2, pay: 2 },
+  { name: '강화', note: '적이 더 많이 몰려와요', spawn: 1.35, hp: 1.1, boss: 1.25, elite: 1, hurt: 1.1, pay: 1.25 },
+  { name: '정예', note: '정예가 두 배로 나오고 적이 단단해요', spawn: 1.4, hp: 1.3, boss: 1.5, elite: 2, hurt: 1.2, pay: 1.5 },
+  { name: '한계', note: '맞으면 더 아프고 보스가 오래 버텨요', spawn: 1.4, hp: 1.3, boss: 1.65, elite: 2, hurt: 1.3, pay: 2 },
 ];
 export const LINKS = [
   ['H', 'R', 'conduction', '전도 탄막'],
@@ -49,7 +65,7 @@ export const REGIONS = [
     baseSeconds: 420,
     ordinaryHp: 22,
     eliteHp: 300,
-    bossHp: 3000,
+    bossHp: 5000,
     bossGold: 40,
     bossCredits: 10,
     spawnRates: [
@@ -68,7 +84,7 @@ export const REGIONS = [
     baseSeconds: 360,
     ordinaryHp: 30,
     eliteHp: 600,
-    bossHp: 5500,
+    bossHp: 8500,
     bossGold: 60,
     bossCredits: 15,
     spawnRates: [
@@ -86,7 +102,7 @@ export const REGIONS = [
     baseSeconds: 360,
     ordinaryHp: 40,
     eliteHp: 1000,
-    bossHp: 9000,
+    bossHp: 12500,
     bossGold: 100,
     bossCredits: 25,
     spawnRates: [
@@ -352,6 +368,8 @@ export const STAGES = ['해안 교두보', '철도 차단', '항구 지휘부'];
 // One line on arrival, about the soldier only this front has.
 export const STAGE_TIPS = ['', '박격포탄을 적 무리로 유인해요', '방패 돌진은 옆으로 비켜요'];
 export const BOSSES = ['강습 장갑차', '교차 포격 열차', '항구 지휘 병기'];
+// What a boss does after it turns at half health, for the banner.
+export const BOSS_TURNS = ['연달아 돌진하고 포탄을 쏟아요', '포격이 차례로 떨어져요. 푸른 길로', '바다가 덮쳐요. 푸른 틈으로'];
 export const QUALITY = [
   { name: '일반', color: '#b6c4c4', points: 1, weight: 60 },
   { name: '희귀', color: '#77bff0', points: 1.4, weight: 30 },
@@ -406,6 +424,26 @@ export const DOCTRINES = {
   armor: { name: '방호', desc: '방어 +5 · 최대 HP +4', first: '방어 +10 · 최대 HP +4' },
   precision: { name: '정밀', desc: '치명타 확률 +4%', first: '치명타 확률 +8%' },
 };
+// Two cards a run change how the operator fights instead of how much. They come up at these levels.
+export const TACTIC_AT = [5, 14];
+export const TACTICS = {
+  mine: { name: '발밑 지뢰', line: '회피한 자리에 지뢰를 남겨요', tip: '쫓아오는 무리를 달고 있다가 회피하세요' },
+  ram: { name: '들이받기', line: '회피로 적을 뚫으며 쓰러뜨려요', tip: '뭉친 곳을 향해 회피하세요' },
+  dig: { name: '버티고 쏘기', line: '멈춰 서면 연사가 50% 빨라져요', tip: '1초 동안 자리를 지켜야 켜져요' },
+  run: { name: '달리며 쏘기', line: '맞지 않고 계속 달리면 피해가 25% 늘어요', tip: '3초를 달려야 켜지고 멈추거나 맞으면 꺼져요' },
+  counter: { name: '받아치기', line: '공격을 회피로 흘리면 피해가 두 배예요', tip: '맞기 직전에 회피하면 4초 동안 켜져요' },
+  close: { name: '백병전', line: '코앞의 적에게 피해가 30% 늘어요', tip: '몇 걸음 안까지 붙어서 싸우세요' },
+  barrage: { name: '이어지는 포격', line: '지원이 한 번 더 떨어져요', tip: '쏜 자리에 무리를 붙잡아 두세요' },
+  last: { name: '벼랑 끝', line: 'HP가 낮으면 연사가 60% 빨라져요', tip: 'HP 40% 아래에서만 켜져요' },
+  hunter: { name: '사냥꾼', line: '정예를 잡으면 회피와 지원이 차요', tip: '정예가 보이면 먼저 노리세요' },
+};
+// Weather over a front, drawn per sortie. Each one gives with one hand and takes with the other.
+export const SKIES = {
+  night: { name: '밤', line: '멀리 안 보이는 대신 G를 두 배로 얻어요' },
+  rain: { name: '비', line: '불이 약해지는 대신 지원이 빨리 차요' },
+  storm: { names: ['모래바람', '눈보라', '바닷바람'], line: '적이 느린 대신 더 많이 와요' },
+};
+export const skyName = (sky, stage) => SKIES[sky].name || SKIES[sky].names[stage];
 export const RISKS = [
   { id: 'glass', name: '유리 탄창', gain: '피해 +30%', loss: '받는 피해 +20%' },
   { id: 'pressure', name: '고압 급탄', gain: '공격 속도 +25%', loss: '최대 HP −15%' },

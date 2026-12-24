@@ -288,7 +288,7 @@
       "baseSeconds": 420,
       "ordinaryHp": 22,
       "eliteHp": 300,
-      "bossHp": 3000,
+      "bossHp": 5000,
       "bossGold": 40,
       "bossCredits": 10,
       "spawnRates": [
@@ -325,7 +325,7 @@
       "baseSeconds": 360,
       "ordinaryHp": 30,
       "eliteHp": 600,
-      "bossHp": 5500,
+      "bossHp": 8500,
       "bossGold": 60,
       "bossCredits": 15,
       "spawnRates": [
@@ -358,7 +358,7 @@
       "baseSeconds": 360,
       "ordinaryHp": 40,
       "eliteHp": 1000,
-      "bossHp": 9000,
+      "bossHp": 12500,
       "bossGold": 100,
       "bossCredits": 25,
       "spawnRates": [

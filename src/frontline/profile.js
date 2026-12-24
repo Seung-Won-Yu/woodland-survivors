@@ -1,3 +1,4 @@
+import { assign, emptyOrders, fulfil } from './orders.js';
 import { VERSION, CAPTURES, RELICS, GRADES, OLD_HEROES } from './data.js';
 export const STORAGE_KEY = 'rift-frontline-profile-1.1';
 export const emptyProfile = () => ({
@@ -16,6 +17,7 @@ export const emptyProfile = () => ({
   best: 0,
   recent: [],
   settled: [],
+  orders: emptyOrders(),
   active: null,
   stats: {
     relics: 0,
@@ -91,6 +93,11 @@ export function readProfile(storage) {
     if (!Number.isInteger(p.grade) || p.grade < 0 || p.grade > p.gradeOpen) p.grade = 0;
     for (const o of [p.active, ...p.recent]) if (o) o.operator = OLD_HEROES[o.operator] || o.operator;
     p.hero = OLD_HEROES[p.hero] || p.hero;
+    // Orders came with 0.214. A list that does not read as one starts fresh, the medals stay if they can.
+    const o = p.orders;
+    if (!o || !Array.isArray(o.open) || !Array.isArray(o.done) || !(o.medals >= 0) || !Number.isSafeInteger(o.rounds))
+      p.orders = { ...emptyOrders(), medals: Math.max(0, Math.floor(Number(o?.medals)) || 0) };
+    assign(p);
     // Existing stages keep their saved sites and any open choice.
     if (carriesOver(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
@@ -173,6 +180,21 @@ export function researchOptions(p) {
       requirement: '철도 보스 약점 20번 맞히기',
       progress: [p.stats.railWeakHits, 20],
     },
+    // Training is paid for with orders done, so the two lists feed each other.
+    ...[
+      ['early_tactic', '전술 교본', 40, 3, '첫 전술을 Lv.3에 골라요'],
+      ['field_dressing', '야전 치료', 60, 6, '보스를 잡으면 HP를 25 회복해요'],
+      ['third_tactic', '세 번째 전술', 90, 10, 'Lv.21에 전술을 하나 더 골라요'],
+    ].map(([id, name, cost, need, desc]) => ({
+      id,
+      group: 'supply',
+      name,
+      cost,
+      eligible: p.orders.medals >= need,
+      desc,
+      requirement: `지령 ${need}개 완수하기`,
+      progress: [p.orders.medals, need],
+    })),
   );
   for (const [id, cost, requirement, progress] of [
     ['recycling_belt', 20, '한 판에서 300 G 쓰기'],
@@ -208,6 +230,7 @@ export function settle(p, s) {
   if (s.status !== 'result' || p.settled.includes(s.id)) return false;
   p.settled.push(s.id);
   p.credits += s.payout;
+  s.ordersMet = fulfil(p, s);
   if (s.won && s.extracted) p.harborPass++;
   if (s.won) {
     p.topGrade = Math.max(p.topGrade, s.grade || 0);

@@ -3,7 +3,9 @@ import { paintFlame, paintDetonation, paintEmbers, paintDefeat } from './impact-
 import { patrolBadge, partBadge, recoveryPulse } from './patrol-art.js';
 import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
-import { railGround, paintRelay, junctionView } from './rail-art.js';
+import { paintBurning, paintScorch } from './boss-art.js';
+import { railGround, paintLaneFloor, paintOpenLane, paintShelledLane, paintRelay, junctionView } from './rail-art.js';
+import { paintSky } from './sky-art.js';
 import * as V from './training/visual.js';
 import { landingView, landfall } from './landfall.js';
 import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
@@ -14,8 +16,8 @@ import { paintLine } from './line-art.js';
 import { paintDrone } from './drone.js';
 import { paintLane, paintOpening } from './rush-art.js';
 import { wornGround } from './ground-art.js';
-import { MAP, CAPTURES } from './data.js';
-import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons, droneAt } from './model.js';
+import { MAP, CAPTURES, HEROES } from './data.js';
+import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons, droneAt, TURN } from './model.js';
 import {
   paintShot,
   chestPrice,
@@ -224,6 +226,13 @@ export function createRenderer(canvas, art, training = null) {
         circle(c, h.x, h.y, (h.radius * h.life) / (h.duration || 0.7), null, '#e1ffff');
         c.restore();
       }
+    for (const h of s.hazards) {
+      if (h.type !== 'tide' && !h.lane) continue;
+      c.save();
+      if (h.lane) paintLaneFloor(c, h, clamp(1 - h.life / h.duration, 0, 1));
+      else paintTide(c, h, reduced, true);
+      c.restore();
+    }
     const sorted = [
       ...(s.stage ? s.props : []).filter((p) => visible(p)).map((p) => ({ y: p.y, draw: () => prop(p) })),
       ...s.sites.filter((o) => visible(o)).map((o) => ({ y: o.y, draw: () => site(o, s) })),
@@ -271,10 +280,16 @@ export function createRenderer(canvas, art, training = null) {
       V.lockMarker(c, shot);
       c.restore();
     }
+    if (!training) paintSky(c, s, left, top, reduced);
     // Hostile warning shapes stay above friendly fire and never shrink inside their hit area.
     for (const e of s.enemies) if (e.rushAt && e.hp > 0) paintLane(c, e, s.t, reduced);
     for (const h of s.hazards.filter((x) => !['ember', 'beam', 'friendlyMortar'].includes(x.type))) {
       c.save();
+      if (h.type === 'open') {
+        paintOpenLane(c, h, s, reduced);
+        c.restore();
+        continue;
+      }
       if (h.type === 'tide') {
         paintTide(c,h,reduced);
         c.restore();
@@ -312,6 +327,11 @@ export function createRenderer(canvas, art, training = null) {
         const a = Math.atan2(h.ty - h.y, h.tx - h.x);
         c.translate(h.x, h.y);
         c.rotate(a);
+        if (h.lane) {
+          paintShelledLane(c, h);
+          c.restore();
+          continue;
+        }
         c.fillRect(0, -h.width / 2, Math.hypot(h.tx - h.x, h.ty - h.y), h.width);
         const reach = Math.hypot(h.tx - h.x, h.ty - h.y);
         c.strokeRect(0, -h.width / 2, reach, h.width);
@@ -548,7 +568,7 @@ export function createRenderer(canvas, art, training = null) {
       c.restore();
     }
     const pose = [
-      (s.operator === 'daon' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
+      HEROES[s.operator].row + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
     ];
     const mirror = p.dir < -Math.PI / 2 || p.dir > Math.PI / 2;
@@ -628,7 +648,32 @@ export function createRenderer(canvas, art, training = null) {
     }
   }
   function boss(e, s) {
+    c.save();
     const body = s.stage === 0 ? (e.charge?.angle ?? e.hullAngle ?? e.dir) : e.dir;
+    const cooling = s.stage === 0 && e.recoveringUntil > s.t,
+      core = s.stage === 2 && e.exposed > s.t,
+      // The grille rides on the hull. A tank facing the camera hides its own back.
+      [reach, rise, lift] = s.stage ? [s.stage === 1 ? 84 : 92, 14, 10] : [58, 35, -10],
+      vent = { x: e.x - Math.cos(body) * reach, y: e.y - Math.sin(body) * rise + lift },
+      hidden = !s.stage && Math.sin(body) > 0.3 && !cooling;
+    const grille = () => {
+      if (core || (e.weakBroken && !cooling)) return;
+      c.save();
+      c.translate(vent.x, vent.y);
+      if (!s.stage) c.rotate(body);
+      c.fillStyle = '#303d38';
+      c.fillRect(-11, -9, 22, 18);
+      c.fillStyle = e.exposed > s.t ? '#fff1ac' : '#c39958';
+      for (let i = 0; i < 3; i++) c.fillRect(-7 + i * 6, -6, 3, 12);
+      c.restore();
+    };
+    if (e.turnUntil > s.t) {
+      const k = clamp((e.turnUntil - s.t) / TURN.seconds, 0, 1);
+      circle(c, e.x, e.y, 96 + 30 * k, null, '#ffcf6e');
+      if (!reducedFrame) c.translate(Math.sin(s.t * 70) * 3 * k, 0);
+    }
+    if (e.turned) paintScorch(c, e, s.stage, s.t, reducedFrame);
+    if (hidden) grille();
     if (s.stage === 0 && art.coastArmor)
       paintCoastVehicle(c, art.coastArmor, {
         x: e.x,
@@ -643,28 +688,20 @@ export function createRenderer(canvas, art, training = null) {
       });
     else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
     else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
-    if (s.stage === 2 && e.exposed > s.t) {
+    if (!hidden) grille();
+    if (e.turned && !core) paintBurning(c, e, s.stage, s.t, reducedFrame);
+    if (core) {
       circle(c,e.x,e.y-25,23,'#1f454b','#95ffef');
       circle(c,e.x,e.y-25,12,'#fff1ac','#ffe085');
       label('핵 노출',e.x,e.y-62,'#95ffef');
-    } else if (!e.weakBroken || (s.stage === 0 && e.recoveringUntil > s.t)) {
-      const x = e.x - Math.cos(body) * 58,
-        y = e.y - Math.sin(body) * 35 - 10;
-      c.save();
-      c.translate(x, y);
-      c.rotate(body);
-      c.fillStyle = '#303d38';
-      c.fillRect(-11, -9, 22, 18);
-      c.fillStyle = e.exposed > s.t ? '#fff1ac' : '#c39958';
-      for (let i = 0; i < 3; i++) c.fillRect(-7 + i * 6, -6, 3, 12);
-      c.restore();
-      if (e.recoveringUntil > s.t && s.stage === 0) {
-        label('후면 엔진', x, y - 32, '#ffe3a0');
-        c.fillStyle = '#203038';
-        c.fillRect(x - 28, y - 22, 56, 8);
-        c.fillStyle = '#ffcf5f';
-        c.fillRect(x - 26, y - 20, 52 * clamp((e.recoveringUntil - s.t) / 2.5, 0, 1), 4);
-      }
+    }
+    if (cooling) {
+      const { x, y } = vent;
+      label('후면 엔진', x, y - 32, '#ffe3a0');
+      c.fillStyle = '#203038';
+      c.fillRect(x - 28, y - 22, 56, 8);
+      c.fillStyle = '#ffcf5f';
+      c.fillRect(x - 26, y - 20, 52 * clamp((e.recoveringUntil - s.t) / 2.5, 0, 1), 4);
     }
     if (e.charge && !reducedFrame) {
       c.save();
@@ -690,6 +727,8 @@ export function createRenderer(canvas, art, training = null) {
       circle(c, e.x, e.y, 100, null, '#ff7467');
       label('접근 중', e.x, e.y - 110, '#ffb191');
     }
+    if (e.turnUntil > s.t) label('형태 전환', e.x, e.y - 110, '#ffe3a0');
+    c.restore();
   }
   function wreck(s) {
     const w = s.wreck;

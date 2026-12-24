@@ -95,7 +95,10 @@ export function rail(save, M, id, route, delay, onClear) {
         const line = s.hazards.find(
           (h) => h.type === 'line' && Math.abs(h.x === h.tx ? p.x - h.x : p.y - h.y) < 57,
         );
-        if (line && (!limited || rand() > 0.27)) {
+        // A rolling barrage leaves one lane alone.
+        const open = s.hazards.find((h) => h.type === 'open');
+        if (open && (!limited || rand() > 0.27)) t = open.x === open.tx ? { x: open.x, y: p.y } : { x: p.x, y: open.y };
+        else if (line && (!limited || rand() > 0.27)) {
           t =
             line.x === line.tx
               ? { x: p.x + (p.x > line.x ? 75 : -75), y: p.y }

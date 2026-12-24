@@ -1,5 +1,5 @@
 // Every choice the field stops for: supplies, level cards, forge, gate and trades.
-import { BOSSES, CAPTURES, DOCTRINES, FORMS, GUNS, LINKS, QUALITY, RELICS, RISKS, STAGES } from './data.js';
+import { BOSSES, CAPTURES, DOCTRINES, FORMS, GUNS, LINKS, QUALITY, RELICS, RISKS, SKIES, STAGES, TACTICS, skyName } from './data.js';
 import { railPreference, stats } from './model.js';
 import { relicImpact } from './presentation.js';
 import { attackPreview, formPlan, icon, weaponArt } from './icons.js';
@@ -21,6 +21,7 @@ const GEAR = {
   D: ['중거리', '드론 두 대가 가까운 적을 쫓아요'],
   L: ['원거리', '긴 광선이 한 줄을 모두 맞혀요'],
 };
+export const gunLine = (id) => GEAR[id][1];
 const formNames = (id) => `진화 · ${FORMS[id].map((f) => f.name).join(' / ')}`;
 const FUSION = {
   conduction: ['로켓이 터지면 최대 6번 전기가 번져요', '기관총과 로켓의 공격은 그대로 이어져요'],
@@ -83,10 +84,13 @@ function relicCard(run, c) {
   };
 }
 function gateCard(run, c) {
-  if (c.kind === 'advance')
+  if (c.kind === 'advance') {
+    const next = run.stage + 1,
+      weather = run.skies?.[next];
     return {
-      title: STAGES[run.stage + 1],
+      title: STAGES[next],
       rows: [
+        ...(weather ? [`${skyName(weather, next)} · ${SKIES[weather].line}`] : []),
         run.stage
           ? '왼쪽 부두에 희귀 보급이 있어요'
           : { F: '왼쪽 차량기지가 화염에 유리해요', R: '오른쪽 신호소가 로켓에 유리해요' }[railPreference(run)] ||
@@ -94,9 +98,10 @@ function gateCard(run, c) {
       ],
       detail: 'HP 15%를 채우고 떠나요. 바닥에 남은 것은 두고 가요',
       kind: '다음 전선',
-      image: icon('advance'),
+      image: `<span class="front-pic front-${next}"></span>`,
       tone: 'plan-step',
     };
+  }
   if (c.kind === 'extract')
     return {
       title: '귀환',
@@ -152,6 +157,15 @@ export function describe(run, c) {
         detail: formNames(c.id),
         kind: `새 무기 · ${GEAR[c.id][0]}`,
         image: weaponArt(c.id),
+      };
+    case 'tactic':
+      return {
+        title: TACTICS[c.id].name,
+        rows: [TACTICS[c.id].line],
+        detail: TACTICS[c.id].tip,
+        kind: '',
+        image: icon(c.id),
+        tone: 'tactic-step',
       };
     case 'doctrine': {
       const n = run.doctrines[c.id] || 0;
@@ -237,7 +251,7 @@ function offer(run, c, index, banishing) {
     : '';
   return `<button class="offer ${d.tone || ''}" data-choice="${index}" data-quality="${d.quality || 0}" style="--quality:${QUALITY[d.quality || 0].color}" ${disabled ? 'disabled' : ''}>
     <span class="offer-art">${d.image}</span>
-    <span class="offer-content"><small>${d.kind}</small>
+    <span class="offer-content">${d.kind ? `<small>${d.kind}</small>` : ''}
       <strong>${esc(d.title)}${d.step ? ` <span class="step">L${d.step[0]} → L${d.step[1]}</span>` : ''}</strong>
       ${d.rows.map(row).join('')}
       ${d.detail ? `<span class="offer-detail${d.loss ? ' loss' : ''}">${esc(d.detail)}</span>` : ''}${rail}</span>
@@ -276,9 +290,10 @@ const TITLE = {
 export function choiceScreen(run, banishing) {
   const type = run.overlay.type,
     level = type === 'level',
-    supplying = type === 'supply';
+    supplying = type === 'supply',
+    drilling = level && run.offers[0]?.kind === 'tactic';
   const over = level
-    ? `Lv.${run.level - run.pendingLevels + 1} · 하나를 골라요`
+    ? `Lv.${run.level - run.pendingLevels + 1} · ${drilling ? '싸우는 방식을 골라요' : '하나를 골라요'}`
     : type === 'dock'
       ? 'XP +48 · 바닥 XP 회수'
       : `${run.stage + 1} · ${STAGES[run.stage]}`;
@@ -296,12 +311,12 @@ export function choiceScreen(run, banishing) {
         ? forgeHint(run)
         : '';
   const foot = level
-    ? `<button data-action="reroll" ${run.rerolls ? '' : 'disabled'}>다시 뽑기 ${run.rerolls}</button><button data-action="banish" aria-pressed="${!!banishing}" ${run.banishes ? '' : 'disabled'}>${banishing ? '제외 취소' : `후보 빼기 ${run.banishes}`}</button>`
+    ? `<button data-action="reroll" ${run.rerolls ? '' : 'disabled'}>다시 뽑기 ${run.rerolls}</button>${drilling ? '' : `<button data-action="banish" aria-pressed="${!!banishing}" ${run.banishes ? '' : 'disabled'}>${banishing ? '제외 취소' : `후보 빼기 ${run.banishes}`}</button>`}`
     : ['emergency', 'residual', 'loot', 'dock'].includes(type)
       ? ''
       : `<button data-action="close-choice">${type === 'forge' ? '개조권 아껴 두기' : supplying ? '나중에 받기' : '전투로 돌아가기'}</button>`;
   return `<section class="sheet plate choice-sheet ${type}-sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title">
-    <header><div><span class="overline">${over}</span><h1 class="shout" id="choice-title">${level && run.offers.some((c) => c.form != null) ? '무기 진화' : TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
+    <header><div><span class="overline">${over}</span><h1 class="shout" id="choice-title">${level && run.offers.some((c) => c.form != null) ? '무기 진화' : drilling ? '전술' : TITLE[type] || '보급 선택'}</h1></div>${side ? `<span class="side-note">${side}</span>` : ''}</header>
     ${note ? `<p class="inline-note">${note}</p>` : ''}
     <div class="${supplying ? 'kit-options' : 'offers'}">${run.offers.map((c, i) => (supplying ? supply : offer)(run, c, i, banishing)).join('')}</div>
     ${foot ? `<footer>${supplying ? `<span>지금 든 무기 · ${names(run.weapons)}</span>` : ''}${foot}</footer>` : ''}</section>`;

@@ -1,10 +1,11 @@
-"""Draws the two RIFT operators from the shared walk sheet.
+"""Draws the three RIFT operators from the shared walk sheet.
 
-Input  public/art/mission/operators.png   (the untouched source)
-Output public/art/mission/operators-v211.png, then cwebp for the runtime copy.
+Input  public/art/mission/operators.png   (the untouched source, four rows)
+Output public/art/mission/operators-v214.png (six rows), then cwebp for the runtime copy.
 
 Hajin: dark hair, raised goggles, blue vest, no trailing headband.
 Daon:  teal cap, work goggles, yellow vest.
+Maru:  red steel helmet with a white stripe, grey plate vest. Same source rows as Hajin.
 Poses, feet and cell positions stay the same, so hit boxes and pivots do not move.
 Usage: python3 scripts/restyle-operators.py
 """
@@ -91,7 +92,29 @@ def skin(h, s, v):
     return (h > 18) & (h < 36) & (s > 0.3) & (s < 0.72) & (v > 185)
 
 
-def hajin(px, back):
+def helmet(px, x0, x1, brow, back):
+    """A round shell over the head, drawn on the source's own pixel grid."""
+    x0, x1, brow = (int(round(n / P)) * P for n in (x0, x1, brow))
+    wide, tall = (x1 - x0) / 2, 13 * P
+    cx = (x0 + x1) / 2
+    inside = lambda x, y: ((x + P / 2 - cx) / wide) ** 2 + ((brow - y - P / 2) / tall) ** 2 <= 1
+    red, white = ([124, 30, 30], [204, 58, 44], [255, 142, 108]), ([150, 148, 140], [226, 224, 212], [255, 255, 248])
+    for y in range(brow - tall - P, brow, P):
+        for x in range(x0 - P, x1 + P, P):
+            if inside(x, y):
+                u, v = (x + P / 2 - cx) / wide, (brow - y) / tall
+                tones = white if abs(u - (0 if back else 0.12)) < 0.15 else red
+                block(px, x, y, P, P, tones[2 if v > 0.62 and u < 0.35 else 0 if u > 0.6 or v < 0.2 else 1])
+            elif any(inside(x + i, y + j) for i, j in ((P, 0), (-P, 0), (0, P))):
+                block(px, x, y, P, P, INK)
+    # The brim runs a little further out over the eyes than over the neck.
+    a, b = x0 - 2 * P, x1 + (P if back else 3 * P)
+    block(px, a, brow, b - a, 3 * P, INK)
+    block(px, a + P, brow, b - a - 2 * P, P, [255, 142, 108])
+    block(px, a + P, brow + P, b - a - 2 * P, P, [140, 36, 34])
+
+
+def hajin(px, back, look="hajin"):
     h, s, v = hsv(px)
     solid = px[..., 3] > 128
     yy, xx = np.indices(solid.shape)
@@ -125,13 +148,22 @@ def hajin(px, back):
     mark = (s < 0.35) & (v > 170) & solid & (yy < top + 60) & (xx > edge + 30) & grow(band, 8)
     ramp(px, hair, [[17, 20, 32], [36, 44, 66], [86, 106, 140]], 80, 262)
     ramp(px, band | (tails & ~gone), [[34, 36, 42], [78, 84, 92], [136, 144, 150]], 70, 215)
-    ramp(px, vest, [[18, 40, 88], [40, 94, 168], [96, 160, 224]], 70, 215)
+    if look == "maru":
+        ramp(px, vest, [[34, 40, 50], [86, 98, 112], [168, 182, 192]], 70, 215)
+        strap = np.argwhere(band)
+        line, right = np.median(strap[:, 0]), xx[band].max()
+        # Everything the shell replaces goes first: spikes, their ink, then the crumbs.
+        px[grow(hair, 6) & (yy < line) & ~(skin(h, s, v) & (yy > top + 44))] = 0
+    else:
+        ramp(px, vest, [[18, 40, 88], [40, 94, 168], [96, 160, 224]], 70, 215)
     px[gone] = 0
     sweep(px)
     # Close the head where the knot used to be.
     rim = (px[..., 3] > 60) & grow(gone, 3) & (xx < edge + 16) & (yy < shoulder + 2)
     px[rim, :3] = INK
-    if not back:
+    if look == "maru":
+        helmet(px, edge - 3 * P, right + P, line - P / 2, back)
+    elif not back:
         ys, xs = np.where(mark)
         cx, cy = int(np.median(xs)), int(np.median(ys))
         goggles(px, cx - 7 * P, cy - 3 * P, 12 * P, 6 * P)
@@ -187,14 +219,19 @@ def daon(px, back):
 
 
 def main():
-    sheet = np.array(Image.open(ART / "operators.png").convert("RGBA")).astype(float)
-    size, cell = sheet.shape[0], sheet.shape[0] / 4
-    for row in range(4):
+    source = np.array(Image.open(ART / "operators.png").convert("RGBA")).astype(float)
+    size, cell = source.shape[0], source.shape[0] / 4
+    sheet = np.concatenate([source, source[: int(2 * cell)]])
+    for row in range(6):
         for col in range(4):
-            ys = slice(int(row * cell), min(size, int((row + 1) * cell)))
+            ys = slice(int(row * cell), min(sheet.shape[0], int((row + 1) * cell)))
             xs = slice(int(col * cell), min(size, int((col + 1) * cell)))
-            (hajin if row < 2 else daon)(sheet[ys, xs], row % 2 == 1)
-    Image.fromarray(np.clip(sheet, 0, 255).astype("uint8")).save(ART / "operators-v211.png", optimize=True)
+            px, back = sheet[ys, xs], row % 2 == 1
+            if row in (2, 3):
+                daon(px, back)
+            else:
+                hajin(px, back, "maru" if row > 3 else "hajin")
+    Image.fromarray(np.clip(sheet, 0, 255).astype("uint8")).save(ART / "operators-v214.png", optimize=True)
 
 
 main()

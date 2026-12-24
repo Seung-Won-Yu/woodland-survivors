@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { VERSION, REGIONS, RELICS, CAPTURES } from '../src/frontline/data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES, enlisted } from '../src/frontline/data.js';
 import {
   createRun,
   coastPlan,
@@ -27,7 +27,12 @@ import {
   collectDrop,
   startResidual,
   lineLeft,
+  edge,
+  skies,
+  tacticLevels,
+  TURN,
 } from '../src/frontline/model.js';
+import { ORDERS, assign, fulfil } from '../src/frontline/orders.js';
 import { coast } from './gun-balance-probe.mjs';
 import {
   emptyProfile,
@@ -36,6 +41,7 @@ import {
   readProfile,
   STORAGE_KEY,
   buyResearch,
+  researchOptions,
 } from '../src/frontline/profile.js';
 const advance = (s, seconds, input = {}) => {
   for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, input);
@@ -47,6 +53,13 @@ const at = (s, type) => {
   s.player.y = o.y;
   return o;
 };
+// A boss stops at half health and turns. Tests about what follows its death skip that.
+function fell(s) {
+  s.boss.turned = true;
+  damage(s, s.boss, 1e6, 'test');
+}
+// Tactics take two level cards of a run. Tests about the gun cards start with both chosen.
+const drilled = (s) => Object.assign(s, { tactics: ['mine', 'ram'] });
 const select = (s, kind) => {
   const n = s.offers.findIndex((o) => o.kind === kind);
   assert.notEqual(n, -1, kind);
@@ -198,7 +211,7 @@ test('boss death creates a usable gate; all three stages preserve build and clea
   for (let i = 0; i < 3; i++) {
     summonBoss(s);
     assert.ok(s.boss);
-    damage(s, s.boss, 1e6, 'test');
+    fell(s);
     assert.ok(s.gate);
     assert.equal(s.phase, 'clear');
     s.pendingLevels = 0;
@@ -233,7 +246,7 @@ test('capturing does not consume a weapon slot and blueprint research changes ne
   const p = emptyProfile(),
     s = createRun(16, 'daon', p);
   summonBoss(s);
-  damage(s, s.boss, 1e6, 'test');
+  fell(s);
   s.pendingLevels = 0;
   s.status = 'playing';
   Object.assign(s.player, s.wreck);
@@ -687,7 +700,7 @@ test('15 second drill compares identical formations and counts actual weapon out
 
 test('first rack keeps the promised link through a third gun, then free tuning unlocks fusion', () => {
   for (const [id, link] of [['F', 'incendiary'], ['R', 'conduction']]) {
-    const s = createRun(16);
+    const s = drilled(createRun(16));
     at(s, 'supply');
     assert.ok(interact(s));
     assert.ok(choose(s, s.offers.findIndex(o => o.id === id)));
@@ -703,7 +716,7 @@ test('first rack keeps the promised link through a third gun, then free tuning u
     }
     assert.ok(coastPlan(s).lead.evolved);
     summonBoss(s);
-    damage(s, s.boss, 999999, 'H');
+    fell(s);
     assert.ok(action(s, 'forge'));
     select(s, 'tune');
     assert.ok(s.forgeToken);
@@ -789,7 +802,7 @@ test('optional fusion waves never lock the gate or follow the player to rail', (
   const s = createRun(16);
   s.weapons = ['H','F'].map(id => ({ ...weapon(id), level: 6, evolved: true }));
   summonBoss(s);
-  damage(s, s.boss, 1e6, 'test');
+  fell(s);
   action(s, 'forge');
   select(s, 'fusion');
   step(s, 1 / 60);
@@ -882,7 +895,7 @@ test('linked towers discharge once, train death cancels fire, port has no rail s
   assert.equal(s.counts.overloads, 1);
   assert.ok(Math.abs(b.hp / b.maxHp - 0.81) < 1e-6);
   s.hazards.push({ type: 'line', rail: true, life: 0.1 });
-  damage(s, b, 1e6, 'test');
+  fell(s);
   assert.ok(!s.hazards.some((h) => h.rail));
   assert.equal(towers[1].hp, 0);
   Object.assign(s.player, s.gate);
@@ -976,7 +989,7 @@ function harborRun(id = 'F') {
 }
 test('dock rewards kills in the circle only, once, with compatible rare gear and a focused rank', () => {
   for (const id of ['F', 'R']) {
-    const s = harborRun(id);
+    const s = drilled(harborRun(id));
     const ko = () => damage(s, spawnEnemy(s, 'infantry', { x: 2300, y: 1990 }), 100, id);
     s.xp = xpNeeded(s.level) - 48;
     ko();
@@ -1008,7 +1021,7 @@ test('final call bypasses dock, disperses the horde and cancels outstanding tide
   advance(s, 2.8);
   assert.ok(s.enemies.length <= 24);
   assert.ok(s.hazards.some((h) => h.type === 'tide'));
-  damage(s, s.boss, 100000, 'test');
+  fell(s);
   assert.ok(!s.hazards.some((h) => h.harbor));
   assert.equal(s.harbor.secured, false);
   assert.ok(s.gate && s.relics[s.harborLoot]);
@@ -1069,7 +1082,7 @@ test('only a successful final extraction banks a kit and reload cannot grant it 
 
 test('a redeemed kit stays first through the free rack and then promotes the selected partner', () => {
   for (const id of ['F', 'R']) for (const second of ['H', id === 'F' ? 'R' : 'F']) {
-    const run = createRun(17);
+    const run = drilled(createRun(17));
     assert.ok(redeemHarborPass({ ...emptyProfile(), harborPass: 1 }, run, id));
     assert.equal(levelOffers(run)[0].id, id);
     at(run, 'supply');
@@ -1094,7 +1107,7 @@ function wreckRun(stage = 0) {
   s.fixedDrill = true;
   at(s, 'beacon');
   summonBoss(s);
-  damage(s, s.boss, 1e5, 'test');
+  fell(s);
   s.drops = [];
   Object.assign(s.player, s.wreck);
   interact(s);
@@ -1199,7 +1212,7 @@ test('boss spoils exclude weapons the player cannot trigger and remain rare or b
       s.stage = i % 3;
       buildStage(s);
       summonBoss(s);
-      damage(s, s.boss, 1e6, 'test');
+      fell(s);
       const [drop] = Object.keys(s.relics);
       assert.ok(
         drop &&
@@ -1238,7 +1251,7 @@ test('a reserved fan is a choice, occupies its own slot and cannot be farmed at 
   assert.equal(s.weapons.length, 1);
   assert.equal(s.capture.id, 'fan_turret');
   summonBoss(s);
-  damage(s, s.boss, 1e5, 'test');
+  fell(s);
   Object.assign(s.player, s.wreck);
   interact(s);
   assert.deepEqual(s.offers.map((o) => o.kind), ['salvage']);
@@ -1726,7 +1739,7 @@ test('weapons are named on screen, never shown as single letters', () => {
   }
   assert.equal(josa('로켓', '을/를'), '로켓을');
   assert.equal(josa('화염방사기', '을/를'), '화염방사기를');
-  assert.deepEqual(Object.keys(HEROES), ['hajin', 'daon']);
+  assert.deepEqual(Object.keys(HEROES), ['hajin', 'daon', 'maru']);
 });
 
 test('the field guide always names one next thing to do', () => {
@@ -1852,7 +1865,7 @@ test('the step to L6 offers both forms, and the one taken is the one kept', asyn
   for (const id of Object.keys(GUNS)) {
     assert.equal(FORMS[id].length, 2);
     for (const form of [0, 1]) {
-      const s = bare(0, id);
+      const s = drilled(bare(0, id));
       s.weapons[0].level = 5;
       s.level = 9;
       s.pendingLevels = 1;
@@ -1948,4 +1961,150 @@ test('the score follows the field and does not flicker around a threshold', asyn
   assert.equal(mood(crowd(70)).level, 2);
   s.boss = {};
   assert.equal(mood(s).scene, 'boss');
+});
+
+test('a tactic comes at levels 5 and 14 on top of the level cards, and never reshuffles them', () => {
+  const plain = drilled(createRun(16)),
+    s = createRun(16);
+  for (const run of [plain, s]) {
+    run.level = 5;
+    run.pendingLevels = 1;
+    openLevel(run);
+  }
+  assert.deepEqual(s.offers.map((o) => o.kind), ['tactic', 'tactic', 'tactic']);
+  assert.equal(new Set(s.offers.map((o) => o.id)).size, 3);
+  assert.ok(choose(s, 0));
+  assert.equal(s.tactics.length, 1);
+  assert.equal(s.pendingLevels, 1, 'the level itself is still to be spent');
+  assert.deepEqual(s.offers.map((o) => o.kind + o.id), plain.offers.map((o) => o.kind + o.id));
+  s.level = 13;
+  assert.notEqual(levelOffers(s)[0].kind, 'tactic');
+  s.level = 14;
+  assert.equal(levelOffers(s)[0].kind, 'tactic');
+  const early = createRun(16, 'hajin', { research: ['early_tactic', 'third_tactic'] });
+  assert.deepEqual(tacticLevels(early), [3, 14, 21]);
+});
+
+test('each tactic is on only while the player is doing the thing it asks for', () => {
+  const s = bare(0),
+    at = (id, set) => ((s.tactics = [id]), Object.assign(s.player, set), edge(s, id));
+  assert.deepEqual([at('dig', { still: 0.5 }), at('dig', { still: 1.2 })], [false, true]);
+  assert.deepEqual([at('run', { running: 2 }), at('run', { running: 3 })], [false, true]);
+  s.player.running = 9;
+  s.hazards.push({ type: 'mortar', x: s.player.x, y: s.player.y, radius: 90, life: 0.01, duration: 1, damage: 10 });
+  step(s, 1 / 60, { x: 1, y: 0 });
+  assert.ok(s.player.hp < 100 && s.player.running < 1, 'a hit breaks the run');
+  assert.deepEqual([at('last', { hp: 90 }), at('last', { hp: 20 })], [false, true]);
+  s.tactics = [];
+  assert.equal(edge(s, 'last'), false);
+  delete s.tactics;
+  assert.equal(edge(s, 'last'), false, 'a run saved before tactics existed still plays');
+});
+
+test('the first sortie is clear and every later one has weather somewhere', () => {
+  assert.deepEqual(skies(1), [null, null, null]);
+  const seen = new Set();
+  for (let n = 2; n < 60; n++) {
+    assert.ok(skies(n).some(Boolean), `sortie ${n}`);
+    assert.deepEqual(skies(n), skies(n), 'the lobby and the run show the same weather');
+    skies(n).forEach((x) => x && seen.add(x));
+  }
+  assert.deepEqual([...seen].sort(), ['night', 'rain', 'storm']);
+});
+
+test('a boss turns once at half health: warnings are called off, it cannot be hurt, help drops', () => {
+  for (const stage of [0, 1, 2]) {
+    const s = createRun(16);
+    s.stage = stage;
+    buildStage(s);
+    summonBoss(s);
+    const e = s.boss;
+    e.warmup = 0;
+    s.hazards.push({ type: 'mortar', x: 0, y: 0, radius: 50, life: 1, damage: 10 });
+    s.drops = [];
+    s.events = [];
+    damage(s, e, 1e6, 'test');
+    assert.ok(e.hp >= e.maxHp * TURN.at - 1, 'one great hit cannot skip the turn');
+    assert.ok(e.turned && s.events.some((x) => x.type === 'boss-turn'));
+    assert.equal(s.hazards.filter((h) => h.type === 'mortar').length, 0);
+    assert.equal(s.drops.filter((d) => d.type === 'heal').length, 1);
+    const hp = e.hp;
+    damage(s, e, 500, 'test');
+    assert.equal(e.hp, hp);
+    s.t = e.turnUntil + 0.01;
+    damage(s, e, 1e6, 'test');
+    assert.ok(e.hp <= 0, 'and it turns only once');
+  }
+});
+
+test('Maru builds a plate from kills within reach, up to a cap', () => {
+  const s = createRun(16, 'maru');
+  s.enemies = [];
+  assert.equal(s.weapons[0].id, 'S');
+  const kill = (away) => {
+    const e = spawnEnemy(s, 'infantry', { x: s.player.x + away, y: s.player.y });
+    damage(s, e, 1e5, 'test');
+  };
+  for (let i = 0; i < 12; i++) kill(400);
+  assert.equal(s.player.shield, 0);
+  for (let i = 0; i < 12; i++) kill(60);
+  assert.equal(s.player.shield, 8);
+  for (let i = 0; i < 48; i++) kill(60);
+  assert.equal(s.player.shield, 16);
+});
+
+test('orders: three are open, a met one pays once, and five medals bring the third operator in', () => {
+  const p = emptyProfile();
+  assign(p);
+  assert.deepEqual(p.orders.open, ['evolve', 'line', 'coast']);
+  const s = createRun(16);
+  s.weapons[0].evolved = true;
+  const credits = p.credits;
+  assert.deepEqual(fulfil(p, s).map((o) => o.id), ['evolve']);
+  assert.equal(p.credits, credits + 10);
+  assert.equal(p.orders.open.length, 3);
+  assert.ok(!p.orders.open.includes('evolve'));
+  assert.deepEqual(fulfil(p, s), []);
+  assert.deepEqual([4, 5].map((n) => enlisted('maru', n)), [false, true]);
+  assert.ok(enlisted('hajin', 0) && enlisted('daon', 0));
+  // Going through the whole list starts a new round instead of leaving the board empty.
+  p.gradeOpen = 3;
+  for (let i = 0; i < ORDERS.length * 2; i++) {
+    p.orders.done.push(p.orders.open.shift());
+    assign(p);
+    assert.equal(new Set(p.orders.open).size, 3);
+  }
+  assert.ok(p.orders.rounds > 0);
+});
+
+test('a save from before orders gets them, and a damaged list is repaired', () => {
+  const load = (orders) => {
+    const old = { ...emptyProfile(), orders };
+    if (!orders) delete old.orders;
+    return readProfile({ getItem: (k) => (k === STORAGE_KEY ? JSON.stringify(old) : null), setItem() {}, removeItem() {} }).profile;
+  };
+  assert.equal(load().orders.medals, 0);
+  assert.equal(load().orders.open.length, 3);
+  const bad = load({ open: ['gone', 'ko', 'ko'], done: 'x', medals: -4, rounds: null }).orders;
+  assert.equal(bad.medals, 0);
+  assert.equal(new Set(bad.open).size, 3);
+  assert.ok(bad.open.every((id) => ORDERS.some((o) => o.id === id)));
+});
+
+test('grades only get harder, and training research opens with orders done', () => {
+  for (const key of ['spawn', 'hp', 'boss', 'hurt', 'pay']) {
+    const row = GRADES.map((g) => g[key]);
+    assert.deepEqual(row, [...row].sort((a, b) => a - b), key);
+  }
+  const p = emptyProfile(),
+    ready = () => researchOptions(p).filter((r) => ['early_tactic', 'field_dressing', 'third_tactic'].includes(r.id) && r.eligible).length;
+  assert.deepEqual([0, 3, 6, 10].map((n) => ((p.orders.medals = n), ready())), [0, 1, 2, 3]);
+  const healed = (research) => {
+    const s = createRun(16, 'hajin', { research });
+    summonBoss(s);
+    s.player.hp = 40;
+    fell(s);
+    return s.player.hp;
+  };
+  assert.equal(healed(['field_dressing']) - healed([]), 25);
 });

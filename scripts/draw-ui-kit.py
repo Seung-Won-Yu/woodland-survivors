@@ -73,6 +73,10 @@ def round_(a, x, y, h=12):  # one cartridge
 def bolt(a, x, y): return a.poly('cyan', x + 3, y, x, y + 4, x + 2, y + 4, x + 1, y + 8, x + 5, y + 3, x + 3, y + 3)
 
 
+def shell(a, x, y):  # one falling round, fins up
+    return a.poly('iron', x, y, x + 3, y, x + 5, y + 3, x + 7, y, x + 10, y, x + 8, y + 6, x + 2, y + 6).poly('red', x + 2, y + 5, x + 8, y + 5, x + 9, y + 10, x + 5, y + 16, x + 1, y + 10)
+
+
 def cross(a, m, x, y):  # first-aid cross, never red on white: that emblem is protected
     return a.part(m, lambda d: (d.rectangle((x + 3, y, x + 5, y + 8), fill=1), d.rectangle((x, y + 3, x + 8, y + 5), fill=1)))
 
@@ -133,6 +137,21 @@ ICONS = {
     'gold': lambda: Art().disc('brass', 3, 3, 18, 18).disc('brass', 7, 7, 10, 10).box('brass', 11, 9, 2, 6),
     'credit': lambda: Art().poly('brass', 5, 3, 18, 3, 21, 8, 21, 15, 18, 20, 5, 20, 2, 15, 2, 8).poly('iron', 7, 7, 16, 7, 18, 11, 16, 16, 7, 16, 5, 11).poly('fire', 12, 8, 13, 10, 15, 11, 13, 13, 12, 15, 11, 13, 9, 11, 11, 10),
     'decline': lambda: Art().box('wood', 2, 8, 20, 13).box('wood', 1, 4, 22, 5).box('iron', 5, 4, 3, 17).box('iron', 16, 4, 3, 17).box('brass', 10, 10, 4, 5),
+    # Tactics, then the weather over a front, then the standing orders.
+    'mine': lambda: Art().line('iron', 2, 5, 11, 2, 7).line('iron', 2, 18, 11, 21, 7).disc('olive', 1, 10, 22, 11).disc('iron', 5, 9, 14, 8).disc('red', 9, 6, 6, 6),
+    'ram': lambda: Art().line('sand', 2, 0, 6, 7, 6).line('sand', 2, 0, 12, 9, 12).line('sand', 2, 0, 18, 7, 18).poly('steel', 8, 2, 16, 2, 22, 11, 22, 13, 16, 22, 8, 22, 12, 12).box('brass', 13, 6, 2, 2).box('brass', 13, 16, 2, 2),
+    'dig': lambda: Art().box('iron', 11, 5, 12, 3).box('steel', 5, 4, 8, 6).disc('sand', 7, 8, 10, 7).disc('sand', 1, 13, 10, 7).disc('sand', 13, 13, 10, 7).disc('sand', 7, 17, 10, 6),
+    'run': lambda: Art().line('sand', 2, 0, 7, 6, 7).line('sand', 2, 2, 12, 6, 12).line('sand', 2, 0, 17, 6, 17).box('brass', 8, 6, 8, 12).poly('copper', 16, 6, 19, 7, 22, 11, 22, 12, 19, 16, 16, 17).box('wood', 8, 6, 2, 12),
+    'counter': lambda: Art().poly('blue', 1, 2, 15, 2, 15, 11, 8, 20, 1, 11).poly('steel', 5, 5, 11, 5, 11, 10, 8, 14, 5, 10).line('fire', 3, 9, 21, 18, 12).poly('fire', 13, 8, 22, 7, 21, 16),
+    'close': lambda: Art().poly('steel', 21, 1, 22, 5, 11, 17, 7, 13).line('leather', 4, 8, 16, 3, 21).line('brass', 3, 6, 11, 13, 18),
+    'barrage': lambda: shell(shell(Art(), 1, 1), 12, 5),
+    'last': lambda: Art().part('red', lambda d: (d.ellipse((1, 3, 12, 14), fill=1), d.ellipse((11, 3, 22, 14), fill=1), d.polygon([(2, 11), (21, 11), (12, 22), (11, 22)], fill=1))).dots('0d141a', 12, 3, 12, 4, 11, 5, 11, 6, 10, 7, 10, 8, 11, 9, 12, 9, 13, 10, 13, 11, 12, 12, 11, 13, 11, 14, 12, 15, 12, 16, 13, 4, 12, 5, 12, 6, 11, 7, 11, 8, 12, 10, 14, 10, 14, 11, 13, 12, 12, 13, 12, 14, 13, 15).dots('fff3a6', 5, 6, 6, 5, 5, 7),
+    'hunter': lambda: Art().part('olive', lambda d: (d.pieslice((4, 5, 19, 20), 180, 360, fill=1), d.rectangle((2, 12, 21, 14), fill=1))).poly('red', 12, 7, 14, 10, 12, 12, 10, 10).box('sand', 7, 15, 10, 4).line('cyan', 2, 1, 6, 1, 1, 6, 1).line('cyan', 2, 17, 1, 22, 1, 22, 6).line('cyan', 2, 1, 17, 1, 22, 6, 22).line('cyan', 2, 17, 22, 22, 22, 22, 17),
+    'clear': lambda: Art().line('brass', 2, 12, 0, 12, 23).line('brass', 2, 0, 12, 23, 12).line('brass', 2, 4, 4, 20, 20).line('brass', 2, 4, 20, 20, 4).disc('fire', 5, 5, 14, 14),
+    'night': lambda: Art().part('brass', lambda d: (d.ellipse((2, 2, 20, 20), fill=1), d.ellipse((9, 0, 24, 15), fill=0))).box('white', 16, 4, 2, 2).box('white', 20, 10, 2, 2).box('white', 13, 9, 1, 1),
+    'rain': lambda: Art().line('blue', 2, 6, 16, 4, 22).line('blue', 2, 12, 16, 10, 22).line('blue', 2, 18, 16, 16, 22).part('steel', lambda d: (d.ellipse((1, 6, 11, 15), fill=1), d.ellipse((6, 1, 17, 14), fill=1), d.ellipse((13, 5, 22, 15), fill=1), d.rectangle((5, 10, 18, 15), fill=1))),
+    'storm': lambda: Art().line('sand', 3, 1, 9, 15, 9, 18, 7, 18, 4, 15, 2, 12, 3).line('steel', 3, 1, 14, 20, 14).line('sand', 3, 3, 19, 12, 19, 15, 20, 15, 22),
+    'order': lambda: Art().box('wood', 3, 3, 18, 20).box('white', 5, 6, 14, 15).box('steel', 8, 1, 8, 5).line('red', 2, 7, 13, 10, 17, 16, 9),
 }
 COLUMNS = 8
 rows = -(-len(ICONS) // COLUMNS)

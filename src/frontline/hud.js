@@ -1,8 +1,8 @@
 // The combat overlay: markup, state and the two action buttons. Text only where a shape cannot say it.
-import { BOSSES, GUNS, HEROES, REGIONS, STAGES } from './data.js';
-import { coastPlan, nearby, xpNeeded } from './model.js';
+import { BOSSES, GUNS, HEROES, REGIONS, STAGES, TACTICS, skyName } from './data.js';
+import { coastPlan, edge, nearby, sky, xpNeeded } from './model.js';
 import { siteInfo } from './presentation.js';
-import { mark, weaponArt } from './icons.js';
+import { icon, mark, weaponArt } from './icons.js';
 import { captureIcon, recovered } from './capture-art.js';
 import { beaconNote, bossHint, fieldGuide } from './guide.js';
 import { clock, esc } from './text.js';
@@ -17,12 +17,12 @@ export function createHud() {
       <p><b id="hero-level"></b><span id="hero-name"></span></p>
       <div class="hp-bar"><i id="hp-fill"></i><span id="hp-text"></span></div>
       <div class="trait"><small id="role-progress"></small><span class="pips" id="role-pips"></span></div></div></section>
-    <section class="score"><div><span id="stage-clock" class="trim"></span><button id="pause" aria-label="잠시 멈춤">Ⅱ</button></div>
+    <section class="score"><div><span id="sky" role="img"></span><span id="stage-clock" class="trim"></span><button id="pause" aria-label="잠시 멈춤">Ⅱ</button></div>
       <b id="ko" class="shout"></b><div class="tally-line"><b id="streak" hidden></b><b id="gold"></b></div></section>
     <div id="coast-signal" class="trim" hidden><i aria-hidden="true"></i><span></span><b></b></div>
     <section id="boss-hud" class="trim" hidden><div><b id="boss-name"></b><small id="boss-hint"></small></div>
       <div id="boss-hp" role="progressbar" aria-label="보스 내구" aria-valuemin="0" aria-valuemax="100"><i class="ghost"></i><i class="fill"></i></div></section>
-    <div class="equipment"><div id="weapons"></div><button id="forge" hidden></button></div>
+    <div class="equipment"><div id="tactics"></div><div id="weapons"></div><button id="forge" hidden></button></div>
     <div id="residual-hud" class="trim" hidden></div><div id="stage-banner"></div>`;
   $('controls').innerHTML = `<div id="stick" aria-label="이동 스틱" role="group"><i></i></div>
     <div class="action-buttons"><button id="interact" hidden></button><div>
@@ -47,8 +47,12 @@ export function createHud() {
     const { trait: name, steps } = HEROES[run.operator];
     const daon = run.operator === 'daon',
       spent = daon && run.partRewards >= 8,
-      armed = !daon && run.suppression,
-      lit = armed ? steps : daon ? run.parts : run.weakHits % steps;
+      armed = run.operator === 'hajin' && run.suppression,
+      lit = armed
+        ? steps
+        : daon
+          ? run.parts
+          : (run.operator === 'maru' ? run.closeKills || 0 : run.weakHits) % steps;
     html('role-pips', spent ? '' : pips(steps));
     [...$('role-pips').children].forEach((pip, i) => (pip.className = i < lit ? 'on' : ''));
     flag('role-pips', 'data-ready', armed ? 'true' : '');
@@ -66,6 +70,17 @@ export function createHud() {
         (run.capture
           ? `<span class="weapon-slot slot captured" aria-label="${recovered[run.capture.id][0]}">${captureIcon(run.capture.id)}<small>${recovered[run.capture.id][1]}</small></span>`
           : ''),
+    );
+  }
+  // A tactic lights up for exactly as long as it pays out.
+  function tactics(run) {
+    const held = run.tactics || [];
+    html(
+      'tactics',
+      held.map((id) => `<span class="slot" role="img" aria-label="${TACTICS[id].name}">${icon(id, 24)}</span>`).join(''),
+    );
+    held.forEach((id, i) =>
+      once('tactic' + i, edge(run, id), (on) => $('tactics').children[i].classList.toggle('on', on)),
     );
   }
   function guide(run) {
@@ -88,8 +103,8 @@ export function createHud() {
     text('boss-hint', bossHint(run));
     style('boss-hp', '--left', left.toFixed(3));
     flag('boss-hp', 'aria-valuenow', String(Math.ceil(left * 100)));
-    // The harbor machine changes its pattern at half health.
-    flag('boss-hp', 'data-phase', run.stage === 2 ? (left <= 0.5 ? 'late' : 'early') : '');
+    // The notch at half health is where the machine changes its pattern.
+    flag('boss-hp', 'data-phase', run.boss.turned ? 'late' : 'early');
   }
   function interact(run) {
     const o = nearby(run),
@@ -134,6 +149,10 @@ export function createHud() {
       text('ko', `${run.counts.kills.reduce((a, b) => a + b, 0)} KO`);
       text('gold', String(run.gold));
       weapons(run);
+      tactics(run);
+      const weather = sky(run);
+      html('sky', weather ? icon(weather, 24) : '');
+      flag('sky', 'aria-label', weather ? skyName(weather, run.stage) : '');
       guide(run);
       boss(run);
       interact(run);

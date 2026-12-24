@@ -1,12 +1,14 @@
 # 아트 제작 기록
 
+0.214의 전장 대표 그림 `front-0-v214`~`front-2-v214`는 [front-pictures.mjs](../scripts/front-pictures.mjs)가 게임의 전장과 적, 보스 원화를 배치해 게임과 같은 코드로 그린 장면입니다. 날씨는 [sky-art.js](../src/frontline/sky-art.js), 불타는 보스는 [boss-art.js](../src/frontline/boss-art.js)가 실시간으로 그립니다. 전술, 날씨, 지령 아이콘 14개는 [draw-ui-kit.py](../scripts/draw-ui-kit.py)에 있습니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다.
+
 0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 0.213에서 전장에 나는 드론은 [drone.js](../src/frontline/drone.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
 
 0.211부터 런타임 WebP 7장(`hangar-v014`·`operators`·`enemies`·`environment-v014`·`coast-armor-v192`·`field-kit-v018`·`shotgun-v193`)은 같은 PNG 원본에서 `cwebp -q 90 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 그림과 투명 경계는 바꾸지 않았고, PNG 원본은 저장소에 그대로 둡니다.
 
 전장마다 다른 군복은 0.213의 `fronts-v213`입니다. `enemies.png`의 자세와 외곽선은 그대로 두고 [restyle-enemies.py](../scripts/restyle-enemies.py)가 옷, 배낭, 방패의 색만 바꿉니다. 진화 카드의 작전도는 [icons.js](../src/frontline/icons.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다.
 
-대원 그림은 0.211에서 `operators-v211`로 바꿨습니다. 기존 `operators.png`의 걷기 자세와 크기는 그대로 두고 [restyle-operators.py](../scripts/restyle-operators.py)가 머리, 머리띠와 모자, 고글, 조끼의 색과 모양을 코드로 다시 칠합니다. 다른 게임의 인물과 닮아 보이던 금발과 붉은 머리띠, 안경을 없애려는 변경입니다. 새로 생성하거나 외부에서 가져온 이미지는 없습니다.
+대원 그림은 0.214의 `operators-v214`입니다. 위 네 줄은 0.211에서 다시 칠한 하진과 다온 그대로이고, 아래 두 줄이 마루입니다. 마루는 하진과 같은 원본 자세에 빨간 철모와 회색 조끼를 코드로 그렸습니다. `cwebp -q 88 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 기존 `operators.png`의 걷기 자세와 크기는 그대로 두고 [restyle-operators.py](../scripts/restyle-operators.py)가 머리, 머리띠와 모자, 고글, 조끼의 색과 모양을 코드로 다시 칠합니다. 다른 게임의 인물과 닮아 보이던 금발과 붉은 머리띠, 안경을 없애려는 변경입니다. 새로 생성하거나 외부에서 가져온 이미지는 없습니다.
 
 0.201 런타임은 기존 군사 원화·방향별 차체와 코드로 작성한 아이템/조작 기호를 사용합니다. 보급 랙의 무기는 기존 `field-kit-v018.webp`이며, 장비 실루엣·화염·연계·해안 장식은 Canvas 코드로 작성했습니다. [0.201 캡처](RIFT-STAGE1-V0201.md)에 적용 장면을 기록했습니다. [실제 구현 기록](RIFT-STAGES-V0200.md)에 제작 상태와 검증 조건을 구분했습니다.
 
