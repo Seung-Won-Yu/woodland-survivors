@@ -66,6 +66,7 @@ export function createAudio({fieldMix = false} = {}) {
     const voice = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
     voice.buffer = noiseBuffer;
     filter.type = 'bandpass'; filter.frequency.value = frequency; filter.Q.value = .7;
+    gain.gain.value = 0;
     gain.gain.setValueAtTime(volume, time);
     gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
     voice.connect(filter).connect(gain).connect(output);
@@ -286,6 +287,9 @@ export function createAudio({fieldMix = false} = {}) {
     unlock,
     play,
     suspend,
-    state: () => context?.state ?? 'uninitialized'
+    state: () => context?.state ?? 'uninitialized',
+    // For the score: the same clock, and the bus that dips under boss signals.
+    context: () => context,
+    bus: () => fieldBus ?? context.destination
   };
 }

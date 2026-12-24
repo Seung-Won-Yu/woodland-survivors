@@ -132,6 +132,8 @@
 .offer-art .item { --s: 96px; }
 .offer-art .weapon-art { width: 150px; height: 120px; }
 .offer-art .capture-art { width: 80%; max-height: 120px; }
+/* Whole multiples of its 48 px map, so the squares stay square. */
+.offer-art .form-plan { width: 144px; height: 144px; margin: 8px 0; box-shadow: 0 0 0 calc(2 * var(--u)) var(--key); }
 .offer-art .weapon-art + .weapon-art { margin-left: -48px; }
 .power-step .offer-art { --lamp: var(--action); }
 .power-step .offer-art::before { content: ''; position: absolute; inset: -100%; background: repeating-conic-gradient(#ffdf8d40 0 15deg, transparent 0 30deg); filter: none; }
@@ -248,6 +250,7 @@
   .offer { display: grid; grid-template-columns: 96px minmax(0, 1fr); min-height: 120px; }
   .offer-art, .offers:has(> :nth-child(4)) .offer-art { min-height: 0; border: 0; border-right: var(--u) solid var(--key); }
   .offer-art .item { --s: 72px; }
+  .offer-art .form-plan { width: 72px; height: 72px; margin: 0; }
   .offer-art .weapon-art, .offers:has(> :nth-child(4)) .offer-art .weapon-art { width: 90px; height: 72px; }
   .offer-art .weapon-art + .weapon-art { position: absolute; bottom: 4px; margin: 0; }
   .offer-art .weapon-art:nth-last-child(2) { position: absolute; top: 4px; }
@@ -295,6 +298,7 @@
   .offers, .kit-options { gap: 8px; }
   .offer-art, .offers:has(> :nth-child(4)) .offer-art { min-height: 72px; }
   .offer-art .item { --s: 72px; }
+  .offer-art .form-plan { width: 72px; height: 72px; margin: 4px 0; }
   .offer-art .weapon-art, .offers:has(> :nth-child(4)) .offer-art .weapon-art { width: 90px; height: 72px; }
   .offer-content { gap: 0; padding: 4px 8px; }
   .offer-content > strong, .kit-text strong { font-size: var(--t2); }
@@ -315,6 +319,7 @@
   .choice-sheet { gap: 2px; }
   .offer-art, .offers:has(> :nth-child(4)) .offer-art { min-height: 48px; }
   .offer-art .item { --s: 48px; }
+  .offer-art .form-plan { width: 48px; height: 48px; margin: 2px 0; }
   .offer-art .weapon-art, .offers:has(> :nth-child(4)) .offer-art .weapon-art { width: 60px; height: 48px; }
   .effect { font-size: var(--t1); }
 }

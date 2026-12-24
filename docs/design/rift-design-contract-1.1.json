@@ -288,7 +288,7 @@
       "baseSeconds": 420,
       "ordinaryHp": 22,
       "eliteHp": 300,
-      "bossHp": 2500,
+      "bossHp": 3000,
       "bossGold": 40,
       "bossCredits": 10,
       "spawnRates": [

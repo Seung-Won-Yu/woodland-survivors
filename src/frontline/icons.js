@@ -35,6 +35,60 @@ export function attackPreview(id) {
   <g class="kit-flash">${effects[id]}</g></svg>`;
 }
 
+// What an L6 form does, seen from above on a 48 pixel map: the player in blue, soldiers in red.
+// The two cards of one gun share the gun's art, so this is what tells them apart.
+const me = (x, y) => `<path fill="#0c151c" d="M${x - 4} ${y - 4}h8v8h-8z"/><path fill="#6fd3ee" d="M${x - 3} ${y - 3}h6v6h-6z"/><path fill="#e8fbff" d="M${x - 1} ${y - 3}h2v2h-2z"/>`;
+const foes = (...at) =>
+  at.map(([x, y]) => `<path fill="#0c151c" d="M${x - 3} ${y - 3}h6v6h-6z"/><path fill="#e8604c" d="M${x - 2} ${y - 2}h4v4h-4z"/>`).join('');
+const shot = (d, color = '#ffe08a') => `<path fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="4 2" d="${d}"/>`;
+const blast = (x, y, r) =>
+  [[r, '#8f2f1c'], [r * 0.78, '#ea6a2c'], [r * 0.5, '#ffc04f'], [r * 0.22, '#fff6cf']]
+    .map(([q, fill]) => {
+      const a = Math.round(q),
+        b = Math.round(q * 0.6);
+      return `<path fill="${fill}" d="M${x - b} ${y - a}h${2 * b}v${a - b}h${a - b}v${2 * b}h${b - a}v${a - b}h${-2 * b}v${b - a}h${b - a}v${-2 * b}h${a - b}z"/>`;
+    })
+    .join('');
+const flame = (x, y) => `<path fill="#ea6a2c" d="M${x - 3} ${y - 2}h2v-3h2v2h2v3h1v4h-7z"/><path fill="#ffd36a" d="M${x - 1} ${y - 1}h2v3h-2z"/>`;
+const drone = (x, y) => `<path fill="#0c151c" d="M${x - 5} ${y - 3}h10v6h-10z"/><path fill="#8ee6f2" d="M${x - 4} ${y - 2}h3v1h2v-1h3v2h-3v2h-2v-2h-3z"/>`;
+const PLANS = {
+  H: [
+    () => shot('M10 24h36') + foes([20, 24], [29, 24], [38, 24]) + me(7, 24),
+    () => shot('M28 24h16M20 24H4') + foes([42, 24], [6, 24], [38, 13], [10, 35]) + me(24, 24),
+  ],
+  F: [
+    () => [[7, 36], [15, 33], [22, 28], [29, 24]].map(([x, y]) => flame(x, y)).join('') + foes([7, 27], [15, 42]) + me(38, 18),
+    () =>
+      '<path fill="#b8411f" d="M11 21h8v-1h12v-1h14v10H31v-1H19v-1h-8z"/><path fill="#ffb348" d="M11 23h30v2H11z"/>' +
+      foes([24, 24], [33, 24], [42, 24]) + me(7, 24),
+  ],
+  R: [
+    () => shot('M22 38L13 20M26 38l9-22', '#ede4bf') + blast(12, 15, 9) + blast(36, 13, 9) + me(24, 42),
+    () => shot('M24 38V26', '#ede4bf') + blast(24, 18, 17) + me(24, 43),
+  ],
+  S: [
+    () => shot('M12 24l30-18M12 24l33-12M12 24l34-6M12 24h35M12 24l34 6M12 24l33 12M12 24l30 18') + foes([34, 12], [37, 24], [34, 36]) + me(8, 24),
+    () =>
+      shot('M12 24l12-7M12 24h12M12 24l12 7') +
+      '<path fill="#fff6cf" d="M25 12h2v2h2v2h-2v2h-2zM25 22h2v1h2v2h-2v1h-2zM25 30h2v2h2v2h-2v2h-2z"/>' +
+      foes([36, 13], [39, 24], [36, 35]) + '<path fill="#ffe377" d="M35 6h2v2h-2zM38 17h2v2h-2zM35 28h2v2h-2z"/>' + me(8, 24),
+  ],
+  D: [
+    () => shot('M12 13L5 6M36 13l7-7M24 38v7', '#8ee6f2') + drone(13, 15) + drone(35, 15) + drone(24, 35) + foes([4, 5], [44, 5]) + me(24, 23),
+    () =>
+      '<path fill="none" stroke="#8ee6f2" stroke-width="2" stroke-dasharray="6 3" d="M12 12h24v24H12z"/>' +
+      foes([12, 28], [36, 18], [22, 37]) + drone(12, 14) + drone(36, 33) + me(24, 24),
+  ],
+  L: [
+    () =>
+      '<path fill="#2d7f92" d="M11 18h37v12H11z"/><path fill="#7fe3f2" d="M11 21h37v6H11z"/><path fill="#fff" d="M11 23h37v2H11z"/>' +
+      foes([24, 15], [38, 33]) + me(7, 24),
+    () => '<path stroke="#a7edf5" stroke-width="3" d="M24 24L46 6M24 24L3 40"/>' + foes([34, 16], [42, 9], [14, 32], [6, 38]) + me(24, 24),
+  ],
+};
+export const formPlan = (id, form) =>
+  `<svg class="form-plan" viewBox="0 0 48 48" aria-hidden="true" shape-rendering="crispEdges"><path fill="#14222b" d="M0 0h48v48H0z"/><path stroke="#22363f" d="M0 12.5h48M0 24.5h48M0 36.5h48M12.5 0v48M24.5 0v48M36.5 0v48"/>${PLANS[id][form]()}</svg>`;
+
 // Solid marks for the two combat buttons and the menus. They inherit the text colour.
 const marks = {
   dash: 'M4 20h12v5H4z M10 31h10v5H10z M4 42h12v5H4z M24 12h14l18 21-18 21H24l17-21z',

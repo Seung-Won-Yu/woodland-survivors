@@ -238,7 +238,7 @@ export function defeatPose(f, reduced) {
 }
 
 // A short-lived helmet silhouette and directional fragments carry momentum through a kill.
-export function paintDefeat(c, f, reduced, detail) {
+export function paintDefeat(c, f, reduced, detail, [cloth, light] = ['#928050', '#ffdd89']) {
   const { burning, x, y, t } = defeatPose(f, reduced);
   c.save();
   c.translate(x, y);
@@ -249,10 +249,10 @@ export function paintDefeat(c, f, reduced, detail) {
     c.fillStyle = '#322520';
     c.fillRect(-7, -7, 14, 9);
     c.fillRect(-10, 0, 20, 4);
-    c.fillStyle = '#928050';
+    c.fillStyle = cloth;
     c.fillRect(-5, -6, 10, 6);
     c.fillRect(-8, 0, 16, 2);
-    c.fillStyle = '#ffdd89';
+    c.fillStyle = light;
     c.fillRect(-4, -6, 6, 2);
     c.restore();
   }

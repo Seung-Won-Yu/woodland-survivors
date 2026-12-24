@@ -42,7 +42,8 @@ export function fx(s, kind, x, y, data = {}) {
   if (s.effects.length > 360) s.effects.shift();
 }
 const rank = (s, id) => s.relics[id] || 0,
-  doc = (s, id) => s.doctrines[id] || 0;
+  // The first page of a manual counts twice, so opening one is a real alternative to feeding the gun.
+  doc = (s, id) => (s.doctrines[id] ? s.doctrines[id] + 1 : 0);
 export function bonuses(s) {
   const n = (id) => rank(s, id);
   return {
@@ -71,18 +72,48 @@ export function bonuses(s) {
     crit: Math.min(0.75, 0.05 + 0.04 * doc(s, 'precision')),
   };
 }
+// The second forms. Numbers only; what they do differently sits in `fire`.
+const ALT = {
+  damage: { F: 1.35, R: 1.9, S: 1.3, L: 0.85 },
+  reach: 1.55,
+  angle: 0.6,
+  radius: 86,
+  shove: 46,
+  stun: 0.45,
+  spin: 2.6,
+  blade: 0.7,
+};
+const second = (w) => w.evolved && w.form === 1;
+// Where drone `i` of `n` hangs. The field, the rack and the blades all read it here.
+export function droneAt(s, w, i, n) {
+  const a = s.t * (second(w) ? ALT.spin : 1) + (i * Math.PI * 2) / n;
+  return { x: s.player.x + Math.cos(a) * 80, y: s.player.y + Math.sin(a) * 60 };
+}
+function bladeStep(s, w) {
+  const st = stats(s, w);
+  for (let i = 0; i < st.count; i++) {
+    const at = droneAt(s, w, i, st.count);
+    for (const e of targets(s))
+      if (!(e.bladeAt > s.t) && dist(at, e) < e.r + 24) {
+        e.bladeAt = s.t + 0.35;
+        damage(s, e, st.damage * ALT.blade, 'blade');
+        fx(s, 'hit', e.x, e.y - 15, { angle: 0, source: 'D', life: 0.14, maxLife: 0.14 });
+      }
+  }
+}
 export function stats(s, w) {
   const b = bonuses(s),
     g = GUNS[w.id],
-    e = w.evolved ? 1 : 0;
+    e = w.evolved && !w.form ? 1 : 0,
+    alt = w.evolved && w.form === 1;
   return {
-    damage: g.damage * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
+    damage: g.damage * (alt ? ALT.damage[w.id] || 1 : 1) * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
     frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
-    range: g.range * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
+    range: g.range * (alt && w.id === 'F' ? ALT.reach : 1) * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
     area: b.area,
-    radius: (w.id === 'R' && e ? 58 : 44) * (1 + 0.05 * w.coverage) * b.area,
-    angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area,
-    pierce: Math.floor(w.coverage / 3) + e * 2,
+    radius: (w.id === 'R' && e ? 58 : w.id === 'R' && alt ? ALT.radius : 44) * (1 + 0.05 * w.coverage) * b.area,
+    angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area * (alt && w.id === 'F' ? ALT.angle : 1),
+    pierce: (g.pierce || 0) + (w.id === 'H' ? Math.floor(w.coverage / 3) + e * 2 : 0),
     count:
       w.id === 'R'
         ? Math.min(4, 1 + e + Math.floor(w.coverage / 6))
@@ -531,6 +562,22 @@ export function spawnEnemy(s, kind = 'infantry', position) {
   s.enemies.push(e);
   return e;
 }
+// Each front has one specialist that asks for its own move, from the first minute on: runners on
+// the coast, mortar crews on the rail, shield rushes in the harbor. `room` caps how many warnings
+// can overlap.
+export const SPECIALIST = [
+  { kind: 'runner', after: 45, share: 0.12, room: 14 },
+  { kind: 'ranged', after: 5, share: 0.12, room: 5 },
+  { kind: 'shield', after: 5, share: 0.13, room: 6 },
+];
+function nextKind(s) {
+  const own = SPECIALIST[s.stage];
+  const roll = random(s, 'spawnRng');
+  if (s.stageTime < own.after) return 'infantry';
+  const crowded = () => s.enemies.filter((e) => e.kind === own.kind && !e.line && e.hp > 0).length >= own.room;
+  if (roll < own.share) return crowded() ? 'infantry' : own.kind;
+  return s.stage && s.stageTime > 60 && roll > 0.95 ? 'runner' : 'infantry';
+}
 function drop(s, type, x, y, value = 1) {
   s.drops.push({
     id: `${s.stage}:${s.enemySequence}:${s.drops.length}:${type}`,
@@ -617,14 +664,16 @@ export function levelOffers(s) {
         ((!s.doctrines[id] && Object.keys(s.doctrines).length < 3) || s.doctrines[id]),
     );
   const offers = [];
-  const upgrade = (w) => {
+  const upgrade = (w, extra = 0) => {
     const axes = ['power', 'tempo', 'coverage'],
       a = pick(r, axes),
       b = pick(
         r,
         axes.filter((x) => x !== a),
       );
-    return { kind: 'rank', id: w.id, axes: [a, b], quality: Math.max(0, quality(s, r)) };
+    const card = { kind: 'rank', id: w.id, axes: [a, b], quality: Math.min(3, Math.max(0, quality(s, r)) + extra) };
+    if (w.level === 5) card.form = pick(r, [0, 1]);
+    return card;
   };
   if (available.length) {
     const priority =
@@ -637,6 +686,11 @@ export function levelOffers(s) {
     const first = upgrade(priority || pick(r, available));
     if (priority) first.focus = true;
     offers.push(first);
+    // The step to L6 puts both forms on the table.
+    if (first.form != null) {
+      first.form = 0;
+      offers.push({ ...first, form: 1 });
+    }
   }
   if (s.level === 2 && s.weapons.length < 3 && guns.length)
     offers.push({ kind: 'weapon', id: pick(r, guns) });
@@ -644,7 +698,8 @@ export function levelOffers(s) {
   for (let attempts = 0; offers.length < 3 && attempts < 30; attempts++) {
     const n = random(r);
     let offer;
-    if (n < 0.5 && available.length) offer = upgrade(pick(r, available));
+    // Leaving the main gun behind is slower, so the other card pays more on the spot.
+    if (n < 0.5 && available.length) offer = upgrade(pick(r, available), offers[0]?.focus ? 1 : 0);
     else if (n < 0.7 && s.weapons.length < 3 && guns.length) offer = { kind: 'weapon', id: pick(r, guns) };
     else if (doctrines.length) offer = { kind: 'doctrine', id: pick(r, doctrines) };
     if (offer && !offers.some((x) => x.id === offer.id)) offers.push(offer);
@@ -817,7 +872,7 @@ export function damage(s, e, amount, source, direct = false, depth = 0, impact =
     e.cooldown = Math.max(e.cooldown, 1.25);
     amount *= 1.65;
   }
-  let dealt = amount,
+  let dealt = amount * (e.dazedUntil > s.t ? RUSH.bonus : 1),
     weak = false;
   const overheated = s.stage === 0 && e.boss && e.recoveringUntil > s.t;
   const openCore = e.boss && s.stage === 2 && e.exposed > s.t;
@@ -1137,12 +1192,21 @@ function fire(s, w) {
     }
     emit(s, w.evolved ? 'inferno-spread' : 'inferno-jet');
   } else if (w.id === 'L') {
-    const end = { x: origin.x + Math.cos(angle) * st.range, y: origin.y + Math.sin(angle) * st.range };
-    fx(s, 'laser', origin.x, origin.y, { tx: end.x, ty: end.y, life: 0.2, maxLife: 0.2 });
-    for (const e of near)
-      if (segmentDistance(origin, end, e) < e.r + 5 * (1 + 0.06 * w.coverage) * st.area)
-        damage(s, e, root, 'L', true);
-    if (w.evolved)
+    const beam = (a) => {
+      const end = { x: origin.x + Math.cos(a) * st.range, y: origin.y + Math.sin(a) * st.range };
+      fx(s, 'laser', origin.x, origin.y, { tx: end.x, ty: end.y, life: 0.2, maxLife: 0.2 });
+      for (const e of near)
+        if (segmentDistance(origin, end, e) < e.r + 5 * (1 + 0.06 * w.coverage) * st.area)
+          damage(s, e, root, 'L', true);
+      return end;
+    };
+    const end = beam(angle);
+    if (second(w)) {
+      // The other beam looks for someone well off the first line.
+      const aside = near.find((e) => Math.cos(Math.atan2(e.y - origin.y, e.x - origin.x) - angle) < 0.8);
+      if (aside) beam(Math.atan2(aside.y - origin.y, aside.x - origin.x));
+    }
+    if (w.evolved && !w.form)
       s.hazards.push({
         type: 'beam',
         x: origin.x,
@@ -1156,13 +1220,12 @@ function fire(s, w) {
       });
   } else if (w.id === 'D') {
     for (let i = 0; i < st.count; i++) {
-      const a = s.t + (i * Math.PI * 2) / st.count,
-        from = { x: s.player.x + Math.cos(a) * 80, y: s.player.y + Math.sin(a) * 60 };
+      const from = droneAt(s, w, i, st.count);
       const e = near[i % near.length];
       projectile(s, from, Math.atan2(e.y - from.y, e.x - from.x), root, 'D', {
         speed: 600,
         life: 0.6,
-        pierce: 0,
+        pierce: st.pierce,
       });
     }
     emit(s, 'rifle-hit');
@@ -1187,7 +1250,7 @@ function fire(s, w) {
       projectile(s, origin, a, root, w.id, {
         speed: w.id === 'R' ? 310 : 760,
         life: st.range / (w.id === 'R' ? 310 : 760),
-        pierce: w.id === 'H' ? st.pierce : 0,
+        pierce: st.pierce,
         radius: w.id === 'R' ? st.radius : 0,
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
         ...(w.id === 'R' && w.evolved ? { lockId: e.id, order: i + 1, delay: i * 0.12 } : {}),
@@ -1195,8 +1258,18 @@ function fire(s, w) {
         fusion: s.fusion,
         evolved: w.evolved,
         level: w.level,
+        form: w.form || 0,
       });
     }
+    if (second(w) && w.id === 'H')
+      projectile(s, origin, angle + Math.PI, root, 'H', {
+        speed: 760,
+        life: st.range / 760,
+        pierce: st.pierce,
+        volley,
+        evolved: true,
+        level: w.level,
+      });
     emit(s, w.id === 'R' ? 'turret-volley' : w.id === 'S' ? 'shotgun-shot' : 'rifle-hit');
   }
   s.directCount = (s.directCount || 0) + 1;
@@ -1690,7 +1763,7 @@ export function forgeOffers(s) {
   if (s.coastLink) offers.sort((a,b) => Number(b.id === s.coastLink) - Number(a.id === s.coastLink));
   const pending = coastPlan(s)?.next;
   if (pending && !s.coastTuned && s.forgeToken)
-    offers.push({ kind: 'tune', id: pending.id });
+    for (const form of pending.level === 5 ? [0, 1] : [0]) offers.push({ kind: 'tune', id: pending.id, form });
   for (const w of evolved) offers.push({ kind: 'overcharge', id: w.id });
   offers.push({ kind: 'emergency', id: 'emergency' });
   return offers;
@@ -1710,9 +1783,7 @@ export function choose(s, index) {
     if (!w || w.level >= 10) return false;
     w.level++;
     for (const axis of c.axes) w[axis] += QUALITY[c.quality].points;
-    if (w.level === 6) {
-      evolve(s, w);
-    }
+    if (w.level === 6) evolve(s, w, c.form);
   }
   if (c.kind === 'weapon') {
     if (s.weapons.length >= 3 || s.weapons.some((w) => w.id === c.id)) return false;
@@ -1764,7 +1835,7 @@ export function choose(s, index) {
     s.coastTuned = true;
     w.power++;
     w.tempo++;
-    if (++w.level === 6) evolve(s, w);
+    if (++w.level === 6) evolve(s, w, c.form);
     // Keep the voucher and immediately surface the newly available combinations.
     open(s, 'forge', forgeOffers(s));
     return true;
@@ -1918,17 +1989,19 @@ function squadStep(s, dt) {
     for (const at of points) {
       const e = spawnEnemy(s, 'infantry', at);
       e.squad = true;
-      e.hp = e.maxHp *= SQUAD.hp;
+      // Harder grades toughen soldiers, not squads: one round has to stay enough.
+      e.hp = e.maxHp = REGIONS[0].ordinaryHp * SQUAD.hp;
       e.speed = late ? 70 : 84;
       e.dir = Math.atan2(p.y - at.y, p.x - at.x);
     }
     return;
   }
 }
-function evolve(s, w) {
+function evolve(s, w, form = 0) {
   w.evolved = true;
+  w.form = form;
   w.cooldown = 0;
-  emit(s, 'evolve', { id: w.id });
+  emit(s, 'evolve', { id: w.id, form });
   fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
   if (['F', 'R'].includes(w.id) && s.phase === 'field' && !s.surge)
     s.surge = { start: s.t, wave: 0 };
@@ -1942,6 +2015,44 @@ export function lineLeft(s) {
   if (!line || !['hold', 'charge'].includes(line.state)) return 0;
   const total = line.sent + (2 - line.waves) * line.flank;
   return Math.max(0, Math.ceil(total * LINE_SHARE) - line.progress);
+}
+// Mortar shells land on whoever is under them. Drawing one onto a pack clears the pack.
+const SHELL = { radius: 48, fuse: 1.15, every: 3.2, friendly: 70 };
+// A shield bearer plants his feet, shows the lane, then runs it. Whoever sidesteps finds him open.
+export const RUSH = { near: 90, far: 250, windup: 0.75, speed: 430, length: 250, width: 40, hit: 12, open: 1.3, bonus: 2, rest: 3.4 };
+function rush(s, e, reach, angle, dt) {
+  if (e.rushing) {
+    const r = e.rushing,
+      stride = Math.min(r.left, RUSH.speed * dt),
+      x = e.x,
+      y = e.y;
+    move(s, e, Math.cos(r.angle) * stride, Math.sin(r.angle) * stride, 14);
+    r.left -= stride;
+    if (!r.landed && dist(e, s.player) < e.r + 16) {
+      r.landed = true;
+      hitPlayer(s, RUSH.hit);
+    }
+    if (r.left <= 0 || Math.hypot(e.x - x, e.y - y) < stride * 0.3) {
+      e.rushing = null;
+      e.dazedUntil = s.t + RUSH.open;
+      e.stun = e.dazedUntil;
+      e.cooldown = RUSH.rest;
+    }
+    return true;
+  }
+  if (e.rushAt) {
+    if (s.t < e.rushAt) return true;
+    e.rushing = { angle: e.rushAngle, left: RUSH.length };
+    e.rushAt = 0;
+    emit(s, 'whoosh');
+    return true;
+  }
+  e.cooldown -= dt;
+  if (e.cooldown > 0 || reach < RUSH.near || reach > RUSH.far) return false;
+  if (s.enemies.filter((o) => o.rushAt || o.rushing).length >= 2) return false;
+  e.rushAt = s.t + RUSH.windup;
+  e.rushAngle = e.dir = angle;
+  return true;
 }
 function lineStep(s) {
   const line = s.line,
@@ -2105,9 +2216,7 @@ export function step(s, dt, input = {}, onCollected) {
     s.spawnBudget += (duel ? Math.min(rate, [1.6, 2.6, 2.8][s.stage]) : rate) * dt;
     while (s.spawnBudget >= 1 && s.enemies.length < cap) {
       s.spawnBudget--;
-      const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
-      const kinds = ['shield', 'runner', ...(s.stage ? ['ranged'] : [])];
-      spawnEnemy(s, special ? kinds[Math.floor(random(s, 'spawnRng') * kinds.length)] : 'infantry');
+      spawnEnemy(s, nextKind(s));
     }
     if (s.enemies.length >= cap) s.spawnBudget = Math.min(1, s.spawnBudget);
     if (!duel && s.stageTime >= s.nextElite) {
@@ -2118,7 +2227,8 @@ export function step(s, dt, input = {}, onCollected) {
   if (!s.fixedDrill) markPatrol(s);
   for (const e of s.enemies) if (e.marked) trackMark(s, e, p.x - startX, p.y - startY, dt);
   for (const w of s.weapons) {
-    if (w.id === 'F' && w.evolved) leaveTrail(s, w);
+    if (w.id === 'F' && w.evolved && !w.form) leaveTrail(s, w);
+    if (w.id === 'D' && second(w)) bladeStep(s, w);
     w.cooldown -= dt;
     if (w.cooldown <= 0) {
       if (fire(s, w)) w.cooldown = 1 / stats(s, w).frequency;
@@ -2155,10 +2265,11 @@ export function step(s, dt, input = {}, onCollected) {
     if (e.kind === 'ranged' && reach < 300) {
       e.cooldown -= dt;
       if (e.cooldown <= 0) {
-        s.hazards.push({ type: 'mortar', x: p.x, y: p.y, radius: 38, life: 1, damage: 8 });
-        e.cooldown = 3;
+        s.hazards.push({ type: 'mortar', shell: true, x: p.x, y: p.y, radius: SHELL.radius, life: SHELL.fuse, damage: 8 });
+        e.cooldown = SHELL.every;
       }
-    } else
+    } else if (s.stage === 2 && e.kind === 'shield' && !e.line && rush(s, e, reach, a, dt)) continue;
+    else
       move(
         s,
         e,
@@ -2281,7 +2392,7 @@ export function step(s, dt, input = {}, onCollected) {
       }
       const shared = bullet.source === 'S' || bullet.repeat != null ? s.pelletHits || (s.pelletHits = {}) : null;
       const key = shared ? `${bullet.volley}:${target.id}` : null;
-      const reduction = shared && shared[key] ? (bullet.repeat ?? 0.4) : 1;
+      const reduction = shared && shared[key] ? (bullet.repeat ?? GUNS.S.repeat) : 1;
       if (!reduction) {
         bullet.hits.push(target.id);
         if (bullet.pierce-- <= 0) bullet.life = 0;
@@ -2289,11 +2400,12 @@ export function step(s, dt, input = {}, onCollected) {
       }
       if (shared) shared[key] = true;
       damage(s, target, bullet.damage * reduction, bullet.source, Object.hasOwn(GUNS, bullet.source));
-      if (rank(s, 'heavy_weight')) {
-        const kick = 10 * rank(s, 'heavy_weight');
-        if (!target.boss && !target.relay)
-          move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
-      }
+      const slug = bullet.source === 'S' && bullet.evolved && bullet.form === 1;
+      if (slug && !target.boss && !target.relay && !target.elite) target.stun = Math.max(target.stun || 0, s.t + ALT.stun);
+      const shove = bullet.source === 'S' && reduction === 1 && !target.elite ? (slug ? ALT.shove : GUNS.S.shove) : 0,
+        kick = shove + 10 * rank(s, 'heavy_weight');
+      if (kick && !target.boss && !target.relay)
+        move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
       bullet.hits.push(target.id);
       fx(s, 'hit', target.x, target.y - 15, {
         angle: bullet.angle,
@@ -2362,6 +2474,9 @@ export function step(s, dt, input = {}, onCollected) {
             : dist(h, o) < h.radius + 14;
         if (dodged(s, inside)) slip(s);
         if (inside(p)) hitPlayer(s, h.damage);
+        if (h.shell)
+          for (const e of targets(s))
+            if (!e.boss && !e.relay && !e.elite && dist(h, e) < h.radius + e.r) damage(s, e, SHELL.friendly, 'shell');
         fx(s, 'hostileblast', h.x, h.y, {
           radius: h.radius || h.width,
           tx: h.tx,

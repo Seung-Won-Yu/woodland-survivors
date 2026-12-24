@@ -28,6 +28,7 @@ import {
   startResidual,
   lineLeft,
 } from '../src/frontline/model.js';
+import { coast } from './gun-balance-probe.mjs';
 import {
   emptyProfile,
   settle,
@@ -112,10 +113,51 @@ test('L6 evolution changes H pierce, F cone/embers and R actual warheads', () =>
     assert.equal(w.level, 6);
     assert.ok(w.evolved);
     assert.ok(evolved.damage > base.damage);
-    if (id === 'H') assert.equal(evolved.pierce, 2);
+    if (id === 'H') assert.equal(evolved.pierce, base.pierce + 2);
     if (id === 'F') assert.ok(evolved.angle > base.angle);
     if (id === 'R') assert.equal(evolved.count, 2);
   }
+});
+test('rounds from the rifle, shotgun and drones pass through one man and stop in the second', () => {
+  for (const id of ['H', 'S', 'D']) {
+    const s = createRun(16);
+    s.fixedDrill = true;
+    s.weapons = [weapon(id)];
+    s.enemies = [];
+    const line = [60, 95, 130].map((d) => spawnEnemy(s, 'infantry', { x: s.player.x + d, y: s.player.y }));
+    for (const e of line) Object.assign(e, { hp: 999, maxHp: 999, speed: 0, r: 14 });
+    s.projectiles = [];
+    step(s, 1 / 60);
+    const shot = s.projectiles.find((b) => b.source === id);
+    // A drone fires from beside the first man, so its round may already be through him.
+    assert.equal(shot.pierce + shot.hits.length, 1, id);
+    Object.assign(shot, { x: s.player.x, y: s.player.y, angle: 0, life: 1, pierce: 1, hits: [] });
+    for (const e of line) e.hp = 999;
+    s.projectiles = [shot];
+    s.weapons = [];
+    advance(s, 0.4);
+    assert.deepEqual(line.map((e) => e.hp < 999), [true, true, false], id);
+  }
+});
+test('a shotgun blast shoves soldiers back once and leaves elites standing', () => {
+  const s = createRun(16);
+  s.fixedDrill = true;
+  s.weapons = [weapon('S')];
+  s.enemies = [];
+  const man = spawnEnemy(s, 'infantry', { x: s.player.x + 60, y: s.player.y }),
+    elite = spawnEnemy(s, 'elite', { x: s.player.x + 60, y: s.player.y + 6 });
+  for (const e of [man, elite]) Object.assign(e, { hp: 9999, maxHp: 9999, speed: 0 });
+  const before = [man.x, elite.x];
+  step(s, 1 / 60);
+  s.weapons = [];
+  advance(s, 0.3);
+  assert.ok(man.hp < 9999 && elite.hp < 9999);
+  assert.ok(man.x - before[0] > 10 && man.x - before[0] <= 14.1);
+  assert.equal(elite.x, before[1]);
+});
+test('every gun a player can be handed carries a run off the coast', () => {
+  for (const id of ['F', 'R', 'S', 'D', 'L'])
+    for (const seed of [16, 33]) assert.ok(coast(seed, id).alive, `${id} ${seed}`);
 });
 test('same-seed reward identity is independent from combat random consumption', () => {
   const a = createRun(27),
@@ -509,6 +551,38 @@ test('the coast opens in contact and later squads run in from outside the viewpo
   }
 });
 
+test('a run in progress survives an update from every release since 0.200, and from none after this one', () => {
+  const current = Number(VERSION.split('.')[1]);
+  const reload = (version) => {
+    const p = emptyProfile(),
+      s = createRun(16),
+      box = {};
+    s.version = version;
+    p.active = s;
+    p.credits = 77;
+    const storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => (box[k] = v) };
+    assert.ok(saveProfile(p, storage));
+    return readProfile(storage).profile;
+  };
+  for (let minor = 200; minor <= current; minor++) {
+    const p = reload(`0.${minor}.0`);
+    assert.equal(p.active?.version, VERSION, `0.${minor}.0`);
+    assert.equal(p.credits, 77);
+  }
+  for (const version of ['0.199.0', `0.${current + 1}.0`, undefined]) {
+    const p = reload(version);
+    assert.equal(p.active, null, String(version));
+    assert.equal(p.credits, 77);
+  }
+});
+test('a squad man still falls to one rifle round on the hardest grade', () => {
+  for (const grade of [0, 1, 2, 3]) {
+    const s = createRun(16, 'hajin', {}, grade);
+    advance(s, 0.2);
+    const e = s.enemies.find((e) => e.squad);
+    assert.ok(e.maxHp <= stats(s, weapon('H')).damage, `grade ${grade}`);
+  }
+});
 test('a squad man is worth less, falls to one round and never arrives as a backlog in an older save', () => {
   const s = createRun(16);
   advance(s, 0.2);
@@ -1680,4 +1754,198 @@ test('a streak grows inside its window, heats up at each step and burns out on t
   assert.equal(streak.read(9).count, 3, 'a broken streak starts over');
   streak.reset();
   assert.equal(streak.read(9).count, 0);
+});
+
+// A field with nothing else in it: no scheduled spawns, no beacon walk-ins, one gun.
+const bare = (stage = 0, id = 'H', form) => {
+  const s = createRun(16);
+  s.stage = stage;
+  buildStage(s);
+  s.sites = [];
+  s.line = null;
+  s.nextElite = Infinity;
+  s.spawn = -1e6;
+  s.view = { width: 580, height: 900 };
+  Object.assign(s.player, { x: 1500, y: 1500, hp: 100, invincible: 0 });
+  s.weapons = [{ ...weapon(id), ...(form == null ? {} : { level: 6, evolved: true, form }) }];
+  return s;
+};
+const silent = (s) => (s.weapons[0].cooldown = Infinity);
+
+test('each front sends its own specialist, and never more than its warnings can carry', async () => {
+  const { SPECIALIST } = await import('../src/frontline/model.js');
+  assert.deepEqual(SPECIALIST.map((k) => k.kind), ['runner', 'ranged', 'shield']);
+  for (const [stage, own] of SPECIALIST.entries()) {
+    const s = createRun(16);
+    s.stage = stage;
+    buildStage(s);
+    s.line = null;
+    s.view = { width: 580, height: 900 };
+    let seen = 0,
+      most = 0;
+    for (let i = 0; i < 60 * 50 && s.status === 'playing'; i++) {
+      s.player.hp = 100;
+      s.weapons[0].cooldown = 9;
+      s.stageTime = Math.max(s.stageTime, own.after + 1);
+      step(s, 1 / 60, {});
+      const now = s.enemies.filter((e) => e.kind === own.kind && !e.line).length;
+      seen += now;
+      most = Math.max(most, now);
+    }
+    assert.ok(seen > 0, `${own.kind} never came to front ${stage}`);
+    assert.ok(most <= own.room, `${most} ${own.kind} at once`);
+  }
+});
+
+test('a mortar shell drawn onto a pack clears the pack', () => {
+  const s = bare(1);
+  silent(s);
+  const crew = spawnEnemy(s, 'ranged', { x: s.player.x + 200, y: s.player.y });
+  crew.cooldown = 0.01;
+  step(s, 1 / 60, {});
+  const shell = s.hazards.find((h) => h.shell);
+  assert.ok(shell, 'the crew marks the spot first');
+  const pack = [-12, 0, 12].map((dx) => spawnEnemy(s, 'infantry', { x: shell.x + dx, y: shell.y }));
+  for (const e of pack) e.stun = s.t + 9;
+  Object.assign(s.player, { x: shell.x, y: shell.y + 260 });
+  const hp = s.player.hp;
+  for (let i = 0; i < 90; i++) step(s, 1 / 60, {});
+  assert.ok(pack.every((e) => e.hp <= 0));
+  assert.equal(s.player.hp, hp);
+});
+
+test('a dock shield shows his lane, then a sidestep leaves him open', async () => {
+  const { RUSH } = await import('../src/frontline/model.js');
+  const play = (dodge) => {
+    const s = bare(2);
+    silent(s);
+    const e = spawnEnemy(s, 'shield', { x: s.player.x - 200, y: s.player.y });
+    e.cooldown = 0;
+    step(s, 1 / 60, {});
+    assert.ok(e.rushAt > s.t, 'the lane is shown before he moves');
+    const from = e.x;
+    for (let i = 0; i < 30; i++) step(s, 1 / 60, {});
+    assert.ok(Math.abs(e.x - from) < 1, 'and he stands still while it shows');
+    if (dodge) s.player.y += RUSH.width + 40;
+    const hp = s.player.hp;
+    for (let i = 0; i < 60 && !(e.dazedUntil > s.t); i++) step(s, 1 / 60, {});
+    assert.ok(e.dazedUntil > s.t);
+    return { s, e, lost: hp - s.player.hp };
+  };
+  assert.ok(play(false).lost > 0);
+  const { s, e, lost } = play(true);
+  assert.equal(lost, 0);
+  const open = e.hp;
+  damage(s, e, 10, 'H');
+  assert.equal(open - e.hp, 10 * RUSH.bonus);
+  // On the other fronts the same shield only walks.
+  const other = bare(1);
+  silent(other);
+  const walker = spawnEnemy(other, 'shield', { x: other.player.x - 200, y: other.player.y });
+  walker.cooldown = 0;
+  for (let i = 0; i < 60; i++) step(other, 1 / 60, {});
+  assert.ok(!walker.rushAt && !walker.rushing);
+});
+
+test('the step to L6 offers both forms, and the one taken is the one kept', async () => {
+  const { FORMS } = await import('../src/frontline/data.js');
+  for (const id of Object.keys(GUNS)) {
+    assert.equal(FORMS[id].length, 2);
+    for (const form of [0, 1]) {
+      const s = bare(0, id);
+      s.weapons[0].level = 5;
+      s.level = 9;
+      s.pendingLevels = 1;
+      openLevel(s);
+      const cards = s.offers.filter((o) => o.kind === 'rank' && o.id === id);
+      assert.deepEqual(cards.map((o) => o.form), [0, 1], id);
+      assert.deepEqual(cards[0].axes, cards[1].axes, 'the forms are the only difference');
+      const html = choiceScreen(s, false);
+      for (const f of FORMS[id]) assert.ok(html.includes(f.name) && html.includes(f.line));
+      assert.ok(choose(s, s.offers.indexOf(cards[form])));
+      assert.deepEqual([s.weapons[0].evolved, s.weapons[0].form], [true, form]);
+    }
+  }
+});
+
+test('the second forms fight differently, and a gun evolved before them keeps the first', () => {
+  const shots = (id, form, place) => {
+    const s = bare(0, id, form);
+    const at = place(s);
+    for (let i = 0; i < 50; i++) step(s, 1 / 60, {});
+    return { s, at };
+  };
+  const still = (s, x, y) => {
+    const e = spawnEnemy(s, 'infantry', { x: s.player.x + x, y: s.player.y + y });
+    e.hp = e.maxHp = 9999;
+    e.stun = 1e9;
+    return e;
+  };
+  const both = (s) => [still(s, 90, 0), still(s, -120, 0)];
+  const hurt = (e) => e.hp < e.maxHp;
+  assert.deepEqual(shots('H', 0, both).at.map(hurt), [true, false]);
+  assert.deepEqual(shots('H', 1, both).at.map(hurt), [true, true]);
+  assert.deepEqual(shots('L', 1, both).at.map(hurt), [true, true]);
+  // Blades reach a body that sits on the drones' path, with the drones' own shots held.
+  const orbit = shots('D', 1, (s) => {
+    silent(s);
+    return [still(s, 80, 0)];
+  });
+  assert.ok(orbit.at.every(hurt));
+  const old = bare(0, 'S', 0),
+    now = bare(0, 'S', 0);
+  delete old.weapons[0].form;
+  assert.deepEqual(stats(old, old.weapons[0]), stats(now, now.weapons[0]));
+  const r = [0, 1].map((form) => stats(bare(0, 'R', form), bare(0, 'R', form).weapons[0]));
+  assert.ok(r[1].radius > r[0].radius && r[1].count < r[0].count);
+  const f = [0, 1].map((form) => stats(bare(0, 'F', form), bare(0, 'F', form).weapons[0]));
+  assert.ok(f[1].range > f[0].range && f[1].angle < f[0].angle);
+});
+
+test('records from before the forms count as the first form', async () => {
+  const { STORAGE_KEY, emptyProfile, readProfile } = await import('../src/frontline/profile.js');
+  const old = emptyProfile();
+  old.stats.evolutions = ['F', 'R'];
+  delete old.stats.forms;
+  const store = { getItem: (key) => (key === STORAGE_KEY ? JSON.stringify(old) : null), setItem() {}, removeItem() {} };
+  assert.deepEqual(readProfile(store).profile.stats.forms, ['F0', 'R0']);
+});
+
+test('the first page of a manual counts twice, later pages once', () => {
+  const s = bare();
+  const at = (n) => ((s.doctrines = n ? { power: n } : {}), stats(s, s.weapons[0]).damage / GUNS.H.damage);
+  assert.deepEqual([0, 1, 2, 5].map((n) => +at(n).toFixed(2)), [1, 1.16, 1.24, 1.48]);
+});
+
+test('the score keeps time: every bar is full, and strong beats sit on the chord', async () => {
+  const { SONGS } = await import('../src/frontline/music.js');
+  for (const [name, s] of Object.entries(SONGS)) {
+    assert.equal(s.lead.length, s.chords.length, name);
+    for (const row of ['bass', 'kick', 'snare', 'hat']) assert.equal(s[row].length, 16, `${name} ${row}`);
+    let strong = 0,
+      home = 0;
+    s.lead.forEach((bar, i) => {
+      for (const note of bar) {
+        assert.ok(note.step + note.steps <= 16);
+        if (note.step % 8) continue;
+        strong++;
+        if (s.chords[i].some((c) => (note.midi - c) % 12 === 0)) home++;
+      }
+    });
+    assert.ok(home / strong >= 0.9, `${name} ${home}/${strong}`);
+  }
+});
+
+test('the score follows the field and does not flicker around a threshold', async () => {
+  const { mood } = await import('../src/frontline/music.js');
+  assert.equal(mood(null).scene, 'lobby');
+  const s = bare(1);
+  const crowd = (n) => ((s.enemies = Array.from({ length: n }, () => ({}))), s);
+  assert.deepEqual([mood(crowd(4)).scene, mood(crowd(4)).level], ['rail', 0]);
+  assert.equal(mood(crowd(20)).level, 1);
+  assert.equal(mood(crowd(14), 1).level, 1, 'a level holds until the crowd really thins');
+  assert.equal(mood(crowd(14), 0).level, 0);
+  assert.equal(mood(crowd(70)).level, 2);
+  s.boss = {};
+  assert.equal(mood(s).scene, 'boss');
 });

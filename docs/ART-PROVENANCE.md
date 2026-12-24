@@ -1,8 +1,10 @@
 # 아트 제작 기록
 
-0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
+0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 0.213에서 전장에 나는 드론은 [drone.js](../src/frontline/drone.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
 
 0.211부터 런타임 WebP 7장(`hangar-v014`·`operators`·`enemies`·`environment-v014`·`coast-armor-v192`·`field-kit-v018`·`shotgun-v193`)은 같은 PNG 원본에서 `cwebp -q 90 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 그림과 투명 경계는 바꾸지 않았고, PNG 원본은 저장소에 그대로 둡니다.
+
+전장마다 다른 군복은 0.213의 `fronts-v213`입니다. `enemies.png`의 자세와 외곽선은 그대로 두고 [restyle-enemies.py](../scripts/restyle-enemies.py)가 옷, 배낭, 방패의 색만 바꿉니다. 진화 카드의 작전도는 [icons.js](../src/frontline/icons.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다.
 
 대원 그림은 0.211에서 `operators-v211`로 바꿨습니다. 기존 `operators.png`의 걷기 자세와 크기는 그대로 두고 [restyle-operators.py](../scripts/restyle-operators.py)가 머리, 머리띠와 모자, 고글, 조끼의 색과 모양을 코드로 다시 칠합니다. 다른 게임의 인물과 닮아 보이던 금발과 붉은 머리띠, 안경을 없애려는 변경입니다. 새로 생성하거나 외부에서 가져온 이미지는 없습니다.
 
@@ -41,3 +43,4 @@
 
 - **Galmuri 2.40.3** — Lee Minseo, SIL Open Font License 1.1. [프로젝트](https://github.com/quiple/galmuri) · [동봉 라이선스](../public/fonts/woodland/LICENSE.txt)
 - **사운드** — `src/game/audio.js`의 Web Audio 합성. 외부 음원 파일이나 재생 CDN에 의존하지 않습니다.
+- **배경 음악** — `src/frontline/music.js`. 다섯 곡을 이 프로젝트에서 새로 쓰고 Web Audio로 연주합니다. 기존 곡이나 음원을 가져오지 않았습니다.
