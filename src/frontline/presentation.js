@@ -6,11 +6,11 @@ export const SITE_STYLE = {
   parts: { name: '군수 부품', color: '#8edaf5', symbol: 'bolt', action: '부품 회수' },
   forge: { name: '병기 개조대', color: '#f2bc5b', symbol: 'wrench', action: '무기 개조' },
   risk: { name: '위험 거래', color: '#c29be8', symbol: 'risk', action: '거래 확인' },
-  vendor: { name: '야전 상인', color: '#b9d8bf', symbol: 'shop', action: '상점 열기' },
+  vendor: { name: '야전 상점', color: '#b9d8bf', symbol: 'shop', action: '상점 열기' },
   event: { name: '증원 요청', color: '#ffb191', symbol: 'signal', action: '증원 도전' },
   beacon: { name: '보스 호출기', color: '#ff8d76', symbol: 'radio', action: '보스 호출' },
-  gate: { name: '전진 게이트', color: '#9ae0c9', symbol: 'gate', action: '전진 / 귀환' },
-  wreck: { name: '노획 포탑', color: '#8edaf5', symbol: 'turret', action: '노획 / 분해' },
+  gate: { name: '전진 게이트', color: '#9ae0c9', symbol: 'gate', action: '게이트 열기' },
+  wreck: { name: '보스 잔해', color: '#8edaf5', symbol: 'turret', action: '잔해 살펴보기' },
 };
 export const chestPrice = (s) => 20 + 8 * s.opened + 2 * s.opened ** 2;
 export function siteInfo(s, o) {
@@ -19,47 +19,47 @@ export function siteInfo(s, o) {
   if (!style) return null;
   let detail = '',
     blocked = false;
-  if (o.type === 'supply') detail = '무료 · 무기 / 장비 하나 선택';
+  if (o.type === 'supply') detail = '무료로 하나 골라요';
   if (o.type === 'chest') {
     const price = chestPrice(s);
     detail = `${price} G · 보유 ${s.gold} G`;
     blocked = s.gold < price;
   }
-  if (o.type === 'parts') detail = s.operator === 'fio' ? (s.partRewards >= 8 ? '5 G · XP 흡수' : `부품 +1 · ${s.parts}/6`) : '군수품 매각 · +5 G';
+  if (o.type === 'parts') detail = s.operator === 'daon' ? (s.partRewards >= 8 ? '5 G · 주변 XP 회수' : `부품 ${s.parts} → ${s.parts + 1} / 6`) : '팔아서 5 G';
   if (o.type === 'forge') {
     blocked = !s.forgeToken || s.forged;
     detail = s.forged
-      ? '이번 판 개조 완료'
+      ? '이번 판은 개조를 마쳤어요'
       : s.forgeToken
-        ? '개조권 1 · 합체 / 과충전 / 보급'
-        : '첫 보스 격파 후 개조권';
+        ? '합체, 과충전, 긴급 보급 중 하나'
+        : '첫 보스를 잡으면 열려요';
   }
   if (o.type === 'beacon') {
     blocked = s.phase !== 'field';
-    detail = '지금 호출 가능 · 보스 격파 시 게이트';
+    detail = '이기면 다음 전선이 열려요';
   }
-  if (o.type === 'risk') detail = '이득과 불이익을 보고 선택';
-  if (o.type === 'vendor') detail = 'G로 전리품 구매';
-  if (o.type === 'event') detail = '위협 +1 · 정예 3명 / 희귀 이상';
+  if (o.type === 'risk') detail = '얻는 것과 잃는 것을 보고 골라요';
+  if (o.type === 'vendor') detail = `G로 전리품 사기 · 보유 ${s.gold} G`;
+  if (o.type === 'event') detail = '정예 3명과 희귀 전리품 · 위협 +1';
   if (o.type === 'gate' && s.captureTask)
-    return { ...style, action:'게이트 이용', detail:'떠나면 진행 중인 노획 포기', blocked };
+    return { ...style, action: '게이트 열기', detail: '떠나면 노획을 멈춰요', blocked };
   if (o.type === 'gate' && s.stage === 2)
-    return { ...style, name: '귀환 게이트', action: '귀환 / 잔류', detail: '귀환 시 희귀 무장 1회 확보', blocked };
-  if (o.type === 'gate') detail = '전진 / 정산 또는 계속 전투';
+    return { ...style, name: '귀환 게이트', action: '귀환 게이트', detail: '돌아가면 희귀 무장을 챙겨요', blocked };
+  if (o.type === 'gate') detail = '전진하거나 돌아가거나 더 싸워요';
   if (o.type === 'wreck') {
     if (s.capture?.id === CAPTURES[s.stage].id || s.threat >= 6)
-      return { ...style, action: '잔해 분해', detail: '회복 · 주무기 강화 또는 금화', blocked };
-    detail = '노획 6초 · 분해 즉시 정비';
+      return { ...style, action: '잔해 분해', detail: 'HP와 주무기를 정비해요', blocked };
+    detail = '병기로 노획하거나 분해해요';
   }
   return { ...style, detail, blocked };
 }
 export const EVOLUTION_COPY = {
-  H: '관통 +2 · 대열을 꿰뚫는다',
-  F: '화염 궤적 · 지나온 길을 점화',
-  R: '시차 폭격 · 두 무리를 추적',
-  S: '산탄 +2 · 근접 대열 밀어내기',
-  D: '드론 +1 · 교차 사격 확대',
-  L: '잔류 광선 · 지나간 사선도 공격',
+  H: '두 명을 더 꿰뚫어요',
+  F: '지나온 길에 불이 남아요',
+  R: '두 무리를 차례로 폭격해요',
+  S: '산탄이 2발 늘어요',
+  D: '드론이 하나 늘어요',
+  L: '광선이 잠깐 남아요',
 };
 const poly = (c, points, fill, stroke) => {
   c.beginPath();
@@ -234,19 +234,21 @@ export function mapSiteSymbol(o) {
   }[o.type];
   return `<g transform="translate(${o.x} ${o.y})" fill="${color}" stroke="${color}" stroke-width="14"><path d="${shape}" fill="none"/></g>`;
 }
+// Exact numbers for this many copies. Falls back to the catalogue line when there is no number.
 export function relicImpact(s, id, n = s.relics[id] || 1) {
   const text = {
     feed_link: () => `공격 속도 +${4 * n}%`,
     reinforced_casing: () => `피해 +${6 * n}%`,
     expanding_warhead: () => `공격 범위 +${Math.round((80 * n) / (n + 4))}%`,
-    magnetic_ring: () => `XP 회수 반경 +${Math.round((200 * n) / (n + 5))}%`,
+    magnetic_ring: () => `XP 끌어오는 거리 +${Math.round((200 * n) / (n + 5))}%`,
     reinforced_armor: () => `방어 +${5 * n}`,
     luck_patch: () => `행운 +${4 * n}`,
-    conduction_coil: () => `적중 확률 발동 · 최대 3명 연쇄`,
-    carbon_catalyst: () => `연소 처치 → 반경 ${50 + 5 * n} 폭발`,
-    pickup_drone: () => `XP 회수 6충전 → 주변 펄스`,
-    combat_bandage: () => `정예 처치 시 HP ${8 + 3 * (n - 1)} 회복`,
-    growth_wrench: () => `획득 후 ${Math.max(5, 11 - n)}레벨마다 추가 전리품`,
+    carbon_catalyst: () => `쓰러진 자리가 반경 ${50 + 5 * n} 폭발`,
+    combat_bandage: () => `HP ${8 + 3 * (n - 1)} 회복`,
+    growth_wrench: () => `${Math.max(5, 11 - n)}레벨마다 전리품 하나 더`,
+    recycling_belt: () => `${3 * n} G 획득`,
+    speed_boots: () => `이동 속도 +${Math.round((25 * n) / (n + 3))}%`,
+    precision_scope: () => `약점 피해 +${15 * n}%`,
   };
   return text[id]?.() || null;
 }

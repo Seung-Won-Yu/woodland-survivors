@@ -1,4 +1,4 @@
-import { environmentProp } from '../mission/art.js';
+import { environmentProp } from './sprites.js';
 // Hand-pixelled cases share a brass frame. The lid and contents carry the state, even without colour.
 import { icon } from './training/loot.js';
 
@@ -52,13 +52,13 @@ function pennant(c, t) {
 }
 function rackFrame(c, used, t, focus) {
   if (used) {
-    c.globalAlpha = 0.62;
-    box(c, -25, -7, 50, 11, ink);
-    box(c, -24, -6, 48, 8, '#746042');
-    box(c, -21, -5, 42, 5, '#302924');
-    for (const x of [-20, 15]) box(c, x, -7, 4, 10, '#998454');
-    box(c, -19, -14, 38, 9, ink);
-    box(c, -18, -13, 36, 6, '#544838');
+    // Same crate, emptied: bare lining, a few straws, no pennant.
+    caseBody(c, 28, '#38443a', '#666c4c', false);
+    box(c, -26, -18, 52, 9, ink);
+    box(c, -25, -17, 50, 1, '#8d9068');
+    box(c, -23, -16, 46, 6, '#2a211d');
+    for (const [x, w] of [[-19, 9], [-6, 6], [4, 11], [17, 4]]) box(c, x, -12, w, 1, '#a58a5b');
+    for (const x of [-14, 8]) box(c, x, -14, 5, 1, '#6f5c40');
     return;
   }
   pennant(c, t);

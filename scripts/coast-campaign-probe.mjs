@@ -4,7 +4,8 @@ import { landingView } from '../src/frontline/landfall.js';
 const direct = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const M = await import(direct && process.argv[2] ? pathToFileURL(process.argv[2]) : '../src/frontline/model.js');
 export function sample(seed, id, onFusion, observe) {
-  const s = M.createRun(seed),
+  // RIFT_GRADE=0..3 measures an operation grade; the default is the standard one.
+  const s = M.createRun(seed, 'hajin', {}, Number(process.env.RIFT_GRADE || 0)),
     p = s.player;
   // Optional browser dimensions for the CLI. Imports by other stage probes retain portrait framing.
   const viewport = direct && process.env.RIFT_VIEWPORT;

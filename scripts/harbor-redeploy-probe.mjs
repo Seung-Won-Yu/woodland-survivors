@@ -10,7 +10,7 @@ for (const id of ['F', 'R'])
     won.counts.bosses = [0, 1, 2];
     M.finish(won, true);
     settle(p, won);
-    const s = M.createRun(seed, 'marco', p);
+    const s = M.createRun(seed, 'hajin', p);
     s.view = { width: 580, height: (580 * 844) / 390 };
     M.redeemHarborPass(p, s, id);
     const rack = s.sites.find((o) => o.type === 'supply'),

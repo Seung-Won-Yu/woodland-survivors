@@ -1,4 +1,4 @@
-import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS } from './data.js';
+import { VERSION, REGIONS, RELICS, CAPTURES, QUALITY, GUNS, DOCTRINES, RISKS, MAP, LINKS, HEROES, GRADES } from './data.js';
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const xpNeeded = (l) => 8 + 4 * (l - 1) + Math.floor((l - 1) ** 2 / 8);
@@ -31,7 +31,11 @@ function stream(seed) {
 const pick = (s, a) => a[Math.floor(random(s) * a.length)];
 export function emit(s, type, data = {}) {
   s.events.push({ type, ...data });
-  if (s.events.length > 40) s.events.shift();
+  // A crowded frame drops its routine sounds first, never the one that announces a reward.
+  if (s.events.length > 40) {
+    const routine = s.events.findIndex((e) => e.type === 'kill' || e.type === 'xp' || e.type === 'rifle-hit');
+    s.events.splice(Math.max(0, routine), 1);
+  }
 }
 export function fx(s, kind, x, y, data = {}) {
   s.effects.push({ kind, x, y, life: 0.3, maxLife: 0.3, ...data });
@@ -89,7 +93,8 @@ export function stats(s, w) {
             : 1,
   };
 }
-export function createRun(seed, operator = 'marco', profile = {}) {
+const grade = (s) => GRADES[s.grade || 0];
+export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
   const s = {
     version: VERSION,
     id: `${seed}:${profile.sequence || 0}`,
@@ -124,7 +129,8 @@ export function createRun(seed, operator = 'marco', profile = {}) {
       moving: false,
     },
     operator,
-    weapons: [weapon(operator === 'fio' ? 'R' : 'H')],
+    grade: level,
+    weapons: [weapon(HEROES[operator].gun)],
     doctrines: {},
     relics: {},
     risks: [],
@@ -159,7 +165,7 @@ export function createRun(seed, operator = 'marco', profile = {}) {
     research: profile.research || [],
     reserved: profile.reserved || null,
     unlocks: profile.unlocks || [],
-    usedWeapons: [operator === 'fio' ? 'R' : 'H'],
+    usedWeapons: [HEROES[operator].gun],
     counts: {
       kills: [0, 0, 0],
       elites: [0, 0, 0],
@@ -217,6 +223,7 @@ export function buildStage(s) {
   s.surge = null;
   s.lastImpact = null;
   s.landingGroups = 0;
+  s.line = { ...LINES[s.stage], state: 'ahead', sent: 0, progress: 0, waves: 0 };
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
   s.gate = null;
@@ -333,6 +340,13 @@ export function buildStage(s) {
     drop(s, 'magnet', s.spawn.x + 210, 2690);
   }
 }
+// One defended line crosses the way forward in every stage. Walking around it costs nothing;
+// breaking it returns the loose XP and a little health. Coordinates follow the road to the boss.
+export const LINES = [
+  { x: 1545, y: 1800, garrison: 36, shields: 4, flank: 8 },
+  { x: 2400, y: 2700, garrison: 40, shields: 6, flank: 10 },
+  { x: 2290, y: 2690, garrison: 44, shields: 8, flank: 10 },
+];
 export const DOCK = { x: 2040, y: 2240, radius: 218, goal: 60 };
 function dockReward(s) {
   const dock = s.harbor;
@@ -493,8 +507,8 @@ export function spawnEnemy(s, kind = 'infantry', position) {
   if (!p) return null;
   const elite = kind === 'elite',
     hp = elite
-      ? REGIONS[s.stage].eliteHp * (1 + 0.05 * s.threat)
-      : REGIONS[s.stage].ordinaryHp * (kind === 'shield' ? 2 : 1);
+      ? REGIONS[s.stage].eliteHp * (1 + 0.05 * s.threat) * grade(s).hp
+      : REGIONS[s.stage].ordinaryHp * (kind === 'shield' ? 2 : 1) * grade(s).hp;
   const e = {
     id: ++s.enemySequence,
     ...p,
@@ -769,7 +783,7 @@ function trackMark(s, e, dx, dy, dt) {
     e.marked = false;
     return;
   }
-  if (s.operator !== 'marco') return;
+  if (s.operator !== 'hajin') return;
   const x = e.x - s.player.x,
     y = e.y - s.player.y;
   const side = Math.abs(x * dy - y * dx) / (Math.hypot(x, y) || 1);
@@ -788,7 +802,7 @@ function creditWeakHit(s) {
 function partDrop(s, e) {
   if (e.partDropped) return;
   e.partDropped = true;
-  drop(s, s.operator === 'fio' ? 'part' : 'gold', e.x, e.y, s.operator === 'fio' ? 1 : 5);
+  drop(s, s.operator === 'daon' ? 'part' : 'gold', e.x, e.y, s.operator === 'daon' ? 1 : 5);
 }
 function behindHull(s, e) {
   const facing = e.boss && s.stage === 0 ? (e.hullAngle ?? e.dir) : e.dir;
@@ -822,18 +836,18 @@ export function damage(s, e, amount, source, direct = false, depth = 0, impact =
       if (!e.weakBroken && e.weakHp <= 0) {
         e.weakBroken = true;
         e.stun = s.t + 0.5 * (1 + 0.05 * rank(s, 'heavy_weight'));
-        if (s.operator === 'marco') s.weakBreaks = Math.min(12, s.weakBreaks + 1);
+        if (s.operator === 'hajin') s.weakBreaks = Math.min(12, s.weakBreaks + 1);
         partDrop(s, e);
         fx(s, 'break', e.x, e.y, { radius: e.r * 2 });
         emit(s, 'elite-break');
       }
-      if (s.operator === 'marco' && s.t - e.weakLast >= 0.6) {
+      if (s.operator === 'hajin' && s.t - e.weakLast >= 0.6) {
         e.weakLast = s.t;
         creditWeakHit(s);
       }
     }
   }
-  if (direct && e.marked && s.operator === 'marco' && e.openUntil > s.t) {
+  if (direct && e.marked && s.operator === 'hajin' && e.openUntil > s.t) {
     e.marked = false;
     creditWeakHit(s);
     fx(s,'weak',e.x,e.y-20);
@@ -923,7 +937,8 @@ function kill(s, e, source, depth, impact) {
     }
     grantRelic(s, reward);
   } else {
-    if (e.marked && s.operator === 'fio') partDrop(s,e);
+    if (e.marked && s.operator === 'daon') partDrop(s,e);
+    if (e.line && s.line) s.line.progress++;
     const arr = e.elite ? 'elites' : 'kills';
     s.counts[arr][s.stage]++;
     if (s.harbor && !s.harbor.secured && s.phase === 'field' && dist(s.player, DOCK) <= DOCK.radius)
@@ -1079,7 +1094,7 @@ function fire(s, w) {
       ).length;
     target = near.slice(0, 12).reduce((best, e) => (covered(e) > covered(best) ? e : best), target);
   }
-  if (s.operator === 'marco') {
+  if (s.operator === 'hajin') {
     const weak = near.find((e) => (e.elite || e.boss) && !e.weakBroken && dist(e, s.player) < 120);
     if (weak) target = weak;
   }
@@ -1294,11 +1309,31 @@ function captureStep(s, p, b, dt) {
   if (!counter) gun.cooldown = gun.interval = def.interval / b.speed;
   emit(s, 'turret-volley');
 }
+// Dodging an aimed attack feeds the support call, once per dash.
+function slip(s) {
+  const p = s.player;
+  if (p.slipped) return;
+  p.slipped = true;
+  s.charge = Math.min(100, s.charge + 6);
+  s.counts.slips = (s.counts.slips || 0) + 1;
+  fx(s, 'slip', p.x, p.y, { life: 0.75, maxLife: 0.75 });
+  emit(s, 'slip');
+}
+// A marked area went off. `inside` says who it would catch: count the dash that just left it.
+const dodged = (s, inside) => {
+  const from = s.player.dashFrom;
+  return !!from && s.t < from.until && inside(from) && (s.player.dash > 0 || !inside(s.player));
+};
 function hitPlayer(s, amount) {
   const p = s.player;
-  if (p.invincible > 0 || s.status !== 'playing') return;
+  if (s.status !== 'playing') return;
+  if (p.invincible > 0) {
+    // Brushing past infantry is not a dodge.
+    if (amount > 6 && p.dash > 0) slip(s);
+    return;
+  }
   const b = bonuses(s);
-  let hit = amount * (1 - (0.6 * b.armor) / (b.armor + 30)) * (s.risks.includes('glass') ? 1.2 : 1);
+  let hit = amount * grade(s).hurt * (1 - (0.6 * b.armor) / (b.armor + 30)) * (s.risks.includes('glass') ? 1.2 : 1);
   const absorbed = Math.min(hit, p.shield);
   p.shield -= absorbed;
   hit -= absorbed;
@@ -1322,7 +1357,7 @@ function hitPlayer(s, amount) {
 }
 export function summonBoss(s) {
   if (s.phase !== 'field') return false;
-  const hp = REGIONS[s.stage].bossHp * (1 + 0.05 * s.threat);
+  const hp = REGIONS[s.stage].bossHp * (1 + 0.05 * s.threat) * grade(s).boss;
   s.boss = {
     id: `boss${s.stage}`,
     boss: true,
@@ -1833,6 +1868,9 @@ export function action(s, id) {
   }
   if (id === 'dash' && s.player.dashCooldown <= 0) {
     s.player.dash = 0.16;
+    s.player.slipped = false;
+    // Marks stay up for 1.0 to 1.4 seconds, so an early dash out of one still counts.
+    s.player.dashFrom = { x: s.player.x, y: s.player.y, until: s.t + 1.2 };
     s.player.invincible = Math.max(0.2, s.player.invincible);
     if (s.capture?.id === 'fan_turret') s.capture.counter = true;
     s.player.dashCooldown = 2;
@@ -1872,6 +1910,89 @@ function evolve(s, w) {
   fx(s, 'evolve', s.player.x, s.player.y, { life: 0.8, maxLife: 0.8 });
   if (['F', 'R'].includes(w.id) && s.phase === 'field' && !s.surge)
     s.surge = { start: s.t, wave: 0 };
+}
+
+// The garrison is already standing at the wire when it scrolls into view. It holds until the
+// player comes close, draws blood or lingers, then the whole rank charges with two flank waves.
+export const LINE_SHARE = 0.85;
+export function lineLeft(s) {
+  const line = s.line;
+  if (!line || !['hold', 'charge'].includes(line.state)) return 0;
+  const total = line.sent + (2 - line.waves) * line.flank;
+  return Math.max(0, Math.ceil(total * LINE_SHARE) - line.progress);
+}
+function lineStep(s) {
+  const line = s.line,
+    p = s.player;
+  if (!line || line.state === 'broken' || line.state === 'passed') return;
+  if (s.phase !== 'field') {
+    line.state = 'passed';
+    return;
+  }
+  const dx = Math.abs(p.x - line.x),
+    dy = Math.abs(p.y - line.y),
+    reach = Math.hypot(dx, dy);
+  const inView = (margin) => dx < s.view.width / 2 + margin && dy < s.view.height / 2 + margin;
+  if (line.state === 'ahead') {
+    if (!inView(130)) return;
+    line.state = 'hold';
+    const columns = 12;
+    for (let i = 0; i < line.garrison; i++) {
+      const row = Math.floor(i / columns),
+        column = i % columns;
+      const at = {
+        x: line.x + (column - (columns - 1) / 2) * 46 + (row % 2 ? 18 : -5),
+        y: line.y - 26 - row * 40,
+      };
+      if (!passable(s, at.x, at.y)) continue;
+      const shield = column % 3 === 1 && row * 4 + Math.floor(column / 3) < line.shields;
+      const e = spawnEnemy(s, shield ? 'shield' : 'infantry', at);
+      e.line = e.hold = true;
+      e.dir = Math.atan2(p.y - at.y, p.x - at.x);
+      line.sent++;
+    }
+    return;
+  }
+  if (line.state === 'hold') {
+    const posted = s.enemies.filter((e) => e.hold);
+    if (!line.seenAt && inView(-40)) line.seenAt = s.t;
+    const waited = line.seenAt && s.t - line.seenAt > 7;
+    if (reach > 300 && !waited && posted.every((e) => e.hp >= e.maxHp)) return;
+    line.state = 'charge';
+    line.chargeAt = s.t;
+    for (const e of posted) {
+      e.hold = false;
+      e.speed = e.kind === 'shield' ? 84 : 98;
+    }
+    emit(s, 'line-charge');
+    return;
+  }
+  if (line.waves < 2 && s.t - line.chargeAt > 2.6 * (line.waves + 1)) {
+    const side = (hash(s.seed + ':line' + s.stage) + line.waves) % 2 ? 1 : -1;
+    line.waves++;
+    const { width, height } = s.view;
+    const upright = width <= height;
+    for (let i = 0; i < line.flank; i++) {
+      const depth = 40 + i * 19,
+        lane = Math.sin(i * 2.4 + line.waves) * 62 - 30;
+      const at = upright
+        ? { x: p.x + side * (width / 2 + depth), y: p.y + lane }
+        : { x: p.x + lane, y: p.y + side * (height / 2 + depth) };
+      if (!passable(s, at.x, at.y)) continue;
+      spawnEnemy(s, 'runner', at).line = true;
+      line.sent++;
+    }
+  }
+  // A few stragglers must not hold the reward back. Losing the crowd for good closes the task.
+  if (line.waves === 2 && !lineLeft(s)) {
+    line.state = 'broken';
+    line.brokenAt = s.t;
+    for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 2;
+    heal(s, 12);
+    fx(s, 'pulse', p.x, p.y, { radius: 280, life: 0.7, maxLife: 0.7 });
+    s.counts.lines = (s.counts.lines || 0) + 1;
+    emit(s, 'line-broken');
+  } else if (s.t - line.chargeAt > 45) line.state = 'passed';
 }
 
 // Split packs enter from the short axis of the viewport. Never spawn on top of a
@@ -1945,8 +2066,10 @@ export function step(s, dt, input = {}, onCollected) {
   if (s.t > p.shieldUntil) p.shield = 0;
   if (s.stage === 1 && s.rail && s.phase === 'field') railField(s);
   surgeStep(s);
+  if (!s.fixedDrill) lineStep(s);
   if (!s.fixedDrill) {
-    let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] * (1 + 0.12 * s.threat);
+    let rate = REGIONS[s.stage].spawnRates.filter(([t]) => s.stageTime >= t).at(-1)[1] *
+      (1 + 0.12 * s.threat) * grade(s).spawn;
     if (s.phase === 'clear' && s.t - s.clearedAt < 20 && s.stageTime < REGIONS[s.stage].baseSeconds)
       rate *= 1.5;
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
@@ -1968,7 +2091,7 @@ export function step(s, dt, input = {}, onCollected) {
     if (s.enemies.length >= cap) s.spawnBudget = Math.min(1, s.spawnBudget);
     if (!duel && s.stageTime >= s.nextElite) {
       spawnEnemy(s, 'elite');
-      s.nextElite += 120;
+      s.nextElite += 120 / grade(s).elite;
     }
   }
   if (!s.fixedDrill) markPatrol(s);
@@ -2007,6 +2130,7 @@ export function step(s, dt, input = {}, onCollected) {
     e.dir += clamp(Math.atan2(Math.sin(a - e.dir), Math.cos(a - e.dir)), -dt * 1.7, dt * 1.7);
     if (s.t < (e.stun || 0)) continue;
     const reach = dist(e, p);
+    if (e.hold && reach >= e.r + 14) continue;
     if (e.kind === 'ranged' && reach < 300) {
       e.cooldown -= dt;
       if (e.cooldown <= 0) {
@@ -2189,7 +2313,10 @@ export function step(s, dt, input = {}, onCollected) {
       if (h.harbor) {
         if (!s.boss) continue;
         const d = dist(h, p);
-        const danger = h.type === 'tide' ? d >= h.inner && d <= h.radius : d < h.radius + 14;
+        const inside = (o) =>
+          h.type === 'tide' ? dist(h, o) >= h.inner && dist(h, o) <= h.radius : dist(h, o) < h.radius + 14;
+        const danger = inside(p);
+        if (dodged(s, inside)) slip(s);
         if (danger && p.dash <= 0) {
           s.boss.hitCycle = s.boss.cycle;
           hitPlayer(s, h.damage);
@@ -2203,15 +2330,17 @@ export function step(s, dt, input = {}, onCollected) {
         if (h.type === 'mortar') fx(s, 'hostileblast', h.x, h.y, { radius: h.radius });
         else fx(s, 'pulse', h.x, h.y, { radius: h.radius });
       } else if (h.type === 'charge' && s.boss) {
+        if (dodged(s, (o) => segmentDistance(h, { x: h.tx, y: h.ty }, o) < h.width / 2)) slip(s);
         s.boss.charge = { angle: h.angle, left: 1 };
         s.boss.exposed = s.t + 3;
       } else if (h.type === 'friendlyMortar') blast(s, h.x, h.y, h.radius, h.damage, 'capture');
       else {
-        const contact =
+        const inside = (o) =>
           h.type === 'line'
-            ? segmentDistance(h, { x: h.tx, y: h.ty }, p) < h.width / 2 + 14
-            : dist(h, p) < h.radius + 14;
-        if (contact) hitPlayer(s, h.damage);
+            ? segmentDistance(h, { x: h.tx, y: h.ty }, o) < h.width / 2 + 14
+            : dist(h, o) < h.radius + 14;
+        if (dodged(s, inside)) slip(s);
+        if (inside(p)) hitPlayer(s, h.damage);
         fx(s, 'hostileblast', h.x, h.y, {
           radius: h.radius || h.width,
           tx: h.tx,
@@ -2292,7 +2421,7 @@ export function step(s, dt, input = {}, onCollected) {
     } else if (r.left <= 0) {
       s.residual = null;
       s.residualDone = true;
-      emit(s, 'notice', { text: '잔류 도전 종료 · 게이트는 열려 있습니다' });
+      emit(s, 'notice', { text: '잔류 도전 종료 · 게이트는 열려 있어요' });
     }
   }
   s.projectiles = s.projectiles.filter((x) => x.life > 0);
@@ -2356,6 +2485,7 @@ export function finish(s, extracted) {
     (last >= 0 ? [10, 15, 25][last] : 0) +
     (extracted ? 5 : 0) +
     (s.firstClear && last === 2 ? 30 : 0);
+  s.payout = Math.round(s.payout * grade(s).pay);
   s.overlay = null;
   s.offers = [];
   emit(s, 'result');

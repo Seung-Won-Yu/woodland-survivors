@@ -7,9 +7,12 @@ import { railGround, paintRelay, junctionView } from './rail-art.js';
 import * as V from './training/visual.js';
 import { landingView, landfall } from './landfall.js';
 import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
-import { actor, environmentProp, loadMissionArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
+import { loadFrontArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
+import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
-import { MAP, REGIONS, CAPTURES } from './data.js';
+import { paintLine } from './line-art.js';
+import { wornGround } from './ground-art.js';
+import { MAP, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
 import {
   paintShot,
@@ -30,7 +33,7 @@ export async function loadArt() {
     return im;
   };
   const [actors, field, kit, shotgun] = await Promise.all([
-    loadMissionArt(),
+    loadFrontArt(),
     loadFieldArt('auto'),
     kitWork('field-kit-v018'),
     kitWork('shotgun-v193'),
@@ -78,7 +81,7 @@ function crop(im) {
 function image(c, im, x, y, width) {
   const b = crop(im);
   if (!b) return;
-  c.drawImage(im, b.x, b.y, b.w, b.h, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
+  blit(c, im, b, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
 }
 export function createRenderer(canvas, art, training = null) {
   const c = canvas.getContext('2d', { alpha: false });
@@ -88,11 +91,13 @@ export function createRenderer(canvas, art, training = null) {
     cam = { x: 2400, y: 3050 },
     scale = 1,
     tiles = [],
-    reducedFrame = false;
+    reducedFrame = false,
+    ratioCap = 3,
+    steps = [];
   function resize() {
     width = training?.w || innerWidth;
     height = training?.h || innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, ratioCap);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     if (training) return;
@@ -119,7 +124,7 @@ export function createRenderer(canvas, art, training = null) {
       tiles.push(c.createPattern(tile, 'repeat'));
     }
   }
-  function draw(s, { reduced = false } = {}) {
+  function draw(s, { reduced = false, shake = null } = {}) {
     reducedFrame = reduced;
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
     scale = width / (width < 650 ? 580 : 1100);
@@ -133,8 +138,9 @@ export function createRenderer(canvas, art, training = null) {
       x: clamp(s.player.x, s.view.width / 2, MAP.width - s.view.width / 2),
       y: clamp(frame ? frame.y : s.player.y, s.view.height / 2, MAP.height - s.view.height / 2),
     };
-    const left = cam.x - s.view.width / 2,
-      top = cam.y - s.view.height / 2;
+    // Shake moves the whole picture by whole device pixels, never a body or its hit area.
+    const left = cam.x - s.view.width / 2 + (shake ? Math.round(shake.x * dpr) / dpr / scale : 0),
+      top = cam.y - s.view.height / 2 + (shake ? Math.round(shake.y * dpr) / dpr / scale : 0);
     const visible = (p, r = 160) =>
       p.x > left - r && p.x < left + s.view.width + r && p.y > top - r && p.y < top + s.view.height + r;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -157,8 +163,10 @@ export function createRenderer(canvas, art, training = null) {
     if (s.stage === 0) {
       landfall(c, s, left, top, tiles[3], reduced, art);
     } else if (s.stage === 1) {
+      wornGround(c, 1, left, top, s.view);
       railGround(c,s,top,reduced,label);
     } else {
+      wornGround(c, 2, left, top, s.view);
       harborGround(c,s,top,label);
       c.fillStyle = PAL[2][2];
       c.fillRect(0, 0, 180, MAP.height);
@@ -181,6 +189,7 @@ export function createRenderer(canvas, art, training = null) {
       }
     }
     if (s.stage !== 0) c.strokeRect(180, 120, MAP.width - 360, MAP.height - 240);
+    if (s.line && Math.abs(s.line.y - cam.y) < s.view.height) paintLine(c, art, s, reduced);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
     if (s.wreck && !s.wreck.used) {
@@ -497,17 +506,28 @@ export function createRenderer(canvas, art, training = null) {
     }
     const guided = !s.stage && s.stageTime < 24 && width > height;
     if (!training && !guided && o.type === 'supply' && !focus && dist(o, s.player) < 350) {
+      label('무료 보급', o.x, o.y + 29 / scale, info.color);
+    }
+  }
+  // Afterimages and kicked-up dust mark where the dodge began and which way it went.
+  function dashTrail(s, pose, mirror) {
+    const p = s.player;
+    if (steps.length && (steps[0].run !== s.seed || steps.at(-1).t > s.t)) steps = [];
+    if (reducedFrame) return;
+    if (p.dash > 0 && (!steps.length || Math.hypot(steps.at(-1).x - p.x, steps.at(-1).y - p.y) > 34))
+      steps.push({ run: s.seed, x: p.x, y: p.y, pose, mirror, t: s.t });
+    steps = steps.filter((o) => s.t - o.t < 0.32);
+    for (const o of steps) {
+      const age = (s.t - o.t) / 0.32;
       c.save();
-      const size = 12 / scale;
-      c.font = `${size}px Galmuri,sans-serif`;
-      c.textAlign = 'center';
-      const text = '무료 보급';
-      const w = c.measureText(text).width,
-        y = o.y + 29 / scale;
-      c.fillStyle = '#172932e8';
-      c.fillRect(o.x - w / 2 - 6 / scale, y - 14 / scale, w + 12 / scale, 20 / scale);
-      c.fillStyle = info.color;
-      c.fillText(text, o.x, y);
+      c.globalAlpha = 0.72 * (1 - age);
+      actor(c, art.operators, ...o.pose, o.x, o.y, 72, o.mirror, 'ghost');
+      c.globalAlpha = 0.75 * (1 - age);
+      for (let i = -1; i <= 1; i++) {
+        const size = 4 + 5 * age - Math.abs(i);
+        c.fillStyle = i ? '#ead6a4' : '#fff2cf';
+        c.fillRect(o.x + i * (6 + 13 * age) - size / 2, o.y - 3 - 8 * age - size / 2, size, size);
+      }
       c.restore();
     }
   }
@@ -531,18 +551,15 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(-23, -8, 10, 3);
       c.restore();
     }
-    c.save();
-    if (p.invincible > 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    V.outlineActor(
-      c,
-      art.operators,
-      (s.operator === 'fio' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
+    const pose = [
+      (s.operator === 'daon' ? 2 : 0) + (p.moving && Math.sin(p.moveAngle) < -0.55 ? 1 : 0),
       p.moving ? Math.floor(s.t * 10) % 4 : 0,
-      p.x,
-      p.y,
-      72,
-      p.dir < -Math.PI / 2 || p.dir > Math.PI / 2,
-    );
+    ];
+    const mirror = p.dir < -Math.PI / 2 || p.dir > Math.PI / 2;
+    dashTrail(s, pose, mirror);
+    c.save();
+    if (p.invincible > 0 && p.dash <= 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
+    outlineActor(c, art.operators, ...pose, p.x, p.y, 72, mirror);
     c.restore();
     const drone = s.weapons.find((w) => w.id === 'D');
     if (drone)
@@ -576,17 +593,17 @@ export function createRenderer(canvas, art, training = null) {
           (Math.cos(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
           (Math.sin(e.hitAngle || 0) * 2.5 * e.hit) / 0.09,
         );
-      c.filter = 'brightness(1.65) saturate(.8)';
     }
     actor(
       c,
       art.enemies,
       row,
-      Math.floor(s.t * (e.kind === 'runner' ? 13 : 8) + e.id) % 4,
+      e.hold ? 0 : Math.floor(s.t * (e.kind === 'runner' ? 13 : 8) + e.id) % 4,
       e.x,
       e.y,
       e.elite ? 70 : 52,
       e.dir < -Math.PI / 2 || e.dir > Math.PI / 2,
+      e.hit > 0 ? (reducedFrame ? 'soft' : 'hit') : '',
     );
     c.restore();
     if (e.elite) {
@@ -691,30 +708,51 @@ export function createRenderer(canvas, art, training = null) {
     c.restore();
     if (!w.used) moduleAt(c, CAPTURES[s.stage].id, w.x, w.y - 24, 58);
   }
+  // The way out is a lit loading gantry: same ironwork as the port, lamps in the exit colour.
   function gate(g, s) {
-    c.fillStyle = '#223b44';
-    c.fillRect(g.x - 45, g.y - 55, 90, 66);
-    c.fillStyle = '#476870';
-    c.fillRect(g.x - 50, g.y - 58, 12, 75);
-    c.fillRect(g.x + 38, g.y - 58, 12, 75);
-    c.fillStyle = '#8edac8';
-    c.fillRect(g.x - 35, g.y - 52, 70, 4);
-    c.strokeStyle = '#a6ead8';
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(g.x - 16, g.y - 12);
-    c.lineTo(g.x, g.y - 28);
-    c.lineTo(g.x + 16, g.y - 12);
-    c.stroke();
+    const pulse = reducedFrame ? 1 : 0.72 + 0.28 * Math.sin(s.t * 5);
+    c.save();
+    shadow(g.x, g.y + 6, 150);
+    c.globalAlpha = 0.24 * pulse;
+    for (const [w, h] of [[64, 22], [46, 15], [28, 8]]) {
+      c.fillStyle = '#8edac8';
+      c.beginPath();
+      c.ellipse(g.x, g.y + 2, w, h, 0, 0, TAU);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    environmentProp(c, art, 3, 3, g.x, g.y + 10, 150);
+    for (let i = 0; i < 3; i++) {
+      const y = g.y + 2 - i * 13 - (reducedFrame ? 0 : (s.t * 16) % 13);
+      c.globalAlpha = 0.9 - i * 0.26;
+      for (const [color, wide] of [['#17333a', 9], ['#a6ead8', 5]]) {
+        c.strokeStyle = color;
+        c.lineWidth = wide;
+        c.beginPath();
+        c.moveTo(g.x - 15, y);
+        c.lineTo(g.x, y - 11);
+        c.lineTo(g.x + 15, y);
+        c.stroke();
+      }
+    }
+    c.restore();
   }
+  // All world captions share the HUD's small size and sit on whole device pixels.
   function label(text, x, y, color) {
-    c.font = '14px Galmuri,sans-serif';
-    c.textAlign = 'center';
+    const m = c.getTransform(),
+      px = Math.round(m.a * x + m.c * y + m.e),
+      py = Math.round(m.b * x + m.d * y + m.f);
+    c.save();
+    c.setTransform(dpr, 0, 0, dpr, px, py);
+    c.font = '12px Galmuri,sans-serif';
+    c.textAlign = 'left';
+    const w = Math.ceil(c.measureText(text).width),
+      left = -Math.round(w / 2);
     c.fillStyle = '#18252ce8';
-    const w = c.measureText(text).width;
-    c.fillRect(x - w / 2 - 6, y - 16, w + 12, 22);
+    c.fillRect(left - 6, -13, w + 12, 18);
     c.fillStyle = color;
-    c.fillText(text, x, y);
+    c.fillText(text, left, 0);
+    c.restore();
   }
   function pickup(d, s, caption = false) {
     if (d.type === 'xp') {
@@ -764,17 +802,8 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(d.x - 6, y - 2, 12, 4);
     }
     if (caption && !training) {
-      c.save();
-      c.font = `${12 / scale}px Galmuri,sans-serif`;
-      c.textAlign = 'center';
-      const text = { bomb: '폭탄', magnet: '자석', heal: '구급', shield: '보호막' }[d.type],
-        w = c.measureText(text).width,
-        ty = y - 28;
-      c.fillStyle = '#18252ce8';
-      c.fillRect(d.x - w / 2 - 5 / scale, ty - 12 / scale, w + 10 / scale, 18 / scale);
-      c.fillStyle = '#fff0c9';
-      c.fillText(text, d.x, ty);
-      c.restore();
+      const text = { bomb: '폭탄', magnet: '자석', heal: '구급', shield: '보호막' }[d.type];
+      label(text, d.x, y - 28, '#fff0c9');
     }
     if (d.expires - s.t < 5) {
       c.strokeStyle = '#f3e9cf';
@@ -783,6 +812,20 @@ export function createRenderer(canvas, art, training = null) {
       c.arc(d.x, y, 17, -Math.PI / 2, -Math.PI / 2 + (TAU * (d.expires - s.t)) / 5);
       c.stroke();
     }
+  }
+  // An aimed attack passed through the dash: the ring opens and the call it fed is named.
+  function slip(f, t, reduced) {
+    const out = reduced ? 44 : 34 + 26 * (1 - (1 - t) ** 3);
+    for (let i = 0; i < 10; i++) {
+      c.save();
+      c.translate(f.x, f.y - 22);
+      c.rotate((i * TAU) / 10 + 0.2);
+      c.fillStyle = i % 2 ? '#fff6dc' : '#78dcd1';
+      const long = i % 2 ? 7 : 13;
+      c.fillRect(out, -1.5, reduced ? long : long * (1.2 - t), 3);
+      c.restore();
+    }
+    label('지원 +6', f.x, f.y - 78 - 12 / scale - (reduced ? 0 : 10 * t), '#9ff0e6');
   }
   function effect(f, s, reduced) {
     if (training && (f.kind === 'hit' || (training.pass >= 7 &&
@@ -818,7 +861,7 @@ export function createRenderer(canvas, art, training = null) {
     } else if (f.kind === 'flame') {
       paintFlame(c, f, s.t, reduced, s.player);
     } else if (f.kind === 'number' || f.kind === 'heal') {
-      c.font = 'bold 17px Galmuri,sans-serif';
+      c.font = `bold ${(width < 701 ? 16 : 18) / scale}px Galmuri,sans-serif`;
       c.textAlign = 'center';
       c.fillStyle = f.color || '#d6f4db';
       c.fillText((f.kind === 'heal' ? '+' : '') + f.value, f.x, f.y - 20 - (1 - k) * 20);
@@ -876,6 +919,8 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(-3, -3, 6, 6);
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');
+    } else if (f.kind === 'slip') {
+      slip(f, 1 - k, reduced);
     } else if (f.kind === 'hurt') {
       if (training) V.hurt(c, f, reduced);
       else circle(c, f.x, f.y - 20, 32, null, '#ff7467');
@@ -915,5 +960,14 @@ export function createRenderer(canvas, art, training = null) {
     c.fillStyle = '#f3e9cf';
     c.fillText(s.gate ? '게이트' : '보스 호출', px, py + 22);
   }
-  return { draw, resize };
+  // Phones draw every device pixel. A slow one can trade sharpness for steady motion.
+  // Returns whether the picture changed.
+  function relax(on = true) {
+    const cap = on ? 2 : 3;
+    if (cap === ratioCap || (on && dpr <= 2)) return false;
+    ratioCap = cap;
+    resize();
+    return true;
+  }
+  return { draw, resize, relax };
 }

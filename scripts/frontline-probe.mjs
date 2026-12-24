@@ -1,7 +1,7 @@
 import { createRun, step, choose, action, dist, nearby, segmentDistance } from '../src/frontline/model.js';
 import { writeFile } from 'node:fs/promises';
 // A deterministic, uncalibrated policy. This is not a person's play session.
-export function simulate(seed = 16, build = 'F', operator = 'marco', budget = 1500) {
+export function simulate(seed = 16, build = 'F', operator = 'hajin', budget = 1500) {
   const s = createRun(seed, operator),
     trace = [];
   let nextMark = 90;

@@ -1,5 +1,5 @@
 // A tidal line, access road and broken piers in world coordinates. None are collision geometry.
-import { environmentProp } from '../mission/art.js';
+import { environmentProp } from './sprites.js';
 
 // Match the normal 1100 x 620 field in landscape. Give the tall rack a little
 // headroom at spawn, then release the camera continuously as the player leaves.

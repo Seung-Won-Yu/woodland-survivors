@@ -26,6 +26,7 @@ import {
   segmentDistance,
   collectDrop,
   startResidual,
+  lineLeft,
 } from '../src/frontline/model.js';
 import {
   emptyProfile,
@@ -123,16 +124,16 @@ test('same-seed reward identity is independent from combat random consumption', 
   assert.equal(relicRoll(a, 'chest3'), relicRoll(b, 'chest3'));
 });
 test('Marco weak parts and Fio parts grow through different authoritative events', () => {
-  const marco = createRun(16, 'marco'),
-    fio = createRun(16, 'fio');
-  for (const s of [marco, fio]) {
+  const hajin = createRun(16, 'hajin'),
+    daon = createRun(16, 'daon');
+  for (const s of [hajin, daon]) {
     const e = spawnEnemy(s, 'elite', { x: 2400, y: 3000 });
     e.dir = -Math.PI / 2;
     s.player.x = 2400;
     s.player.y = 3070;
     damage(s, e, 70, 'H', true);
     assert.ok(e.weakBroken);
-    if (s.operator === 'marco') {
+    if (s.operator === 'hajin') {
       assert.equal(s.weakBreaks, 1);
       assert.equal(s.drops.find((d) => d.type === 'gold').value, 5);
     } else {
@@ -181,14 +182,14 @@ test('boss death creates a usable gate; all three stages preserve build and clea
   assert.ok(credits > 0);
   assert.equal(settle(p, s), false);
   assert.equal(p.credits, credits);
-  const next = createRun(27, 'fio', p);
+  const next = createRun(27, 'daon', p);
   assert.equal(next.level, 1);
   assert.equal(next.stage, 0);
   assert.equal(next.relics.magnetic_ring, undefined);
 });
 test('capturing does not consume a weapon slot and blueprint research changes next first supply', () => {
   const p = emptyProfile(),
-    s = createRun(16, 'fio', p);
+    s = createRun(16, 'daon', p);
   summonBoss(s);
   damage(s, s.boss, 1e6, 'test');
   s.pendingLevels = 0;
@@ -205,7 +206,7 @@ test('capturing does not consume a weapon slot and blueprint research changes ne
   assert.ok(p.unlocks.includes('fan_turret'));
   p.credits = 100;
   assert.ok(buyResearch(p, 'fan_turret'));
-  const next = createRun(27, 'fio', p);
+  const next = createRun(27, 'daon', p);
   at(next, 'supply');
   interact(next);
   assert.ok(next.offers.some((c) => c.kind === 'capture-supply' && c.id === 'fan_turret'));
@@ -381,7 +382,7 @@ test('supply symbols, prices and role-specific parts are consistent before inter
   s.gold = 20;
   assert.equal(siteInfo(s, { type: 'chest' }).blocked, false);
   assert.match(siteInfo(s, { type: 'parts' }).detail, /5 G/);
-  s.operator = 'fio';
+  s.operator = 'daon';
   assert.match(siteInfo(s, { type: 'parts' }).detail, /부품/);
   assert.equal(s.rng, JSON.parse(state).rng);
 });
@@ -943,7 +944,7 @@ test('only a successful final extraction banks a kit and reload cannot grant it 
     assert.ok(settle(profile, s));
     saveProfile(profile, storage);
     const p = readProfile(storage).profile;
-    const next = createRun(17, 'fio', p);
+    const next = createRun(17, 'daon', p);
     assert.equal(redeemHarborPass(p, next, 'H'), false);
     assert.ok(redeemHarborPass(p, next, id));
     assert.equal(next.level, 1);
@@ -1128,7 +1129,7 @@ test('a reserved fan is a choice, occupies its own slot and cannot be farmed at 
   p.credits = 50;
   assert.ok(buyResearch(p, 'fan_turret'));
   assert.equal(p.credits, 0);
-  const s = createRun(17, 'marco', p);
+  const s = createRun(17, 'hajin', p);
   at(s, 'supply');
   interact(s);
   assert.equal(s.capture, null);
@@ -1210,7 +1211,7 @@ test('suppression finds a line of living targets and crosses overlapping soldier
 });
 
 test('parts pull local XP only, mark the reward source and stop progress at eight rewards', () => {
-  const s = createRun(16, 'fio'),
+  const s = createRun(16, 'daon'),
     p = s.player;
   const e = spawnEnemy(s, 'infantry', { x: p.x + 80, y: p.y });
   e.marked = true;
@@ -1303,4 +1304,337 @@ test('all four beach supply placements clear the landscape signal and stay in vi
     }
   }
   assert.equal(layouts.size, 4);
+});
+
+test('a defended line waits at the wire, charges when approached and pays once it breaks', () => {
+  for (const stage of [0, 1, 2]) {
+    const s = createRun(16, 'hajin');
+    s.stage = stage;
+    buildStage(s);
+    s.status = 'playing';
+    const { line, player: p } = s;
+    p.maxHp = 1e6;
+    p.hp = 9e5;
+    assert.equal(line.state, 'ahead');
+    p.x = line.x;
+    p.y = line.y + 440;
+    step(s, 1 / 60, {});
+    assert.equal(line.state, 'hold', 'stage ' + stage);
+    const posted = s.enemies.filter((e) => e.line);
+    assert.ok(posted.length >= line.garrison * 0.8);
+    assert.equal(posted.filter((e) => e.kind === 'shield').length, [4, 6, 8][stage]);
+    const before = posted.map((e) => [e.x, e.y]);
+    s.weapons.length = 0;
+    advance(s, 0.5);
+    assert.deepEqual(posted.map((e) => [e.x, e.y]), before, 'the rank keeps its place');
+    p.y = line.y + 220;
+    advance(s, 1);
+    assert.equal(line.state, 'charge');
+    assert.ok(posted.some((e, i) => e.y > before[i][1] + 40));
+    advance(s, 5.5);
+    assert.equal(line.waves, 2);
+    let left = lineLeft(s);
+    for (const e of s.enemies.filter((e) => e.line)) {
+      if (!lineLeft(s)) break;
+      damage(s, e, 1e6, 'H');
+      assert.ok(lineLeft(s) <= left);
+      left = lineLeft(s);
+    }
+    const hp = p.hp;
+    const loose = s.drops.filter((d) => d.type === 'xp').length;
+    assert.ok(loose > 0);
+    step(s, 1 / 60, {});
+    assert.equal(line.state, 'broken');
+    assert.ok(p.hp > hp);
+    assert.ok(s.drops.filter((d) => d.type === 'xp').every((d) => d.magnetUntil > s.t));
+    assert.equal(s.events.filter((e) => e.type === 'line-broken').length, 1);
+    advance(s, 1);
+    assert.equal(s.counts.lines, 1);
+  }
+});
+
+test('walking around the line costs nothing and a boss call dismisses it', () => {
+  const s = createRun(16, 'hajin');
+  const { line } = s;
+  s.player.hp = s.player.maxHp = 1e6;
+  s.player.x = line.x;
+  s.player.y = line.y + 440;
+  step(s, 1 / 60, {});
+  assert.equal(line.state, 'hold');
+  at(s, 'beacon');
+  assert.ok(summonBoss(s) !== false);
+  step(s, 1 / 60, {});
+  assert.equal(line.state, 'passed');
+  assert.equal(lineLeft(s), 0);
+});
+
+test('a 0.210 run without a line resumes, and its next front has one', () => {
+  const storage = memory();
+  const profile = emptyProfile();
+  const s = createRun(16, 'hajin', profile);
+  advance(s, 12, { x: 1, y: -0.4 });
+  delete s.line;
+  s.version = '0.210.0';
+  s.status = 'paused';
+  profile.active = s;
+  saveProfile(profile, storage);
+  const { profile: loaded, warning } = readProfile(storage);
+  assert.ok(!warning);
+  const resumed = loaded.active;
+  assert.equal(resumed.version, VERSION);
+  resumed.status = 'playing';
+  advance(resumed, 3, { x: 0, y: -1 });
+  assert.equal(resumed.line, undefined);
+  resumed.stage = 1;
+  buildStage(resumed);
+  assert.equal(resumed.line.state, 'ahead');
+});
+
+test('impact feedback always comes to rest and stays still with reduced motion', async () => {
+  const { createFeel, markPassed } = await import('../src/frontline/feel.js');
+  const feel = createFeel();
+  feel.offset(1000);
+  feel.hit('boss-defeated', 1000);
+  assert.ok(feel.frozen(1050));
+  feel.hit('hurt', 1030);
+  assert.ok(!feel.frozen(1141), 'a second blow does not extend the stop');
+  feel.hit('elite-break', 1200);
+  assert.ok(!feel.frozen(1201), 'the player moves between beats');
+  let farthest = 0;
+  for (let t = 1016; t < 2200; t += 16) {
+    const { x, y } = feel.offset(t);
+    farthest = Math.max(farthest, Math.hypot(x, y));
+  }
+  assert.ok(farthest > 1 && farthest < 16);
+  assert.deepEqual(feel.offset(2300), { x: 0, y: 0 });
+  assert.equal(feel.danger(3000, 1), 0);
+  assert.ok(feel.danger(3000, 0.2) > 0);
+  const calm = createFeel();
+  calm.hit('hurt', 500, true);
+  assert.ok(!calm.frozen(501));
+  assert.deepEqual(calm.offset(510), { x: 0, y: 0 });
+  assert.ok(calm.danger(510, 1) > 0.5, 'the wound still reads');
+  assert.equal(markPassed(98, 103), 100);
+  assert.equal(markPassed(100, 103), 0);
+});
+
+test('sharpness drops only for a screen that gets faster with fewer pixels', async () => {
+  const { createPace } = await import('../src/frontline/pace.js');
+  const play = (frame, seconds = 12) => {
+    const pace = createPace(),
+      changes = [];
+    let relaxed = false;
+    for (let t = 0; t < seconds; ) {
+      const dt = frame(relaxed, t);
+      t += dt;
+      const change = pace(dt);
+      if (change) {
+        changes.push(change);
+        relaxed = change === 'relax';
+      }
+    }
+    return changes;
+  };
+  assert.deepEqual(play(() => 1 / 60), [], 'a steady phone keeps every pixel');
+  assert.deepEqual(play((_, t) => (Math.floor(t * 60) % 20 ? 1 / 60 : 1 / 25)), [], 'single hitches are ignored');
+  assert.deepEqual(play((relaxed) => (relaxed ? 1 / 60 : 1 / 30)), ['relax'], 'an overloaded phone stays smooth');
+  assert.deepEqual(play(() => 1 / 30), ['relax', 'restore'], 'a capped phone gets its picture back');
+});
+
+// 0.211: names, operation grades, the dodge reward and the split screens.
+const { GRADES, HEROES, GUNS } = await import('../src/frontline/data.js');
+const screens = await import('../src/frontline/screens.js');
+const { choiceScreen } = await import('../src/frontline/cards.js');
+const { fieldGuide } = await import('../src/frontline/guide.js');
+const { josa } = await import('../src/frontline/text.js');
+const keep = (value) => ({ getItem: () => JSON.stringify(value), setItem() {} });
+const device = { haptics: true, touch: true };
+
+test('a save made with the old operator ids resumes the same run under the new names', () => {
+  const p = emptyProfile();
+  const s = createRun(16, 'daon');
+  advance(s, 2, { x: 1 });
+  p.active = { ...structuredClone(s), operator: 'fio' };
+  p.recent = [{ operator: 'marco', stage: 0, won: false, extracted: false, seconds: 90, kills: 10, credits: 4 }];
+  p.hero = 'fio';
+  delete p.gradeOpen;
+  delete p.grade;
+  const { profile } = readProfile(keep(p));
+  assert.equal(profile.active.operator, 'daon');
+  assert.equal(profile.recent[0].operator, 'hajin');
+  assert.equal(profile.hero, 'daon');
+  assert.equal(profile.grade, 0);
+  const again = profile.active;
+  again.status = s.status = 'playing';
+  s.events = [];
+  again.events = [];
+  advance(s, 5, { x: 1, y: -1 });
+  advance(again, 5, { x: 1, y: -1 });
+  assert.deepEqual([again.player.x, again.t, again.counts.kills], [s.player.x, s.t, s.counts.kills]);
+});
+
+test('the first grade is the tuned campaign, and each win opens exactly one more', () => {
+  assert.deepEqual(
+    Object.entries(GRADES[0]).filter(([k, v]) => !['name', 'note'].includes(k) && v !== 1),
+    [],
+  );
+  for (const key of ['spawn', 'hp', 'boss', 'elite', 'hurt', 'pay'])
+    for (let i = 1; i < GRADES.length; i++) assert.ok(GRADES[i][key] >= GRADES[i - 1][key], `${key} ${i}`);
+  const p = emptyProfile();
+  let seed = 16;
+  const win = (level) => {
+    const s = createRun(seed++, 'hajin', p, level);
+    s.counts.bosses = [0, 1, 2];
+    finish(s, true);
+    settle(p, s);
+    return s;
+  };
+  win(0);
+  assert.equal(p.gradeOpen, 1);
+  win(0);
+  assert.equal(p.gradeOpen, 1, 'repeating a grade opens nothing');
+  win(3);
+  assert.equal(p.gradeOpen, 3);
+  assert.equal(p.topGrade, 3);
+  const lost = createRun(seed++, 'hajin', p, 2);
+  finish(lost, false);
+  settle(p, lost);
+  assert.equal(p.gradeOpen, 3);
+  // A profile that won before grades existed starts with the second one open.
+  const old = { ...emptyProfile(), wins: 2 };
+  delete old.gradeOpen;
+  delete old.topGrade;
+  assert.equal(readProfile(keep(old)).profile.gradeOpen, 1);
+});
+
+test('a higher grade hits harder, holds longer and pays more', () => {
+  const at = (level) => {
+    const s = createRun(16, 'hajin', {}, level);
+    summonBoss(s);
+    return s;
+  };
+  const [easy, hard] = [at(0), at(3)];
+  assert.ok(Math.abs(hard.boss.maxHp / easy.boss.maxHp - GRADES[3].boss) < 0.01);
+  const pay = (s) => {
+    s.counts.kills[0] = 500;
+    finish(s, false);
+    return s.payout;
+  };
+  assert.ok(pay(hard) >= pay(easy) * 1.9);
+});
+
+test('dashing through an aimed attack feeds the call once per dash, infantry contact does not', () => {
+  const shot = (damage) => {
+    const s = createRun(16);
+    s.spawnAt = Infinity;
+    s.charge = 0;
+    s.player.dir = 0;
+    action(s, 'dash');
+    for (let i = 0; i < 3; i++)
+      s.projectiles.push({ x: s.player.x, y: s.player.y, angle: 0, speed: 0, damage, life: 1, r: 14, enemy: true, hit: [] });
+    step(s, 1 / 60, {});
+    step(s, 1 / 60, {});
+    return s;
+  };
+  const dodged = shot(12);
+  assert.equal(dodged.counts.slips, 1);
+  assert.equal(dodged.player.hp, 100);
+  assert.ok(dodged.charge >= 6 && dodged.charge < 8);
+  assert.ok(dodged.effects.some((f) => f.kind === 'slip'));
+  assert.equal(shot(5).counts.slips || 0, 0);
+});
+
+test('leaving a marked blast with a dash counts, walking out or never being in it does not', () => {
+  const run = (offset, dash, life = 0.3) => {
+    const s = createRun(16);
+    s.nextElite = Infinity;
+    s.enemies = [];
+    s.charge = 0;
+    const p = s.player;
+    s.hazards.push({ type: 'circle', x: p.x + offset, y: p.y, radius: 50, life, duration: life, damage: 14 });
+    if (dash) action(s, 'dash');
+    for (let i = 0; i < 60 * life + 6; i++) step(s, 1 / 60, { x: 0, y: -1 });
+    return [s.counts.slips || 0, p.hp];
+  };
+  assert.deepEqual(run(0, true), [1, 100]);
+  // Reacting quickly to a one second mark must not cost the reward.
+  assert.deepEqual(run(0, true, 1), [1, 100]);
+  assert.deepEqual(run(-300, true), [0, 100]);
+  assert.equal(run(0, false)[0], 0);
+});
+
+test('every screen renders for a new player, a veteran and a run in progress', () => {
+  const fresh = emptyProfile();
+  const veteran = {
+    ...emptyProfile(),
+    credits: 500,
+    wins: 3,
+    grade: 2,
+    gradeOpen: 3,
+    topGrade: 2,
+    harborPass: 1,
+    unlocks: ['fan_turret', 'coast_clear', 'rail_clear', 'harbor_clear', 'supply_control'],
+    recent: [{ operator: 'daon', stage: 2, won: true, extracted: true, seconds: 201, kills: 900, credits: 80, grade: 2, fusion: 'conduction' }],
+  };
+  veteran.stats.weapons = ['H', 'F', 'R'];
+  const s = createRun(16, 'daon', veteran, 2);
+  summonBoss(s);
+  s.capture = { id: 'fan_turret' };
+  s.relics = { [RELICS[0].id]: 2 };
+  const pages = [fresh, veteran, { ...veteran, active: s }].flatMap((p) => [
+    screens.lobby(p, 'daon'),
+    screens.loadout(p, 'hajin', null),
+    screens.research(p),
+    screens.records(p),
+    screens.settings(p, device),
+    screens.kitScreen(p),
+  ]);
+  pages.push(screens.pause(s, veteran, device));
+  finish(s, false);
+  pages.push(screens.report(s, veteran, { hero: 'daon', starter: 'F', record: 10 }));
+  s.won = s.extracted = true;
+  pages.push(screens.report(s, veteran, { hero: 'daon', starter: 'F', record: 10, opened: 3 }));
+  for (const html of pages) {
+    assert.doesNotMatch(html, /undefined|NaN|\[object/);
+    assert.equal(html.match(/<h1/g)?.length, 1);
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(text, /마르코|피오/);
+  }
+  const report = pages.at(-1);
+  assert.match(report, new RegExp(GRADES[3].name));
+  assert.match(screens.lobby(veteran, 'hajin'), /data-grade="3"/);
+  assert.match(screens.lobby({ ...veteran, gradeOpen: 1, grade: 1 }, 'hajin'), /data-grade="2"[^>]*disabled/);
+});
+
+test('weapons are named on screen, never shown as single letters', () => {
+  const s = createRun(16);
+  const texts = [];
+  const rack = s.sites.find((o) => o.type === 'supply');
+  Object.assign(s.player, { x: rack.x, y: rack.y + 40 });
+  interact(s);
+  texts.push(choiceScreen(s, false));
+  choose(s, 0);
+  s.level++;
+  s.pendingLevels = 1;
+  openLevel(s);
+  texts.push(choiceScreen(s, false));
+  for (const html of texts) {
+    const words = html.replace(/<kbd>.*?<\/kbd>/g, '').replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(words, /(^|\s)[HFRSDL](\s|$)/);
+    assert.ok(Object.values(GUNS).some((g) => words.includes(g.name)));
+  }
+  assert.equal(josa('로켓', '을/를'), '로켓을');
+  assert.equal(josa('화염방사기', '을/를'), '화염방사기를');
+  assert.deepEqual(Object.keys(HEROES), ['hajin', 'daon']);
+});
+
+test('the field guide always names one next thing to do', () => {
+  const s = createRun(16);
+  for (let i = 0; i < 60 * 60 && s.status !== 'result'; i++) {
+    if (s.status === 'choice') choose(s, 0);
+    step(s, 1 / 60, { x: Math.cos(s.t), y: Math.sin(s.t) });
+    if (i % 30) continue;
+    const g = fieldGuide(s);
+    if (g) assert.ok(g.name && !/undefined|NaN/.test(g.name + g.note));
+  }
 });
