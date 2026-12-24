@@ -11,6 +11,7 @@ import { loadFrontArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
 import { actor, blit, environmentProp, outlineActor } from './sprites.js';
 import { paintCoastVehicle } from '../reboot/vehicle-art.js';
 import { paintLine } from './line-art.js';
+import { paintDrone } from './drone.js';
 import { wornGround } from './ground-art.js';
 import { MAP, CAPTURES } from './data.js';
 import { RECOVERY, segmentDistance, dist, nearby, clamp, stats, supplyWeapons } from './model.js';
@@ -414,20 +415,7 @@ export function createRenderer(canvas, art, training = null) {
   const kitTiles = new Map();
   function drawKit(id, x, y, w) {
     if (id === 'D') {
-      c.save();
-      c.translate(x, y);
-      c.scale(w / 64, w / 64);
-      c.fillStyle = '#192732';
-      c.fillRect(-18, -24, 36, 22);
-      for (const side of [-1, 1]) {
-        c.fillRect(side * 19 - 2, -33, 4, 17);
-        c.fillRect(side * 19 - 13, -34, 26, 5);
-      }
-      c.fillStyle = '#d9c283';
-      c.fillRect(-15, -21, 30, 15);
-      c.fillStyle = '#75e5ee';
-      c.fillRect(-8, -17, 16, 6);
-      c.restore();
+      paintDrone(c, x, y - w * 0.1, w);
       return;
     }
     if (id === 'S') {
@@ -562,16 +550,17 @@ export function createRenderer(canvas, art, training = null) {
     outlineActor(c, art.operators, ...pose, p.x, p.y, 72, mirror);
     c.restore();
     const drone = s.weapons.find((w) => w.id === 'D');
-    if (drone)
-      for (let i = 0, n = stats(s, drone).count; i < n; i++) {
-        const a = s.t + (i * TAU) / n,
+    if (drone) {
+      const { count, frequency } = stats(s, drone),
+        flash = drone.cooldown > 1 / frequency - 0.07;
+      for (let i = 0; i < count; i++) {
+        const a = s.t + (i * TAU) / count,
           x = p.x + Math.cos(a) * 80,
           y = p.y + Math.sin(a) * 60;
-        c.fillStyle = '#8edaf5';
-        c.fillRect(x - 8, y - 15, 16, 8);
-        c.fillStyle = '#32454b';
-        c.fillRect(x - 16, y - 18, 32, 3);
+        shadow(x, y + 30, 34);
+        paintDrone(c, x, y, 44, { spin: reducedFrame ? 0 : Math.floor(s.t * 24) + i, flash });
       }
+    }
   }
   function enemy(e, s) {
     if (e.retreatUntil) {

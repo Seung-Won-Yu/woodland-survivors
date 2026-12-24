@@ -30,6 +30,10 @@ export const emptyProfile = () => ({
   },
   settings: { sound: true, reduced: false, haptics: true },
 });
+// A run in progress survives an update. Every release since 0.200 reads the ones before it, so
+// this is a range: a hand-kept list lost the runs of 0.211 when 0.212 forgot to add it.
+const release = (version) => Number(/^0\.(\d+)\.\d+$/.exec(version)?.[1]);
+const carriesOver = (version) => release(version) >= 200 && release(version) <= release(VERSION);
 export function readProfile(storage) {
   let p = emptyProfile(),
     warning = '';
@@ -85,7 +89,7 @@ export function readProfile(storage) {
     for (const o of [p.active, ...p.recent]) if (o) o.operator = OLD_HEROES[o.operator] || o.operator;
     p.hero = OLD_HEROES[p.hero] || p.hero;
     // Existing stages keep their saved sites and any open choice.
-    if (['0.200.0', '0.201.0', '0.202.0', '0.203.0', '0.204.0', '0.205.0', '0.206.0', '0.207.0', '0.208.0', '0.209.0', '0.210.0'].includes(p.active?.version)) p.active.version = VERSION;
+    if (carriesOver(p.active?.version)) p.active.version = VERSION;
     if (p.active && p.active.version === VERSION) {
       const r = p.active;
       if (

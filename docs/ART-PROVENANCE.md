@@ -1,6 +1,6 @@
 # 아트 제작 기록
 
-0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
+0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 0.213에서 전장에 나는 드론은 [drone.js](../src/frontline/drone.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
 
 0.211부터 런타임 WebP 7장(`hangar-v014`·`operators`·`enemies`·`environment-v014`·`coast-armor-v192`·`field-kit-v018`·`shotgun-v193`)은 같은 PNG 원본에서 `cwebp -q 90 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 그림과 투명 경계는 바꾸지 않았고, PNG 원본은 저장소에 그대로 둡니다.
 

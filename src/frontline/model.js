@@ -82,7 +82,7 @@ export function stats(s, w) {
     area: b.area,
     radius: (w.id === 'R' && e ? 58 : 44) * (1 + 0.05 * w.coverage) * b.area,
     angle: (((40 + 2 * w.coverage + 20 * e) * Math.PI) / 180) * b.area,
-    pierce: Math.floor(w.coverage / 3) + e * 2,
+    pierce: (g.pierce || 0) + (w.id === 'H' ? Math.floor(w.coverage / 3) + e * 2 : 0),
     count:
       w.id === 'R'
         ? Math.min(4, 1 + e + Math.floor(w.coverage / 6))
@@ -1162,7 +1162,7 @@ function fire(s, w) {
       projectile(s, from, Math.atan2(e.y - from.y, e.x - from.x), root, 'D', {
         speed: 600,
         life: 0.6,
-        pierce: 0,
+        pierce: st.pierce,
       });
     }
     emit(s, 'rifle-hit');
@@ -1187,7 +1187,7 @@ function fire(s, w) {
       projectile(s, origin, a, root, w.id, {
         speed: w.id === 'R' ? 310 : 760,
         life: st.range / (w.id === 'R' ? 310 : 760),
-        pierce: w.id === 'H' ? st.pierce : 0,
+        pierce: st.pierce,
         radius: w.id === 'R' ? st.radius : 0,
         target: w.id === 'R' ? { x: e.x, y: e.y } : null,
         ...(w.id === 'R' && w.evolved ? { lockId: e.id, order: i + 1, delay: i * 0.12 } : {}),
@@ -1918,7 +1918,8 @@ function squadStep(s, dt) {
     for (const at of points) {
       const e = spawnEnemy(s, 'infantry', at);
       e.squad = true;
-      e.hp = e.maxHp *= SQUAD.hp;
+      // Harder grades toughen soldiers, not squads: one round has to stay enough.
+      e.hp = e.maxHp = REGIONS[0].ordinaryHp * SQUAD.hp;
       e.speed = late ? 70 : 84;
       e.dir = Math.atan2(p.y - at.y, p.x - at.x);
     }
@@ -2281,7 +2282,7 @@ export function step(s, dt, input = {}, onCollected) {
       }
       const shared = bullet.source === 'S' || bullet.repeat != null ? s.pelletHits || (s.pelletHits = {}) : null;
       const key = shared ? `${bullet.volley}:${target.id}` : null;
-      const reduction = shared && shared[key] ? (bullet.repeat ?? 0.4) : 1;
+      const reduction = shared && shared[key] ? (bullet.repeat ?? GUNS.S.repeat) : 1;
       if (!reduction) {
         bullet.hits.push(target.id);
         if (bullet.pierce-- <= 0) bullet.life = 0;
@@ -2289,11 +2290,10 @@ export function step(s, dt, input = {}, onCollected) {
       }
       if (shared) shared[key] = true;
       damage(s, target, bullet.damage * reduction, bullet.source, Object.hasOwn(GUNS, bullet.source));
-      if (rank(s, 'heavy_weight')) {
-        const kick = 10 * rank(s, 'heavy_weight');
-        if (!target.boss && !target.relay)
-          move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
-      }
+      const shove = bullet.source === 'S' && reduction === 1 && !target.elite ? GUNS.S.shove : 0,
+        kick = shove + 10 * rank(s, 'heavy_weight');
+      if (kick && !target.boss && !target.relay)
+        move(s, target, Math.cos(bullet.angle) * kick, Math.sin(bullet.angle) * kick, target.r);
       bullet.hits.push(target.id);
       fx(s, 'hit', target.x, target.y - 15, {
         angle: bullet.angle,

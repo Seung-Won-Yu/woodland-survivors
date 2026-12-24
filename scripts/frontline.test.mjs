@@ -28,6 +28,7 @@ import {
   startResidual,
   lineLeft,
 } from '../src/frontline/model.js';
+import { coast } from './gun-balance-probe.mjs';
 import {
   emptyProfile,
   settle,
@@ -112,10 +113,51 @@ test('L6 evolution changes H pierce, F cone/embers and R actual warheads', () =>
     assert.equal(w.level, 6);
     assert.ok(w.evolved);
     assert.ok(evolved.damage > base.damage);
-    if (id === 'H') assert.equal(evolved.pierce, 2);
+    if (id === 'H') assert.equal(evolved.pierce, base.pierce + 2);
     if (id === 'F') assert.ok(evolved.angle > base.angle);
     if (id === 'R') assert.equal(evolved.count, 2);
   }
+});
+test('rounds from the rifle, shotgun and drones pass through one man and stop in the second', () => {
+  for (const id of ['H', 'S', 'D']) {
+    const s = createRun(16);
+    s.fixedDrill = true;
+    s.weapons = [weapon(id)];
+    s.enemies = [];
+    const line = [60, 95, 130].map((d) => spawnEnemy(s, 'infantry', { x: s.player.x + d, y: s.player.y }));
+    for (const e of line) Object.assign(e, { hp: 999, maxHp: 999, speed: 0, r: 14 });
+    s.projectiles = [];
+    step(s, 1 / 60);
+    const shot = s.projectiles.find((b) => b.source === id);
+    // A drone fires from beside the first man, so its round may already be through him.
+    assert.equal(shot.pierce + shot.hits.length, 1, id);
+    Object.assign(shot, { x: s.player.x, y: s.player.y, angle: 0, life: 1, pierce: 1, hits: [] });
+    for (const e of line) e.hp = 999;
+    s.projectiles = [shot];
+    s.weapons = [];
+    advance(s, 0.4);
+    assert.deepEqual(line.map((e) => e.hp < 999), [true, true, false], id);
+  }
+});
+test('a shotgun blast shoves soldiers back once and leaves elites standing', () => {
+  const s = createRun(16);
+  s.fixedDrill = true;
+  s.weapons = [weapon('S')];
+  s.enemies = [];
+  const man = spawnEnemy(s, 'infantry', { x: s.player.x + 60, y: s.player.y }),
+    elite = spawnEnemy(s, 'elite', { x: s.player.x + 60, y: s.player.y + 6 });
+  for (const e of [man, elite]) Object.assign(e, { hp: 9999, maxHp: 9999, speed: 0 });
+  const before = [man.x, elite.x];
+  step(s, 1 / 60);
+  s.weapons = [];
+  advance(s, 0.3);
+  assert.ok(man.hp < 9999 && elite.hp < 9999);
+  assert.ok(man.x - before[0] > 10 && man.x - before[0] <= 14.1);
+  assert.equal(elite.x, before[1]);
+});
+test('every gun a player can be handed carries a run off the coast', () => {
+  for (const id of ['F', 'R', 'S', 'D', 'L'])
+    for (const seed of [16, 33]) assert.ok(coast(seed, id).alive, `${id} ${seed}`);
 });
 test('same-seed reward identity is independent from combat random consumption', () => {
   const a = createRun(27),
@@ -509,6 +551,38 @@ test('the coast opens in contact and later squads run in from outside the viewpo
   }
 });
 
+test('a run in progress survives an update from every release since 0.200, and from none after this one', () => {
+  const current = Number(VERSION.split('.')[1]);
+  const reload = (version) => {
+    const p = emptyProfile(),
+      s = createRun(16),
+      box = {};
+    s.version = version;
+    p.active = s;
+    p.credits = 77;
+    const storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => (box[k] = v) };
+    assert.ok(saveProfile(p, storage));
+    return readProfile(storage).profile;
+  };
+  for (let minor = 200; minor <= current; minor++) {
+    const p = reload(`0.${minor}.0`);
+    assert.equal(p.active?.version, VERSION, `0.${minor}.0`);
+    assert.equal(p.credits, 77);
+  }
+  for (const version of ['0.199.0', `0.${current + 1}.0`, undefined]) {
+    const p = reload(version);
+    assert.equal(p.active, null, String(version));
+    assert.equal(p.credits, 77);
+  }
+});
+test('a squad man still falls to one rifle round on the hardest grade', () => {
+  for (const grade of [0, 1, 2, 3]) {
+    const s = createRun(16, 'hajin', {}, grade);
+    advance(s, 0.2);
+    const e = s.enemies.find((e) => e.squad);
+    assert.ok(e.maxHp <= stats(s, weapon('H')).damage, `grade ${grade}`);
+  }
+});
 test('a squad man is worth less, falls to one round and never arrives as a backlog in an older save', () => {
   const s = createRun(16);
   advance(s, 0.2);
