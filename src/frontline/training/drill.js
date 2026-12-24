@@ -4,7 +4,7 @@ export function startDrill(model, seed, id, evolved = true) {
   const s = model.createRun(seed);
   s.t = s.stageTime = 90;
   s.nextElite = 120;
-  s.landingGroups = 4;
+  s.squads = 99;
   s.fixedDrill = true;
   s.nextDrop = s.t + DURATION / 60 + 1; // Avoid incidental magnets or bombs deciding the comparison.
   s.props = [

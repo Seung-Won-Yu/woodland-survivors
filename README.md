@@ -4,7 +4,7 @@
 
 **[브라우저에서 바로 플레이](https://seung-won-yu.github.io/woodland-survivors/)** · 설치 없음 · PC와 휴대폰
 
-![철도 전선. 철조망 뒤에 모인 병력을 화염으로 뚫고 있다](docs/verification/frontline-0211/front.png)
+![철도 전선. 철조망 뒤에 모인 병력을 화염으로 뚫고 있다](docs/verification/frontline-0212/front.png)
 
 ## 첫 판은 이렇게
 

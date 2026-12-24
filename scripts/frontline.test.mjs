@@ -487,20 +487,47 @@ test('near runner vs distant pack: ignition, cluster strike and split volley', (
     assert.equal(s.counts.kills[0], { F: 1, R: 4, R6: 5 }[id]);
   }
 });
-test('first squad enters outside the viewport and uses existing spawn budget', () => {
+test('the coast opens in contact and later squads run in from outside the viewport', () => {
   for (const [width, height] of [
     [580, 1255],
     [1100, 620],
   ]) {
     const s = createRun(16);
     s.view = { width, height };
-    advance(s, 1.1);
-    const right = Math.max(s.player.x + width / 2, width);
-    const top = Math.min(s.player.y - height / 2, 3600 - height);
-    assert.ok(s.enemies.filter((e) => e.x > right || e.y < top).length >= 6);
-    advance(s, 3.9);
-    assert.equal(s.enemySequence, 12);
+    advance(s, 0.2);
+    const first = s.enemies.filter((e) => e.squad);
+    assert.ok(first.length >= 9);
+    assert.ok(first.some((e) => Math.abs(e.x - s.player.x) < width / 2 && Math.abs(e.y - s.player.y) < height / 2));
+    const seen = new Set(first.map((e) => e.id));
+    while (s.squads < 2) step(s, 1 / 60);
+    const next = s.enemies.filter((e) => e.squad && !seen.has(e.id));
+    assert.ok(next.length >= 9);
+    const right = Math.max(s.player.x + width / 2, width),
+      top = Math.min(s.player.y - height / 2, 3600 - height),
+      bottom = Math.max(s.player.y + height / 2, height);
+    assert.ok(next.every((e) => e.x > right - 5 || e.y < top + 5 || e.y > Math.min(bottom, 3600) - 5));
   }
+});
+
+test('a squad man is worth less, falls to one round and never arrives as a backlog in an older save', () => {
+  const s = createRun(16);
+  advance(s, 0.2);
+  const e = s.enemies.find((e) => e.squad);
+  assert.ok(e.hp <= 10);
+  const before = s.counts.xpCreated;
+  damage(s, e, 999);
+  assert.ok(s.counts.xpCreated - before > 0 && s.counts.xpCreated - before < 1);
+  const old = createRun(16);
+  old.stageTime = 30;
+  delete old.squads;
+  step(old, 1 / 60);
+  assert.equal(old.enemies.filter((e) => e.squad).length, 0);
+  // Squads stay on the coast approach.
+  const rail = createRun(16);
+  rail.stage = 1;
+  buildStage(rail);
+  advance(rail, 4);
+  assert.ok(!rail.enemies.some((e) => e.squad));
 });
 
 test('L6 flame draws a damaging trail only while moving, even when no targets are in sight', () => {
@@ -1637,4 +1664,20 @@ test('the field guide always names one next thing to do', () => {
     const g = fieldGuide(s);
     if (g) assert.ok(g.name && !/undefined|NaN/.test(g.name + g.note));
   }
+});
+
+test('a streak grows inside its window, heats up at each step and burns out on the run clock', async () => {
+  const { STREAK, createStreak } = await import('../src/frontline/streak.js');
+  const streak = createStreak();
+  assert.equal(streak.add(0, 1), false);
+  assert.equal(streak.add(14, 1), false);
+  assert.equal(streak.add(1, 1 + STREAK.window / 2), true, 'the fifteenth kill is the first hot step');
+  const hot = streak.read(1 + STREAK.window / 2);
+  assert.deepEqual([hot.count, hot.heat, Math.round(hot.left * 100)], [15, 1, 100]);
+  assert.equal(streak.read(1 + STREAK.window).count, 15, 'a later kill extends the window');
+  assert.equal(streak.read(1 + STREAK.window * 1.5).count, 0);
+  assert.equal(streak.add(3, 9), false);
+  assert.equal(streak.read(9).count, 3, 'a broken streak starts over');
+  streak.reset();
+  assert.equal(streak.read(9).count, 0);
 });

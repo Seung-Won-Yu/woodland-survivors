@@ -6,22 +6,24 @@ import { mark, weaponArt } from './icons.js';
 import { captureIcon, recovered } from './capture-art.js';
 import { beaconNote, bossHint, fieldGuide } from './guide.js';
 import { clock, esc } from './text.js';
+import { STREAK } from './streak.js';
 
 const pips = (n) => '<i></i>'.repeat(n);
 
 export function createHud() {
   const $ = (id) => document.getElementById(id);
   $('hud').innerHTML = `<div class="xp-strip"><i id="xp-fill"></i></div>
-    <section class="vitals"><div><b id="hero-name"></b><span id="hero-level"></span></div>
+    <section class="vitals trim"><span class="portrait"><i id="hero-face"></i></span><div>
+      <p><b id="hero-level"></b><span id="hero-name"></span></p>
       <div class="hp-bar"><i id="hp-fill"></i><span id="hp-text"></span></div>
-      <div class="trait"><small id="role-progress"></small><span class="pips" id="role-pips"></span></div></section>
-    <section class="score"><div><span id="stage-clock"></span><button id="pause" aria-label="잠시 멈춤">Ⅱ</button></div>
-      <b id="ko"></b><small id="gold"></small></section>
-    <div id="coast-signal" hidden><i aria-hidden="true"></i><span></span><b></b></div>
-    <section id="boss-hud" hidden><div><b id="boss-name"></b><small id="boss-hint"></small></div>
+      <div class="trait"><small id="role-progress"></small><span class="pips" id="role-pips"></span></div></div></section>
+    <section class="score"><div><span id="stage-clock" class="trim"></span><button id="pause" aria-label="잠시 멈춤">Ⅱ</button></div>
+      <b id="ko" class="shout"></b><div class="tally-line"><b id="streak" hidden></b><b id="gold"></b></div></section>
+    <div id="coast-signal" class="trim" hidden><i aria-hidden="true"></i><span></span><b></b></div>
+    <section id="boss-hud" class="trim" hidden><div><b id="boss-name"></b><small id="boss-hint"></small></div>
       <div id="boss-hp" role="progressbar" aria-label="보스 내구" aria-valuemin="0" aria-valuemax="100"><i class="ghost"></i><i class="fill"></i></div></section>
     <div class="equipment"><div id="weapons"></div><button id="forge" hidden></button></div>
-    <div id="residual-hud" hidden></div><div id="stage-banner"></div>`;
+    <div id="residual-hud" class="trim" hidden></div><div id="stage-banner"></div>`;
   $('controls').innerHTML = `<div id="stick" aria-label="이동 스틱" role="group"><i></i></div>
     <div class="action-buttons"><button id="interact" hidden></button><div>
       <button id="dash" class="gauge">${mark('dash')}<span>회피</span><kbd>SPACE</kbd></button>
@@ -58,11 +60,11 @@ export function createHud() {
       run.weapons
         .map(
           (w) =>
-            `<span class="weapon-slot${w.evolved ? ' evolved' : ''}${run.fusionPair?.includes(w.id) ? ' linked' : ''}" aria-label="${GUNS[w.id].name} L${w.level}${w.evolved ? ' 진화' : ''}">${weaponArt(w.id)}<small>L${w.level}${w.overcharged ? ' ↑' : ''}</small><span class="pips" style="--n:${Math.min(6, w.level)}"></span></span>`,
+            `<span class="weapon-slot slot${w.evolved ? ' evolved' : ''}${run.fusionPair?.includes(w.id) ? ' linked' : ''}" aria-label="${GUNS[w.id].name} L${w.level}${w.evolved ? ' 진화' : ''}">${weaponArt(w.id)}<small>${w.evolved ? '★' : 'L'}${w.level}${w.overcharged ? ' ↑' : ''}</small><span class="pips" style="--n:${Math.min(6, w.level)}"></span></span>`,
         )
         .join('') +
         (run.capture
-          ? `<span class="weapon-slot captured" aria-label="${recovered[run.capture.id][0]}">${captureIcon(run.capture.id)}<small>${recovered[run.capture.id][1]}</small></span>`
+          ? `<span class="weapon-slot slot captured" aria-label="${recovered[run.capture.id][0]}">${captureIcon(run.capture.id)}<small>${recovered[run.capture.id][1]}</small></span>`
           : ''),
     );
   }
@@ -106,10 +108,19 @@ export function createHud() {
     reset() {
       shown.clear();
     },
+    // Kills in a row, shown once they are worth a look.
+    streak({ count, heat, left }) {
+      hide('streak', count < STREAK.shown);
+      if (count < STREAK.shown) return;
+      html('streak', `${count}<small>연속</small>`);
+      flag('streak', 'data-heat', String(heat));
+      style('streak', '--left', left.toFixed(2));
+    },
     sync(run) {
       const p = run.player,
         left = REGIONS[run.stage].baseSeconds - run.stageTime;
       text('hero-name', HEROES[run.operator].name);
+      flag('hero-face', 'class', `face face-${run.operator}`);
       text('hero-level', `Lv.${run.level}`);
       style('hp-fill', 'width', `${((100 * p.hp) / p.maxHp).toFixed(1)}%`);
       text('hp-text', `${Math.ceil(p.hp)} / ${Math.ceil(p.maxHp)}${p.shield > 0 ? ` +${Math.ceil(p.shield)}` : ''}`);
@@ -121,7 +132,7 @@ export function createHud() {
         `${STAGES[run.stage].split(' ')[0]} ${left > 0 ? clock(left) : `추격 +${clock(-left)}`}`,
       );
       text('ko', `${run.counts.kills.reduce((a, b) => a + b, 0)} KO`);
-      text('gold', `${run.gold} G`);
+      text('gold', String(run.gold));
       weapons(run);
       guide(run);
       boss(run);

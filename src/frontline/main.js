@@ -20,6 +20,7 @@ import { icon } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
 import { createFeel, markPassed } from './feel.js';
+import { createStreak } from './streak.js';
 import { createPace } from './pace.js';
 import { createHud } from './hud.js';
 import { choiceScreen, fusionLine, fusionName, rarity } from './cards.js';
@@ -32,6 +33,7 @@ const $ = (id) => document.getElementById(id),
   keys = new Set(),
   audio = createAudio({ fieldMix: true }),
   feel = createFeel(),
+  streak = createStreak(),
   pace = createPace(),
   hud = createHud(),
   calm = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -105,7 +107,7 @@ function notify(text) {
   toastUntil = performance.now() + 3500;
 }
 function banner(over, title, line, until) {
-  $('stage-banner').innerHTML = `<small>${over}</small><b>${title}</b>${line ? `<span>${line}</span>` : ''}`;
+  $('stage-banner').innerHTML = `<small>${over}</small><b class="shout">${title}</b>${line ? `<span>${line}</span>` : ''}`;
   bannerUntil = until;
 }
 function buzz(pattern) {
@@ -203,6 +205,7 @@ async function launch(continuing = false, kit = null) {
     choiceBanish = false;
     resetInput();
     feel.reset();
+    streak.reset();
     hud.reset();
     koSeen = run.counts.kills.reduce((a, b) => a + b, 0);
     chargeSeen = run.charge;
@@ -265,6 +268,8 @@ function sync() {
     }
   }
   hud.sync(run);
+  hud.streak(streak.read(run.t));
+  document.body.classList.toggle('calm', profile.settings.reduced);
   const now = performance.now();
   if (now > toastUntil) $('toast').textContent = '';
   if (now > bannerUntil || (!run.stage && run.stageTime < 1 && run.player.moving)) $('stage-banner').textContent = '';
@@ -563,6 +568,9 @@ function frame(now) {
       lastCrowdSound = now;
     }
     if (falls) {
+      const hotter = streak.add(falls, run.t);
+      run.counts.streak = Math.max(run.counts.streak || 0, streak.read(run.t).count);
+      if (hotter && !reduced) $('streak').animate([{ transform: 'scale(1.8)' }, { transform: 'none' }], POP);
       const total = run.counts.kills.reduce((a, b) => a + b, 0),
         mark = markPassed(koSeen, total);
       koSeen = total;

@@ -15,7 +15,7 @@ const kills = (run) => run.counts.kills.reduce((n, k) => n + k, 0);
 const canStart = (profile) => profile.stats.weapons.length >= 2;
 
 function shell(title, body, { back = 'home', side = '', wide = false, foot = '' } = {}) {
-  return `<section class="sheet detail-sheet${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header><h1 id="panel-title">${title}</h1><span class="side">${side}<button class="close" data-action="${back}" aria-label="닫기">×</button></span></header><div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</section>`;
+  return `<section class="sheet plate detail-sheet${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header><h1 id="panel-title">${title}</h1><span class="side">${side}<button class="close" data-action="${back}" aria-label="닫기">×</button></span></header><div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</section>`;
 }
 export const confirm = (title, text, action, label, back) =>
   shell(title, `<p>${text}</p>`, {
@@ -43,7 +43,7 @@ export function lobby(profile, hero) {
       (x) => x.eligible && !profile.research.includes(x.id) && profile.credits >= x.cost,
     );
   const choose = active
-    ? `<p class="resume-note">${STAGES[active.stage]} · Lv.${active.level} · ${clock(active.t)}</p>
+    ? `<p class="resume-note trim">${STAGES[active.stage]} · Lv.${active.level} · ${clock(active.t)}</p>
       <button class="primary" data-action="continue">전투 계속 <span>▶</span></button>
       <button class="minor-button" data-action="replace-run">정산하고 새로 출격하기</button>`
     : `<div class="hero-switch" role="group" aria-label="출전 대원">${Object.entries(HEROES)
@@ -53,10 +53,10 @@ export function lobby(profile, hero) {
         .join('')}</div>
       ${profile.gradeOpen ? gradePicker(profile) : route(profile)}
       <button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장으로 출격' : '출격'} <span>▶</span></button>`;
-  return `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span><b class="credits">${profile.credits.toLocaleString()} C</b><button data-action="settings">설정</button></span></header>
+  return `<section class="lobby" aria-label="출격 준비"><header><b class="logo shout">RIFT</b><span class="trim"><b class="credits">${icon('credit')}${profile.credits.toLocaleString()}</b><button data-action="settings">설정</button></span></header>
     <div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${h.name}"></div><div class="floor-mark"></div></div>
-    <div class="launch-panel"><h1>${h.name}</h1><p class="role">${h.role}</p>${choose}
-      <nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${news ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div>
+    <div class="launch-panel"><h1 class="shout">${h.name}</h1><p class="role">${h.role}</p>${choose}
+      <nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">${icon('rifle')}무장</button><button data-action="research">${icon('growth_wrench')}연구${news ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">${icon('medal')}기록</button><a href="./training.html">${icon('target')}훈련장</a></nav></div>
     <span class="build-version">${VERSION}<span> · 사격은 자동이에요. 움직이며 XP를 모으세요</span></span></section>`;
 }
 
@@ -119,7 +119,7 @@ export function research(profile) {
             .join('')}</div></section>`,
       )
       .join('')}`,
-    { wide: true, side: `<b class="credits">${profile.credits.toLocaleString()} C</b>` },
+    { wide: true, side: `<b class="credits">${icon('credit')}${profile.credits.toLocaleString()}</b>` },
   );
 }
 
@@ -218,7 +218,7 @@ export function pause(run, profile, device) {
     })
     .join('');
   const doctrines = Object.entries(run.doctrines)
-    .map(([id, n]) => `<span>${DOCTRINES[id].name} L${n}</span>`)
+    .map(([id, n]) => `<span>${icon(id)}${DOCTRINES[id].name} L${n}</span>`)
     .join('');
   const residual = run.gate && !run.residualDone && !run.residual && run.threat < 6;
   return shell(
@@ -251,7 +251,7 @@ export const kitScreen = (profile) =>
   );
 
 const tally = (run) =>
-  `<dl class="tally"><div><dt>KO</dt><dd>${kills(run).toLocaleString()}</dd></div><div><dt>점수</dt><dd>${run.counts.score.toLocaleString()}</dd></div><div><dt>시간</dt><dd>${clock(run.t)}</dd></div><div class="pay"><dt>크레딧</dt><dd>+${run.payout}</dd></div></dl>`;
+  `<dl class="tally"><div><dt>KO</dt><dd>${kills(run).toLocaleString()}</dd></div><div><dt>점수</dt><dd>${run.counts.score.toLocaleString()}</dd></div><div><dt>연속</dt><dd>${run.counts.streak || 0}</dd></div><div class="pay"><dt>크레딧</dt><dd>+${run.payout}</dd></div></dl>`;
 // The one fact that makes the next sortie worth starting.
 function nearMiss(s, record) {
   if (s.won) return '보스는 잡았지만 돌아오지 못했어요';
@@ -278,17 +278,17 @@ const links = (home) =>
 
 // `fresh` is research this run made available, `opened` a grade it unlocked, `record` the previous best.
 export function report(run, profile, { hero, starter, fresh, opened, record }) {
-  const over = `${GRADES[run.grade || 0].name} · ${STAGES[run.stage]}`;
+  const over = `${GRADES[run.grade || 0].name} · ${STAGES[run.stage]} · ${clock(run.t)}`;
   if (run.won && run.extracted) {
     const loot = RELICS.find((r) => r.id === run.harborLoot);
-    return `<section class="sheet result-sheet finale"><div class="debrief"><span class="overline">${over}</span><h1>작전 완수</h1>
+    return `<section class="sheet plate result-sheet finale"><div class="debrief"><span class="overline">${over}</span><h1 class="shout">작전 완수</h1>
       <p class="result-near">${opened ? `다음 등급 <b>${josa(GRADES[opened].name, '이/가')}</b> 열렸어요` : '세 전선을 모두 뚫고 돌아왔어요'}</p>${tally(run)}
       <div class="haul">${loot ? icon(loot.id) : ''}<span>Lv.${run.level} · ${run.fusion ? fusionName(run.fusion) : names(run.weapons)}<strong>항구에서 얻은 것 · ${loot ? loot.name : '50 G'}</strong></span></div></div>
       ${goal(profile, fresh)}
       <div class="rearm"><small>희귀 무장을 골라 바로 출격해요 · 1번</small>${kits()}</div>${links('나중에 쓰기')}</section>`;
   }
-  return `<section class="sheet result-sheet"><div class="debrief"><span class="overline">${over}</span>
-    <h1>${run.won ? '항구 격파' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-near">${esc(nearMiss(run, record))}</p>${tally(run)}</div>
+  return `<section class="sheet plate result-sheet"><div class="debrief"><span class="overline">${over}</span>
+    <h1 class="shout">${run.won ? '항구 격파' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-near">${esc(nearMiss(run, record))}</p>${tally(run)}</div>
     ${goal(profile, fresh && recovered[fresh.id] ? fresh : null)}
     ${canStart(profile) ? `<div class="rearm"><small>시작 무기</small>${starterButtons(profile, hero, starter)}</div>` : ''}
     <button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장으로 출격' : '다시 출격'} <span>▶</span></button>${links('대원 바꾸기')}</section>`;

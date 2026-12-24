@@ -1,36 +1,10 @@
-/* RIFT training ground. Same tokens, plates and five type steps as src/frontline/style.css. */
-@font-face { font-family: Galmuri; src: url('../../../fonts/woodland/Galmuri11.woff2'); font-display: swap; }
-@font-face { font-family: Galmuri; src: url('../../../fonts/woodland/Galmuri11-Bold.woff2'); font-weight: 700; font-display: swap; }
+/* RIFT training ground. kit.css holds colours, frames, buttons and item icons; this is the layout. */
 :root {
-  --deep: #101b25;
-  --panel: #18252c;
-  --glass: #18252ce8;
-  --raised: #2b3940;
-  --rule: #526670;
-  --line: #71828a;
-  --ink: #f3e9cf;
-  --muted: #bac4c3;
-  --action: #f2bc5b;
-  --action-deep: #a47536;
-  --xp: #78dcd1;
-  --danger: #ff7467;
-  --focus: #fff3cf;
-  --t1: 12px;
-  --t2: 16px;
-  --t3: 20px;
-  --t4: 28px;
-  --edge: 12px;
   /* The stage already sits inside the safe area, so the overlay only needs the margin.
      Rows under the top plates: shield, then boss or guidance, then pickup notes. */
   --row: calc(var(--edge) + 92px);
-  color-scheme: dark;
 }
-@media (min-width: 701px) and (min-height: 521px) {
-  :root { --t2: 18px; --t3: 24px; --t4: 30px; --edge: 24px; }
-}
-
-* { box-sizing: border-box; touch-action: manipulation; }
-[hidden] { display: none !important; }
+* { touch-action: manipulation; }
 body {
   display: flex;
   flex-direction: column;
@@ -44,36 +18,15 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
-h1, h2, p { margin: 0; }
 p { word-break: keep-all; text-wrap: pretty; }
-small { font-size: var(--t1); color: var(--muted); }
-button, select, input { font: inherit; }
-button, select {
-  min-height: 44px;
-  padding: 8px 16px;
-  color: var(--ink);
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-bottom-width: 3px;
-  border-radius: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-button:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; filter: brightness(1.15); }
-button:disabled { opacity: 0.55; cursor: default; }
-button[aria-pressed='true'] { border-color: var(--action); box-shadow: inset 0 -2px var(--action); }
-:is(button, select, input):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-@media (hover: hover) {
-  button:not(:disabled):hover { border-color: var(--ink); }
-}
-.prime { color: #17262e; background: var(--action); border-color: var(--action); border-bottom-color: var(--action-deep); font-weight: 700; }
+select { min-height: 44px; padding: 4px 12px; color: var(--ink); background: var(--raised); border: 2px solid var(--key); border-radius: 0; cursor: pointer; }
 .line { display: flex; gap: 8px; }
 .line > button { flex: 1; }
 
 /* Top bar and scrubber: only the pickup comparison uses them. */
 header, footer { display: flex; align-items: center; gap: 8px; padding: 8px var(--edge); background: var(--panel); }
 header strong { font-size: var(--t3); letter-spacing: 2px; }
-header button, footer :is(button, select) { padding: 4px 12px; font-size: var(--t1); }
+header button, footer :is(button, select) { padding: 0 12px; font-size: var(--t1); }
 nav { display: flex; gap: 8px; margin-right: auto; }
 footer { justify-content: center; }
 input[type='range'] { flex: 1; min-width: 55px; max-width: 480px; height: 32px; accent-color: var(--action); }
@@ -84,15 +37,14 @@ body:is([data-page='8'], [data-page='9'], [data-page='10']) header { display: no
   header { gap: 4px; }
   nav { gap: 4px; }
   nav [data-n='7'] { display: none; }
-  header button { padding: 4px 8px; }
+  header button { padding: 0 6px; }
   footer select { min-width: 0; max-width: 110px; }
 }
 
 /* Home: the tank fills the hangar and one column of controls stands beside it. */
-body[data-page='0'] header { position: absolute; z-index: 3; top: max(var(--edge), env(safe-area-inset-top)); right: max(var(--edge), env(safe-area-inset-right)); gap: 0; padding: 0; background: #18252cdb; }
+body[data-page='0'] header { position: absolute; z-index: 3; top: max(var(--edge), env(safe-area-inset-top)); right: max(var(--edge), env(safe-area-inset-right)); gap: 8px; padding: 0; background: none; }
 body[data-page='0'] header :is(strong, nav, #homeKey) { display: none; }
-body[data-page='0'] header button { padding: 0 12px; font-size: var(--t2); background: none; border-color: transparent; border-bottom-width: 1px; }
-body[data-page='0'] header button[aria-pressed='true'] { color: var(--action); box-shadow: none; }
+body[data-page='0'] header button { font-size: var(--t1); }
 body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
 #home {
   position: absolute;
@@ -105,14 +57,13 @@ body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
     linear-gradient(90deg, #101b25eb 0%, #101b25a8 34%, transparent 64%),
     url('../../../art/mission/hangar-v014.webp') 60% center / cover;
 }
-#home .logo { position: absolute; top: max(var(--edge), env(safe-area-inset-top)); font-size: var(--t4); line-height: 44px; letter-spacing: 3px; }
+#home .logo { position: absolute; top: max(var(--edge), env(safe-area-inset-top)); font-size: var(--t6); line-height: 48px; letter-spacing: 4px; }
 #home > div { display: grid; gap: 8px; width: min(400px, 100%); }
-#home h1 { font-size: 36px; line-height: 1.2; }
+#home h1 { font-size: var(--t5); line-height: 1.3; }
 #home p { margin-bottom: 8px; color: #dfe2d2; }
-#home .main { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 12px 24px; font-size: var(--t3); }
+#home .main { display: flex; align-items: center; justify-content: space-between; min-height: 72px; padding: 4px 20px; font-size: var(--t3); }
 #home .main small { margin-left: 12px; color: #4d3a1a; font-weight: 400; }
 #home .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#home .choices button { background: #2b3940db; }
 @media (max-width: 700px) and (orientation: portrait) {
   #home {
     align-items: flex-end;
@@ -121,13 +72,13 @@ body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
       linear-gradient(0deg, #101b25fc 0%, #101b25e8 30%, transparent 58%),
       url('../../../art/mission/hangar-v014.webp') 69% center / cover;
   }
-  #home h1 { font-size: var(--t4); }
 }
 @media (max-height: 520px) {
   #home > div { width: min(340px, 100%); padding-top: 44px; }
-  #home h1 { font-size: var(--t3); }
+  #home .logo { font-size: var(--t4); line-height: 40px; }
+  #home h1 { font-size: var(--t4); }
   #home p { margin-bottom: 0; font-size: var(--t1); }
-  #home .main { min-height: 48px; padding-block: 8px; }
+  #home .main { min-height: 52px; padding-block: 0; }
 }
 @media (max-height: 350px) {
   #home p { display: none; }
@@ -140,73 +91,72 @@ body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
 #hud { position: absolute; inset: 0; pointer-events: none; }
 #hud button { pointer-events: auto; touch-action: none; }
 #vitals, #timer, #pause, #boss, #gear, #actions, #near, #guard, #hint { position: absolute; }
-#vitals, #timer, #boss, #guard, #hint { background: var(--glass); font-size: var(--t1); line-height: 18px; }
-#vitals { left: var(--edge); top: var(--edge); width: 220px; padding: 8px 12px; }
+#vitals, #timer, #boss, #guard, #hint { font-size: var(--t1); line-height: 18px; }
+#vitals { left: var(--edge); top: var(--edge); width: 232px; padding: 2px 8px 6px; }
 #vitals .line { justify-content: space-between; }
-.meter { height: 10px; margin-top: 4px; background: #4a3336; overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--action); transform-origin: left; }
-.meter.xp { height: 4px; background: #2f4a50; }
-.meter.xp i { background: var(--xp); }
+.meter { height: 16px; margin-top: 2px; background: #4a2f2f; border: 2px solid var(--key); overflow: hidden; }
+.meter i { display: block; height: 100%; background: linear-gradient(#dcf7a8 0 22%, var(--hp) 0 68%, #568c35 0); transform-origin: left; }
+.meter.xp { height: 10px; background: #24343c; }
+.meter.xp i { background: linear-gradient(#d2fff5 0 25%, var(--xp) 0 70%, #3c9d99 0); }
 .meter.xp .lit { background: #f0fff7; }
-#guard { left: 0; top: calc(100% + 2px); padding: 2px 8px; color: #a9e4ff; white-space: nowrap; }
-#timer { right: calc(var(--edge) + 52px); top: var(--edge); min-width: 84px; padding: 4px 12px; text-align: right; }
+#guard { left: calc(-3 * var(--u)); top: calc(100% + 3 * var(--u)); padding: 0 6px; color: #a9e4ff; white-space: nowrap; }
+#timer { right: calc(var(--edge) + 56px); top: var(--edge); min-width: 84px; padding: 0 8px; text-align: right; }
 #timer span { display: block; white-space: nowrap; }
 #tally { color: var(--action); }
-#pause { right: var(--edge); top: var(--edge); width: 44px; padding: 0; background: var(--glass); }
-#boss { left: 50%; top: var(--edge); width: min(36vw, 460px); padding: 8px 12px; transform: translateX(-50%); }
-#boss .meter i { background: var(--danger); }
-#hint { left: 50%; top: var(--edge); padding: 7px 12px; box-shadow: inset 3px 0 var(--action); transform: translateX(-50%); white-space: nowrap; }
+#pause { right: var(--edge); top: var(--edge); width: 48px; padding: 0; }
+#boss { left: 50%; top: var(--edge); width: min(36vw, 460px); padding: 2px 8px 6px; color: #ffb3a4; transform: translateX(-50%); }
+#boss .meter i { background: linear-gradient(#ffc7b8 0 22%, #f2553f 0 68%, #9c2a22 0); }
+#hint { left: 50%; top: var(--edge); padding: 2px 10px; transform: translateX(-50%); white-space: nowrap; }
 
-.kit { display: grid; flex-shrink: 0; place-items: center; background: center / contain no-repeat; color: var(--action); font-style: normal; image-rendering: pixelated; }
 #gear { left: var(--edge); bottom: var(--edge); display: flex; gap: 4px; }
-#gear span { display: grid; justify-items: center; align-content: end; width: 64px; height: 64px; padding: 4px 6px 6px; background: #30434de8; box-shadow: inset 0 -3px var(--xp); font-size: var(--t1); line-height: 14px; }
-#gear .evolved { box-shadow: inset 0 -3px var(--action); }
-#gear .kit { width: 44px; height: 34px; filter: brightness(1.35) saturate(1.1); }
+#gear > span { display: grid; justify-items: center; align-content: end; width: 72px; height: 72px; padding: 0 2px 4px; font-size: var(--t1); line-height: 14px; }
+#gear .evolved { color: var(--action); border: calc(2 * var(--u)) solid transparent; border-bottom-width: calc(4 * var(--u)); border-image: url('../../../art/ui/button-picked.png') 2 2 4 fill; }
+#gear .weapon-art { width: 48px; height: 36px; }
 
 #actions { right: var(--edge); bottom: var(--edge); display: flex; gap: 8px; }
-#actions button { display: grid; justify-items: center; align-content: center; gap: 2px; width: 72px; height: 72px; padding: 4px; background: var(--glass); border-color: var(--rule); color: var(--muted); font-size: var(--t1); line-height: 14px; }
+#actions button { display: grid; justify-items: center; align-content: center; gap: 2px; width: 84px; height: 84px; padding: 0; color: var(--muted); border-image-source: url('../../../art/ui/button-dark.png'); font-size: var(--t1); line-height: 14px; }
 #actions b { font-weight: 400; }
 #actions small { color: inherit; line-height: 12px; }
 #actions .mark { width: 28px; height: 28px; }
-#actions .ready { color: var(--ink); background: #47606b; border-color: var(--ink); }
-#actions #support.ready { color: #17262e; background: var(--action); border-color: var(--focus); border-bottom-color: var(--action-deep); }
-#near { right: var(--edge); bottom: calc(var(--edge) + 80px); color: #20313b; background: #e8e5cf; border: 0; border-left: 4px solid var(--action); font-weight: 700; }
+#actions .ready { color: var(--ink); border-image-source: url('../../../art/ui/button-steel.png'); }
+#actions #support.ready { color: #2a1b0b; border-image-source: url('../../../art/ui/button-brass.png'); }
+#near { right: var(--edge); bottom: calc(var(--edge) + 92px); color: #2b2416; border-image-source: url('../../../art/ui/button-paper.png'); font-weight: 700; }
 #stick { position: absolute; width: 92px; height: 92px; border: 2px solid #dbe8db55; border-radius: 50%; background: #18252c60; transform: translate(-50%, -50%); }
 #stick i { position: absolute; left: 24px; top: 24px; width: 40px; height: 40px; border-radius: 50%; background: #ecf1dc80; }
 
 body[data-page='10'] :is(#support, #gear) { display: none; }
 
 /* Pickup notes. The comparison shows them mid-screen, a live fight keeps them under the plates. */
-#toast, #gain, #note { position: absolute; left: 50%; padding: 4px 12px; background: var(--glass); box-shadow: inset 3px 0 currentColor; color: var(--action); font-size: var(--t1); line-height: 20px; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+#toast, #gain, #note { position: absolute; left: 50%; padding: 0 10px; color: var(--action); font-size: var(--t1); line-height: 20px; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
 #toast, #note { top: 6%; }
 #gain { top: calc(6% + 34px); color: var(--xp); }
 .live #toast { left: auto; right: var(--edge); top: var(--row); transform: none; }
 .live #gain { left: var(--edge); top: var(--row); transform: none; }
 @media (max-width: 780px) {
-  #vitals { width: 144px; padding: 8px; }
-  #timer { right: calc(var(--edge) + 48px); padding: 4px 8px; }
+  #vitals { width: 156px; padding: 0 4px 4px; }
+  #timer { right: calc(var(--edge) + 52px); padding: 0 4px; }
   #hint { top: var(--row); }
   #boss { top: var(--row); width: calc(100% - 2 * var(--edge)); }
   .live:is(.fight, :has(#hint:not([hidden]))) :is(#toast, #gain) { top: calc(var(--row) + 52px); }
 }
 @media (max-width: 700px) {
-  #gear span { width: 46px; height: 54px; padding: 3px 4px 6px; }
-  #gear .kit { width: 36px; height: 28px; }
+  #gear > span { width: 52px; height: 58px; padding: 0 1px 2px; }
+  #gear .weapon-art { width: 38px; height: 28px; }
   #actions { flex-direction: column; bottom: 80px; }
-  #actions button { width: 64px; height: 64px; }
-  #near { bottom: 224px; }
+  #actions button { width: 68px; height: 68px; }
+  #near { bottom: 234px; }
 }
 
 /* Panels */
-dialog { width: min(480px, calc(100vw - 2 * var(--edge))); max-width: none; max-height: calc(100dvh - 2 * var(--edge)); padding: 24px; color: var(--ink); background: #18252cf5; border: 0; border-top: 4px solid #9daaa7; overflow: auto; overscroll-behavior: contain; }
+dialog { width: min(480px, calc(100vw - 2 * var(--edge))); max-width: none; max-height: calc(100dvh - 2 * var(--edge)); padding: 12px 16px; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: #101b25b8; }
 dialog > small { color: var(--action); }
-dialog h2 { margin-bottom: 16px; font-size: var(--t4); line-height: 1.2; }
+dialog h2 { margin-bottom: 16px; font-size: var(--t5); line-height: 1.25; }
 dialog > p { margin-top: 12px; font-size: var(--t1); color: var(--muted); }
 dialog > .line { margin-top: 12px; }
 dialog > .line button { padding-inline: 8px; }
-.offer { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin-bottom: 8px; padding: 12px; text-align: left; background: #2c3f47; border: 0; border-top: 3px solid #b6c4c4; }
-.offer .kit { width: 60px; height: 48px; font-size: var(--t3); }
+.offer { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 84px; margin-bottom: 8px; padding: 0 10px 0 6px; text-align: left; background: #22323a padding-box; border: calc(4 * var(--u)) solid transparent; border-image: url('../../../art/ui/card-0.png') 10 / calc(10 * var(--u)); }
+.offer .item { margin-left: 6px; }
 .offer :is(b, em, small) { display: block; font-style: normal; }
 .offer em { font-size: var(--t1); color: var(--muted); }
 .offer > strong { color: var(--action); font-weight: 400; }
@@ -214,10 +164,10 @@ dialog > .line button { padding-inline: 8px; }
 .trial > span { font-size: var(--t1); color: var(--muted); }
 .trial strong { display: block; font-size: var(--t2); color: var(--ink); }
 @media (hover: hover) {
-  .offer:not(:disabled):hover { background: #3a525c; }
+  .offer:not(:disabled):hover { background-color: #314650; filter: none; }
 }
 #map { display: block; width: 100%; max-height: 22dvh; }
-.report { padding: 12px 0; border-block: 1px solid var(--rule); }
+.report { padding: 8px 12px; border: calc(3 * var(--u)) solid transparent; border-image: url('../../../art/ui/slot.png') 3 fill; image-rendering: pixelated; }
 .report strong { font-size: var(--t3); }
 .report p { font-size: var(--t1); color: var(--muted); }
 .report .signature { font-size: var(--t2); color: var(--action); }
@@ -225,15 +175,15 @@ dialog > .line button { padding-inline: 8px; }
 .summary span { font-size: var(--t1); color: var(--muted); }
 .summary b { display: block; font-size: var(--t3); line-height: 1.3; color: var(--ink); }
 @media (max-width: 700px), (max-height: 520px) {
-  dialog { padding: 16px; }
-  dialog h2 { margin-bottom: 12px; font-size: var(--t3); }
+  dialog { padding: 6px 8px; }
+  dialog h2 { margin-bottom: 12px; font-size: var(--t4); }
 }
 @media (max-height: 520px) {
-  dialog { padding: 10px 16px; }
+  dialog { padding: 2px 8px; }
   dialog h2 { margin-bottom: 8px; }
   dialog > .line { margin-top: 8px; }
-  .offer { min-height: 56px; margin-bottom: 4px; padding: 5px 12px; line-height: 1.35; }
-  .offer .kit { height: 40px; }
+  .offer { min-height: 60px; margin-bottom: 4px; padding-block: 0; line-height: 1.35; }
+  .offer .weapon-art { height: 40px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduced) :is(dialog[open], #toast:not([hidden])) { animation: panel-in 0.14s ease-out; }

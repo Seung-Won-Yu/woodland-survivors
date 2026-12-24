@@ -222,7 +222,7 @@ export function buildStage(s) {
   s.emberOrigin = null;
   s.surge = null;
   s.lastImpact = null;
-  s.landingGroups = 0;
+  s.squads = 0;
   s.line = { ...LINES[s.stage], state: 'ahead', sent: 0, progress: 0, waves: 0 };
   s.nextElite = s.stage ? 60 : 30;
   s.boss = null;
@@ -945,7 +945,7 @@ function kill(s, e, source, depth, impact) {
       s.harbor.progress = Math.min(DOCK.goal, s.harbor.progress + 1);
     if (source === 'embers') s.counts.emberKills = (s.counts.emberKills || 0) + 1;
     s.counts.score += Math.floor((e.elite ? 25 : 1) * (1 + 0.1 * s.threat));
-    const xp = e.elite ? 12 : 1;
+    const xp = e.elite ? 12 : e.squad ? SQUAD.xp : 1;
     drop(s, 'xp', e.x, e.y, xp);
     s.counts.xpCreated += xp;
     if (e.elite) {
@@ -953,7 +953,7 @@ function kill(s, e, source, depth, impact) {
       drop(s, 'gold', e.x + 15, e.y, 8);
       partDrop(s, e);
       if (rank(s, 'combat_bandage')) heal(s, 8 + 3 * (rank(s, 'combat_bandage') - 1));
-    } else if (random(s, 'dropRng') < 0.35) drop(s, 'gold', e.x + 8, e.y, 1);
+    } else if (!e.squad && random(s, 'dropRng') < 0.35) drop(s, 'gold', e.x + 8, e.y, 1);
     if (s.t >= s.nextDrop && random(s, 'dropRng') < 0.003) {
       s.nextDrop = s.t + 15;
       drop(
@@ -1885,23 +1885,45 @@ export function action(s, id) {
   }
   return false;
 }
-// Spend six ordinary spawn slots as a visible formation. The rest arrive singly.
-function landingGroup(s) {
-  const { width, height } = s.view;
-  const cx = clamp(s.player.x, width / 2, MAP.width - width / 2);
-  const cy = clamp(s.player.y, height / 2, MAP.height - height / 2);
-  const right = (hash(s.seed + ':flank') + s.landingGroups) % 2 === 0;
-  const points = Array.from({ length: 6 }, (_, i) => {
-    const depth = 46 + 32 * Math.floor(i / 3);
-    const spread = ((i % 3) - 1) * 29;
-    return right
-      ? { x: cx + width / 2 + depth, y: s.player.y + spread }
-      : { x: s.player.x + spread, y: cy - height / 2 - depth };
-  });
-  s.landingGroups++;
-  if (points.some((p) => !passable(s, p.x, p.y))) return false;
-  for (const p of points) spawnEnemy(s, 'infantry', p);
-  return true;
+// The coast opens in contact. One squad is already ashore, then another runs in from the edge
+// of the screen every few seconds. A squad man falls to one round, hits for half and is worth
+// less, and squads replace part of the single walkers: auto-aim would otherwise be busy with a
+// squad while soldiers slip in behind it. The level curve stays where it was tuned.
+const SQUAD = { every: 2.8, until: 90, early: 40, walkers: [0.4, 0.7], hp: 0.45, hit: 3, xp: 0.4 };
+const squadsDue = (time) => Math.max(0, Math.ceil((time - 0.1) / SQUAD.every));
+function squadStep(s, dt) {
+  if (s.stage || s.phase !== 'field' || s.stageTime > SQUAD.until) return;
+  // A run saved before squads existed joins the schedule instead of receiving the backlog.
+  s.squads ??= squadsDue(s.stageTime - dt);
+  if (s.squads >= squadsDue(s.stageTime)) return;
+  const n = s.squads++;
+  const late = s.stageTime > SQUAD.early;
+  if (s.surge || s.line?.state === 'charge' || s.enemies.length > 260 || (late && n % 2)) return;
+  const { width, height } = s.view,
+    p = s.player,
+    size = Math.min(14, 10 + 2 * Math.floor(n / 3)),
+    turn = hash(s.seed + ':flank') + n;
+  const place = (side) =>
+    Array.from({ length: size }, (_, i) => {
+      const file = ((i % 4) - 1.5) * 31,
+        depth = 40 + 34 * Math.floor(i / 4) + (i % 2) * 9;
+      if (!n) return { x: p.x + 150 + (i % 4) * 34, y: p.y - 265 - 36 * Math.floor(i / 4) - (i % 2) * 9 };
+      if (side === 0) return { x: clamp(p.x, width / 2, MAP.width - width / 2) + width / 2 + depth, y: p.y + file };
+      const edge = clamp(p.y, height / 2, MAP.height - height / 2);
+      return { x: p.x + file, y: edge + (side === 1 ? -1 : 1) * (height / 2 + depth) };
+    });
+  for (let k = 0; k < 3; k++) {
+    const points = place((turn + k) % 3).filter((o) => passable(s, o.x, o.y));
+    if (points.length < size - 1) continue;
+    for (const at of points) {
+      const e = spawnEnemy(s, 'infantry', at);
+      e.squad = true;
+      e.hp = e.maxHp *= SQUAD.hp;
+      e.speed = late ? 70 : 84;
+      e.dir = Math.atan2(p.y - at.y, p.x - at.x);
+    }
+    return;
+  }
 }
 function evolve(s, w) {
   w.evolved = true;
@@ -2074,14 +2096,13 @@ export function step(s, dt, input = {}, onCollected) {
       rate *= 1.5;
     if (s.stageTime >= REGIONS[s.stage].baseSeconds)
       rate *= 1 + Math.min(1, (s.stageTime - REGIONS[s.stage].baseSeconds) / 120);
+    squadStep(s, dt);
+    if (!s.stage && s.phase === 'field' && !s.surge && s.stageTime < SQUAD.until)
+      rate *= SQUAD.walkers[+(s.stageTime > SQUAD.early)];
     // Let existing escorts thin out without vanishing on screen or banking a spawn burst.
     const duel = s.phase === 'boss';
     const cap = duel ? 24 : 280;
     s.spawnBudget += (duel ? Math.min(rate, [1.6, 2.6, 2.8][s.stage]) : rate) * dt;
-    if (s.stage === 0 && s.phase === 'field' && s.stageTime < 20 && s.enemies.length <= 274) {
-      s.landingGroups ??= Math.max(0, Math.ceil((s.stageTime - dt - 1) / 5));
-      if (s.stageTime >= 1 + 5 * s.landingGroups && landingGroup(s)) s.spawnBudget -= 6;
-    }
     while (s.spawnBudget >= 1 && s.enemies.length < cap) {
       s.spawnBudget--;
       const special = s.stageTime > 60 && random(s, 'spawnRng') < 0.15;
@@ -2145,7 +2166,7 @@ export function step(s, dt, input = {}, onCollected) {
         Math.sin(a) * e.speed * dt * (s.slowUntil > s.t ? 0.4 : 1),
         e.r,
       );
-    if (reach < e.r + 14) hitPlayer(s, 6);
+    if (reach < e.r + 14) hitPlayer(s, e.squad ? SQUAD.hit : 6);
   }
   if (s.status !== 'playing') return;
   bossStep(s, dt);

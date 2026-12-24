@@ -1,5 +1,7 @@
 # 아트 제작 기록
 
+0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.
+
 0.211부터 런타임 WebP 7장(`hangar-v014`·`operators`·`enemies`·`environment-v014`·`coast-armor-v192`·`field-kit-v018`·`shotgun-v193`)은 같은 PNG 원본에서 `cwebp -q 90 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 그림과 투명 경계는 바꾸지 않았고, PNG 원본은 저장소에 그대로 둡니다.
 
 대원 그림은 0.211에서 `operators-v211`로 바꿨습니다. 기존 `operators.png`의 걷기 자세와 크기는 그대로 두고 [restyle-operators.py](../scripts/restyle-operators.py)가 머리, 머리띠와 모자, 고글, 조끼의 색과 모양을 코드로 다시 칠합니다. 다른 게임의 인물과 닮아 보이던 금발과 붉은 머리띠, 안경을 없애려는 변경입니다. 새로 생성하거나 외부에서 가져온 이미지는 없습니다.
