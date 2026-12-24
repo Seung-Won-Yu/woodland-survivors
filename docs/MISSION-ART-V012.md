@@ -4,7 +4,7 @@
 
 | 경로 | 제작 내용 | 사용 |
 |---|---|---|
-| `public/art/mission/operators.png` | 마르코·피오 동/북 방향 4프레임 걷기, 4×4 | 전투·기지 초상 |
+| `public/art/mission/operators.png` | 대원 두 명의 원본. 0.211부터 게임은 이 그림을 다시 칠한 `operators-v211`을 씀. 동/북 방향 4프레임 걷기, 4×4 | 전투·기지 초상 |
 | `public/art/mission/enemies.png` | 보병·방패병·박격포병·장교 4프레임, 4×4 | 전투 |
 | `public/art/mission/vehicles.png` | Slug·지휘전차 4상태와 구출·보급·엄폐물, 4×4 | 전장·보스 |
 

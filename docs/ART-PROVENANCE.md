@@ -2,6 +2,8 @@
 
 0.211부터 런타임 WebP 7장(`hangar-v014`·`operators`·`enemies`·`environment-v014`·`coast-armor-v192`·`field-kit-v018`·`shotgun-v193`)은 같은 PNG 원본에서 `cwebp -q 90 -alpha_q 100 -sharp_yuv -m 6`으로 만듭니다. 그림과 투명 경계는 바꾸지 않았고, PNG 원본은 저장소에 그대로 둡니다.
 
+대원 그림은 0.211에서 `operators-v211`로 바꿨습니다. 기존 `operators.png`의 걷기 자세와 크기는 그대로 두고 [restyle-operators.py](../scripts/restyle-operators.py)가 머리, 머리띠와 모자, 고글, 조끼의 색과 모양을 코드로 다시 칠합니다. 다른 게임의 인물과 닮아 보이던 금발과 붉은 머리띠, 안경을 없애려는 변경입니다. 새로 생성하거나 외부에서 가져온 이미지는 없습니다.
+
 0.201 런타임은 기존 군사 원화·방향별 차체와 코드로 작성한 아이템/조작 기호를 사용합니다. 보급 랙의 무기는 기존 `field-kit-v018.webp`이며, 장비 실루엣·화염·연계·해안 장식은 Canvas 코드로 작성했습니다. [0.201 캡처](RIFT-STAGE1-V0201.md)에 적용 장면을 기록했습니다. [실제 구현 기록](RIFT-STAGES-V0200.md)에 제작 상태와 검증 조건을 구분했습니다.
 
 새 제작 기준은 [시각 기획1.1](RIFT-VISUAL-DESIGN-1.1.md)과 [아이템 아트 명세1.1](RIFT-ITEM-ART-1.1.md)에 정리했습니다. `docs/design/visual-1.1/item-shapes.svg`는 코드로 작성한24종 형태 연구이며 최종 픽셀 원화·게임 반영본이 아닙니다. 화면 배치 초안은 기존 원화 경로를 참조하며 외부 게임 이미지를 사용하지 않습니다.
