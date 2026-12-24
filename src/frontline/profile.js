@@ -94,11 +94,11 @@ export function readProfile(storage) {
     }
     if (p.active && p.active.version !== VERSION) {
       p.active = null;
-      warning = '전장 규칙이 바뀌어 새 출격을 준비했습니다. 연구·크레딧은 유지됩니다.';
+      warning = '전장 규칙이 바뀌어 새 출격을 준비했어요. 연구와 크레딧은 그대로예요.';
     }
   } catch {
     p = emptyProfile();
-    warning = '저장 기록을 읽지 못했습니다. 기존 기록을 덮어쓰지 않고 이번 세션에서 플레이합니다.';
+    warning = '저장 기록을 읽지 못했어요. 기존 기록은 덮어쓰지 않아요. 이번 판은 저장되지 않아요.';
     p.storageBlocked = true;
   }
   return { profile: p, warning };

@@ -2390,7 +2390,7 @@ export function step(s, dt, input = {}, onCollected) {
     } else if (r.left <= 0) {
       s.residual = null;
       s.residualDone = true;
-      emit(s, 'notice', { text: '잔류 도전 종료 · 게이트는 열려 있습니다' });
+      emit(s, 'notice', { text: '잔류 도전 종료 · 게이트는 열려 있어요' });
     }
   }
   s.projectiles = s.projectiles.filter((x) => x.life > 0);

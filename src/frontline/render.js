@@ -506,18 +506,7 @@ export function createRenderer(canvas, art, training = null) {
     }
     const guided = !s.stage && s.stageTime < 24 && width > height;
     if (!training && !guided && o.type === 'supply' && !focus && dist(o, s.player) < 350) {
-      c.save();
-      const size = 12 / scale;
-      c.font = `${size}px Galmuri,sans-serif`;
-      c.textAlign = 'center';
-      const text = '무료 보급';
-      const w = c.measureText(text).width,
-        y = o.y + 29 / scale;
-      c.fillStyle = '#172932e8';
-      c.fillRect(o.x - w / 2 - 6 / scale, y - 14 / scale, w + 12 / scale, 20 / scale);
-      c.fillStyle = info.color;
-      c.fillText(text, o.x, y);
-      c.restore();
+      label('무료 보급', o.x, o.y + 29 / scale, info.color);
     }
   }
   // Afterimages and kicked-up dust mark where the dodge began and which way it went.
@@ -748,14 +737,22 @@ export function createRenderer(canvas, art, training = null) {
     }
     c.restore();
   }
+  // All world captions share the HUD's small size and sit on whole device pixels.
   function label(text, x, y, color) {
-    c.font = '14px Galmuri,sans-serif';
-    c.textAlign = 'center';
+    const m = c.getTransform(),
+      px = Math.round(m.a * x + m.c * y + m.e),
+      py = Math.round(m.b * x + m.d * y + m.f);
+    c.save();
+    c.setTransform(dpr, 0, 0, dpr, px, py);
+    c.font = '12px Galmuri,sans-serif';
+    c.textAlign = 'left';
+    const w = Math.ceil(c.measureText(text).width),
+      left = -Math.round(w / 2);
     c.fillStyle = '#18252ce8';
-    const w = c.measureText(text).width;
-    c.fillRect(x - w / 2 - 6, y - 16, w + 12, 22);
+    c.fillRect(left - 6, -13, w + 12, 18);
     c.fillStyle = color;
-    c.fillText(text, x, y);
+    c.fillText(text, left, 0);
+    c.restore();
   }
   function pickup(d, s, caption = false) {
     if (d.type === 'xp') {
@@ -805,17 +802,8 @@ export function createRenderer(canvas, art, training = null) {
       c.fillRect(d.x - 6, y - 2, 12, 4);
     }
     if (caption && !training) {
-      c.save();
-      c.font = `${12 / scale}px Galmuri,sans-serif`;
-      c.textAlign = 'center';
-      const text = { bomb: '폭탄', magnet: '자석', heal: '구급', shield: '보호막' }[d.type],
-        w = c.measureText(text).width,
-        ty = y - 28;
-      c.fillStyle = '#18252ce8';
-      c.fillRect(d.x - w / 2 - 5 / scale, ty - 12 / scale, w + 10 / scale, 18 / scale);
-      c.fillStyle = '#fff0c9';
-      c.fillText(text, d.x, ty);
-      c.restore();
+      const text = { bomb: '폭탄', magnet: '자석', heal: '구급', shield: '보호막' }[d.type];
+      label(text, d.x, y - 28, '#fff0c9');
     }
     if (d.expires - s.t < 5) {
       c.strokeStyle = '#f3e9cf';
@@ -859,7 +847,7 @@ export function createRenderer(canvas, art, training = null) {
     } else if (f.kind === 'flame') {
       paintFlame(c, f, s.t, reduced, s.player);
     } else if (f.kind === 'number' || f.kind === 'heal') {
-      c.font = 'bold 17px Galmuri,sans-serif';
+      c.font = `bold ${(width < 701 ? 16 : 18) / scale}px Galmuri,sans-serif`;
       c.textAlign = 'center';
       c.fillStyle = f.color || '#d6f4db';
       c.fillText((f.kind === 'heal' ? '+' : '') + f.value, f.x, f.y - 20 - (1 - k) * 20);

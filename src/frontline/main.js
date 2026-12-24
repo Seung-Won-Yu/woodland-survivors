@@ -84,7 +84,7 @@ let profile = loaded.profile,
   starter = null;
 function save() {
   if (run && run.status !== 'result') profile.active = run;
-  if (!saveProfile(profile, storage)) notify('기기 저장을 사용할 수 없습니다 · 이번 세션에서 진행됩니다');
+  if (!saveProfile(profile, storage)) notify('이 기기에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');
 }
 function notify(text) {
   $('toast').textContent = text;
@@ -102,7 +102,7 @@ function panel(html, focus = true) {
   ui.hidden = false;
   requestAnimationFrame(() => {
     if (focus) {
-      const first = ui.querySelector('h1,h2,button');
+      const first = ui.querySelector('h1,h2') || ui.querySelector('button');
       if (first) {
         if (first.tagName.startsWith('H')) first.tabIndex = -1;
         first.focus({ preventScroll: true });
@@ -123,7 +123,7 @@ function home() {
   audio.suspend();
   const active = profile.active;
   panel(
-    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>${profile.credits} C <button data-action="settings" aria-label="설정">⚙</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '옆으로 달려 표적 적중 · 관통탄' : '부품을 주워 XP 흡수 · 추가 전리품'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span>STAGE 1 <b>해안 교두보</b></span><span class="stage-dots" aria-label="총 3 스테이지">● ○ ○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '출격'} <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 자동 사격 / 이동하며 XP 회수</span></section>`,
+    `<section class="lobby" aria-label="출격 준비"><header><b class="logo">RIFT</b><span>크레딧 ${profile.credits.toLocaleString()} <button data-action="settings">설정</button></span></header><div class="operator-display"><div class="operator-image ${hero}" role="img" aria-label="${hero === 'marco' ? '마르코' : '피오'}"></div><div class="floor-mark"></div></div><div class="launch-panel"><small class="overline">전선 돌파</small><h1>${hero === 'marco' ? '마르코' : '피오'}</h1><p class="role">${hero === 'marco' ? '옆으로 달려 표적 적중 · 관통탄' : '부품을 주워 XP 흡수 · 추가 전리품'}</p><div class="hero-switch" role="group" aria-label="출전 대원"><button data-hero="marco" aria-pressed="${hero === 'marco'}">마르코${hero === 'marco' ? ' ✓' : ''}</button><button data-hero="fio" aria-pressed="${hero === 'fio'}">피오${hero === 'fio' ? ' ✓' : ''}</button></div><div class="stage-entry"><span><small>STAGE 1</small><b>해안 교두보</b></span><span class="stage-dots" aria-label="세 전선 중 첫 번째">●○○</span></div>${active ? `<button class="primary" data-action="continue">전투 계속 <span>▶</span></button><button class="minor-button" data-action="replace-run">새 출격 준비</button>` : `<button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '출격'} <span>▶</span></button>`}<nav class="lobby-nav" aria-label="준비 메뉴"><button data-action="loadout">무장</button><button data-action="research">연구${researchOptions(profile).some((x) => x.eligible && !profile.research.includes(x.id)) ? '<i class="notification-dot"></i>' : ''}</button><button data-action="records">기록</button><a href="./training.html">훈련장</a></nav></div><span class="build-version">${VERSION} · 사격은 자동이에요. 움직이며 XP를 모으세요</span></section>`,
   );
 }
 function prepareArt() {
@@ -144,7 +144,7 @@ async function launch(continuing = false, kit = null) {
   if (loadBusy) return;
   loadBusy = true;
   panel(
-    `<section class="sheet loading"><h1>스테이지 1 · 출격 준비</h1><p>대원과 전장을 불러오는 중…</p></section>`,
+    `<section class="sheet loading"><h1>스테이지 1 · 출격 준비</h1><p>대원과 전장을 불러오고 있어요</p></section>`,
   );
   try {
     await prepareArt();
@@ -178,8 +178,8 @@ async function launch(continuing = false, kit = null) {
   } catch (error) {
     panel(
       shell(
-        '전장을 불러오지 못했습니다',
-        `<p>연결을 확인하고 다시 시도하세요. 기존 기록은 유지됩니다.</p><button class="primary" data-action="home">로비로</button>`,
+        '전장을 불러오지 못했어요',
+        `<p>연결을 확인하고 다시 시도해 주세요. 기록은 그대로 있어요.</p><button class="primary" data-action="home">로비로</button>`,
       ),
     );
     console.error(error);
@@ -220,6 +220,8 @@ function supplyCard(c, index, title, effect, detail, image, category) {
     <strong>${esc(title)}</strong><span>${esc(effect)}</span><small>${esc(detail)}</small></span>
     <kbd aria-hidden="true">${index + 1}</kbd></button>`;
 }
+// Non-breaking, so a narrow card moves the whole step to the next line.
+const levelUp = (n) => `L${n}\u00a0→\u00a0L${n + 1}`;
 function card(c, index) {
   let title = '',
     effect = '',
@@ -233,7 +235,7 @@ function card(c, index) {
       next = { ...w, level: w.level + 1, evolved: w.level + 1 >= 6 };
     for (const a of c.axes) next[a] += QUALITY[c.quality].points;
     const after = stats(run, next);
-    title = `${GUNS[c.id].name} ${c.id} · L${w.level} → L${w.level + 1}`;
+    title = `${GUNS[c.id].name} ${c.id} ${levelUp(w.level)}`;
     effect = c.axes
       .map((a) =>
         a === 'power'
@@ -244,7 +246,7 @@ function card(c, index) {
               ? `폭발 반경 ${Math.round(before.radius)} → ${Math.round(after.radius)}`
               : `사거리 ${Math.round(before.range)} → ${Math.round(after.range)}`,
       )
-      .join(' · ');
+      .join('\n');
     detail =
       w.level === 5
         ? {
@@ -262,7 +264,7 @@ function card(c, index) {
     if (w.level < 5) detail = '진화까지 ' + (6 - w.level) + '회 · ' + EVOLUTION_COPY[c.id].split(' · ')[0];
     quality = c.quality;
   } else if (c.kind === 'weapon') {
-    title = `${GUNS[c.id].name} ${c.id} · L1`;
+    title = `${GUNS[c.id].name} ${c.id} L1`;
     effect = {
       H: '빠른 직선 사격 · 관통 성장',
       F: '가까운 무리를 부채꼴로 점화',
@@ -277,7 +279,7 @@ function card(c, index) {
   } else if (c.kind === 'doctrine') {
     const d = DOCTRINES[c.id],
       n = run.doctrines[c.id] || 0;
-    title = `${d.name} · L${n} → L${n + 1}`;
+    title = `${d.name} ${levelUp(n)}`;
     effect = d.desc;
     image = `<span class="doctrine-art">${{ power: '↟', tempo: '»', coverage: '⋔', pickup: '∪', learning: '▤', luck: '✦', armor: '▱', precision: '⌖' }[c.id]}</span>`;
     category = '전술 교범';
@@ -302,7 +304,7 @@ function card(c, index) {
     category = '위험 거래';
   } else if (c.kind === 'tune') {
     const w = run.weapons.find((w) => w.id === c.id);
-    title = GUNS[c.id].name + ' ' + c.id + ' · L' + w.level + ' → L' + (w.level + 1);
+    title = `${GUNS[c.id].name} ${c.id} ${levelUp(w.level)}`;
     category = '보스 전리품 · 현장 보정';
     effect = w.level === 5 ? EVOLUTION_COPY[c.id] : '화력과 연사 강화';
     detail = '해안에서 한 번 무료 · 개조권 유지';
@@ -320,13 +322,13 @@ function card(c, index) {
   } else if (c.kind === 'overcharge') {
     title = `${GUNS[c.id].name} 과충전`;
     effect = '피해 ×1.2 · 발사 빈도 ×1.2';
-    detail = '이번 판의 합체 기회 대신 단일 무기에 집중';
+    detail = '합체 대신 이 무기 하나에 집중';
     image = weaponArt(c.id);
     category = '집중 개조 · 개조권 1';
   } else if (c.kind === 'emergency') {
     title = '긴급 보급';
-    effect = '희귀 이상 전리품 선택 + HP 30% 회복';
-    detail = '이번 판의 합체·과충전 기회 소비';
+    effect = '희귀 이상 전리품 선택\nHP 30% 회복';
+    detail = '합체·과충전 대신 살아남기';
     image = icon('combat_bandage');
     category = '생존 개조 · 개조권 1';
   } else if (c.kind === 'capture' || c.kind === 'capture-supply') {
@@ -360,7 +362,7 @@ function card(c, index) {
         run.stage === 2 ? '다음 출격용 희귀 무장 1세트 확보' : '이번 성과 정산 · 연구 자격 반출',
         '다음 출격은 새 시드·L1',
       ],
-      stay: ['계속 전투', '남은 보급·XP·잔류 보상을 노림', '시간이 지날수록 추격이 거세집니다'],
+      stay: ['계속 전투', '남은 보급·XP·잔류 보상을 노림', '시간이 갈수록 추격이 거세져요'],
       salvage: [recovered[CAPTURES[run.stage].id][0] + ' 분해', '', ''],
       heal: ['야전 정비', '최대HP +4 · HP 12 회복', '선택 즉시 적용'],
       decline: ['지나가기', '현재 장비 유지', '위험을 받지 않음'],
@@ -392,13 +394,13 @@ function card(c, index) {
   const level = c.kind === 'rank' ? run.weapons.find(w => w.id === c.id).level : 0;
   const rail = level && level < 6 ? '<i class="rank-rail" aria-hidden="true">' +
     Array.from({length:6}, (_,i) => '<i class="' + (i < level ? 'owned' : i === level ? 'gain' : '') + '"></i>').join('') + '</i>' : '';
-  return `<button class="offer${level === 5 || c.kind === 'fusion' ? ' power-step' : c.focus || c.kind === 'tune' ? ' plan-step' : ''}" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${esc(effect)}</b><span class="offer-detail${c.kind === 'risk' || c.alarm ? ' loss' : ''}">${esc(detail)}</span>${rail}</span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
+  return `<button class="offer${level === 5 || c.kind === 'fusion' ? ' power-step' : c.focus || c.kind === 'tune' ? ' plan-step' : ''}" data-choice="${index}" style="--quality:${QUALITY[Number(quality) || 0].color}" ${disabled ? 'disabled' : ''}><span class="offer-art">${image}</span><span class="offer-content"><small>${category}</small><strong>${esc(title)}</strong><b>${effect.split(/\n| · /).map((line) => `<span>${esc(line)}</span>`).join('')}</b><span class="offer-detail${c.kind === 'risk' || c.alarm ? ' loss' : ''}">${esc(detail)}</span>${rail}</span><span class="offer-verb">${c.price ? `${c.price} G` : choiceBanish ? '제외' : c.kind === 'received' ? '장착 완료' : '선택'} <kbd>${index + 1}</kbd></span></button>`;
 }
 function forgeHint() {
   const plan = coastPlan(run);
   if (plan?.next && plan.pair) return plan.pair[3] + ' · ' + plan.next.id +
       ' L' + plan.next.level + ' → L6 필요 · 개조권 보관 가능';
-  return '연계되는 무기 두 종을 L6으로 진화하면 합체할 수 있습니다.';
+  return '짝이 맞는 무기 두 개를 L6까지 키우면 합체할 수 있어요.';
 }
 function showChoice() {
   const type = run.overlay.type,
@@ -439,13 +441,13 @@ function pauseMenu(inventory = false) {
                 ([id, n]) =>
                   `<div>${icon(id)}<span><b>${RELICS.find((r) => r.id === id).name} ×${n}</b><small>${RELICS.find((r) => r.id === id).effect}</small></span></div>`,
               )
-              .join('') || '<p>군수 상자와 정예를 찾아 전리품을 모으세요.</p>'
+              .join('') || '<p>군수 상자를 열거나 정예를 잡으면 전리품이 나와요.</p>'
           }</div><div class="doctrine-list">${
             Object.entries(run.doctrines)
               .map(([id, n]) => `${DOCTRINES[id].name} L${n}`)
               .join(' / ') || '교범 없음'
-          }</div><p class="inline-note">노획: ${run.capture ? recovered[run.capture.id][0] : '빈 칸'} · 회수 ${Math.round(b.pickup)} · 방어 ${b.armor}</p>${mapView()}<p>총 모양: 무료 무장 · 상자: 유료 전리품 · 붉은 삼각형: 보스 호출<br>지금 준비됐다면 보스를 부를 수 있습니다.</p>`
-        : `<p>이동하며 자동 사격합니다.<br>PC: WASD · 회피 SPACE · 지원 Q · 상호작용 E<br>모바일: 왼손 이동 · 오른손 회피/지원</p>`,
+          }</div><p class="inline-note">노획: ${run.capture ? recovered[run.capture.id][0] : '빈 칸'} · 회수 ${Math.round(b.pickup)} · 방어 ${b.armor}</p>${mapView()}<p>총 모양: 무료 무장 · 상자: 유료 전리품 · 붉은 삼각형: 보스 호출<br>준비됐으면 바로 보스를 부를 수 있어요.</p>`
+        : `<p>사격은 자동이에요. 움직이는 데 집중하세요.<br>${matchMedia('(pointer: coarse)').matches ? '왼손으로 이동하고 오른손으로 회피와 지원을 써요.' : '이동 WASD · 회피 SPACE · 지원 Q · 상호작용 E'}</p>`,
       'resume',
     ).replace(
       '</section>',
@@ -483,6 +485,7 @@ function victoryReport(unlocked) {
 }
 function showResult() {
   const eligible = new Set(researchOptions(profile).filter(x => x.eligible).map(x=>x.id));
+  const record = profile.best;
   settle(profile, run);
   saveProfile(profile, storage);
   view = 'result';
@@ -496,9 +499,42 @@ function showResult() {
     panel(victoryReport(unlocked));
     return;
   }
-  panel(
-    `<section class="sheet result-sheet"><span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span><h1>${run.won ? '항구 격파 · 귀환 실패' : run.extracted ? '귀환 성공' : '전투 종료'}</h1><p class="result-kills">${run.counts.kills.reduce((a, b) => a + b, 0).toLocaleString()} <small>KO</small></p><p>${run.counts.score.toLocaleString()}점 · ${clock(run.t)}</p><div class="credit-reward"><strong>+${run.payout} C</strong><span>확보한 성과 · 보유 ${profile.credits} C</span></div>${blueprint ? `<p class="new-research">${blueprint.name} 확보<br><small>${blueprint.cost} C로 연구하면 첫 보급에 등장</small></p>` : `<p class="result-next">${run.usedWeapons.length >= 2 ? '시작 무기 선택 해금 · 다음 판에 다른 무장으로' : '다음 판에는 다른 무기를 발견해 보세요'}</p>`}<button class="primary" data-action="home">새 출격 <span>▶</span></button><div class="result-links"><button data-action="research">${blueprint ? recovered[blueprint.id][0]+' 연구 보기' : '연구 보기'}</button><button data-action="records">판 기록</button></div></section>`,
-  );
+  const kills = run.counts.kills.reduce((a, b) => a + b, 0);
+  panel(`<section class="sheet result-sheet"><div class="debrief">
+    <span class="overline">STAGE ${run.stage + 1} · ${STAGES[run.stage]}</span>
+    <h1>${run.won ? '항구 격파' : run.extracted ? '귀환 성공' : '전투 종료'}</h1>
+    <p class="result-near">${nearMiss(run, record)}</p>
+    <dl class="tally"><div><dt>KO</dt><dd>${kills.toLocaleString()}</dd></div><div><dt>점수</dt><dd>${run.counts.score.toLocaleString()}</dd></div><div><dt>시간</dt><dd>${clock(run.t)}</dd></div><div class="pay"><dt>크레딧</dt><dd>+${run.payout}</dd></div></dl></div>
+    ${researchGoal(blueprint)}
+    ${profile.stats.weapons.length >= 2 ? `<div class="rearm"><small>시작 무기</small>${starterButtons()}</div>` : ''}
+    <button class="primary" data-action="launch">${profile.harborPass ? '희귀 무장 선택 · 출격' : '다시 출격'} <span>▶</span></button>
+    <div class="result-links"><button data-action="home">대원 바꾸기</button><button data-action="research">연구</button><button data-action="records">기록</button></div>
+  </section>`);
+}
+// The one fact that makes the next sortie worth starting.
+function nearMiss(s, record) {
+  if (s.won) return '보스는 잡았지만 돌아오지 못했어요';
+  if (s.counts.score > record && record) return '최고 점수를 새로 썼어요';
+  if (s.extracted) return '모은 성과를 모두 챙겨 왔어요';
+  if (s.boss) return `${BOSSES[s.stage]} 체력이 ${Math.max(1, Math.ceil((100 * s.boss.hp) / s.boss.maxHp))}% 남았어요`;
+  const next = s.weapons.filter((w) => !w.evolved && w.level >= 3).sort((a, b) => b.level - a.level)[0];
+  if (s.gate) return s.stage < 2 ? `다음 전선은 ${STAGES[s.stage + 1]}이에요` : '귀환 게이트가 열려 있었어요';
+  if (next) return `${GUNS[next.id].name} 진화까지 ${6 - next.level}레벨 남았어요`;
+  return s.weapons.some((w) => w.evolved) ? '무기가 진화했어요. 다음엔 보스를 불러 보세요' : '같은 무기를 L6까지 키우면 진화해요';
+}
+function researchGoal(blueprint) {
+  const next =
+    blueprint ||
+    researchOptions(profile)
+      .filter((x) => x.eligible && !profile.research.includes(x.id))
+      .sort((a, b) => a.cost - b.cost)[0];
+  if (!next) return '';
+  const ready = profile.credits >= next.cost;
+  return `<button class="goal${ready ? ' ready' : ''}" data-action="research" style="--fill:${Math.min(100, (100 * profile.credits) / next.cost).toFixed(0)}%"><span><small>${blueprint ? '새 도안' : '다음 연구'}</small> <b>${next.name}</b></span><small>${ready ? '지금 연구할 수 있어요' : `${profile.credits} / ${next.cost} C`}</small><i></i></button>`;
+}
+function starterButtons() {
+  const chosen = starter || createRun(1, hero).weapons[0].id;
+  return `<div class="starting-guns">${['H', 'F', 'R'].map((id) => `<button data-starter="${id}" aria-pressed="${chosen === id}" ${profile.stats.weapons.length < 2 ? 'disabled' : ''}>${weaponArt(id)}${GUNS[id].name}</button>`).join('')}</div>`;
 }
 function bossHint(s) {
   const b = s.boss;
@@ -507,7 +543,7 @@ function bossHint(s) {
     if (h?.type === 'tide') return h.inner ? '외곽 폭발 · 안으로 진입' : '중심 폭발 · 밖으로 이탈';
     if (h) return '포격 고정 · 옆으로 이동';
     if (b.exposed > s.t) {
-      if (b.hitCycle === b.cycle) return '피격 · 핵이 곧 닫힙니다';
+      if (b.hitCycle === b.cycle) return '피격 · 핵이 곧 닫혀요';
       const d = Math.hypot(s.player.x - b.x, s.player.y - b.y);
       if (railPreference(s) === 'F') return d < 165 ? '핵 노출 · 화염 ×2.25' : '핵 노출 · 더 가까이';
       if (railPreference(s) === 'R') return d >= 180 ? '핵 노출 · 로켓 ×3' : '핵 노출 · 거리 벌리기';
@@ -821,7 +857,7 @@ function research() {
           const owned = profile.research.includes(r.id);
           return `<article><span>${captureIcon(r.id) || icon(r.id === 'supply_control' ? 'growth_wrench' : r.id === 'laser_pool' ? 'precision_scope' : 'capture_lens')}</span><div><h2>${r.name}</h2><p>${recovered[r.id]?.[2] || r.desc}</p><small>${owned ? '연구 완료' : r.eligible ? recovered[r.id] ? '연구 시 첫 보급 예약' : '자격 확보' : r.requirement || '이 병기를 노획해 귀환'}</small></div><button data-research="${r.id}" ${owned || !r.eligible || profile.credits < r.cost || profile.active ? 'disabled' : ''}>${owned ? '완료' : `${r.cost} C`}</button>${owned && CAPTURES.some((c) => c.id === r.id) ? `<button class="reserve" data-reserve="${r.id}" aria-pressed="${profile.reserved === r.id}">${profile.reserved === r.id ? '첫 보급 예약됨' : '첫 보급 예약'}</button>` : ''}</article>`;
         })
-        .join('')}</div>${profile.active ? '<p>진행 판 정산 후 연구할 수 있습니다.</p>' : ''}`,
+        .join('')}</div>${profile.active ? '<p>진행 중인 판을 정산하면 연구할 수 있어요.</p>' : ''}`,
     ),
   );
 }
@@ -831,7 +867,7 @@ function records() {
   panel(
     shell(
       '전투 기록',
-      `<p>최고 ${profile.best.toLocaleString()}점 · 완수 ${profile.wins}회</p>${profile.recent.length ? `<div class="record-list">${profile.recent.map((r) => `<article><b>${r.won ? '작전 완수' : r.extracted ? '귀환' : '전투 종료'} · STAGE ${r.stage + 1}</b><p>${r.kills} KO · ${r.score}점 · ${clock(r.seconds)} · +${r.credits} C</p><small>시드 ${r.seed}${r.fusion ? ' · ' + r.fusion : ''}</small></article>`).join('')}</div>` : '<p>첫 출격의 기록을 기다리고 있습니다.</p>'}`,
+      `<p>최고 ${profile.best.toLocaleString()}점 · 완수 ${profile.wins}회</p>${profile.recent.length ? `<div class="record-list">${profile.recent.map((r) => `<article><b>${r.won ? '작전 완수' : r.extracted ? '귀환' : '전투 종료'} · STAGE ${r.stage + 1}</b><p>${r.kills} KO · ${r.score}점 · ${clock(r.seconds)} · +${r.credits} C</p><small>시드 ${r.seed}${r.fusion ? ' · ' + r.fusion : ''}</small></article>`).join('')}</div>` : '<p>아직 기록이 없어요. 첫 출격을 다녀오세요.</p>'}`,
     ),
   );
 }
@@ -841,7 +877,7 @@ function loadout() {
   panel(
     shell(
       '출격 무장',
-      `<h2>${hero === 'marco' ? '마르코' : '피오'}</h2><p>${hero === 'marco' ? '주황 표적 옆으로 달리며 자동 사격. 표적·약점 3회 적중마다 관통탄을 발사하고, 정예·보스 약점 파괴마다 피해가 2% 증가합니다.' : '파란 표식의 적과 정예, 군수함에서 부품을 회수하세요. 주변 XP를 끌어오고 3초간 가속합니다. 부품 6개마다 전리품을 한 번씩, 최대 8번 얻습니다.'}</p><div class="starting-guns">${['H', 'F', 'R'].map((id) => `<button data-starter="${id}" aria-pressed="${starter === id}" ${profile.stats.weapons.length < 2 ? 'disabled' : ''}>${weaponArt(id)}${GUNS[id].name}</button>`).join('')}</div><p>${profile.stats.weapons.length >= 2 ? '선택 무기는 다음 새 출격에만 적용됩니다.' : '한 판에서 서로 다른 무기 2종을 장착하면 시작 무기 선택 해금'}</p><p>무기 3칸 · L6 진화 · L10 최대<br>첫 보스 뒤 개조권으로 합체 / 과충전 / 긴급 보급</p>`,
+      `<h2>${hero === 'marco' ? '마르코' : '피오'}</h2><p>${hero === 'marco' ? '주황 표적을 단 적 옆으로 달리면 약점이 드러나요. 표적과 약점을 3번 맞힐 때마다 관통탄이 나가고, 정예나 보스의 약점을 부수면 피해가 2%씩 늘어요.' : '파란 표식을 단 적, 정예, 군수함에서 부품이 나와요. 주우면 주변 XP가 따라오고 3초 동안 빨라져요. 6개마다 전리품을 하나씩, 최대 8번 얻어요.'}</p>${starterButtons()}<p>${profile.stats.weapons.length >= 2 ? '고른 무기는 다음 새 출격부터 들고 나가요.' : '한 판에서 무기 두 종류를 들어 보면 시작 무기를 고를 수 있어요.'}</p><p>무기 3칸 · L6 진화 · L10 최대<br>첫 보스 뒤 개조권으로 합체 / 과충전 / 긴급 보급</p>`,
     ),
   );
 }
@@ -851,7 +887,7 @@ function settings() {
   panel(
     shell(
       '환경 설정',
-      `<label class="setting"><input type="checkbox" data-setting="sound" ${profile.settings.sound ? 'checked' : ''}>전투 효과음</label><label class="setting"><input type="checkbox" data-setting="reduced" ${profile.settings.reduced ? 'checked' : ''}>플래시·흔들림 줄이기</label><p>설정과 기록은 이 브라우저에 저장됩니다.</p>`,
+      `<label class="setting"><input type="checkbox" data-setting="sound" ${profile.settings.sound ? 'checked' : ''}>전투 효과음</label><label class="setting"><input type="checkbox" data-setting="reduced" ${profile.settings.reduced ? 'checked' : ''}>플래시·흔들림 줄이기</label><p>설정과 기록은 이 브라우저에 저장돼요.</p>`,
     ),
   );
 }
@@ -872,7 +908,9 @@ ui.addEventListener('click', async (e) => {
     home();
   } else if (b.dataset.starter) {
     starter = b.dataset.starter;
-    loadout();
+    if (view === 'result')
+      for (const option of ui.querySelectorAll('[data-starter]')) option.setAttribute('aria-pressed', option === b);
+    else loadout();
   } else if (b.dataset.research) {
     if (buyResearch(profile, b.dataset.research)) {
       saveProfile(profile, storage);
@@ -910,7 +948,7 @@ ui.addEventListener('click', async (e) => {
         panel(
           shell(
             '새 출격 준비',
-            `<p>진행 중인 판을 종료하고 확보한 성과를 정산합니다. 무장과 레벨은 초기화됩니다.</p><button class="primary" data-action="replace-confirm">정산하고 새 출격 준비</button>`,
+            `<p>진행 중인 판을 끝내고 성과를 정산해요. 무장과 레벨은 처음으로 돌아가요.</p><button class="primary" data-action="replace-confirm">정산하고 새 출격 준비</button>`,
           ),
         );
         break;
@@ -962,7 +1000,7 @@ ui.addEventListener('click', async (e) => {
         panel(
           shell(
             '귀환 정산',
-            `<p>현재 무장과 레벨은 다음 판에 초기화됩니다. 확보한 성과와 발견 기록은 남습니다.</p><button class="primary" data-action="retreat-confirm">정산하고 귀환</button>`,
+            `<p>무장과 레벨은 다음 판에 처음으로 돌아가요. 성과와 발견 기록은 남아요.</p><button class="primary" data-action="retreat-confirm">정산하고 귀환</button>`,
             'resume',
           ),
         );
