@@ -902,6 +902,52 @@ test('fire finishes a soldier but only singes armour', () => {
   assert.ok(Math.abs(burnt('infantry') - 0.7) < 1e-9);
   assert.ok(Math.abs(burnt('elite') - 0.35) < 1e-9);
 });
+test('one drone round drops a coast soldier on every grade', () => {
+  for (const grade of [0, 1, 2, 3]) {
+    const s = createRun(16, 'hajin', {}, grade),
+      e = spawnEnemy(s, 'infantry', { x: s.player.x + 100, y: s.player.y });
+    assert.ok(stats(s, weapon('D')).damage >= e.maxHp, `grade ${grade}`);
+  }
+});
+test('drones share out the men in reach and hold fire once every one of them is as good as down', () => {
+  const patrol = (n, hp) => {
+    const s = createRun(16);
+    s.fixedDrill = true;
+    s.weapons = [weapon('D')];
+    s.projectiles = [];
+    s.enemies = [];
+    for (let i = 0; i < n; i++)
+      Object.assign(spawnEnemy(s, 'infantry', { x: s.player.x + 170, y: s.player.y + 60 * i }), { hp, maxHp: hp, speed: 0 });
+    step(s, 1 / 60);
+    return s;
+  };
+  const aims = (s) => s.projectiles.filter((p) => p.source === 'D').map((p) => s.enemies.findIndex((e) => e.id === p.claim));
+  assert.deepEqual(aims(patrol(2, 22)), [0, 1], 'a man each');
+  assert.deepEqual(aims(patrol(1, 50)), [0, 0], 'two rounds when he needs two');
+  const s = patrol(1, 22);
+  assert.deepEqual(aims(s), [0], 'and one when he needs one');
+  s.player.dir = 2;
+  s.weapons[0].cooldown = 0;
+  step(s, 1 / 60);
+  assert.equal(aims(s).length, 1, 'nothing more while it is in the air');
+  assert.equal(s.player.dir, 2);
+  spawnEnemy(s, 'infantry', { x: s.player.x - 170, y: s.player.y });
+  advance(s, 0.1);
+  assert.ok(s.projectiles.some((p) => p.claim === s.enemies.at(-1).id), 'the held round goes to the next man at once');
+});
+test('a boss up close does not draw every drone off the men around it', () => {
+  const s = railRun('D');
+  s.weapons = [weapon('D')];
+  at(s, 'beacon');
+  interact(s);
+  s.enemies = [];
+  s.boss.warmup = 9;
+  Object.assign(s.player, { x: s.boss.x, y: s.boss.y + 60 });
+  const e = spawnEnemy(s, 'infantry', { x: s.player.x, y: s.player.y + 120 });
+  s.weapons[0].cooldown = 0;
+  step(s, 1 / 60);
+  assert.deepEqual(new Set(s.projectiles.filter((p) => p.source === 'D').map((p) => p.claim)), new Set([s.boss.id, e.id]));
+});
 test('split rockets target both signal towers and a saved pair grants a single signal reward', () => {
   let s = railRun('R');
   Object.assign(s.player, { x: 2800, y: 2260 });

@@ -1252,7 +1252,8 @@ function fire(s, w) {
   }
   if (relays.length && (w.id === 'R' || !boss || dist(relays[0], s.player) < 180)) target = relays[0];
   const angle = Math.atan2(target.y - s.player.y, target.x - s.player.x),
-    origin = { x: s.player.x, y: s.player.y };
+    origin = { x: s.player.x, y: s.player.y },
+    facing = s.player.dir;
   s.player.dir = angle;
   const root = st.damage;
   if (w.id === 'F') {
@@ -1309,14 +1310,26 @@ function fire(s, w) {
         tick: 0,
       });
   } else if (w.id === 'D') {
+    // Each drone takes someone of its own, and none spends a round on a man one already in the air
+    // will drop. With nobody else in reach they hold fire and leave the operator facing as they were.
+    const due = (e) => s.projectiles.reduce((n, p) => n + (p.claim === e.id && p.life > 0 ? p.damage : 0), 0),
+      taken = [];
     for (let i = 0; i < st.count; i++) {
+      const open = near.filter((e) => e.hp > due(e)),
+        e = open.find((e) => !taken.includes(e)) || open[0];
+      if (!e) break;
       const from = droneAt(s, w, i, st.count);
-      const e = near[i % near.length];
       projectile(s, from, Math.atan2(e.y - from.y, e.x - from.x), root, 'D', {
         speed: 600,
         life: 0.6,
         pierce: st.pierce,
+        claim: e.id,
       });
+      taken.push(e);
+    }
+    if (!taken.length) {
+      s.player.dir = facing;
+      return false;
     }
     emit(s, 'rifle-hit');
   } else {
