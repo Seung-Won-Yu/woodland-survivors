@@ -1,24 +1,8 @@
 // Worn ground for the rail yard and the quay. Two world units per pixel, cached per tile,
 // and quiet enough that warnings and actors keep the strongest edges.
-const cache = new Map();
-function tile(key, paint) {
-  if (!cache.has(key)) {
-    const image = document.createElement('canvas');
-    image.width = image.height = 128;
-    paint(image.getContext('2d'));
-    if (cache.size >= 120) cache.delete(cache.keys().next().value);
-    cache.set(key, image);
-  }
-  return cache.get(key);
-}
-function noise(n) {
-  let i = n >>> 0;
-  return () => (i = (Math.imul(i, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
-function rect(c, x, y, w, h, color) {
-  c.fillStyle = color;
-  c.fillRect(Math.round(x), Math.round(y), w, h);
-}
+import { grains, noise, rect, tile as cached } from './tile-cache.js';
+
+const tile = (key, paint) => cached(key, 128, 128, paint);
 // Ragged pool of colour made of short horizontal runs.
 function stain(g, rand, x, y, w, h, color, rim) {
   for (let j = -h; j <= h; j++) {
@@ -44,21 +28,21 @@ const near = (n, line, half) => Math.abs(n - line) < half;
 function yard(a, b) {
   return tile('yard' + a + ':' + b, (g) => {
     const rand = noise(a * 7717 + b * 13591 + 91);
-    for (let j = 0; j < 128; j += 1)
-      for (let i = 0; i < 128; i += 2) {
-        const x = a * 256 + i * 2,
-          y = b * 256 + j * 2;
-        const drift = Math.sin(x / 91 + y / 63) + Math.sin(x / 33 - y / 47) * 0.5 + rand() * 0.5;
-        const edge = 92 + Math.sin(y / 19 + x) * 5 + rand() * 13;
-        // Crushed stone spills out from under every track.
-        const ballast = near(x, 1900, edge) || near(x, 2800, edge) || (near(y, 620, edge) && x > 1280 && x < 3520);
-        if (ballast) {
-          const n = rand();
-          rect(g, i, j, 2, 1, n < 0.2 ? '#a7a08a4d' : n < 0.48 ? '#1e252452' : n < 0.62 ? '#7a6f5f55' : '#3a3f3b38');
-        } else if (drift > 1.35) rect(g, i, j, 2, 1, '#a99e7d1f');
-        else if (drift < -1.05) rect(g, i, j, 2, 1, '#1f28272e');
-        else if (rand() < 0.045) rect(g, i, j, 2, 1, rand() < 0.5 ? '#c0b79a30' : '#1b222238');
+    grains(g, 128, 128, (i, j) => {
+      const x = a * 256 + i * 2,
+        y = b * 256 + j * 2;
+      const drift = Math.sin(x / 91 + y / 63) + Math.sin(x / 33 - y / 47) * 0.5 + rand() * 0.5;
+      const edge = 92 + Math.sin(y / 19 + x) * 5 + rand() * 13;
+      // Crushed stone spills out from under every track.
+      const ballast = near(x, 1900, edge) || near(x, 2800, edge) || (near(y, 620, edge) && x > 1280 && x < 3520);
+      if (ballast) {
+        const n = rand();
+        return n < 0.2 ? '#a7a08a4d' : n < 0.48 ? '#1e252452' : n < 0.62 ? '#7a6f5f55' : '#3a3f3b38';
       }
+      if (drift > 1.35) return '#a99e7d1f';
+      if (drift < -1.05) return '#1f28272e';
+      return rand() < 0.045 && (rand() < 0.5 ? '#c0b79a30' : '#1b222238');
+    });
     if (rand() < 0.42) {
       const x = 26 + rand() * 76,
         y = 26 + rand() * 76;
@@ -90,15 +74,14 @@ function quay(a, b) {
     const rand = noise(a * 9173 + b * 6151 + 17);
     // Each 256-unit slab weathers a little differently.
     rect(g, 0, 0, 128, 128, ['#ffffff09', '#0b1d2614', '#e7d9ae0b', '#0b1d2608'][Math.floor(rand() * 4)]);
-    for (let j = 0; j < 128; j++)
-      for (let i = 0; i < 128; i += 2) {
-        const x = a * 256 + i * 2,
-          y = b * 256 + j * 2;
-        const damp = Math.sin(x / 117 - y / 83) + Math.sin(x / 41 + y / 58) * 0.5 + rand() * 0.36;
-        if (damp > 1.3) rect(g, i, j, 2, 1, '#d8e2d316');
-        else if (damp < -1.12) rect(g, i, j, 2, 1, '#0f28342e');
-        else if (rand() < 0.03) rect(g, i, j, 2, 1, rand() < 0.5 ? '#dbe2cf2c' : '#10252f3a');
-      }
+    grains(g, 128, 128, (i, j) => {
+      const x = a * 256 + i * 2,
+        y = b * 256 + j * 2;
+      const damp = Math.sin(x / 117 - y / 83) + Math.sin(x / 41 + y / 58) * 0.5 + rand() * 0.36;
+      if (damp > 1.3) return '#d8e2d316';
+      if (damp < -1.12) return '#0f28342e';
+      return rand() < 0.03 && (rand() < 0.5 ? '#dbe2cf2c' : '#10252f3a');
+    });
     rect(g, 0, 0, 128, 1, '#112833a0');
     rect(g, 0, 1, 128, 1, '#d6e0cf30');
     rect(g, 0, 0, 1, 128, '#112833a0');

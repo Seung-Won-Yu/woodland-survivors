@@ -20,8 +20,9 @@ export function selectAudioEvents(events) {
 }
 
 // Short synthesized cues keep the game self-contained. No media requests or autoplay.
-export function createAudio({fieldMix = false} = {}) {
-  let context = null, noiseBuffer = null, fieldBus = null, suspended = false;
+// `cues` replaces or adds sounds by event name; a game keeps its own in its own folder.
+export function createAudio({fieldMix = false, cues = {}} = {}) {
+  let context = null, noiseBuffer = null, fieldBus = null, master = null, level = 1, suspended = false;
   const lastLane = new Map();
   const lastEvent = new Map();
   let dangerUntil = 0;
@@ -29,8 +30,11 @@ export function createAudio({fieldMix = false} = {}) {
     try {
       context ??= new (window.AudioContext || window.webkitAudioContext)();
       if (fieldMix && !fieldBus) {
+        master = context.createGain();
+        master.gain.value = level;
+        master.connect(context.destination);
         fieldBus = context.createGain();
-        fieldBus.connect(context.destination);
+        fieldBus.connect(master);
       }
       if (suspended || context.state !== 'running') context.resume().catch(() => {});
       suspended = false;
@@ -83,12 +87,13 @@ export function createAudio({fieldMix = false} = {}) {
     const lane = bossSignal?'boss-signal':mortar?'mortar':powerImpact?'power-impact':impact?'impact':IMPORTANT.includes(event)?'important':CASTS.includes(event)?'cast':'background';
     const laneGap = impact ? .085 : .045;
     // A short foreground window separates being hit from dealing damage in a crowd.
-    if (event !== 'hurt' && !bossSignal && !mortar && !['boss-warning','boss-charge'].includes(event) && now < dangerUntil) return;
+    if (event !== 'hurt' && !bossSignal && !mortar && !['boss-warning','boss-charge'].includes(event) && !cues[event] && now < dangerUntil) return;
     const cooldown = mortar ? .28 : event==='relic-proc' ? .35 : event==='inferno-embers' ? .20 : event==='rifle-hit' ? .18 : impact ? .085 : lane==='cast' ? .11 : ['xp', 'kill'].includes(event) ? .16 : .06;
     if ((event !== 'hurt' && now - (lastLane.get(lane) ?? -1) < laneGap) || now - (lastEvent.get(event) ?? -1) < cooldown) return;
     lastLane.set(lane, now);
     lastEvent.set(event, now);
-    const direct = context.destination;
+    const direct = master ?? context.destination;
+    if (cues[event]) return cues[event]({ now, note, transient });
     if (bossSignal) {
       // Keep live weapon tails underneath the short attack signal, then restore them smoothly.
       if (fieldBus) {
@@ -287,6 +292,11 @@ export function createAudio({fieldMix = false} = {}) {
     unlock,
     play,
     suspend,
+    // 0 to 1 over everything, music included.
+    volume(value) {
+      level = value;
+      master?.gain.setTargetAtTime(value, context.currentTime, .03);
+    },
     state: () => context?.state ?? 'uninitialized',
     // For the score: the same clock, and the bus that dips under boss signals.
     context: () => context,

@@ -1,17 +1,19 @@
 import { paintRack, paintCase, workstation } from './field-cache.js';
 import { paintFlame, paintDetonation, paintEmbers, paintDefeat } from './impact-art.js';
+import { FALL, fallShake, paintBarrage, paintEvolve, paintFall } from './moments.js';
 import { patrolBadge, partBadge, recoveryPulse } from './patrol-art.js';
 import {moduleAt,companion} from './capture-art.js';
 import { harborGround, paintTide } from './harbor-art.js';
 import { paintBurning, paintScorch } from './boss-art.js';
 import { railGround, paintLaneFloor, paintOpenLane, paintShelledLane, paintRelay, junctionView } from './rail-art.js';
 import { paintSky } from './sky-art.js';
-import * as V from './training/visual.js';
+import * as V from './combat-art.js';
 import { landingView, landfall } from './landfall.js';
-import { paint as paintLoot, icon as lootIcon } from './training/loot.js';
-import { loadFrontArt, loadFieldArt, missionImageUrl } from '../mission/art.js';
+import { paint as paintLoot, icon as lootIcon } from './loot-art.js';
+import { boxOf } from './art.js';
+import { GUN_BOXES } from './atlas.js';
 import { actor, blit, environmentProp, outlineActor } from './sprites.js';
-import { paintCoastVehicle } from '../reboot/vehicle-art.js';
+import { paintCoastVehicle } from './vehicle-art.js';
 import { paintLine } from './line-art.js';
 import { paintDrone } from './drone.js';
 import { paintLane, paintOpening } from './rush-art.js';
@@ -35,21 +37,6 @@ const PAL = [
   ['#696f66', '#535e58', '#3e4d4f'],
   ['#697c80', '#526971', '#254b59'],
 ];
-export async function loadArt() {
-  const kitWork = async (name) => {
-    const im = new Image();
-    im.src = missionImageUrl(name);
-    await im.decode();
-    return im;
-  };
-  const [actors, field, kit, shotgun] = await Promise.all([
-    loadFrontArt(),
-    loadFieldArt('auto'),
-    kitWork('field-kit-v018'),
-    kitWork('shotgun-v193'),
-  ]);
-  return { ...actors, ...field, kit, shotgun };
-}
 function circle(c, x, y, r, fill, stroke) {
   c.beginPath();
   c.arc(x, y, r, 0, TAU);
@@ -62,34 +49,8 @@ function circle(c, x, y, r, fill, stroke) {
     c.stroke();
   }
 }
-const cropped = new WeakMap();
-function crop(im) {
-  if (!im) return null;
-  if (cropped.has(im)) return cropped.get(im);
-  const canvas = document.createElement('canvas');
-  canvas.width = im.width;
-  canvas.height = im.height;
-  const cx = canvas.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0);
-  const d = cx.getImageData(0, 0, im.width, im.height).data;
-  let l = im.width,
-    t = im.height,
-    r = 0,
-    b = 0;
-  for (let y = 0; y < im.height; y++)
-    for (let x = 0; x < im.width; x++)
-      if (d[(y * im.width + x) * 4 + 3] > 80) {
-        l = Math.min(l, x);
-        r = Math.max(r, x);
-        t = Math.min(t, y);
-        b = Math.max(b, y);
-      }
-  const bounds = { x: l, y: t, w: r - l + 1, h: b - t + 1 };
-  cropped.set(im, bounds);
-  return bounds;
-}
 function image(c, im, x, y, width) {
-  const b = crop(im);
+  const b = im && boxOf(im);
   if (!b) return;
   blit(c, im, b, x - width / 2, y - (width * b.h) / b.w, width, (width * b.h) / b.w);
 }
@@ -134,6 +95,7 @@ export function createRenderer(canvas, art, training = null) {
       tiles.push(c.createPattern(tile, 'repeat'));
     }
   }
+  let lastBoss = null;
   function draw(s, { reduced = false, shake = null } = {}) {
     reducedFrame = reduced;
     if (!width || width !== (training?.w || innerWidth) || height !== (training?.h || innerHeight)) resize();
@@ -202,7 +164,7 @@ export function createRenderer(canvas, art, training = null) {
     if (s.line && Math.abs(s.line.y - cam.y) < s.view.height) paintLine(c, art, s, reduced);
     for (const h of s.hazards.filter((x) => x.type === 'ember' && visible(x)))
       paintEmbers(c, h, s.t, reduced);
-    if (s.wreck && !s.wreck.used) {
+    if (s.wreck && !s.wreck.used && !(s.t - s.clearedAt <= FALL.hull)) {
       const w = s.wreck;
       c.save();
       c.lineWidth = 3;
@@ -239,9 +201,23 @@ export function createRenderer(canvas, art, training = null) {
       ...s.enemies.filter((e) => visible(e)).map((e) => ({ y: e.y, draw: () => enemy(e, s) })),
       { y: s.player.y, draw: () => shadow(s.player.x, s.player.y, 38) },
     ];
+    if (s.boss) lastBoss = { body: s.boss, run: s.seed, stage: s.stage };
     if (s.boss && visible(s.boss, 250)) sorted.push({ y: s.boss.y, draw: () => boss(s.boss, s) });
-    if (s.wreck && visible(s.wreck)) sorted.push({ y: s.wreck.y, draw: () => wreck(s) });
-    if (s.gate && visible(s.gate)) sorted.push({ y: s.gate.y, draw: () => gate(s.gate, s) });
+    // The model is done with a beaten machine at once. The picture takes a second to come apart.
+    const since = !training && s.phase === 'clear' && lastBoss?.run === s.seed && lastBoss.stage === s.stage ? s.t - s.clearedAt : 99,
+      hull = since < FALL.hull ? lastBoss.body : null;
+    if (hull)
+      sorted.push({
+        y: hull.y,
+        draw() {
+          c.save();
+          if (!reduced) c.translate(fallShake(since), 0);
+          boss({ ...hull, charge: null, warmup: 0, turnUntil: 0, recoveringUntil: 0, exposed: 0 }, s);
+          c.restore();
+        },
+      });
+    if (s.wreck && !hull && visible(s.wreck)) sorted.push({ y: s.wreck.y, draw: () => wreck(s) });
+    if (s.gate && !hull && visible(s.gate)) sorted.push({ y: s.gate.y, draw: () => gate(s.gate, s) });
     sorted.sort((a, b) => a.y - b.y);
     for (const o of sorted) o.draw();
     for (const p of s.projectiles) {
@@ -267,6 +243,7 @@ export function createRenderer(canvas, art, training = null) {
       if (f.kind !== 'death' || !visible(f, 60)) continue;
       paintDefeat(c, f, reduced, count++ < 8, HELMET[s.stage]);
     }
+    if (since < FALL.seconds) paintFall(c, lastBoss.body, since, reduced);
     hero(s);
     if (training) {
       V.contacts(c, s, visible, reduced);
@@ -398,7 +375,7 @@ export function createRenderer(canvas, art, training = null) {
       .filter((d) => ['bomb', 'magnet', 'heal', 'shield'].includes(d.type) && dist(d, s.player) < 150)
       .sort((a, b) => dist(a, s.player) - dist(b, s.player))[0];
     if (!training || training.pass < 7) for (const d of s.drops.filter((d) => visible(d, 35))) pickup(d, s, d === nearbyPowerup);
-    if (s.wreck && !s.wreck.used && !s.captureTask && !s.residual && visible(s.wreck)) {
+    if (s.wreck && !hull && !s.wreck.used && !s.captureTask && !s.residual && visible(s.wreck)) {
       label(s.capture?.id===CAPTURES[s.stage].id || s.threat>=6 ? '분해' : '노획 / 분해',s.wreck.x,s.wreck.y+45,'#9bf3f6');
     }
     if (s.residual) {
@@ -440,7 +417,6 @@ export function createRenderer(canvas, art, training = null) {
     const [r, n] = cells[p.type];
     environmentProp(c, art, r, n, p.x, p.y, p.w, training && !p.solid ? 0.65 : 1);
   }
-  const kitTiles = new Map();
   function drawKit(id, x, y, w) {
     if (id === 'D') {
       paintDrone(c, x, y - w * 0.1, w);
@@ -450,18 +426,8 @@ export function createRenderer(canvas, art, training = null) {
       image(c, art.shotgun, x, y, w);
       return;
     }
-    const atlas = art.kit;
-    if (!atlas) return;
-    if (!kitTiles.has(id)) {
-      const col = { H: 0, R: 1, F: 2 }[id] ?? 0,
-        cell = atlas.width / 3;
-      const tile = document.createElement('canvas');
-      tile.width = cell;
-      tile.height = cell;
-      tile.getContext('2d').drawImage(atlas, col * cell, 0, cell, cell, 0, 0, cell, cell);
-      kitTiles.set(id, tile);
-    }
-    image(c, kitTiles.get(id), x, y, w);
+    const b = GUN_BOXES[id];
+    if (b && art.kit) blit(c, art.kit, b, x - w / 2, y - (w * b.h) / b.w, w, (w * b.h) / b.w);
   }
   function site(o, s) {
     if (o.used) {
@@ -547,8 +513,19 @@ export function createRenderer(canvas, art, training = null) {
       c.restore();
     }
   }
+  // Down on the spot, cap over boots, while the field goes grey around it.
+  function fallen(s) {
+    const p = s.player,
+      left = Math.cos(p.dir) < 0;
+    c.save();
+    c.translate(p.x + (left ? -26 : 26), p.y - 10);
+    c.rotate(left ? TAU / 4 : -TAU / 4);
+    outlineActor(c, art.operators, HEROES[s.operator].row, 0, 0, 0, 72, left);
+    c.restore();
+  }
   function hero(s) {
     const p = s.player;
+    if (s.status === 'result' && p.hp <= 0) return fallen(s);
     if (p.shield > 0) {
       c.globalAlpha = 0.65;
       circle(c, p.x, p.y - 22, 30, null, '#9bdde5');
@@ -575,7 +552,8 @@ export function createRenderer(canvas, art, training = null) {
     dashTrail(s, pose, mirror);
     c.save();
     if (p.invincible > 0 && p.dash <= 0 && Math.floor(s.t * 15) % 2 === 0) c.globalAlpha = 0.6;
-    outlineActor(c, art.operators, ...pose, p.x, p.y, 72, mirror);
+    const lit = !reducedFrame && s.effects.some((f) => f.kind === 'evolve' && f.life > f.maxLife * 0.84);
+    outlineActor(c, art.operators, ...pose, p.x, p.y, 72, mirror, lit ? 'hit' : '');
     c.restore();
     const drone = s.weapons.find((w) => w.id === 'D');
     if (drone) {
@@ -674,7 +652,8 @@ export function createRenderer(canvas, art, training = null) {
     }
     if (e.turned) paintScorch(c, e, s.stage, s.t, reducedFrame);
     if (hidden) grille();
-    if (s.stage === 0 && art.coastArmor)
+    if (!machine(s.stage)) plainHull(e.x, e.y + 38, 200, s.stage);
+    else if (s.stage === 0)
       paintCoastVehicle(c, art.coastArmor, {
         x: e.x,
         y: e.y,
@@ -686,8 +665,8 @@ export function createRenderer(canvas, art, training = null) {
         damaged: e.weakBroken,
         turretRemoved: e.weakBroken,
       });
-    else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
-    else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
+    else if (s.stage === 1) image(c, art.railBoss, e.x, e.y + 25, 220);
+    else image(c, art.portBoss, e.x, e.y + 35, 240);
     if (!hidden) grille();
     if (e.turned && !core) paintBurning(c, e, s.stage, s.t, reducedFrame);
     if (core) {
@@ -730,11 +709,34 @@ export function createRenderer(canvas, art, training = null) {
     if (e.turnUntil > s.t) label('형태 전환', e.x, e.y - 110, '#ffe3a0');
     c.restore();
   }
+  const machine = (stage) => [art.coastArmor, art.railBoss, art.portBoss][stage];
+  // A boss whose picture has not arrived still has to be seen: a plain hull in its own colours.
+  function plainHull(x, y, w, stage) {
+    const h = Math.round(w * 0.48),
+      [side, top] = [['#66673c', '#8d8c55'], ['#4f4b45', '#7b756b'], ['#3d4866', '#6878a3']][stage];
+    c.save();
+    c.translate(x - w / 2, y - h);
+    c.fillStyle = '#14181a';
+    c.fillRect(w * 0.28, -4, w * 0.44, h * 0.4);
+    c.fillRect(-4, h * 0.24, w + 8, h * 0.76 + 4);
+    c.fillStyle = side;
+    c.fillRect(w * 0.3, 0, w * 0.4, h * 0.34);
+    c.fillRect(0, h * 0.28, w, h * 0.42);
+    c.fillStyle = top;
+    c.fillRect(w * 0.3, 0, w * 0.4, 6);
+    c.fillRect(0, h * 0.28, w, 6);
+    c.fillStyle = '#2b3032';
+    c.fillRect(0, h * 0.72, w, h * 0.28);
+    c.fillStyle = '#545c5c';
+    for (let i = 0; i < 6; i++) c.fillRect(w * (0.05 + i * 0.16), h * 0.78, w * 0.1, h * 0.14);
+    c.restore();
+  }
   function wreck(s) {
     const w = s.wreck;
     c.save();
     c.globalAlpha = 0.68;
-    if (!s.stage && art.coastArmor)
+    if (!machine(s.stage)) plainHull(w.x, w.y + 16, 110, s.stage);
+    else if (!s.stage)
       paintCoastVehicle(c, art.coastArmor, {
         x: w.x,
         y: w.y,
@@ -745,8 +747,7 @@ export function createRenderer(canvas, art, training = null) {
         damaged: true,
         turretRemoved: true,
       });
-    else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, w.x, w.y + 14, 126);
-    else if (s.stage === 2 && art.portBoss) image(c, art.portBoss, w.x, w.y + 14, 126);
+    else image(c, machine(s.stage), w.x, w.y + 14, 126);
     c.restore();
     if (!w.used) moduleAt(c, CAPTURES[s.stage].id, w.x, w.y - 24, 58);
   }
@@ -907,6 +908,9 @@ export function createRenderer(canvas, art, training = null) {
       c.textAlign = 'center';
       c.fillStyle = f.color || '#d6f4db';
       c.fillText((f.kind === 'heal' ? '+' : '') + f.value, f.x, f.y - 20 - (1 - k) * 20);
+    } else if (f.kind === 'blast' && f.source === 'support' && !training) {
+      c.globalAlpha = 1;
+      paintBarrage(c, f, reduced);
     } else if (f.kind === 'blast' && f.source === 'R') {
       paintDetonation(c, f, reduced);
     } else if (['blast', 'fireblast', 'pulse', 'bomb', 'hostileblast'].includes(f.kind)) {
@@ -959,6 +963,8 @@ export function createRenderer(canvas, art, training = null) {
       }
       c.fillStyle = '#fff9d7';
       c.fillRect(-3, -3, 6, 6);
+    } else if (f.kind === 'evolve' && !training) {
+      paintEvolve(c, f, reduced);
     } else if (f.kind === 'evolve' || f.kind === 'reward' || f.kind === 'break') {
       circle(c, f.x, f.y - 20, 40 * (1.5 - k), null, f.kind === 'break' ? '#ffd29c' : '#f2bc5b');
     } else if (f.kind === 'slip') {

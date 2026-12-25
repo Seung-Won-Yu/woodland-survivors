@@ -1,5 +1,7 @@
 # 아트 제작 기록
 
+0.215의 `*-v215.webp` 7장과 `src/frontline/atlas.js`는 [pack-art.py](../scripts/pack-art.py)가 기존 PNG 원본을 화면에 필요한 크기로 줄이고 그림마다 경계를 한 번 재서 만듭니다. 새로 그린 그림은 없습니다. 글꼴 `Galmuri11-rift`와 `Galmuri11-Bold-rift`는 [pack-fonts.py](../scripts/pack-fonts.py)가 게임에 나오는 글자만 남긴 것이고, 원본 글꼴과 라이선스는 같은 폴더에 있습니다. 대원 도장은 [paint.js](../src/frontline/paint.js)가 기존 대원 그림의 옷 색만 실시간으로 바꿉니다. 그림이나 문구를 고치면 두 스크립트를 다시 실행합니다. 빠뜨리면 `npm test`가 알려 줍니다.
+
 0.214의 전장 대표 그림 `front-0-v214`~`front-2-v214`는 [front-pictures.mjs](../scripts/front-pictures.mjs)가 게임의 전장과 적, 보스 원화를 배치해 게임과 같은 코드로 그린 장면입니다. 날씨는 [sky-art.js](../src/frontline/sky-art.js), 불타는 보스는 [boss-art.js](../src/frontline/boss-art.js)가 실시간으로 그립니다. 전술, 날씨, 지령 아이콘 14개는 [draw-ui-kit.py](../scripts/draw-ui-kit.py)에 있습니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다.
 
 0.212의 아이콘, 드론과 광선, 창과 단추의 틀(`public/art/ui`)은 [draw-ui-kit.py](../scripts/draw-ui-kit.py)가 코드로 그립니다. 0.213에서 전장에 나는 드론은 [drone.js](../src/frontline/drone.js)가 그립니다. 외부 그림이나 생성 이미지를 쓰지 않았습니다. 고칠 때는 PNG가 아니라 스크립트를 바꾸고 다시 만듭니다.

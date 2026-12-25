@@ -20,7 +20,9 @@ h2 { font-size: var(--t2); line-height: 1.4; }
 h3 { font-size: var(--t2); line-height: 1.4; }
 ul, ol, dl { margin: 0; padding: 0; list-style: none; }
 dd { margin: 0; }
-p, li, dt, small, b, strong, .offer-detail { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+/* `break-word`, not `anywhere`: a counter in a narrow button must keep its own width. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+p, li, dt, small, b, strong, .offer-detail { text-wrap: pretty; }
 kbd { font: inherit; font-size: var(--t1); color: var(--muted); }
 .primary { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 4px 20px; font-size: var(--t3); }
 .overline { color: var(--action); font-size: var(--t1); }
@@ -29,7 +31,7 @@ kbd { font: inherit; font-size: var(--t1); color: var(--muted); }
 .mark { display: block; width: 24px; height: 24px; }
 
 /* Operators. The portrait and the small faces are cut from the same walk sheet as the field. */
-.operator-image, .face { background: url('../../art/mission/operators-v214.webp') 0 0 / 400% 600%; image-rendering: pixelated; }
+.operator-image, .face { background: var(--operators, url('../../art/mission/operators-v214.webp')) 0 0 / 400% 600%; image-rendering: pixelated; }
 .operator-image.daon { background-position: 0 40%; }
 .operator-image.maru { background-position: 0 80%; }
 .face {
@@ -44,6 +46,10 @@ kbd { font: inherit; font-size: var(--t1); color: var(--muted); }
 .face-daon { background-position: calc(var(--s) * -0.98) calc(var(--s) * -5.98); }
 .face-maru { background-position: calc(var(--s) * -1.16) calc(var(--s) * -11.68); }
 
+/* The last second of a run: the field drains, the verdict comes after. */
+#world { transition: filter 0.5s; }
+body[data-end='lost'] #world { filter: grayscale(0.85) brightness(0.55); }
+body[data-end] :is(#coast-signal, #boss-hud, .equipment) { visibility: hidden; }
 #world { position: fixed; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 body:not([data-scene='field']) :is(#world, #danger) { visibility: hidden; }
 #ui {
@@ -60,7 +66,7 @@ body:not([data-scene='field']) :is(#world, #danger) { visibility: hidden; }
 }
 /* Screens outside the fight keep the hangar behind them instead of a blank field. */
 body:is([data-scene='detail'], [data-scene='report']) #ui {
-  background: linear-gradient(#101b25a8, #101b25d9), url('../../art/mission/hangar-v014.webp') center / cover;
+  background: linear-gradient(#101b25a8, #101b25d9), url('../../art/mission/hangar-v215.webp') center / cover;
 }
 body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--panel); overflow: hidden; }
 
@@ -77,7 +83,7 @@ body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--pan
   padding: var(--top) var(--right) var(--bottom) var(--left);
   background:
     linear-gradient(90deg, #101b2520, transparent 35%, #101b25db 74%),
-    url('../../art/mission/hangar-v014.webp') center / cover;
+    url('../../art/mission/hangar-v215.webp') center / cover;
   overflow: hidden;
 }
 .lobby header { grid-area: head; display: flex; align-items: center; justify-content: space-between; }
@@ -92,6 +98,16 @@ body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--pan
 .launch-panel { grid-area: panel; align-self: center; display: grid; gap: 16px; }
 .launch-panel h1 { font-size: var(--t5); }
 .launch-panel > .primary { min-height: 76px; font-size: var(--t4); }
+.sortie { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+.sortie .primary { min-height: 76px; font-size: var(--t4); }
+.primary > span:first-child { display: grid; text-align: left; line-height: 1.15; }
+.primary small { color: #4d3a1a; font-weight: 400; line-height: 1.4; }
+.today { display: grid; grid-template-columns: auto auto; place-content: center; align-items: center; justify-items: center; gap: 2px 8px; padding: 0; }
+.today small { grid-column: 1 / -1; color: var(--ink); line-height: 14px; }
+.today .leaf:only-of-type { grid-column: 1 / -1; }
+.leaf { display: grid; width: 36px; text-align: center; color: #2b2416; background: #efe9cf; box-shadow: 0 0 0 2px var(--key); }
+.leaf i { font-size: var(--t1); line-height: 13px; font-style: normal; color: #fff3cf; background: #b8402c; }
+.leaf b { font-size: var(--t3); line-height: 24px; }
 .role { color: #dfe2d2; }
 .resume-note { padding: 4px 8px; }
 .hero-switch, .lobby-nav, .grades { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
@@ -132,7 +148,7 @@ body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--pan
     --figure: 272px;
     grid-template: 'head' auto 'hero' minmax(0, 1fr) 'panel' auto 'foot' auto / minmax(0, 1fr);
     padding-inline: 20px;
-    background-image: linear-gradient(0deg, #101b25fc 0%, #101b25e8 38%, transparent 66%), url('../../art/mission/hangar-v014.webp');
+    background-image: linear-gradient(0deg, #101b25fc 0%, #101b25e8 38%, transparent 66%), url('../../art/mission/hangar-v215.webp');
     background-position: 58% center;
   }
   .launch-panel { padding-top: 12px; gap: 10px; }
@@ -142,25 +158,26 @@ body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--pan
 }
 @media (max-width: 700px) and (orientation: portrait) and (max-height: 739px) {
   .lobby { --figure: 176px; }
-  .launch-panel > .primary { min-height: 60px; }
+  .launch-panel > .primary, .sortie .primary { min-height: 60px; }
   .lobby-nav :is(button, a) { min-height: 56px; }
 }
 @media (max-width: 700px) and (orientation: portrait) and (max-height: 619px) {
   .lobby { --figure: 132px; }
   .order-line { display: none; }
   .launch-panel { padding-top: 8px; gap: 8px; }
-  .launch-panel > .primary { min-height: 52px; font-size: var(--t3); }
+  .launch-panel > .primary, .sortie .primary { min-height: 52px; font-size: var(--t3); }
   .lobby-nav :is(button, a) { min-height: 44px; }
   .lobby-nav .item { display: none; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .lobby { --figure: min(320px, 100vh - 64px); grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
-  .launch-panel { gap: 8px; }
+  .launch-panel { gap: 6px; }
   .launch-panel h1 { font-size: var(--t4); }
   .role, .grade small { display: none; }
-  .fronts .front-pic { height: 40px; }
+  .fronts .front-pic { height: 38px; }
+  .today small { display: none; }
   .lobby-nav { margin-top: 0; }
-  .launch-panel > .primary { min-height: 52px; font-size: var(--t3); }
+  .launch-panel > .primary, .sortie .primary { min-height: 52px; padding-block: 0; font-size: var(--t3); }
   .lobby-nav :is(button, a) { min-height: 44px; }
   .lobby-nav .item { display: none; }
   .logo { font-size: var(--t4); line-height: 40px; }
@@ -228,9 +245,9 @@ body[data-scene='lobby'] #ui { display: block; padding: 0; background: var(--pan
 #coast-signal[data-mode='growth'] i { clip-path: polygon(50% 0, 92% 50%, 50% 100%, 8% 50%); }
 #coast-signal[data-mode='reward'] i { clip-path: polygon(0 5%, 50% 40%, 100% 5%, 100% 50%, 50% 90%, 0 50%); }
 #boss-hud { width: min(36vw, 460px); padding: 2px 8px 6px; }
-#boss-name { color: #ffb3a4; }
+#boss-name { color: #ffb3a4; font-size: var(--t1); font-weight: 400; }
 #boss-hud > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
-#boss-hud small { color: var(--ink); }
+#boss-hint { color: var(--ink); font-size: var(--t2); line-height: 1.3; }
 #boss-hp { position: relative; height: 18px; margin-top: 2px; background: #3a2428; border: 2px solid var(--key); overflow: hidden; }
 #boss-hp i { position: absolute; inset: 0; background: linear-gradient(#ffc7b8 0 22%, #f2553f 0 68%, #9c2a22 0); transform: scaleX(var(--left)); transform-origin: 0 50%; }
 #boss-hp .ghost { background: #ffe1b0; }
@@ -285,11 +302,17 @@ body:has(#stage-banner:not(:empty)) #coast-signal { visibility: hidden; }
 #stage-banner small { display: block; font-size: var(--t2); color: var(--ink); text-shadow: var(--stroke); }
 #stage-banner b { font-size: var(--t6); line-height: 1.2; }
 #stage-banner span { display: block; margin-top: 8px; font-size: var(--t2); text-shadow: var(--stroke); }
+/* A machine owns the upper half of the field, falling or fighting. Its news goes under the operator. */
+#stage-banner.low { top: 66%; }
+body[data-scene='field']:has(#stage-banner:not(:empty)) #toast { visibility: hidden; }
 #toast { position: fixed; left: 50%; bottom: 110px; z-index: 20; transform: translateX(-50%); width: max-content; max-width: min(360px, 85%); padding: 2px 10px; font-size: var(--t1); pointer-events: none; }
 #toast:empty { display: none; }
 #toast:has(.loot-toast-art) { display: flex; align-items: center; gap: 12px; }
 .loot-toast-art { display: flex; }
 #toast :is(b, small) { display: block; }
+.order-toast { display: flex; align-items: center; gap: 10px; }
+#toast .order-toast .pay { color: var(--action); white-space: nowrap; }
+.order-toast small { color: var(--xp); line-height: 1.3; }
 body:not([data-scene='field']) #toast { bottom: 16px; }
 body[data-scene='field']:has(#ui:not([hidden])) :is(#toast, #stage-banner, #coast-signal, #boss-hud) { visibility: hidden; }
 /* Fresh wounds and low health colour the edge of the screen, never the middle of the fight. */
@@ -334,7 +357,6 @@ body[data-scene='field']:has(#ui:not([hidden])) :is(#toast, #stage-banner, #coas
 @media (max-width: 700px) and (orientation: portrait) {
   body[data-scene='field']:has(#interact:not([hidden])) #toast { bottom: auto; top: calc(var(--top) + 154px); }
   body[data-scene='field']:has(#interact:not([hidden])):has(#boss-hud:not([hidden])) #toast { top: calc(var(--top) + 194px); }
-  body[data-scene='field']:has(#interact:not([hidden])):has(#stage-banner:not(:empty)) #toast { visibility: hidden; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
   :is(#coast-signal, #boss-hud) { top: var(--top); }
@@ -351,4 +373,9 @@ body[data-scene='field']:has(#ui:not([hidden])) :is(#toast, #stage-banner, #coas
 @media (prefers-reduced-motion: no-preference) {
   .hp-bar i, .xp-strip i { transition: width 0.12s linear; }
   #boss-hp .ghost { transition: transform 0.45s 0.2s ease-out; }
+}
+
+/* On a small screen an open choice stands alone: no plates behind its title, no dead buttons beside it. */
+@media (max-width: 700px), (max-height: 540px) {
+  body:has(.choice-sheet) :is(.vitals, .score, .equipment, #controls) { visibility: hidden; }
 }

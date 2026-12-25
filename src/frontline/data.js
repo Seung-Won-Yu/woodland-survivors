@@ -1,5 +1,5 @@
 // RIFT 1.1 production data. Rules and catalog parity are checked by frontline.test.mjs.
-export const VERSION = '0.214.1';
+export const VERSION = '0.215.0';
 // Everything the game says about an operator. Rename one by editing `name`.
 export const HEROES = {
   hajin: {
@@ -38,8 +38,8 @@ export const HEROES = {
     role: '코앞의 적을 쓰러뜨리면 보호막이 생겨요',
     how: [
       '몇 걸음 안에서 쓰러뜨린 적만 세요',
-      '12명마다 보호막을 8 얻고 16까지 쌓아요',
-      '보호막은 5초 동안 남아요. 계속 붙어서 이어 가세요',
+      '12명을 채우면 보호막을 6 얻어요. 10초마다 한 번이에요',
+      '보호막은 5초 동안 남아요. 그사이 더 깊이 파고드세요',
     ],
   },
 };
@@ -53,6 +53,19 @@ export const GRADES = [
   { name: '강화', note: '적이 더 많이 몰려와요', spawn: 1.35, hp: 1.1, boss: 1.25, elite: 1, hurt: 1.1, pay: 1.25 },
   { name: '정예', note: '정예가 두 배로 나오고 적이 단단해요', spawn: 1.4, hp: 1.3, boss: 1.5, elite: 2, hurt: 1.2, pay: 1.5 },
   { name: '한계', note: '맞으면 더 아프고 보스가 오래 버텨요', spawn: 1.4, hp: 1.3, boss: 1.65, elite: 2, hurt: 1.3, pay: 2 },
+];
+// Taken on by hand after the last grade. No reward but pay and a line in the record.
+export const CLAUSES = [
+  { id: 'dry', name: '구급 두절', line: '적이 구급 상자를 떨어뜨리지 않아요' },
+  { id: 'hunt', name: '정예 추격', line: '정예가 더 빠르고 단단하게, 자주 와요' },
+  { id: 'hull', name: '증가 장갑', line: '보스 내구가 35% 늘어요' },
+  { id: 'sky', name: '악천후', line: '세 전선 모두 날씨가 궂어요' },
+  { id: 'fixed', name: '선택 고정', line: '강화를 다시 뽑을 수 없어요' },
+];
+export const PACKS = [
+  { id: 'reroll', name: '예비 도면', line: '강화를 한 번 더 다시 뽑아요', cost: 15 },
+  { id: 'charge', name: '선발 포대', line: '지원을 가득 채우고 시작해요', cost: 20 },
+  { id: 'relic', name: '전리품 꾸러미', line: '전리품 하나를 들고 시작해요', cost: 30 },
 ];
 export const LINKS = [
   ['H', 'R', 'conduction', '전도 탄막'],
@@ -383,7 +396,7 @@ export const GUNS = {
   F: { name: '화염방사기', damage: 10, frequency: 1 / 0.3, range: 165, color: '#f7a343' },
   R: { name: '로켓', damage: 32, frequency: 1 / 1.1, range: 300, color: '#f4bb7a' },
   S: { name: '산탄총', damage: 12, frequency: 1.5, range: 180, pierce: 1, repeat: 0.5, shove: 14, color: '#e6d6b3' },
-  D: { name: '드론', damage: 22, frequency: 1, range: 180, pierce: 1, color: '#8edaf5' },
+  D: { name: '드론', damage: 29, frequency: 1, range: 200, pierce: 1, color: '#8edaf5' },
   L: { name: '레이저', damage: 9, frequency: 5, range: 320, color: '#a7edf5' },
 };
 // Reaching L6 asks one question per gun. The first form does more of the same, the second wants

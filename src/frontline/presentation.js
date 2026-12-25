@@ -224,7 +224,8 @@ export function mapSiteSymbol(o) {
     vendor: 'M-75-40H75L60 0H-60Z M-50 0V60H50V0',
     event: 'M-60-45H60V40H-60Z M-80 40H80',
   }[o.type];
-  return `<g transform="translate(${o.x} ${o.y})" fill="${color}" stroke="${color}" stroke-width="14"><path d="${shape}" fill="none"/></g>`;
+  // Drawn at the size a thumb-wide map needs. The way to the boss is the biggest mark on it.
+  return `<g transform="translate(${o.x} ${o.y}) scale(${o.type === 'beacon' ? 3 : 1.9})" fill="none" stroke-linejoin="round"><path d="${shape}" stroke="#101b25" stroke-width="38"/><path d="${shape}" stroke="${color}" stroke-width="16"/></g>`;
 }
 // Exact numbers for this many copies. Falls back to the catalogue line when there is no number.
 export function relicImpact(s, id, n = s.relics[id] || 1) {

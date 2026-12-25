@@ -1,4 +1,4 @@
-import { actor } from '../sprites.js';
+import { actor } from './sprites.js';
 const TAU = Math.PI * 2;
 function polygon(c, points, fill) {
   c.fillStyle = fill;

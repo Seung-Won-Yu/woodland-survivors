@@ -1,5 +1,6 @@
 // A tidal line, access road and broken piers in world coordinates. None are collision geometry.
 import { environmentProp } from './sprites.js';
+import { grains, noise, rect, tile } from './tile-cache.js';
 
 // Match the normal 1100 x 620 field in landscape. Give the tall rack a little
 // headroom at spawn, then release the camera continuously as the player leaves.
@@ -10,26 +11,6 @@ export function landingView(width, height, base, player, spawn) {
   return { scale, y: player.y - lead };
 }
 
-const cache = new Map();
-function tile(key, w, h, paint) {
-  if (!cache.has(key)) {
-    const image = document.createElement('canvas');
-    image.width = w;
-    image.height = h;
-    paint(image.getContext('2d'));
-    if (cache.size >= 96) cache.delete(cache.keys().next().value);
-    cache.set(key, image);
-  }
-  return cache.get(key);
-}
-function rect(c, x, y, w, h, color) {
-  c.fillStyle = color;
-  c.fillRect(Math.round(x), Math.round(y), w, h);
-}
-function noise(n) {
-  let i = n >>> 0;
-  return () => (i = (Math.imul(i, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
 function roadX(y) {
   return Math.round(816 + Math.sin(y / 234) * 64 + Math.max(0, 2630 - y) * 0.84);
 }
@@ -40,35 +21,37 @@ function sand(a, b) {
   return tile('sand' + a + ':' + b, 128, 128, (g) => {
     const rand = noise(a * 4427 + b * 11861);
     // Broad patches of windblown sand. Break up the edges along the wind, not the tile grid.
-    for (let j = 0; j < 128; j++) {
-      const y = b * 256 + j * 2;
-      const road = roadX(y);
-      const bank = waterline(y);
-      const ridge = Math.sin(y / 53) * 1.7 + Math.sin(y / 17) * 0.46;
-      for (let i = 0; i < 128; i += 2) {
-        const x = a * 256 + i * 2;
-        const curve = Math.sin(x / 106 + y / 76) + Math.sin(x / 37 - y / 52) * 0.34 + ridge + rand() * 0.32;
-        const d = Math.abs(x - road);
-        const grit = Math.sin(y / 16 + x / 36) * 9 + rand() * 17;
-        let color;
-        if (x < bank + 36 + grit) color = '#ffe3a346';
-        else if (d < 72 + grit) color = rand() < 0.13 ? '#735b453f' : '#80543a2b';
-        else if (d < 85 + grit) color = '#ffd88538';
-        else if (curve > 2.1) color = '#fff0ad21';
-        else if (curve > 1.25) color = '#ffdd9114';
-        else if (curve < -2.22) color = '#85533224';
-        else if (curve < -1.7) color = '#66391613';
-        if (color) rect(g, i, j, 2, 1, color);
+    let line = -1,
+      y, road, bank, ridge;
+    grains(g, 128, 128, (i, j) => {
+      if (j !== line) {
+        line = j;
+        y = b * 256 + j * 2;
+        road = roadX(y);
+        bank = waterline(y);
+        ridge = Math.sin(y / 53) * 1.7 + Math.sin(y / 17) * 0.46;
       }
-      if ((128 * b + j) % 5 === 0) {
+      const x = a * 256 + i * 2;
+      const curve = Math.sin(x / 106 + y / 76) + Math.sin(x / 37 - y / 52) * 0.34 + ridge + rand() * 0.32;
+      const d = Math.abs(x - road);
+      const grit = Math.sin(y / 16 + x / 36) * 9 + rand() * 17;
+      if (x < bank + 36 + grit) return '#ffe3a346';
+      if (d < 72 + grit) return rand() < 0.13 ? '#735b453f' : '#80543a2b';
+      if (d < 85 + grit) return '#ffd88538';
+      if (curve > 2.1) return '#fff0ad21';
+      if (curve > 1.25) return '#ffdd9114';
+      if (curve < -2.22) return '#85533224';
+      return curve < -1.7 && '#66391613';
+    });
+    // Tread marks of whatever came up the road first.
+    for (let j = 0; j < 128; j++)
+      if ((128 * b + j) % 5 === 0)
         for (const side of [-1, 1]) {
-          const x = Math.round((road - 256 * a) / 2) + side * 20;
+          const x = Math.round((roadX(b * 256 + j * 2) - 256 * a) / 2) + side * 20;
           rect(g, x, j, 9, 3, '#58392031');
           rect(g, x, j + 3, 9, 1, '#fce29c4b');
           rect(g, x + 2, j, 2, 1, '#58392037');
         }
-      }
-    }
     for (let j = 0; j < 14; j++) {
       const x = rand() * 128,
         y = rand() * 128;

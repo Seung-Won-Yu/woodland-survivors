@@ -24,10 +24,11 @@ const GEAR = {
 export const gunLine = (id) => GEAR[id][1];
 const formNames = (id) => `진화 · ${FORMS[id].map((f) => f.name).join(' / ')}`;
 const FUSION = {
-  conduction: ['로켓이 터지면 최대 6번 전기가 번져요', '기관총과 로켓의 공격은 그대로 이어져요'],
-  thermobaric: ['불붙은 무리에 로켓이 닿으면 한 번 더 터져요', '화염방사기와 로켓의 공격은 그대로 이어져요'],
-  incendiary: ['기관총이 맞은 자리에 불이 남아요', '기관총과 화염방사기의 공격은 그대로 이어져요'],
+  conduction: ['로켓이 터지면 최대 6번 전기가 번져요', '기관총과 로켓이 피해·연사 ×1.1'],
+  thermobaric: ['불붙은 무리에 로켓이 닿으면 한 번 더 터져요', '화염방사기와 로켓이 피해·연사 ×1.1'],
+  incendiary: ['기관총이 맞은 자리에 불이 남아요', '기관총과 화염방사기가 피해·연사 ×1.1'],
 };
+const OVERCHARGE = { H: '이중 급탄', F: '고압 노즐', R: '연속 발사관', S: '이중 장전', D: '편대 비행', L: '과열 렌즈' };
 export const fusionName = (id) => LINKS.find((link) => link[2] === id)?.[3];
 export const fusionLine = (id) => FUSION[id][0];
 
@@ -150,14 +151,17 @@ export function describe(run, c) {
   switch (c.kind) {
     case 'rank':
       return rankCard(run, c);
-    case 'weapon':
+    case 'weapon': {
+      const last = run.overlay.type === 'level' && run.weapons.length === 2;
       return {
         title: GUNS[c.id].name,
         rows: [GEAR[c.id][1]],
         detail: formNames(c.id),
-        kind: `새 무기 · ${GEAR[c.id][0]}`,
+        kind: last ? '세 번째 무기 · 빈 자리' : `새 무기 · ${GEAR[c.id][0]}`,
         image: weaponArt(c.id),
+        tone: last ? 'plan-step' : '',
       };
+    }
     case 'tactic':
       return {
         title: TACTICS[c.id].name,
@@ -208,9 +212,9 @@ export function describe(run, c) {
       };
     case 'overcharge':
       return {
-        title: `${GUNS[c.id].name} 과충전`,
+        title: OVERCHARGE[c.id],
         rows: ['피해 ×1.2 · 연사 ×1.2'],
-        detail: '합체 대신 이 무기 하나를 밀어줘요',
+        detail: `${GUNS[c.id].name} 하나에 힘을 모두 실어요`,
         kind: '집중 개조 · 개조권 1',
         image: weaponArt(c.id),
       };
