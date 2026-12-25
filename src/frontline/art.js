@@ -14,7 +14,7 @@ async function picture(name) {
   return image;
 }
 const sheet = async (name) => ({ image: await picture(name), ...SHEETS[name] });
-// A machine that failed to load would be an invisible boss. Ask again before giving up.
+// Until its picture arrives a boss is a plain hull. Ask again before giving up.
 async function patient(name) {
   for (let wait = 500; ; wait *= 3)
     try {
@@ -39,9 +39,24 @@ export async function loadArt(arrived = () => {}) {
   for (const part of parts) part.then(() => arrived(++here / parts.length), () => {});
   const [operators, enemies, environment, fronts, materials, kit, shotgun] = await Promise.all(parts);
   const art = { operators, enemies, environment, fronts, materials, kit, shotgun };
-  // Settled on its own: `rest` never rejects, a missing wagon is only a plain prop.
-  art.rest = Promise.all(
-    Object.entries(MACHINES).map(([key, name]) => patient(name).then((image) => (art[key] = image)).catch(() => null)),
-  );
+  // Asks for the machines that are still missing, one round at a time, and never rejects. The field calls
+  // it for as long as something is missing, so a connection that comes back is noticed.
+  let asking = null,
+    rested = 0;
+  art.whole = false;
+  art.fill = () => {
+    if (art.whole || asking || performance.now() < rested) return asking;
+    asking = Promise.all(
+      Object.entries(MACHINES)
+        .filter(([key]) => !art[key])
+        .map(([key, name]) => patient(name).then((image) => (art[key] = image)).catch(() => null)),
+    ).then(() => {
+      art.whole = Object.keys(MACHINES).every((key) => art[key]);
+      rested = performance.now() + 8000;
+      asking = null;
+    });
+    return asking;
+  };
+  art.fill();
   return art;
 }

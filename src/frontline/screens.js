@@ -3,7 +3,7 @@ import { BOSSES, CAPTURES, CLAUSES, DOCTRINES, FORMS, GRADES, GUNS, HEROES, LINK
 import { DOCK, skies, stats } from './model.js';
 import { orderList } from './orders.js';
 import { DAILY_PAY, dailyPlan, dayKey, dayLabel, weekOf, weekday } from './daily.js';
-import { nextMark, packed, researchOptions, startGuns } from './profile.js';
+import { idlePack, nextMark, packed, researchOptions, startGuns } from './profile.js';
 import { coats, golden } from './paint.js';
 import { cause } from './guide.js';
 import { SITE_STYLE, mapSiteSymbol, relicImpact } from './presentation.js';
@@ -96,6 +96,11 @@ const packLine = (profile) => {
   const pack = packed(profile);
   return pack ? `<small>${pack.name} −${pack.cost} C</small>` : '';
 };
+// Where a whole row of buttons spends it, said once above them.
+const packNote = (profile) => {
+  const pack = packed(profile);
+  return pack ? ` <b class="spend">${pack.name} −${pack.cost} C</b>` : '';
+};
 // One stripe on the sleeve for every front taken that day.
 const chevrons = (n) =>
   `<span class="chevrons" role="img" aria-label="전선 ${n}곳 돌파">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -126,7 +131,7 @@ export function daily(profile, key) {
       wide: true,
       foot: profile.active
         ? '<button class="primary" data-action="continue">진행 중인 판으로 <span>▶</span></button>'
-        : `${mine ? '<button data-action="share">결과 공유</button>' : ''}<button class="primary" data-action="daily-launch">${mine ? '한 번 더' : '출격'} <span>▶</span></button>`,
+        : `${mine ? `<button data-action="share" data-day="${key}">결과 공유</button>` : ''}<button class="primary" data-action="daily-launch" data-day="${key}">${mine ? '한 번 더' : '출격'} <span>▶</span></button>`,
     },
   );
 }
@@ -185,7 +190,7 @@ const PACK_ICON = { reroll: 'growth_wrench', charge: 'barrage', relic: 'decline'
 const packs = (profile) =>
   `<section class="shelf packs"><h2>사전 보급 <small>다음 출격 한 번에 하나</small></h2><div class="switchboard">${PACKS.map(
     (x) =>
-      `<button data-pack="${x.id}" aria-pressed="${profile.pack === x.id}" ${profile.credits < x.cost && profile.pack !== x.id ? 'disabled' : ''}>${icon(PACK_ICON[x.id])}<span><b>${x.name}</b><small>${x.line}</small></span><b class="price">${x.cost} C</b></button>`,
+      `<button data-pack="${x.id}" aria-pressed="${profile.pack === x.id && !idlePack(profile, x.id)}" ${idlePack(profile, x.id) || (profile.credits < x.cost && profile.pack !== x.id) ? 'disabled' : ''}>${icon(PACK_ICON[x.id])}<span><b>${x.name}</b><small>${idlePack(profile, x.id) ? '선택 고정 조항에서는 쓸 수 없어요' : x.line}</small></span><b class="price">${x.cost} C</b></button>`,
   ).join('')}</div></section>`;
 // The paint shop. Trying a coat on is free; the button under the chips buys it.
 function paintShop(profile, hero, trying) {
@@ -436,7 +441,7 @@ const keepKit = '<button data-action="keep-kit">아껴 두고 기본 무장으�
 export const kitScreen = (profile) =>
   shell(
     '희귀 무장',
-    `<p>고르는 즉시 출격해요. ${profile.harborPass}번 남았어요.</p>${kits()}`,
+    `<p>고르는 즉시 출격해요. ${profile.harborPass}번 남았어요.${packNote(profile)}</p>${kits()}`,
     { foot: keepKit },
   );
 
@@ -504,8 +509,8 @@ function dayReport(run, profile) {
     }</small></div>
     <dl class="tally">${cell('KO', kills(run))}${cell('연속', run.counts.streak || 0)}${cell('남은 HP', Math.max(0, Math.round(run.player.hp)))}${cell('크레딧', run.payout + paid, { sign: '+', tone: 'pay' })}</dl></div>
     ${week(profile, run.daily)}${orderReport(run, profile)}
-    <button class="primary" data-action="daily-launch">한 번 더 <span>▶</span></button>
-    <div class="result-links"><button data-action="share">결과 공유</button><button data-action="daily">오늘의 작전</button><button data-action="home">로비</button></div></section>`;
+    <button class="primary" data-action="daily-launch" data-day="${run.daily}">한 번 더 <span>▶</span></button>
+    <div class="result-links"><button data-action="share" data-day="${run.daily}">결과 공유</button><button data-action="daily">오늘의 작전</button><button data-action="home">로비</button></div></section>`;
 }
 // Why it ended, and what to do about it. Only when it ended badly.
 function wound(run) {
@@ -525,7 +530,7 @@ export function report(run, profile, { hero, starter, fresh, opened, record, joi
       <p class="result-near">${opened ? `다음 등급 <b>${josa(GRADES[opened].name, '이/가')}</b> 열렸어요` : '세 전선을 모두 뚫고 돌아왔어요'}</p>${news}${tally(run, record)}
       <div class="haul">${loot ? icon(loot.id) : ''}<span>Lv.${run.level} · ${run.fusion ? fusionName(run.fusion) : names(run.weapons)}<strong>항구에서 얻은 것 · ${loot ? loot.name : '50 G'}</strong></span></div></div>
       ${orderReport(run, profile)}${goal(profile, run, fresh)}
-      <div class="rearm">${gradePicker(profile)}<small>희귀 무장을 골라 바로 출격해요</small>${kits()}${keepKit}</div>${links('로비로')}</section>`;
+      <div class="rearm">${gradePicker(profile)}<small>희귀 무장을 골라 바로 출격해요${packNote(profile)}</small>${kits()}${keepKit}</div>${links('로비로')}</section>`;
   }
   return `<section class="sheet plate result-sheet"><div class="debrief">${lastShot(over, run.won ? '항구 격파' : run.extracted ? '귀환 성공' : '전투 종료', run.won || run.extracted)}
     <p class="result-near">${esc(nearMiss(run, record))}</p>${wound(run)}${news}${tally(run, record)}</div>

@@ -137,6 +137,8 @@ export function readProfile(storage) {
       p.orders = { ...emptyOrders(), medals: Math.max(0, Math.floor(Number(o?.medals)) || 0) };
     for (const key of ['soundLevel', 'musicLevel'])
       if (!(Number.isInteger(p.settings[key]) && p.settings[key] > 0 && p.settings[key] <= 5)) p.settings[key] = 5;
+    for (const r of p.recent)
+      for (const key of ['kills', 'score', 'credits', 'seconds', 'clauses', 'grade', 'stage']) r[key] = Number(r[key]) || 0;
     assign(p);
     p.daily = readDaily(p.daily);
     p.paint = readPaint(p.paint);
@@ -165,6 +167,10 @@ export function saveProfile(p, storage) {
     return false;
   }
 }
+// Another tab wrote `stored`. A run open here goes on only while it is the same run and no other tab took
+// it further or settled it. Everything else in the record is always the newer one.
+export const stillMine = (run, stored) =>
+  !stored.settled.includes(run.id) && stored.active?.id === run.id && stored.active.t <= run.t;
 // `progress` is [have, need] for goals that add up over several sorties.
 export function researchOptions(p) {
   const list = CAPTURES.map((x, i) => ({
@@ -257,12 +263,16 @@ export function buyResearch(p, id) {
 // The pack is paid for when the sortie starts. Too few credits, and the sortie goes without.
 export const packed = (p) => {
   const pack = PACKS.find((x) => x.id === p.pack);
-  return pack && p.credits >= pack.cost ? pack : null;
+  return pack && p.credits >= pack.cost && !idlePack(p, pack.id) ? pack : null;
 };
+// Under fixed choices a spare blueprint has nothing to do, so it is not sold.
+export const idlePack = (p, id) => id === 'reroll' && p.grade === GRADES.length - 1 && p.clauses.includes('fixed');
 export function packUp(p, s) {
   const pack = packed(p);
   if (!pack || s.t || s.stage || s.pack) return false;
   p.credits -= pack.cost;
+  // One pack for one sortie. The next one is picked again, never charged on its own.
+  p.pack = null;
   unpack(s, pack.id);
   return true;
 }

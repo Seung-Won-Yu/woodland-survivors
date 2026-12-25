@@ -652,7 +652,8 @@ export function createRenderer(canvas, art, training = null) {
     }
     if (e.turned) paintScorch(c, e, s.stage, s.t, reducedFrame);
     if (hidden) grille();
-    if (s.stage === 0 && art.coastArmor)
+    if (!machine(s.stage)) plainHull(e.x, e.y + 38, 200, s.stage);
+    else if (s.stage === 0)
       paintCoastVehicle(c, art.coastArmor, {
         x: e.x,
         y: e.y,
@@ -664,8 +665,8 @@ export function createRenderer(canvas, art, training = null) {
         damaged: e.weakBroken,
         turretRemoved: e.weakBroken,
       });
-    else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, e.x, e.y + 25, 220);
-    else if (art.portBoss) image(c, art.portBoss, e.x, e.y + 35, 240);
+    else if (s.stage === 1) image(c, art.railBoss, e.x, e.y + 25, 220);
+    else image(c, art.portBoss, e.x, e.y + 35, 240);
     if (!hidden) grille();
     if (e.turned && !core) paintBurning(c, e, s.stage, s.t, reducedFrame);
     if (core) {
@@ -708,11 +709,34 @@ export function createRenderer(canvas, art, training = null) {
     if (e.turnUntil > s.t) label('형태 전환', e.x, e.y - 110, '#ffe3a0');
     c.restore();
   }
+  const machine = (stage) => [art.coastArmor, art.railBoss, art.portBoss][stage];
+  // A boss whose picture has not arrived still has to be seen: a plain hull in its own colours.
+  function plainHull(x, y, w, stage) {
+    const h = Math.round(w * 0.48),
+      [side, top] = [['#66673c', '#8d8c55'], ['#4f4b45', '#7b756b'], ['#3d4866', '#6878a3']][stage];
+    c.save();
+    c.translate(x - w / 2, y - h);
+    c.fillStyle = '#14181a';
+    c.fillRect(w * 0.28, -4, w * 0.44, h * 0.4);
+    c.fillRect(-4, h * 0.24, w + 8, h * 0.76 + 4);
+    c.fillStyle = side;
+    c.fillRect(w * 0.3, 0, w * 0.4, h * 0.34);
+    c.fillRect(0, h * 0.28, w, h * 0.42);
+    c.fillStyle = top;
+    c.fillRect(w * 0.3, 0, w * 0.4, 6);
+    c.fillRect(0, h * 0.28, w, 6);
+    c.fillStyle = '#2b3032';
+    c.fillRect(0, h * 0.72, w, h * 0.28);
+    c.fillStyle = '#545c5c';
+    for (let i = 0; i < 6; i++) c.fillRect(w * (0.05 + i * 0.16), h * 0.78, w * 0.1, h * 0.14);
+    c.restore();
+  }
   function wreck(s) {
     const w = s.wreck;
     c.save();
     c.globalAlpha = 0.68;
-    if (!s.stage && art.coastArmor)
+    if (!machine(s.stage)) plainHull(w.x, w.y + 16, 110, s.stage);
+    else if (!s.stage)
       paintCoastVehicle(c, art.coastArmor, {
         x: w.x,
         y: w.y,
@@ -723,8 +747,7 @@ export function createRenderer(canvas, art, training = null) {
         damaged: true,
         turretRemoved: true,
       });
-    else if (s.stage === 1 && art.railBoss) image(c, art.railBoss, w.x, w.y + 14, 126);
-    else if (s.stage === 2 && art.portBoss) image(c, art.portBoss, w.x, w.y + 14, 126);
+    else image(c, machine(s.stage), w.x, w.y + 14, 126);
     c.restore();
     if (!w.used) moduleAt(c, CAPTURES[s.stage].id, w.x, w.y - 24, 58);
   }

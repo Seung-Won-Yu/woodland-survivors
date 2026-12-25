@@ -44,6 +44,7 @@ import {
   buyResearch,
   researchOptions,
   packUp,
+  stillMine,
   startGuns,
   nextMark,
 } from '../src/frontline/profile.js';
@@ -2353,6 +2354,63 @@ test('a pack is paid for once, at the start, and never on credit', () => {
   const kit = createRun(16, 'hajin', p);
   packUp(p, kit);
   assert.equal(Object.values(kit.relics).reduce((n, v) => n + v, 0), 1);
+});
+test('a pack is for one sortie, fits the gun that goes out and is not sold where it does nothing', () => {
+  const p = emptyProfile();
+  p.credits = 100;
+  p.pack = 'relic';
+  assert.ok(packUp(p, createRun(16, 'hajin', p)));
+  assert.equal(p.pack, null);
+  assert.equal(packUp(p, createRun(17, 'hajin', p)), false);
+  assert.equal(p.credits, 70);
+  for (let seed = 1; seed <= 1500; seed++) {
+    const q = { ...emptyProfile(), credits: 30, pack: 'relic' },
+      s = createRun(seed, 'hajin', q);
+    packUp(q, s);
+    const [id] = Object.keys(s.relics);
+    assert.ok(!['carbon_catalyst', 'split_fuse', 'thermobaric_heart', 'storm_relay', 'resonance_transmitter', 'capture_lens'].includes(id), `${seed}: ${id}`);
+  }
+  Object.assign(p, { credits: 100, pack: 'reroll', gradeOpen: 3, grade: 3, clauses: ['fixed'] });
+  const fixed = createRun(18, 'hajin', p, 3);
+  assert.equal(packUp(p, fixed), false);
+  assert.deepEqual([p.credits, fixed.rerolls], [100, 0]);
+  p.grade = 2;
+  assert.ok(packUp(p, createRun(18, 'hajin', p, 2)));
+});
+test('the bargain of the day is never offered again on its own coast', () => {
+  const p = emptyProfile();
+  for (let i = 0; i < 366; i++) {
+    const key = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10),
+      plan = dailyPlan(key),
+      s = dailyRun(plan, p);
+    assert.deepEqual(s.risks, [plan.risk]);
+    assert.ok(s.sites.every((o) => o.type !== 'risk' || o.risk !== plan.risk), key);
+    assert.equal(s.player.maxHp, plan.risk === 'pressure' ? 85 : 100);
+    assert.ok(s.player.hp <= s.player.maxHp);
+  }
+});
+test('a run goes on only in the tab that is furthest into it', () => {
+  const p = emptyProfile(),
+    run = createRun(9, 'hajin', p),
+    later = structuredClone(run);
+  run.t = 40;
+  assert.ok(stillMine(run, { ...p, active: { ...later, t: 40 } }));
+  assert.ok(stillMine(run, { ...p, active: { ...later, t: 12 } }));
+  assert.equal(stillMine(run, { ...p, active: { ...later, t: 41 } }), false);
+  assert.equal(stillMine(run, { ...p, active: null }), false);
+  assert.equal(stillMine(run, { ...p, active: { ...later, id: 'other' } }), false);
+  assert.equal(stillMine(run, { ...p, active: later, settled: [run.id] }), false);
+});
+test('numbers in the record are numbers by the time a screen prints them', () => {
+  const p = emptyProfile(),
+    day = { score: 9, stripes: 1, tries: 1, kills: 3, seconds: 20 };
+  p.daily.days = { '2026-12-25': day, '2026-12-24': { ...day, kills: '<b>' }, '2026-12-23': { score: 9, stripes: 1, tries: 1 } };
+  p.recent = [{ id: 'a', operator: 'hajin', kills: '<b>', clauses: '<b>', credits: 4, seconds: 30, grade: 1, stage: 0 }];
+  const storage = memory();
+  storage.setItem(STORAGE_KEY, JSON.stringify(p));
+  const read = readProfile(storage).profile;
+  assert.deepEqual(Object.keys(read.daily.days), ['2026-12-25']);
+  assert.deepEqual([read.recent[0].kills, read.recent[0].clauses, read.recent[0].credits], [0, 0, 4]);
 });
 test('clauses bite on the last grade alone, pay for themselves and stay out of the order of the day', () => {
   const p = emptyProfile();

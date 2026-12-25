@@ -10,7 +10,7 @@ import { railField } from './rules/rail.js';
 import { bossStep } from './rules/boss.js';
 import { crowdStep, duelling, enemyStep, lineStep, markPatrol, rejoin, surgeStep, trackMark } from './rules/foes.js';
 import { hazardStep } from './rules/hazards.js';
-import { openLevel } from './rules/choices.js';
+import { openLevel, takeRisk } from './rules/choices.js';
 import { dockReward, dropStep, taskStep } from './rules/field.js';
 export { clamp, dist, emit, finish, fx, hash, random, segmentDistance, sky, weapon, xpNeeded } from './rules/core.js';
 export { bonuses, droneAt, edge, stats } from './rules/stats.js';
@@ -129,6 +129,7 @@ export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
   };
   if (clause(s, 'sky')) s.skies = s.skies.map((x, i) => x || Object.keys(SKIES)[hash(`${seed}:clause:${i}`) % Object.keys(SKIES).length]);
   if (clause(s, 'fixed')) s.rerolls = 0;
+  for (const id of profile.risks || []) takeRisk(s, id);
   buildStage(s);
   emit(s, 'stage');
   return s;

@@ -14,7 +14,7 @@ import {
   finish,
   sky,
 } from './model.js';
-import { STORAGE_KEY, readProfile, saveProfile, settle, buyResearch, packUp, researchOptions, startGuns } from './profile.js';
+import { STORAGE_KEY, readProfile, saveProfile, settle, stillMine, buyResearch, packUp, researchOptions, startGuns } from './profile.js';
 import { painted, wear } from './paint.js';
 import { orderList } from './orders.js';
 import { dailyPlan, dailyRun, dayKey, shareText } from './daily.js';
@@ -115,9 +115,55 @@ let profile = loaded.profile,
   ordersMet = new Set(),
   lastDraw = null;
 
+const onDisk = () => {
+  try {
+    return storage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+// What this tab last read or wrote. Any other text in the store came from another tab.
+let seen = onDisk();
+function keep() {
+  const kept = saveProfile(profile, storage);
+  if (kept) seen = onDisk();
+  return kept;
+}
+// Called before anything here is spent, settled or saved. True when the screen moved on and the act is off.
+function catchUp() {
+  const text = onDisk();
+  if (!text || text === seen || profile.storageBlocked) return false;
+  // The books of this run are closed and saved. Its last picture has nothing left to write.
+  if (report) return true;
+  const stored = readProfile(storage).profile;
+  if (stored.storageBlocked) return false;
+  seen = text;
+  profile = stored;
+  applyVolume();
+  music.enable(profile.settings.music);
+  if (view === 'play' && run) {
+    if (stillMine(run, stored)) {
+      profile.active = run;
+      return false;
+    }
+    waiting = [];
+    bannerUntil = toastUntil = 0;
+    $('stage-banner').textContent = '';
+    danger.style.opacity = 0;
+    home();
+    notify('다른 탭에서 이 판을 이어 갔어요');
+    return true;
+  }
+  run = null;
+  // An open menu shows the new numbers in place.
+  if (view !== 'lobby' && view !== 'result' && ACTIONS[view]) ACTIONS[view]();
+  else home();
+  return true;
+}
 function save() {
+  if (catchUp()) return;
   if (run && run.status !== 'result') profile.active = run;
-  if (saveProfile(profile, storage)) unsaved = false;
+  if (keep()) unsaved = false;
   else if (!unsaved) {
     // Said once. The run saves every few seconds, and the line would never leave the screen.
     unsaved = true;
@@ -216,8 +262,7 @@ async function dress(worn) {
   const key = JSON.stringify(Object.entries(worn).filter(([, id]) => id).sort());
   if (key === dressed) return;
   dressed = key;
-  const style = document.documentElement.style;
-  if (key === '[]') return void style.removeProperty('--operators');
+  if (key === '[]') return hang('');
   sheet ??= Object.assign(new Image(), { src: artUrl('operators-v214') });
   await sheet.decode();
   const blob = await new Promise((done) => painted(sheet, worn).toBlob(done)),
@@ -225,8 +270,17 @@ async function dress(worn) {
     ready = Object.assign(new Image(), { src: url });
   await ready.decode();
   // Someone may have tried on another coat while this one was drying.
-  if (key === dressed) style.setProperty('--operators', `url(${url})`);
+  if (key === dressed) hang(url);
   else URL.revokeObjectURL(url);
+}
+// One painted sheet at a time: the one that comes off the hook is let go.
+let hung = '';
+function hang(url) {
+  const style = document.documentElement.style;
+  if (url) style.setProperty('--operators', `url(${url})`);
+  else style.removeProperty('--operators');
+  if (hung) URL.revokeObjectURL(hung);
+  hung = url;
 }
 let artShare = 0;
 function prepareArt() {
@@ -251,16 +305,19 @@ function prepareArt() {
 async function launch(continuing = false, kit = null, day = null) {
   if (loadBusy) return;
   loadBusy = true;
+  // The machines arrive behind the first field. A run that is already past it waits for them a moment.
+  const late = continuing && (profile.active?.stage || profile.active?.phase !== 'field') && !art?.whole;
   // Usually the field is already here. Only a slow connection sees this.
-  if (!art)
+  if (!art || late)
     panel('<section class="sheet loading"><h1>출격 준비</h1><p>대원과 전장을 불러오고 있어요</p><i id="load"></i></section>');
   $('load')?.style.setProperty('--at', artShare);
   try {
     await prepareArt();
-    // The machines arrive behind the first field. A run that is already past it waits for them.
-    if (continuing && (profile.active?.stage || profile.active?.phase !== 'field')) await art.rest;
+    if (late) await Promise.race([art.fill(), new Promise((done) => setTimeout(done, 4000))]);
+    if (catchUp()) return;
+    if (continuing && !profile.active) return home();
     art.operators = { ...art.plain, image: painted(art.plain.image, profile.paint.worn) };
-    if (continuing && profile.active) {
+    if (continuing) {
       run = profile.active;
       run.events = [];
       if (run.status === 'playing' || run.status === 'paused') run.status = 'paused';
@@ -268,14 +325,13 @@ async function launch(continuing = false, kit = null, day = null) {
       profile.sequence++;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       run = day ? dailyRun(day, profile) : createRun(seed, hero, profile, profile.grade);
-      if (!day) {
-        run.reserved = profile.reserved;
-        packUp(profile, run);
-      }
+      if (!day) run.reserved = profile.reserved;
       if (!day && !redeemHarborPass(profile, run, kit) && startGuns(profile, HEROES[run.operator].gun).includes(starter) && profile.stats.weapons.length >= 2) {
         run.weapons = [{ ...run.weapons[0], id: starter }];
         run.usedWeapons = [starter];
       }
+      // Packed last, so what is in it fits the gun that goes out.
+      if (!day) packUp(profile, run);
       profile.active = run;
     }
     if (!run.daily) hero = run.operator;
@@ -332,7 +388,7 @@ function showPause() {
 // The books close the moment a run ends. Only the screen waits, so a tab closed in between loses nothing.
 const HOLD = { lost: 1100, won: 1500, left: 0 };
 function closeRun() {
-  if (report) return;
+  if (report || !run || catchUp()) return;
   const before = new Set(researchOptions(profile).filter((x) => x.eligible).map((x) => x.id)),
     record = profile.best,
     gradeOpen = profile.gradeOpen,
@@ -341,7 +397,7 @@ function closeRun() {
   const opened = profile.gradeOpen > gradeOpen ? profile.gradeOpen : 0;
   // The door that just opened is the one the next sortie goes through, unless another is picked.
   if (opened && !run.daily) profile.grade = opened;
-  saveProfile(profile, storage);
+  keep();
   report = {
     hero,
     starter,
@@ -363,6 +419,7 @@ function closeRun() {
 }
 function showResult() {
   closeRun();
+  if (!report) return;
   const shot = cutLastShot(),
     facts = report;
   report = null;
@@ -468,9 +525,10 @@ const ACTIONS = {
     ),
   'replace-confirm'() {
     const ended = profile.active;
+    if (!ended) return home();
     finish(ended, false);
     settle(profile, ended);
-    saveProfile(profile, storage);
+    keep();
     home();
   },
   briefing: () => detail('briefing', screens.briefing(profile)),
@@ -479,8 +537,9 @@ const ACTIONS = {
   loadout: () => detail('loadout', screens.loadout(profile, hero, starter)),
   settings: () => detail('settings', screens.settings(profile, device)),
   daily: () => detail('daily', screens.daily(profile, dayKey())),
-  'daily-launch': () => launch(false, null, dailyPlan(dayKey())),
-  share: () => share(run?.daily || dayKey()),
+  // The day on the button, which past midnight is not the day on the clock.
+  'daily-launch': ({ day }) => launch(false, null, dailyPlan(day)),
+  share: ({ day }) => share(day),
   resume() {
     action(run, 'resume');
     redraw(false);
@@ -522,18 +581,19 @@ const ACTIONS = {
   },
 };
 function press(b) {
+  if (catchUp()) return;
   const d = b.dataset;
   if (d.kit) return profile.harborPass && !profile.active && launch(false, d.kit);
   if (d.hero) {
     hero = profile.hero = d.hero;
-    saveProfile(profile, storage);
+    keep();
     // The debrief offers a new operator too, and the lobby has its own scene.
     if (view !== 'lobby') home();
     return refresh(screens.lobby(profile, hero), `[data-hero="${hero}"]`);
   }
   if (d.grade) {
     profile.grade = Math.min(profile.gradeOpen, GRADES.length - 1, Number(d.grade));
-    saveProfile(profile, storage);
+    keep();
     if (view !== 'result') return refresh(screens.lobby(profile, hero), `[data-grade="${profile.grade}"]`);
     ui.querySelector('.grade').outerHTML = screens.gradePicker(profile);
     return ui.querySelector(`[data-grade="${profile.grade}"]`).focus({ preventScroll: true });
@@ -541,19 +601,19 @@ function press(b) {
   if (d.clause) {
     const on = profile.clauses.includes(d.clause);
     profile.clauses = on ? profile.clauses.filter((id) => id !== d.clause) : [...profile.clauses, d.clause];
-    saveProfile(profile, storage);
+    keep();
     return refresh(screens.briefing(profile), `[data-clause="${d.clause}"]`);
   }
   if (d.pack) {
     profile.pack = profile.pack === d.pack ? null : d.pack;
-    saveProfile(profile, storage);
+    keep();
     return refresh(screens.loadout(profile, hero, starter), `[data-pack="${d.pack}"]`);
   }
   if (d.coat !== undefined || d.buyCoat) {
     const id = d.coat ?? d.buyCoat,
       owned = !id || profile.paint.owned.includes(`${hero}:${id}`);
     if ((owned || d.buyCoat) && wear(profile, hero, id)) {
-      saveProfile(profile, storage);
+      keep();
       if (d.buyCoat && profile.settings.sound) audio.play('choose');
     }
     dress({ ...profile.paint.worn, [hero]: id });
@@ -568,7 +628,7 @@ function press(b) {
   if (d.research || d.reserve) {
     if (d.research && !buyResearch(profile, d.research)) return;
     if (d.reserve) profile.reserved = d.reserve;
-    saveProfile(profile, storage);
+    keep();
     if (profile.settings.sound) audio.play('choose');
     return refresh(screens.research(profile, d.research || d.reserve), `[data-pick="${d.reserve || d.research}"]`);
   }
@@ -583,7 +643,7 @@ function press(b) {
     } else choose(run, Number(d.choice));
     return redraw();
   }
-  return ACTIONS[d.action]?.();
+  return ACTIONS[d.action]?.(d);
 }
 // A card opens under a thumb that was still dodging. What lands in the first moment was not meant for it.
 const SETTLE = 400;
@@ -609,7 +669,7 @@ ui.addEventListener('click', (e) => {
 });
 ui.addEventListener('input', (e) => {
   const id = e.target.dataset.setting;
-  if (!id) return;
+  if (!id || catchUp()) return;
   // A slider is a switch as well: all the way down is off, and the last level is kept for later.
   if (e.target.type === 'range') {
     const n = Number(e.target.value);
@@ -617,10 +677,10 @@ ui.addEventListener('input', (e) => {
     if (n) profile.settings[id + 'Level'] = n;
     e.target.style.setProperty('--at', n / 5);
     applyVolume();
-    if (n) audio.unlock();
+    if (n && profile.settings.sound) audio.unlock();
     if (id === 'sound') n ? audio.play('choose') : audio.suspend();
     if (id === 'music') music.enable(n > 0);
-    return void saveProfile(profile, storage);
+    return void keep();
   }
   profile.settings[id] = e.target.checked;
   if (id === 'sound') {
@@ -629,7 +689,7 @@ ui.addEventListener('input', (e) => {
   }
   if (id === 'music') music.enable(e.target.checked);
   if (id === 'haptics') buzz(30);
-  saveProfile(profile, storage);
+  keep();
 });
 $('pause').onclick = () => {
   action(run, 'pause');
@@ -699,12 +759,9 @@ window.addEventListener('keydown', (e) => {
   sync();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
-// Another tab played on. Outside a run this one simply picks its record up, so neither overwrites the other.
+// Another tab wrote the record.
 window.addEventListener('storage', (e) => {
-  if (e.key !== STORAGE_KEY || !e.newValue || view === 'play' || curtain > performance.now()) return;
-  profile = readProfile(storage).profile;
-  run = null;
-  home();
+  if (e.key === STORAGE_KEY) catchUp();
 });
 window.addEventListener('blur', () => {
   resetInput();
@@ -853,10 +910,11 @@ function frame(now) {
         music.muffle(run.status !== 'playing');
         checkOrders();
       }
+      art.fill();
       sync();
       hudAt = now + 80;
     }
-    if (now > saveAt && run.status !== 'result') {
+    if (run && now > saveAt && run.status !== 'result') {
       saveAt = now + 5000;
       save();
     }

@@ -1,7 +1,7 @@
 // The order of the day. The date alone decides the run, so everyone who opens the game today gets
 // the same operator, gun, weather and crowd without a server. Nothing here draws or saves.
 import { GRADES, GUNS, HEROES, RISKS, SKIES, STAGES, TACTICS } from './data.js';
-import { createRun, hash, random, takeRisk, weapon } from './model.js';
+import { createRun, hash, random, weapon } from './model.js';
 
 export const dayKey = (now = new Date()) =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -53,14 +53,14 @@ export function dailyPlan(key) {
 }
 // Everyone starts level: research and reserved gear stay home, on this run only.
 export function dailyRun(plan, profile) {
-  const s = createRun(plan.seed, plan.hero, { sequence: profile.sequence, wins: 1 }, plan.grade);
+  // The bargain is struck before the coast is laid out, so the coast never offers it a second time.
+  const s = createRun(plan.seed, plan.hero, { sequence: profile.sequence, wins: 1, risks: [plan.risk] }, plan.grade);
   s.daily = plan.key;
   s.skies = [...plan.skies];
   s.weapons = plan.guns.map(weapon);
   s.usedWeapons = [...plan.guns];
   s.tactics = [plan.tactic];
   s.issued = 1;
-  takeRisk(s, plan.risk);
   return s;
 }
 
@@ -77,7 +77,7 @@ export function readDaily(value) {
   const days = value?.days;
   if (!days || typeof days !== 'object' || Array.isArray(days)) return emptyDaily();
   const good = Object.entries(days).filter(
-    ([key, d]) => isDay(key) && d && [d.score, d.tries, d.stripes].every((n) => Number.isSafeInteger(n) && n >= 0),
+    ([key, d]) => isDay(key) && d && [d.score, d.tries, d.stripes, d.kills, d.seconds].every((n) => Number.isSafeInteger(n) && n >= 0),
   );
   return { days: Object.fromEntries(good.sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, 60)) };
 }

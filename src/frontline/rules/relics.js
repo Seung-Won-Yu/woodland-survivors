@@ -109,5 +109,5 @@ export function unpack(s, id) {
   s.pack = id;
   if (id === 'reroll') s.rerolls++;
   if (id === 'charge') s.charge = 100;
-  if (id === 'relic') grantRelic(s, relicRoll(s, 'pack'));
+  if (id === 'relic') grantRelic(s, relicRoll(s, 'pack', 0, incompatibleRelics(s)));
 }
