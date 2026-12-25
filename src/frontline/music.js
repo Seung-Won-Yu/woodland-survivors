@@ -228,9 +228,10 @@ export function createMusic(audio) {
     index = 0,
     at = 0,
     on = true,
+    share = 1,
     muffled = false;
   // Half scale keeps the peaks of the score under the crack of a gunshot.
-  const volume = () => (on ? (muffled ? 0.28 : 0.5) : 0);
+  const volume = () => (on ? (muffled ? 0.28 : 0.5) * share : 0);
   const settle = () => gain?.gain.setTargetAtTime(volume(), audio.context().currentTime, 0.06);
   function wire(ctx) {
     if (gain) return;
@@ -270,6 +271,11 @@ export function createMusic(audio) {
     },
     enable(value) {
       on = value;
+      settle();
+    },
+    // The player's own balance against the gunfire, 0 to 1.
+    volume(value) {
+      share = value;
       settle();
     },
     start() {

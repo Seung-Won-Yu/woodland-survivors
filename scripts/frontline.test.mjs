@@ -40,9 +40,16 @@ import {
   saveProfile,
   readProfile,
   STORAGE_KEY,
+  RESCUE_KEY,
   buyResearch,
   researchOptions,
+  packUp,
+  startGuns,
+  nextMark,
 } from '../src/frontline/profile.js';
+import { golden, readPaint, wear } from '../src/frontline/paint.js';
+import { cause } from '../src/frontline/guide.js';
+import { dailyPlan, dailyRun } from '../src/frontline/daily.js';
 const advance = (s, seconds, input = {}) => {
   for (let i = 0; i < seconds * 60; i++) step(s, 1 / 60, input);
 };
@@ -342,17 +349,21 @@ test('state reset keeps a coast start on the beach and clears stage-only events'
   assert.ok(s.sites.find((p) => p.type === 'supply').x - s.player.x < 150);
 });
 
-test('malformed active records are preserved and never launched or overwritten', () => {
-  const storage = memory();
-  const p = emptyProfile();
-  p.active = { version: VERSION };
-  const raw = JSON.stringify(p);
-  storage.setItem(STORAGE_KEY, raw);
-  const loaded = readProfile(storage);
-  assert.ok(loaded.warning);
-  assert.equal(loaded.profile.active, null);
-  assert.equal(saveProfile(loaded.profile, storage), false);
-  assert.equal(storage.getItem(STORAGE_KEY), raw);
+test('a run that cannot be read costs that run alone, and the record keeps a copy', () => {
+  for (const spoil of [() => ({ version: VERSION }), () => ({ ...structuredClone(createRun(16)), effects: undefined }), () => { const s = structuredClone(createRun(16)); s.player.hp = null; return s; }]) {
+    const storage = memory(),
+      p = emptyProfile();
+    p.credits = 777;
+    p.active = spoil();
+    const raw = JSON.stringify(p);
+    storage.setItem(STORAGE_KEY, raw);
+    const loaded = readProfile(storage);
+    assert.match(loaded.warning, /그대로/);
+    assert.equal(loaded.profile.active, null);
+    assert.equal(loaded.profile.credits, 777);
+    assert.equal(storage.getItem(RESCUE_KEY), raw);
+    assert.equal(saveProfile(loaded.profile, storage), true);
+  }
 });
 
 test('paid loot reveal freezes combat without spending twice or regranting the item', () => {
@@ -710,7 +721,9 @@ test('first rack keeps the promised link through a third gun, then free tuning u
       gainXp(s, xpNeeded(s.level));
       openLevel(s);
       assert.equal(s.offers[0].id, i < 5 ? id : 'H');
-      assert.ok(s.offers[0].focus);
+      // The mark is for the last two cards before the new shape, not for every card of the plan.
+      const { level } = s.weapons.find(w => w.id === s.offers[0].id);
+      assert.equal(!!s.offers[0].focus, level === 3 || level === 4);
       assert.ok(s.offers.some(o => !o.focus));
       assert.ok(choose(s, 0));
     }
@@ -735,6 +748,10 @@ test('coast focus is optional and ends outside the coast', () => {
   at(s, 'supply');
   interact(s);
   select(s, 'weapon');
+  const planned = s.weapons[1];
+  assert.equal(levelOffers(s)[0].id, planned.id);
+  assert.ok(!levelOffers(s)[0].focus);
+  planned.level = 4;
   assert.ok(levelOffers(s)[0].focus);
   s.stage = 1;
   assert.ok(!levelOffers(s).some(o => o.focus));
@@ -1018,7 +1035,7 @@ test('completed siding offers its weapon at L6 through L9 and respects exclusion
     for (let i = 6; i < 10; i++) {
       s.weapons[1].level = i;
       const offer = levelOffers(s)[0];
-      assert.ok(offer.focus && offer.id === id);
+      assert.equal(offer.id, id);
     }
     s.excluded.push(id);
     assert.ok(!levelOffers(s).some((o) => o.id === id));
@@ -1642,6 +1659,8 @@ test('sharpness drops only for a screen that gets faster with fewer pixels', asy
   assert.deepEqual(play((_, t) => (Math.floor(t * 60) % 20 ? 1 / 60 : 1 / 25)), [], 'single hitches are ignored');
   assert.deepEqual(play((relaxed) => (relaxed ? 1 / 60 : 1 / 30)), ['relax'], 'an overloaded phone stays smooth');
   assert.deepEqual(play(() => 1 / 30), ['relax', 'restore'], 'a capped phone gets its picture back');
+  assert.deepEqual(play((relaxed) => (relaxed ? 0.042 : 0.083), 24), ['relax'], 'twice as fast is worth keeping, late or not');
+  assert.deepEqual(play((relaxed) => (relaxed ? 0.07 : 0.12), 30), ['relax'], 'the slowest phones count too');
 });
 
 // 0.211: names, operation grades, the dodge reward and the split screens.
@@ -2071,7 +2090,7 @@ test('a tactic comes at levels 5 and 14 on top of the level cards, and never res
   s.level = 14;
   assert.equal(levelOffers(s)[0].kind, 'tactic');
   const early = createRun(16, 'hajin', { research: ['early_tactic', 'third_tactic'] });
-  assert.deepEqual(tacticLevels(early), [3, 14, 21]);
+  assert.deepEqual(tacticLevels(early), [3, 14, 17]);
 });
 
 test('each tactic is on only while the player is doing the thing it asks for', () => {
@@ -2126,7 +2145,7 @@ test('a boss turns once at half health: warnings are called off, it cannot be hu
   }
 });
 
-test('Maru builds a plate from kills within reach, up to a cap', () => {
+test('Maru builds a plate from kills within reach, and the next one takes time', () => {
   const s = createRun(16, 'maru');
   s.enemies = [];
   assert.equal(s.weapons[0].id, 'S');
@@ -2137,9 +2156,15 @@ test('Maru builds a plate from kills within reach, up to a cap', () => {
   for (let i = 0; i < 12; i++) kill(400);
   assert.equal(s.player.shield, 0);
   for (let i = 0; i < 12; i++) kill(60);
-  assert.equal(s.player.shield, 8);
+  assert.equal(s.player.shield, 6);
   for (let i = 0; i < 48; i++) kill(60);
-  assert.equal(s.player.shield, 16);
+  assert.equal(s.player.shield, 6, 'a crowd does not turn into armour all at once');
+  s.t += 10;
+  kill(60);
+  assert.equal(s.player.shield, 12, 'the kills made meanwhile still count');
+  s.t += 10;
+  for (let i = 0; i < 12; i++) kill(60);
+  assert.equal(s.player.shield, 12);
 });
 
 test('orders: three are open, a met one pays once, and five medals bring the third operator in', () => {
@@ -2196,4 +2221,220 @@ test('grades only get harder, and training research opens with orders done', () 
     return s.player.hp;
   };
   assert.equal(healed(['field_dressing']) - healed([]), 25);
+});
+
+// 0.215: what the deep review could reproduce.
+test('a long run in circles never empties the screen', () => {
+  for (const stage of [0, 1, 2]) {
+    const s = drilled(createRun(3));
+    s.stage = stage;
+    buildStage(s);
+    s.view = { width: 580, height: 1255 };
+    Object.assign(s.player, { x: 2400, y: 1900 });
+    let seen = 0;
+    for (let i = 0; i < 4 * 3600; i++) {
+      s.player.hp = s.player.maxHp = 1e9;
+      if (s.status !== 'playing') Object.assign(s, { status: 'playing', overlay: null, offers: [], pendingLevels: 0 });
+      step(s, 1 / 60, { x: Math.cos(i / 420), y: Math.sin(i / 420) });
+      s.events.length = 0;
+      if (i > 3 * 3600 && i % 30 === 0)
+        seen += s.enemies.filter((e) => Math.abs(e.x - s.player.x) < 290 && Math.abs(e.y - s.player.y) < 627).length / 120;
+    }
+    assert.ok(seen > 8, `front ${stage + 1}: ${seen.toFixed(1)} on screen`);
+  }
+});
+test('soldiers of a line, relays and the marked stay where they were put', () => {
+  const s = drilled(createRun(3)),
+    far = { x: s.player.x + 2500, y: s.player.y - 900 },
+    held = ['hold', 'line', 'relay', 'marked'].map((key) => Object.assign(spawnEnemy(s, 'infantry', far), { [key]: true })),
+    lost = spawnEnemy(s, 'infantry', far);
+  advance(s, 0.5, { x: 1 });
+  assert.ok(Math.abs(lost.x - s.player.x) < 600);
+  for (const e of held) assert.ok(e.x - s.player.x > 1500);
+});
+test('falling on the tick that ends a residual stays a defeat', () => {
+  const s = drilled(createRun(16));
+  s.phase = 'clear';
+  s.clearedAt = s.t;
+  s.residual = { x: s.player.x, y: s.player.y, direction: 1, progress: 9.999, left: 20 };
+  Object.assign(s.player, { hp: 1, invincible: 0, shield: 0 });
+  s.hazards.push({ type: 'mortar', x: s.player.x, y: s.player.y, radius: 90, life: 0.001, damage: 60 });
+  step(s, 1 / 60, {});
+  assert.equal(s.status, 'result');
+  assert.equal(s.overlay, null);
+});
+test('a bargain is offered once in a run, and a call for elites ends with its front', () => {
+  for (let seed = 0; seed < 60; seed++) {
+    const s = createRun(seed);
+    for (const stage of [0, 1, 2]) {
+      s.stage = stage;
+      buildStage(s);
+      const o = s.sites.find((x) => x.type === 'risk');
+      assert.ok(!s.risks.includes(o.risk));
+      s.risks.push(o.risk);
+      s.eventGoal = { start: 4, need: 3, key: 'x' };
+    }
+    s.stage = 0;
+    buildStage(s);
+    assert.equal(s.eventGoal, null);
+    assert.ok(!s.sites.some((x) => x.type === 'risk'), 'nothing left to trade');
+  }
+});
+test('a plate never shortens a shield that is already up', () => {
+  const s = drilled(createRun(16, 'maru'));
+  Object.assign(s.player, { shield: 12, shieldUntil: s.t + 10 });
+  for (let i = 0; i < 12; i++) damage(s, spawnEnemy(s, 'infantry', { x: s.player.x + 30, y: s.player.y }), 1e6, 'S');
+  assert.ok(s.player.shieldUntil >= s.t + 10);
+});
+test('after the opening levels the cards keep a distance and arrive together', () => {
+  const s = drilled(createRun(16));
+  s.level = 6;
+  gainXp(s, xpNeeded(6));
+  step(s, 1 / 60);
+  assert.equal(s.overlay.type, 'level');
+  choose(s, 0);
+  const shut = s.t;
+  gainXp(s, xpNeeded(7) + xpNeeded(8));
+  advance(s, 3);
+  assert.equal(s.status, 'playing', 'the fight goes on');
+  s.player.hp = s.player.maxHp = 1e6;
+  for (let i = 0; i < 600 && s.status === 'playing'; i++) step(s, 1 / 60);
+  assert.ok(s.t - shut > 6.5);
+  choose(s, 0);
+  assert.equal(s.overlay?.type, 'level', 'the second waiting level follows at once');
+});
+// A sortie brought all the way home on a grade, with these guns in their L6 shape.
+const homeward = (p, grade, ...guns) => {
+  const s = createRun(16 + p.settled.length, 'hajin', p, grade);
+  s.weapons = guns.map((id) => ({ ...weapon(id), level: 6, evolved: true }));
+  s.counts.bosses = [0, 1, 2];
+  s.stage = 2;
+  finish(s, true);
+  settle(p, s);
+  return s;
+};
+test('a gun earns every medal up to the grade it came home from, and only evolved', () => {
+  const p = emptyProfile();
+  p.gradeOpen = 3;
+  assert.deepEqual(homeward(p, 2, 'H', 'F').newMarks, ['H', 'F']);
+  assert.equal(p.stats.marks.H, 3);
+  assert.deepEqual(homeward(p, 1, 'H', 'R').newMarks, ['R'], 'a lower grade adds nothing to a gun that has it');
+  assert.equal(p.stats.marks.H, 3);
+  const lost = createRun(99, 'hajin', p, 3);
+  lost.weapons[0].evolved = true;
+  lost.player.hp = 0;
+  finish(lost, false);
+  settle(p, lost);
+  assert.equal(p.stats.marks.H, 3);
+  assert.equal(nextMark(p, { weapons: [{ id: 'R' }] }).id, 'R', 'the gun in hand comes first');
+  assert.ok(!golden(p));
+  homeward(p, 3, 'H');
+  assert.ok(golden(p));
+});
+test('a pack is paid for once, at the start, and never on credit', () => {
+  const p = emptyProfile();
+  p.pack = 'reroll';
+  p.credits = 14;
+  const poor = createRun(16, 'hajin', p);
+  assert.equal(packUp(p, poor), false);
+  assert.equal(p.credits, 14);
+  p.credits = 40;
+  const s = createRun(16, 'hajin', p),
+    before = s.rerolls;
+  assert.ok(packUp(p, s));
+  assert.equal(packUp(p, s), false);
+  assert.deepEqual([p.credits, s.rerolls], [25, before + 1]);
+  p.credits = 100;
+  p.pack = 'charge';
+  const full = createRun(16, 'hajin', p);
+  packUp(p, full);
+  assert.equal(full.charge, 100);
+  p.pack = 'relic';
+  const kit = createRun(16, 'hajin', p);
+  packUp(p, kit);
+  assert.equal(Object.values(kit.relics).reduce((n, v) => n + v, 0), 1);
+});
+test('clauses bite on the last grade alone, pay for themselves and stay out of the order of the day', () => {
+  const p = emptyProfile();
+  p.gradeOpen = 3;
+  p.clauses = ['dry', 'hunt', 'hull', 'sky', 'fixed'];
+  assert.deepEqual(createRun(16, 'hajin', p, 2).clauses, []);
+  const s = createRun(16, 'hajin', p, 3),
+    plain = createRun(16, 'hajin', emptyProfile(), 3);
+  assert.equal(s.rerolls, 0);
+  assert.ok(s.skies.every(Boolean));
+  for (const run of [s, plain]) summonBoss(run);
+  assert.ok(Math.abs(s.boss.maxHp / plain.boss.maxHp - 1.35) < 1e-9);
+  for (const run of [s, plain]) {
+    run.boss = null;
+    run.counts.bosses = [0, 1, 2];
+    run.firstClear = false;
+    finish(run, true);
+  }
+  assert.ok(Math.abs(s.payout / plain.payout - 1.75) < 0.03);
+  settle(p, s);
+  assert.equal(p.topClauses, 5);
+  const day = dailyRun(dailyPlan('2026-12-25'), p);
+  assert.deepEqual([day.clauses, day.relief], [[], null]);
+});
+test('two losses on one front bring a crate beside its beacon, on the early grades only', () => {
+  const lost = { stage: 1, grade: 0, extracted: false },
+    run = (recent, grade = 0) => createRun(16, 'hajin', { ...emptyProfile(), recent }, grade).relief;
+  assert.equal(run([lost, lost]), 1);
+  assert.equal(run([lost, { ...lost, stage: 0 }]), null);
+  assert.equal(run([lost, { ...lost, extracted: true }]), null);
+  assert.equal(run([lost, { ...lost, daily: '2026-12-25' }, lost]), 1);
+  const hard = { ...lost, grade: 2 };
+  assert.equal(run([hard, hard], 2), null);
+  const s = createRun(16, 'hajin', { ...emptyProfile(), recent: [{ ...lost, stage: 0 }, { ...lost, stage: 0 }] });
+  assert.ok(s.drops.some((d) => d.type === 'heal' && d.expires === Infinity));
+  assert.deepEqual([s.sites[0].type, s.sites[0].x, s.sites[0].y], ['beacon', 2400, 900], 'the crate moves nothing');
+});
+test('a permit puts a gun on the rack, a coat is bought once, and an old save gets both empty', () => {
+  const p = emptyProfile();
+  p.credits = 300;
+  assert.deepEqual(startGuns(p, 'H'), ['H', 'F', 'R']);
+  assert.equal(buyResearch(p, 'start_S'), false, 'a gun never evolved has no permit to buy');
+  p.stats.evolutions = ['S'];
+  assert.ok(buyResearch(p, 'start_S'));
+  assert.deepEqual(startGuns(p, 'H'), ['H', 'F', 'R', 'S']);
+  assert.ok(wear(p, 'hajin', 'crimson'));
+  assert.equal(p.credits, 120);
+  wear(p, 'hajin', '');
+  assert.ok(wear(p, 'hajin', 'crimson'));
+  assert.equal(p.credits, 120);
+  assert.equal(wear(p, 'hajin', 'gold'), false);
+  assert.equal(wear(p, 'maru', 'crimson'), false, 'not in that wardrobe');
+  assert.deepEqual(readPaint({ worn: { hajin: 'night', daon: 'x' }, owned: ['hajin:gold', 'no:such', 3] }), { worn: {}, owned: ['hajin:gold'] });
+  const old = emptyProfile();
+  for (const key of ['paint', 'clauses', 'topClauses', 'pack']) delete old[key];
+  delete old.stats.marks;
+  const text = JSON.stringify(old),
+    back = readProfile({ getItem: (k) => (k === STORAGE_KEY ? text : null), setItem() {} });
+  assert.deepEqual(back.profile.paint, { worn: {}, owned: [] });
+  assert.deepEqual(back.profile.clauses, []);
+  assert.equal(back.profile.stats.marks.H, 0);
+});
+test('the debrief names what hurt the most', () => {
+  const s = drilled(createRun(16));
+  Object.assign(s.player, { hp: 100, invincible: 0 });
+  s.hazards.push({ type: 'mortar', x: s.player.x, y: s.player.y, radius: 90, life: 0.001, damage: 20 });
+  step(s, 1 / 60, {});
+  assert.ok(s.counts.hurt.shell > 0);
+  assert.match(cause(s).advice, /붉은 원/);
+  assert.equal(cause({ counts: {} }), null, 'a run saved before this has nothing to say');
+});
+test('whoever still carries two guns at level 8 is offered a third', () => {
+  let sure = 0;
+  for (let seed = 0; seed < 40; seed++) {
+    const s = drilled(createRun(seed));
+    s.sites.find((o) => o.type === 'supply').used = true;
+    s.weapons.push(weapon('F'));
+    s.level = 8;
+    s.pendingLevels = 1;
+    sure += levelOffers(s).some((o) => o.kind === 'weapon');
+    s.weapons.push(weapon('R'));
+    assert.ok(!levelOffers(s).some((o) => o.kind === 'weapon'));
+  }
+  assert.equal(sure, 40);
 });

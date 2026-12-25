@@ -6,7 +6,7 @@
 .step { color: var(--xp); font-weight: 400; white-space: nowrap; }
 .side-note { font-size: var(--t1); color: var(--muted); white-space: nowrap; }
 .quality { color: var(--quality); }
-.loading { max-width: 480px; padding: 24px; }
+.loading { align-content: center; max-width: 480px; padding: 24px; }
 
 /* Detail screens: the title and the way out stay put, only the middle scrolls. */
 .detail-sheet { display: flex; flex-direction: column; max-width: 560px; }
@@ -55,6 +55,32 @@
 .recruit.here .face { filter: none; }
 .recruit.here small { color: var(--ink); }
 
+/* The order of the day: one shared sortie, a week of sleeve stripes. */
+.chevrons { display: inline-grid; gap: 2px; }
+.chevrons i { width: 24px; height: 8px; background: #41525a; clip-path: polygon(0 60%, 50% 0, 100% 60%, 100% 100%, 50% 40%, 0 100%); }
+.chevrons .on { background: var(--action); }
+.chevrons i:nth-child(1) { order: 3; }
+.chevrons i:nth-child(2) { order: 2; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week li { display: grid; justify-items: center; gap: 6px; padding: 6px 0; background: var(--deep); }
+.week .today { box-shadow: inset 0 0 0 2px var(--action); }
+.week .today small:first-child { color: var(--action); }
+.week .ahead { opacity: 0.55; }
+.week .done small:last-child { color: var(--ink); }
+.day-fronts .front-pic { height: 76px; aspect-ratio: auto; }
+.day-fronts .front-pic b { position: absolute; left: 6px; bottom: 2px; font-size: var(--t1); line-height: 18px; text-shadow: var(--stroke); }
+.day-fronts .front-pic .item { position: absolute; right: 4px; top: 4px; }
+.brief-day .gear li:first-child { border-top: 0; }
+.loss { font-style: normal; color: #ffab9d; }
+.arms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.arms li { display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--deep); }
+.day, .day-result h1 { white-space: nowrap; }
+.hint .day { display: block; font-size: var(--t2); color: var(--ink); }
+.result-sheet.day-result h1 { font-size: var(--t4); }
+.day-score { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.day-score .shout { font-size: var(--t5); line-height: 1.1; }
+.day-score small { color: var(--ink); }
+
 /* Loadout: the gun on the bench, then what it can turn into. */
 .bench-gun, .bench-item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
 .bench-gun .kit-window, .bench-item .kit-window { border: calc(1 * var(--u)) solid var(--key); }
@@ -74,7 +100,7 @@
 .columns.bench { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .who-card { align-content: start; }
 .who-card h2 { font-size: var(--t3); }
-.who-art { position: relative; height: 200px; background: url('../../art/mission/hangar-v014.webp') 50% 82% / 560px auto; box-shadow: 0 0 0 calc(1 * var(--u)) var(--key); overflow: hidden; }
+.who-art { position: relative; height: 200px; background: url('../../art/mission/hangar-v215.webp') 50% 82% / 560px auto; box-shadow: 0 0 0 calc(1 * var(--u)) var(--key); overflow: hidden; }
 .who-art .operator-image { inset: auto auto -6px 50%; width: 192px; height: 192px; margin-left: -96px; }
 
 /* Research: one drawing on the bench, the rest on shelves of the same crates. */
@@ -99,6 +125,39 @@
 .shelf .ready small { color: var(--action); }
 .shelf .owned small { color: var(--xp); }
 .shelf .locked .art > * { filter: brightness(0.48) saturate(0.5); }
+
+/* A row of switches: clauses, packs. Each is one drawing, a name, what it does and its price. */
+.switchboard, .shelf > .switchboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.switchboard button { display: grid; justify-items: stretch; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 10px 2px 4px; text-align: left; border-image-source: url('../../art/ui/button-dark.png'); }
+.switchboard button[aria-pressed='true'] { border-image-source: url('../../art/ui/button-picked.png'); }
+.switchboard :is(b, small) { display: block; line-height: 1.35; }
+.switchboard .price { color: var(--action); font-size: var(--t1); white-space: nowrap; }
+.packs h2 small { margin-left: 8px; }
+
+/* The paint shop: chips of colour, then the one button that buys. */
+.paint { display: grid; gap: 8px; }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.swatches button { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0; border-image-source: url('../../art/ui/button-dark.png'); }
+.swatches button[aria-pressed='true'] { border-image-source: url('../../art/ui/button-picked.png'); }
+.swatches i { width: 22px; height: 22px; background: var(--chip); box-shadow: 0 0 0 2px var(--key), inset 0 4px #ffffff3d, inset 0 -4px #00000038; }
+.swatches .mark { position: absolute; right: 2px; bottom: 0; width: 14px; height: 14px; color: var(--ink); filter: drop-shadow(0 0 1px var(--key)) drop-shadow(0 0 1px var(--key)); }
+.paint .primary { min-height: 48px; font-size: var(--t2); padding: 0 14px; }
+
+/* Medals on a gun: ribbon above, disc below, one colour for each grade. */
+.medals { display: inline-flex; gap: 4px; }
+.medals i { width: 10px; height: 16px; clip-path: polygon(20% 0, 80% 0, 80% 38%, 100% 50%, 100% 88%, 80% 100%, 20% 100%, 0 88%, 0 50%, 20% 38%); background: #3a4b54; }
+.medals .on { background: linear-gradient(#b8402c 0 6px, var(--disc) 6px 13px, #0d141a66 0), var(--disc); }
+.medals .m0 { --disc: #c98a4b; }
+.medals .m1 { --disc: #cfd9da; }
+.medals .m2 { --disc: #ffd35c; }
+.medals .m3 { --disc: #ff7467; }
+.wall .name { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+
+/* What brought the run down, right under the verdict. */
+.wound { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 12px 8px 8px; background: var(--deep); border-left: calc(2 * var(--u)) solid var(--danger); }
+.wound .item { --s: 24px; }
+.wound :is(b, small) { display: block; line-height: 1.4; }
+.wound small { color: var(--ink); }
 
 /* Records: a wall of guns. An empty hook keeps the outline of what belongs there. */
 .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin-top: 8px; }
@@ -128,8 +187,13 @@
 .settings { display: grid; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 4px 0; border-top: 2px solid var(--key); cursor: pointer; }
 .setting :is(b, small) { display: block; font-weight: 400; }
-.setting input { appearance: none; position: relative; flex-shrink: 0; width: 52px; height: 30px; margin: 0; background: #2a3a42; border: 2px solid var(--key); box-shadow: 0 2px #5f727a; cursor: pointer; }
-.setting input::before { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 22px; background: linear-gradient(#e8eeea 0 2px, #9fb0b3 0 18px, #56666d 0); }
+.setting input[type='range'] { appearance: none; flex-shrink: 0; width: 190px; height: 44px; margin: 0; background: none; cursor: pointer; }
+.setting input[type='range']::-webkit-slider-runnable-track { height: 14px; border: 2px solid var(--key); box-shadow: 0 2px #5f727a; background: linear-gradient(90deg, #6f9c3f calc(var(--at) * 100%), #2a3a42 0); }
+.setting input[type='range']::-moz-range-track { height: 10px; border: 2px solid var(--key); box-shadow: 0 2px #5f727a; background: linear-gradient(90deg, #6f9c3f calc(var(--at) * 100%), #2a3a42 0); }
+.setting input[type='range']::-webkit-slider-thumb { appearance: none; width: 20px; height: 28px; margin-top: -9px; border: 2px solid var(--key); background: linear-gradient(#fff0b4 0 2px, #f2bc5b 0 20px, #8f5a22 0); }
+.setting input[type='range']::-moz-range-thumb { width: 16px; height: 24px; border: 2px solid var(--key); border-radius: 0; background: linear-gradient(#fff0b4 0 2px, #f2bc5b 0 20px, #8f5a22 0); }
+.setting input[type='checkbox'] { appearance: none; position: relative; flex-shrink: 0; width: 52px; height: 30px; margin: 0; background: #2a3a42; border: 2px solid var(--key); box-shadow: 0 2px #5f727a; cursor: pointer; }
+.setting input[type='checkbox']::before { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 22px; background: linear-gradient(#e8eeea 0 2px, #9fb0b3 0 18px, #56666d 0); }
 .setting input:checked { background: #6f9c3f; }
 .setting input:checked::before { left: 26px; background: linear-gradient(#fff0b4 0 2px, #f2bc5b 0 18px, #8f5a22 0); }
 .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: var(--t1); }
@@ -277,8 +341,15 @@
 .last-shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; image-rendering: pixelated; }
 .last-shot > div { position: absolute; inset: auto 0 0; display: grid; justify-items: start; padding: 44px 16px 8px; background: linear-gradient(transparent, #0d141ad9); }
 .last-shot .overline { color: var(--ink); text-shadow: var(--stroke); }
+.last-shot:not(.won) h1 { color: var(--ink); }
+.last-shot.won { border-bottom-color: var(--action); }
+.tally small { display: block; line-height: 14px; white-space: nowrap; }
+.finale .sortie-kits button { color: #2a1b0b; border-image-source: url('../../art/ui/button-brass.png'); }
+.finale .sortie-kits small { color: #4d3a1a; }
 .result-sheet .order-list li { min-height: 36px; grid-template-columns: 24px minmax(0, 1fr) auto; padding: 0 12px 0 8px; font-size: var(--t1); }
 .result-sheet .order-list .item { --s: 24px; }
+/* Going again is always within reach, however long the list of news above it. */
+.result-sheet > .primary { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 0 0 4px var(--panel), 0 -10px 12px 2px var(--panel); }
 .debrief { display: grid; gap: 12px; }
 .result-near { color: #dfe2d2; }
 .result-near b { color: var(--action); }
@@ -314,6 +385,9 @@
   .fronts-wide li > span:last-child { padding: 0; }
   .fronts-wide small { display: block; line-height: 1.5; }
   .fronts-wide small .item { margin-right: 6px; vertical-align: -8px; }
+  .day-fronts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u); }
+  .day-fronts li { display: block; }
+  .brief-day .who-art { height: 152px; }
   .bench-gun { gap: 12px; }
   .bench-gun .kit-window { aspect-ratio: 1.5; }
   .bench-gun .kit-strip { width: 118%; }
@@ -322,6 +396,7 @@
   .bench-item .kit-window { height: 148px; }
   .bench-item .kit-window :is(.weapon-art, .capture-art) { width: 96px; height: 78px; }
   .shelf > div { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .switchboard, .shelf > .switchboard { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
   .wall.trophies { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
   .wall.trophies .kit-window { aspect-ratio: 1.35; }
@@ -334,6 +409,8 @@
   .result-sheet { padding: 4px 6px; gap: 10px; }
   .last-shot { height: 164px; margin: -4px -6px 0; }
   .rearm .starting-guns button { grid-auto-flow: row; gap: 0; }
+  .sortie-kits button { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding-inline: 8px; }
+  .sortie-kits .weapon-art { width: 52px; height: 42px; }
 }
 @media (pointer: coarse), (max-width: 700px) {
   .offer-verb kbd, .kit-option > kbd { display: none; }
@@ -411,8 +488,10 @@
   .kit-text > small:last-child { padding-top: 0; }
   .result-sheet { width: min(760px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 16px; padding: 0 6px; }
   .result-sheet h1 { font-size: var(--t4); }
-  .result-sheet > .debrief { grid-area: 1 / 1 / 5 / 2; align-self: center; }
+  .result-sheet > .debrief { grid-area: 1 / 1 / span 6 / 2; align-self: start; position: sticky; top: 0; }
   .result-sheet > :not(.debrief) { grid-column: 2; }
+  .rearm .starting-guns button { grid-auto-flow: row; gap: 0; padding-block: 0; }
+  .rearm .starting-guns .weapon-art { width: 40px; height: 28px; }
 }
 @media (orientation: landscape) and (max-height: 350px) {
   .choice-sheet { gap: 2px; }
@@ -422,3 +501,5 @@
   .offer-art .weapon-art, .offers:has(> :nth-child(4)) .offer-art .weapon-art { width: 60px; height: 48px; }
   .effect { font-size: var(--t1); }
 }
+/* Only a slow connection ever sees this: how much of the field has landed. */
+.loading i { --at: 0; display: block; height: 10px; margin-top: 16px; background: linear-gradient(90deg, var(--action) calc(var(--at) * 100%), #41525a 0); mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 7 - 2px), transparent 0 calc(100% / 7)); }

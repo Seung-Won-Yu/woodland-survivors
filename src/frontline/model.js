@@ -73,15 +73,19 @@ export function skies(n) {
   return out;
 }
 // Maru: kills within arm's reach build a plate.
-const PLATE = { within: 120, gain: 8, max: 16, seconds: 5 };
+const PLATE = { within: 120, gain: 6, max: 12, seconds: 5, rest: 10 };
 function plate(s, e) {
   if (dist(e, s.player) > PLATE.within + e.r) return;
-  s.closeKills = (s.closeKills || 0) + 1;
-  if (s.closeKills % HEROES.maru.steps) return;
+  s.closeKills = Math.min(HEROES.maru.steps, (s.closeKills || 0) + 1);
+  if (s.closeKills < HEROES.maru.steps || s.t < (s.plateAt || 0)) return;
+  s.closeKills = 0;
+  s.plateAt = s.t + PLATE.rest;
   s.player.shield = Math.max(s.player.shield, Math.min(PLATE.max, s.player.shield + PLATE.gain));
-  s.player.shieldUntil = s.t + PLATE.seconds;
+  s.player.shieldUntil = Math.max(s.player.shieldUntil, s.t + PLATE.seconds);
   fx(s, 'pulse', s.player.x, s.player.y, { radius: 46, life: 0.3, maxLife: 0.3 });
 }
+// Two guns joined into one work share a tenth more of both. Overcharging gives one gun twice that.
+const BOND = 1.1;
 export const sky = (s) => s.skies?.[s.stage] || null;
 const RAIN = { fire: 0.85, charge: 1.7 },
   STORM = { pace: 0.82, crowd: 1.25 };
@@ -156,8 +160,8 @@ export function stats(s, w) {
     e = w.evolved && !w.form ? 1 : 0,
     alt = w.evolved && w.form === 1;
   return {
-    damage: g.damage * (w.id === 'F' && sky(s) === 'rain' ? RAIN.fire : 1) * (alt ? ALT.damage[w.id] || 1 : 1) * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1),
-    frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1),
+    damage: g.damage * (w.id === 'F' && sky(s) === 'rain' ? RAIN.fire : 1) * (alt ? ALT.damage[w.id] || 1 : 1) * (1 + 0.08 * w.power) * b.damage * (w.overcharged ? 1.2 : 1) * (s.fusionPair?.includes(w.id) ? BOND : 1),
+    frequency: g.frequency * (1 + 0.06 * w.tempo) * b.speed * (w.overcharged ? 1.2 : 1) * (s.fusionPair?.includes(w.id) ? BOND : 1),
     range: g.range * (alt && w.id === 'F' ? ALT.reach : 1) * (1 + 0.04 * w.coverage) * (['H', 'F', 'S', 'D'].includes(w.id) ? b.area : 1),
     area: b.area,
     radius: (w.id === 'R' && e ? 58 : w.id === 'R' && alt ? ALT.radius : 44) * (1 + 0.05 * w.coverage) * b.area,
@@ -174,6 +178,20 @@ export function stats(s, w) {
   };
 }
 const grade = (s) => GRADES[s.grade || 0];
+export function takeRisk(s, id) {
+  s.risks.push(id);
+  if (id !== 'pressure') return;
+  s.player.maxHp *= 0.85;
+  s.player.hp = Math.min(s.player.hp, s.player.maxHp);
+}
+// Clauses are taken on by hand once the last grade is done. Each makes one rule harsher and pays more.
+const clause = (s, id) => !!s.clauses?.includes(id);
+const CLAUSE = { hunt: 0.75, armour: 1.5, pace: 1.2, hull: 1.35, pay: 0.15 };
+// Two sorties in a row that ended on the same front, on the grades people learn on.
+const slump = (recent = [], level) => {
+  const [a, b] = recent.filter((r) => !r.daily);
+  return a && b && !a.extracted && !b.extracted && a.stage === b.stage && a.grade === level && b.grade === level && level < 2 ? a.stage : null;
+};
 export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
   const s = {
     version: VERSION,
@@ -213,6 +231,8 @@ export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
     weapons: [weapon(HEROES[operator].gun)],
     doctrines: {},
     tactics: [],
+    clauses: level === GRADES.length - 1 ? [...(profile.clauses || [])] : [],
+    relief: slump(profile.recent, level),
     skies: skies(profile.sequence),
     relics: {},
     risks: [],
@@ -266,6 +286,8 @@ export function createRun(seed, operator = 'hajin', profile = {}, level = 0) {
     firstClear: !profile.wins,
     settled: false,
   };
+  if (clause(s, 'sky')) s.skies = s.skies.map((x, i) => x || Object.keys(SKIES)[hash(`${seed}:clause:${i}`) % Object.keys(SKIES).length]);
+  if (clause(s, 'fixed')) s.rerolls = 0;
   buildStage(s);
   emit(s, 'stage');
   return s;
@@ -281,6 +303,13 @@ export function redeemHarborPass(profile, s, id) {
   grantRelic(s, id === 'F' ? 'carbon_catalyst' : 'split_fuse');
   profile.harborPass--;
   return true;
+}
+// Something small packed before a sortie, paid for from the credits. One at a time, never needed.
+export function unpack(s, id) {
+  s.pack = id;
+  if (id === 'reroll') s.rerolls++;
+  if (id === 'charge') s.charge = 100;
+  if (id === 'relic') grantRelic(s, relicRoll(s, 'pack'));
 }
 export function buildStage(s) {
   const r = stream(`${s.seed}:stage:${s.stage}`);
@@ -310,6 +339,7 @@ export function buildStage(s) {
   s.boss = null;
   s.gate = null;
   s.captureTask = null;
+  s.eventGoal = null;
   s.residual = null;
   s.residualDone = false;
   s.wreck = null;
@@ -329,7 +359,9 @@ export function buildStage(s) {
       s.stage === 0 ? 650 + random(r) * 750 : 1500 + random(r) * 1700,
       1800 + random(r) * 1200,
     );
-  site('risk', 'risk', s.stage === 0 ? 900 : 2100, 2400, { risk: pick(r, RISKS).id });
+  // A bargain is struck once: taking the same one twice would only pay its price again.
+  const bargain = pick(r, RISKS.filter((x) => !s.risks.includes(x.id)))?.id;
+  if (bargain) site('risk', 'risk', s.stage === 0 ? 900 : 2100, 2400, { risk: bargain });
   site('convoy', 'event', 2900, 2200);
   site('vendor', 'vendor', 1700, 1800);
   for (let i = 0; i < 72; i++) {
@@ -420,6 +452,12 @@ export function buildStage(s) {
     }
     drop(s, 'bomb', s.spawn.x - 90, 2940);
     drop(s, 'magnet', s.spawn.x + 210, 2690);
+  }
+  // Last of all: the landing above moves any site that stands close to a drop.
+  if (s.relief === s.stage) {
+    drop(s, 'heal', 2330, 960);
+    s.drops.at(-1).expires = Infinity;
+    emit(s, 'notice', { text: '보스 호출기 옆에 구급 상자를 떨어뜨려 뒀어요' });
   }
 }
 // One defended line crosses the way forward in every stage. Walking around it costs nothing;
@@ -589,7 +627,7 @@ export function spawnEnemy(s, kind = 'infantry', position) {
   if (!p) return null;
   const elite = kind === 'elite',
     hp = elite
-      ? REGIONS[s.stage].eliteHp * (1 + 0.05 * s.threat) * grade(s).hp
+      ? REGIONS[s.stage].eliteHp * (1 + 0.05 * s.threat) * grade(s).hp * (clause(s, 'hunt') ? CLAUSE.armour : 1)
       : REGIONS[s.stage].ordinaryHp * (kind === 'shield' ? 2 : 1) * grade(s).hp;
   const e = {
     id: ++s.enemySequence,
@@ -599,7 +637,7 @@ export function spawnEnemy(s, kind = 'infantry', position) {
     hp,
     maxHp: hp,
     r: elite ? 24 : kind === 'shield' ? 20 : 14,
-    speed: elite ? 70 : kind === 'runner' ? 140 : 60 + s.stage * 8,
+    speed: elite ? 70 * (clause(s, 'hunt') ? CLAUSE.pace : 1) : kind === 'runner' ? 140 : 60 + s.stage * 8,
     dir: 0,
     cooldown: 1 + random(s, 'spawnRng') * 2,
     burn: 0,
@@ -703,13 +741,14 @@ export function coastPlan(s) {
 export const tacticLevels = (s) => [
   s.research?.includes('early_tactic') ? 3 : TACTIC_AT[0],
   TACTIC_AT[1],
-  ...(s.research?.includes('third_tactic') ? [21] : []),
+  ...(s.research?.includes('third_tactic') ? [17] : []),
 ];
 // A tactic is due once its level is reached. A run saved before 0.214 gets the ones it missed.
 function tacticOffers(s) {
   const now = s.level - Math.max(0, s.pendingLevels - 1),
     held = s.tactics || [];
-  if (s.fixedDrill || held.length >= tacticLevels(s).filter((at) => now >= at).length) return null;
+  // The order of the day hands one out before the first level.
+  if (s.fixedDrill || held.length - (s.issued || 0) >= tacticLevels(s).filter((at) => now >= at).length) return null;
   // Its own draw, so a tactic never reshuffles the gun cards that follow. A reroll moves it on.
   const r = stream(`${s.seed}:tactic:${held.length}:${s.rerolls}`),
     pool = Object.keys(TACTICS).filter((id) => !held.includes(id));
@@ -732,7 +771,10 @@ export function levelOffers(s) {
         (s.doctrines[id] || 0) < 5 &&
         ((!s.doctrines[id] && Object.keys(s.doctrines).length < 3) || s.doctrines[id]),
     );
-  const offers = [];
+  const offers = [],
+    // The level this card belongs to: several can be waiting at once.
+    due = s.level - Math.max(0, s.pendingLevels - 1);
+  let steered = false;
   const upgrade = (w, extra = 0) => {
     const axes = ['power', 'tempo', 'coverage'],
       a = pick(r, axes),
@@ -752,8 +794,10 @@ export function levelOffers(s) {
       (s.stage === 1 &&
         s.rail &&
         (available.find((w) => w.id === s.rail.route) || available.find((w) => w.id === railPreference(s))));
+    steered = !!priority;
     const first = upgrade(priority || pick(r, available));
-    if (priority) first.focus = true;
+    // The mark is for a gun one or two cards short of its new shape. Past that, any card is as good.
+    if (priority && priority.level >= 3 && priority.level < 5) first.focus = true;
     offers.push(first);
     // The step to L6 puts both forms on the table.
     if (first.form != null) {
@@ -761,14 +805,16 @@ export function levelOffers(s) {
       offers.push({ ...first, form: 1 });
     }
   }
-  if (s.level === 2 && s.weapons.length < 3 && guns.length)
+  const led = offers.length > 0 && steered;
+  // Lv.2 opens the second gun, Lv.8 the third for whoever still carries two.
+  if ((due === 2 || (due === 8 && s.weapons.length === 2)) && s.weapons.length < 3 && guns.length)
     offers.push({ kind: 'weapon', id: pick(r, guns) });
-  if (s.level === 2 && doctrines.length) offers.push({ kind: 'doctrine', id: pick(r, doctrines) });
+  if (due === 2 && doctrines.length) offers.push({ kind: 'doctrine', id: pick(r, doctrines) });
   for (let attempts = 0; offers.length < 3 && attempts < 30; attempts++) {
     const n = random(r);
     let offer;
     // Leaving the main gun behind is slower, so the other card pays more on the spot.
-    if (n < 0.5 && available.length) offer = upgrade(pick(r, available), offers[0]?.focus ? 1 : 0);
+    if (n < 0.5 && available.length) offer = upgrade(pick(r, available), led ? 1 : 0);
     else if (n < 0.7 && s.weapons.length < 3 && guns.length) offer = { kind: 'weapon', id: pick(r, guns) };
     else if (doctrines.length) offer = { kind: 'doctrine', id: pick(r, doctrines) };
     if (offer && !offers.some((x) => x.id === offer.id)) offers.push(offer);
@@ -776,6 +822,9 @@ export function levelOffers(s) {
   if (offers.length < 3) offers.push({ kind: 'heal', id: 'heal' });
   return offers;
 }
+// Every card stops the fight. After the opening levels the stops keep a distance, and a new shape of
+// a gun gets a stretch of play to itself: levels earned meanwhile wait and are dealt together.
+const STOP = { from: 4, gap: 7, evolved: 9 };
 export function openLevel(s) {
   if (s.pendingLevels > 0 && s.status === 'playing') open(s, 'level', levelOffers(s));
 }
@@ -1064,8 +1113,8 @@ function kill(s, e, source, depth, impact) {
     s.boss = null;
     if (s.stage === 1) {
       for (const relay of s.enemies) if (relay.relay) relay.hp = 0;
-      s.hazards = s.hazards.filter(h => !h.rail);
     }
+    callOff(s);
     for (const d of s.drops) if (d.type === 'xp') d.magnetUntil = s.t + 3;
     s.counts.xpCreated += 60;
     drop(s, 'xp', e.x, e.y, 60);
@@ -1074,7 +1123,6 @@ function kill(s, e, source, depth, impact) {
     const reward = relicRoll(s, `boss:${s.stage}`, 1, incompatibleRelics(s));
     if (s.stage === 2) {
       s.harborLoot = reward;
-      s.hazards = s.hazards.filter(h => !h.harbor);
       s.player.invincible = Math.max(2, s.player.invincible);
     }
     grantRelic(s, reward);
@@ -1098,12 +1146,8 @@ function kill(s, e, source, depth, impact) {
     } else if (!e.squad && random(s, 'dropRng') < 0.35) drop(s, 'gold', e.x + 8, e.y, 1);
     if (s.t >= s.nextDrop && random(s, 'dropRng') < 0.003) {
       s.nextDrop = s.t + 15;
-      drop(
-        s,
-        pick(s, ['magnet', 'magnet', 'magnet', 'bomb', 'bomb', 'bomb', 'heal', 'heal', 'heal', 'shield']),
-        e.x,
-        e.y,
-      );
+      const find = pick(s, ['magnet', 'magnet', 'magnet', 'bomb', 'bomb', 'bomb', 'heal', 'heal', 'heal', 'shield']);
+      if (find !== 'heal' || !clause(s, 'dry')) drop(s, find, e.x, e.y);
     }
     if (depth < 2 && e.burnUntil > s.t && rank(s, 'carbon_catalyst'))
       blast(
@@ -1142,7 +1186,7 @@ function blast(s, x, y, radius, amount, source, direct = false, depth = 0, visua
     source === 'carbon' || source === 'thermo' ? 'fireblast' : source === 'pickup' ? 'pulse' : 'blast',
     x,
     y,
-    { radius, source, ...visual, life: 0.35, maxLife: 0.35 },
+    { radius, source, ...visual, life: source === 'support' ? 0.75 : 0.35, maxLife: source === 'support' ? 0.75 : 0.35 },
   );
   const impact = { x, y };
   for (const e of targets(s))
@@ -1504,7 +1548,8 @@ const dodged = (s, inside) => {
   const from = s.player.dashFrom;
   return !!from && s.t < from.until && inside(from) && (s.player.dash > 0 || !inside(s.player));
 };
-function hitPlayer(s, amount) {
+// `why` names what landed, so the debrief can say what to do about it (WOUNDS in guide.js).
+function hitPlayer(s, amount, why) {
   const p = s.player;
   if (s.status !== 'playing') return;
   if (p.invincible > 0) {
@@ -1517,6 +1562,8 @@ function hitPlayer(s, amount) {
   const absorbed = Math.min(hit, p.shield);
   p.shield -= absorbed;
   hit -= absorbed;
+  const hurt = (s.counts.hurt ??= {});
+  hurt[why] = (hurt[why] || 0) + Math.min(hit, p.hp);
   p.hp = Math.max(0, p.hp - hit);
   p.invincible = 0.45;
   p.running = 0;
@@ -1538,6 +1585,13 @@ function hitPlayer(s, amount) {
 }
 // Half way down every boss stops, sheds what it was doing and comes back with a second pattern.
 export const TURN = { at: 0.5, seconds: 1.5 };
+// Every attack the machine had in the air ends with it, or with its first shape.
+function callOff(s) {
+  // `done` also stops the ones this very tick is still walking through.
+  for (const h of s.hazards) if (!['ember', 'beam', 'friendlyMortar'].includes(h.type) && !h.shell) h.done = true;
+  s.hazards = s.hazards.filter((h) => !h.done);
+  s.projectiles = s.projectiles.filter((p) => !p.enemy);
+}
 function turnBoss(s, e) {
   e.turned = true;
   e.turnUntil = s.t + TURN.seconds;
@@ -1546,10 +1600,7 @@ function turnBoss(s, e) {
   e.windupUntil = e.recoveringUntil = e.exposed = e.stun = 0;
   e.cycle = 0;
   e.cooldown = TURN.seconds + 0.35;
-  // `done` also stops the ones this very tick is still walking through.
-  for (const h of s.hazards) if (!['ember', 'beam', 'friendlyMortar'].includes(h.type) && !h.shell) h.done = true;
-  s.hazards = s.hazards.filter((h) => !h.done);
-  s.projectiles = s.projectiles.filter((p) => !p.enemy);
+  callOff(s);
   if (s.stage === 1 && s.rail?.route === 'R' && !s.enemies.some((o) => o.relay && o.hp > 0))
     for (const sign of [-1, 1]) tower(s, e.x + sign * 162, e.y + 45, 'train');
   // The shock clears a ring of infantry, so the new pattern starts on open ground.
@@ -1559,13 +1610,13 @@ function turnBoss(s, e) {
   }
   // Its plating bursts open: something to patch up with, on the player's side of the wreckage.
   const side = Math.atan2(s.player.y - e.y, s.player.x - e.x);
-  drop(s, 'heal', e.x + Math.cos(side) * 130, e.y + Math.sin(side) * 130);
+  if (!clause(s, 'dry')) drop(s, 'heal', e.x + Math.cos(side) * 130, e.y + Math.sin(side) * 130);
   fx(s, 'pulse', e.x, e.y, { radius: 280, life: 0.7, maxLife: 0.7 });
   emit(s, 'boss-turn');
 }
 export function summonBoss(s) {
   if (s.phase !== 'field') return false;
-  const hp = REGIONS[s.stage].bossHp * (1 + 0.05 * s.threat) * grade(s).boss;
+  const hp = REGIONS[s.stage].bossHp * (1 + 0.05 * s.threat) * grade(s).boss * (clause(s, 'hull') ? CLAUSE.hull : 1);
   s.boss = {
     id: `boss${s.stage}`,
     boss: true,
@@ -1604,6 +1655,7 @@ export function summonBoss(s) {
     b.cooldown = 0.6;
     if (dist(s.player, { x: 2400, y: 900 }) < 95) Object.assign(b, { x: 2400, y: 620 });
   }
+  if (s.relief === s.stage) s.boss.cooldown += 1.5;
   disperseEscorts(s);
   s.bossAt = s.t;
   s.phase = 'boss';
@@ -1647,7 +1699,7 @@ function bossStep(s, dt) {
     move(s, e, Math.cos(e.charge.angle) * 420 * dt, Math.sin(e.charge.angle) * 420 * dt, 60);
     e.hullAngle = e.charge.angle;
     e.charge.left -= dt;
-    if (dist(e, s.player) < 75) hitPlayer(s, 24);
+    if (dist(e, s.player) < 75) hitPlayer(s, 24, 'ram');
     if (e.charge.left <= 0) {
       const again = e.charge.again;
       e.charge = null;
@@ -2034,11 +2086,7 @@ export function choose(s, index) {
     grantRelic(s, c.id);
   }
   if (c.kind === 'risk') {
-    s.risks.push(c.id);
-    if (c.id === 'pressure') {
-      s.player.maxHp *= 0.85;
-      s.player.hp = Math.min(s.player.hp, s.player.maxHp);
-    }
+    takeRisk(s, c.id);
     emit(s, 'notice', { text: RISKS.find(r => r.id === c.id).name + ' · 위험 거래 적용' });
   }
   if (c.kind === 'tune') {
@@ -2112,7 +2160,9 @@ export function choose(s, index) {
   s.status = 'playing';
   s.overlay = null;
   s.offers = [];
-  if (s.pendingLevels) openLevel(s);
+  // Cards that were dealt together are read together. A gun that just changed is played first.
+  if (s.pendingLevels && c.form == null) openLevel(s);
+  else if (overlay.type === 'level' && s.level >= STOP.from) s.nextStop = s.t + (c.form == null ? STOP.gap : STOP.evolved);
   return true;
 }
 function equipCapture(s, id) {
@@ -2258,7 +2308,7 @@ function rush(s, e, reach, angle, dt) {
     r.left -= stride;
     if (!r.landed && dist(e, s.player) < e.r + 16) {
       r.landed = true;
-      hitPlayer(s, RUSH.hit);
+      hitPlayer(s, RUSH.hit, 'rush');
     }
     if (r.left <= 0 || Math.hypot(e.x - x, e.y - y) < stride * 0.3) {
       e.rushing = null;
@@ -2404,6 +2454,30 @@ function surgeStep(s) {
     }
   }
 }
+// Soldiers left far behind on a long run hold their places in the crowd without ever being seen. A few
+// a second fall in again ahead of the operator, so running is a way past a crowd and not out of the war.
+const REJOIN = { every: 0.2, beyond: 480, spread: 1.1 };
+const duelling = (s) => s.phase === 'boss';
+function rejoin(s) {
+  if (s.t < (s.rejoinAt || 0)) return;
+  s.rejoinAt = s.t + REJOIN.every;
+  const { width, height } = s.view,
+    p = s.player,
+    lost = s.enemies.find(
+      (e) =>
+        (Math.abs(e.x - p.x) > width * 0.65 + REJOIN.beyond || Math.abs(e.y - p.y) > height * 0.65 + REJOIN.beyond) &&
+        !(e.hold || e.line || e.relay || e.marked || e.retreatUntil || e.hp <= 0 || s.residual?.targets?.includes(e.id)),
+    );
+  if (!lost) return;
+  for (let i = 0; i < 6; i++) {
+    const a = p.moving ? p.moveAngle + (random(s, 'spawnRng') * 2 - 1) * REJOIN.spread : random(s, 'spawnRng') * 2 * Math.PI,
+      x = p.x + Math.cos(a) * (width * 0.65 + 100),
+      y = p.y + Math.sin(a) * (height * 0.65 + 100);
+    if (!passable(s, x, y)) continue;
+    Object.assign(lost, { x, y, rushAt: 0, rushing: false });
+    return;
+  }
+}
 export function step(s, dt, input = {}, onCollected) {
   if (s.status !== 'playing') return;
   dt = clamp(dt, 0, 0.04);
@@ -2460,9 +2534,10 @@ export function step(s, dt, input = {}, onCollected) {
     if (s.enemies.length >= cap) s.spawnBudget = Math.min(1, s.spawnBudget);
     if (!duel && s.stageTime >= s.nextElite) {
       spawnEnemy(s, 'elite');
-      s.nextElite += 120 / grade(s).elite;
+      s.nextElite += (120 * (clause(s, 'hunt') ? CLAUSE.hunt : 1)) / grade(s).elite;
     }
   }
+  if (!s.fixedDrill && !duelling(s)) rejoin(s);
   if (!s.fixedDrill) markPatrol(s);
   for (const e of s.enemies) if (e.marked) trackMark(s, e, p.x - startX, p.y - startY, dt);
   for (const w of s.weapons) {
@@ -2517,7 +2592,7 @@ export function step(s, dt, input = {}, onCollected) {
         Math.sin(a) * e.speed * dt * pace,
         e.r,
       );
-    if (reach < e.r + 14) hitPlayer(s, e.squad ? SQUAD.hit : 6);
+    if (reach < e.r + 14) hitPlayer(s, e.squad ? SQUAD.hit : 6, 'touch');
   }
   if (s.status !== 'playing') return;
   bossStep(s, dt);
@@ -2558,7 +2633,7 @@ export function step(s, dt, input = {}, onCollected) {
     }
     if (bullet.enemy) {
       if (segmentDistance(before, bullet, p) < 14 + (bullet.r || 5)) {
-        hitPlayer(s, bullet.damage);
+        hitPlayer(s, bullet.damage, 'bullet');
         bullet.life = 0;
       }
       continue;
@@ -2694,7 +2769,7 @@ export function step(s, dt, input = {}, onCollected) {
         if (dodged(s, inside)) slip(s);
         if (danger && p.dash <= 0) {
           s.boss.hitCycle = s.boss.cycle;
-          hitPlayer(s, h.damage);
+          hitPlayer(s, h.damage, h.type === 'tide' ? 'tide' : 'shell');
         }
         else if (h.type === 'tide' && d < 330) {
           p.shield = Math.max(p.shield, 10);
@@ -2716,7 +2791,7 @@ export function step(s, dt, input = {}, onCollected) {
             ? segmentDistance(h, { x: h.tx, y: h.ty }, o) < h.width / 2 + 14
             : dist(h, o) < h.radius + 14;
         if (dodged(s, inside)) slip(s);
-        if (inside(p)) hitPlayer(s, h.damage);
+        if (inside(p)) hitPlayer(s, h.damage, h.type === 'line' ? 'track' : 'shell');
         if (h.shell)
           for (const e of targets(s))
             if (!e.boss && !e.relay && !e.elite && dist(h, e) < h.radius + e.r) damage(s, e, SHELL.friendly, 'shell');
@@ -2763,6 +2838,8 @@ export function step(s, dt, input = {}, onCollected) {
         } else groups.set(key, d);
       }
   }
+  // Whoever fell on this very tick collects nothing more.
+  if (s.status !== 'playing') return;
   if (s.captureTask) {
     const task = s.captureTask;
     task.left = (task.left ?? 20) - dt;
@@ -2815,7 +2892,7 @@ export function step(s, dt, input = {}, onCollected) {
   s.effects = s.effects.filter((e) => e.life > 0);
   dockReward(s);
   s.counts.maxHorde = Math.max(s.counts.maxHorde, s.enemies.length);
-  if (s.pendingLevels && s.status === 'playing') openLevel(s);
+  if (s.pendingLevels && s.status === 'playing' && s.t >= (s.nextStop || 0)) openLevel(s);
 }
 export function startResidual(s) {
   if (s.status !== 'playing' || !s.gate || s.residualDone || s.residual || s.threat >= 6) return false;
@@ -2864,7 +2941,7 @@ export function finish(s, extracted) {
     (last >= 0 ? [10, 15, 25][last] : 0) +
     (extracted ? 5 : 0) +
     (s.firstClear && last === 2 ? 30 : 0);
-  s.payout = Math.round(s.payout * grade(s).pay);
+  s.payout = Math.round(s.payout * grade(s).pay * (1 + CLAUSE.pay * (s.clauses?.length || 0)));
   s.overlay = null;
   s.offers = [];
   emit(s, 'result');

@@ -1,7 +1,8 @@
 import * as model from '../model.js';
 import { DURATION, startDrill } from './drill.js';
 import { createRun, spawnEnemy, step, weapon, choose, nearby } from '../model.js';
-import { createRenderer, loadArt } from '../render.js';
+import { createRenderer } from '../render.js';
+import { loadArt } from '../art.js';
 const $ = id => document.getElementById(id);
 const list = q => Array.from(document.querySelectorAll(q));
 $('lobby').onclick = () => location.assign('./');

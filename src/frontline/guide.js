@@ -4,6 +4,20 @@ import { DOCK, RECOVERY, coastPlan, lineLeft, railPreference, xpNeeded } from '.
 import { railGuide } from './rail-art.js';
 import { josa } from './text.js';
 
+// What took the most health, and what to do about it next time.
+const WOUNDS = {
+  touch: ['병사와 부딪쳐', '둘러싸이기 전에 회피로 뚫고 나가세요'],
+  ram: ['장갑차 돌진에', '붉은 길이 깔리면 옆으로 비켜요'],
+  rush: ['방패병 돌진에', '붉은 줄이 보이면 옆으로 한 걸음 비켜요'],
+  bullet: ['부채 탄막에', '뒤로 물러나면 탄 사이가 벌어져요'],
+  shell: ['포탄에', '바닥의 붉은 원이 다 차기 전에 벗어나요'],
+  track: ['철도 포격에', '붉은 선이 깔리면 선 밖으로 나가요'],
+  tide: ['항구 충격파에', '고리 안쪽이나 푸른 틈으로 피해요'],
+};
+export function cause(run) {
+  const [why, lost] = Object.entries(run.counts.hurt || {}).sort((a, b) => b[1] - a[1])[0] || [];
+  return WOUNDS[why] ? { lost: Math.round(lost), by: WOUNDS[why][0], advice: WOUNDS[why][1] } : null;
+}
 const metres = (dx, dy) => Math.ceil(Math.hypot(dx, dy) / 22);
 
 export function bossHint(s) {

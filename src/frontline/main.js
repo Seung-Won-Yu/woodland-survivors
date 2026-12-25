@@ -14,14 +14,18 @@ import {
   finish,
   sky,
 } from './model.js';
-import { readProfile, saveProfile, settle, buyResearch, researchOptions } from './profile.js';
+import { STORAGE_KEY, readProfile, saveProfile, settle, buyResearch, packUp, researchOptions, startGuns } from './profile.js';
+import { painted, wear } from './paint.js';
 import { orderList } from './orders.js';
-import { createRenderer, loadArt } from './render.js';
+import { dailyPlan, dailyRun, dayKey, shareText } from './daily.js';
+import { createRenderer } from './render.js';
+import { artUrl, loadArt } from './art.js';
 import { relicImpact } from './presentation.js';
 import { icon } from './icons.js';
 import { bindTouchControls } from '../game/touch-controls.js';
 import { createAudio } from '../game/audio.js';
 import { createMusic } from './music.js';
+import { CUES } from './cues.js';
 import { createFeel, markPassed } from './feel.js';
 import { createStreak } from './streak.js';
 import { createPace } from './pace.js';
@@ -34,7 +38,7 @@ const $ = (id) => document.getElementById(id),
   ui = $('ui'),
   danger = $('danger'),
   keys = new Set(),
-  audio = createAudio({ fieldMix: true }),
+  audio = createAudio({ fieldMix: true, cues: CUES }),
   music = createMusic(audio),
   feel = createFeel(),
   streak = createStreak(),
@@ -64,8 +68,8 @@ const CUE = {
   slip: 'guard-block',
 };
 const LOUDEST = [
-  'hurt', 'boss-warning', 'boss-arrival', 'boss-defeated', 'forge-union', 'evolve', 'burst', 'elite-break',
-  'guard-block', 'horde', 'front-entry', 'rampage', 'level', 'heal', 'salvo-ready', 'relic-proc', 'whoosh',
+  'boss-defeated', 'hurt', 'boss-warning', 'warning', 'boss-arrival', 'forge-union', 'evolve', 'burst', 'elite-break',
+  'guard-block', 'horde', 'front-entry', 'rampage', 'forge-evolve', 'level', 'heal', 'choose', 'salvo-ready', 'relic-proc', 'magnet', 'whoosh',
   'crowd-break', 'turret-impact', 'turret-sweep', 'inferno-spread', 'turret-volley', 'inferno-jet',
   'rifle-hit', 'xp', 'kill',
 ];
@@ -102,30 +106,57 @@ let profile = loaded.profile,
   saveAt = 0,
   toastUntil = 0,
   bannerUntil = 0,
+  shownAt = 0,
+  curtain = 0,
+  report = null,
+  waiting = [],
+  unsaved = false,
   starter = null,
   ordersMet = new Set(),
   lastDraw = null;
 
 function save() {
   if (run && run.status !== 'result') profile.active = run;
-  if (!saveProfile(profile, storage)) notify('이 기기에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');
+  if (saveProfile(profile, storage)) unsaved = false;
+  else if (!unsaved) {
+    // Said once. The run saves every few seconds, and the line would never leave the screen.
+    unsaved = true;
+    notify('이 기기에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');
+  }
 }
-function notify(text) {
-  $('toast').textContent = text;
-  toastUntil = performance.now() + 3500;
+// One line of news at a time. While a banner is up the line waits, so neither covers the other.
+function say(html, { ms = 3500, patient = false, sound = '' } = {}) {
+  const now = performance.now();
+  if (view === 'play' && (now < bannerUntil || (patient && now < toastUntil))) return void waiting.push({ html, ms, sound });
+  $('toast').innerHTML = html;
+  toastUntil = now + ms;
+  if (sound && profile.settings.sound) audio.play(sound);
 }
+function nextNews(now) {
+  if (!waiting.length || now < bannerUntil || now < toastUntil) return;
+  // Only the newest few are still worth reading after a long banner.
+  waiting.splice(0, waiting.length - 3);
+  const { html, ...how } = waiting.shift();
+  say(html, how);
+}
+const notify = (text) => say(esc(text));
 // Orders pay at the debrief. Meeting one is still news the moment it happens.
 function checkOrders(quiet) {
   for (const o of orderList(profile, run))
     if (o.met && !ordersMet.has(o.id)) {
       ordersMet.add(o.id);
       if (quiet) continue;
-      notify(`지령 완수 · ${o.text} · +${o.pay}\u00a0C`);
-      if (profile.settings.sound) audio.play('forge-union');
+      say(
+        `<span class="order-toast">${icon('order', 24)}<span><small>지령 완수</small><b>${o.text}</b></span><b class="pay">+${o.pay}\u00a0C</b></span>`,
+        { ms: 3000, patient: true, sound: 'level' },
+      );
     }
 }
-function banner(over, title, line, until) {
-  $('stage-banner').innerHTML = `<small>${over}</small><b class="shout">${title}</b>${line ? `<span>${line}</span>` : ''}`;
+function banner(over, title, line, until, low = false) {
+  // A line that was already up steps aside and gets the rest of its time afterwards.
+  if (toastUntil > performance.now()) toastUntil = Math.max(toastUntil, until + 2000);
+  $('stage-banner').className = low ? 'low' : '';
+  $('stage-banner').innerHTML = `${over ? `<small>${over}</small>` : ''}<b class="shout">${title}</b>${line ? `<span>${line}</span>` : ''}`;
   bannerUntil = until;
 }
 function buzz(pattern) {
@@ -169,6 +200,7 @@ function home() {
   view = 'lobby';
   run = null;
   menuStamp = '';
+  dress(profile.paint.worn);
   document.body.dataset.scene = 'lobby';
   $('hud').hidden = true;
   $('controls').hidden = true;
@@ -177,11 +209,35 @@ function home() {
   // Closing a menu hands focus back to the button that opened it.
   panel(screens.lobby(profile, hero), `[data-action=${from}]`);
 }
+// The operators in their coats: the menus read the sheet from CSS, the field from the loaded art.
+let sheet = null,
+  dressed = '';
+async function dress(worn) {
+  const key = JSON.stringify(Object.entries(worn).filter(([, id]) => id).sort());
+  if (key === dressed) return;
+  dressed = key;
+  const style = document.documentElement.style;
+  if (key === '[]') return void style.removeProperty('--operators');
+  sheet ??= Object.assign(new Image(), { src: artUrl('operators-v214') });
+  await sheet.decode();
+  const blob = await new Promise((done) => painted(sheet, worn).toBlob(done)),
+    url = URL.createObjectURL(blob),
+    ready = Object.assign(new Image(), { src: url });
+  await ready.decode();
+  // Someone may have tried on another coat while this one was drying.
+  if (key === dressed) style.setProperty('--operators', `url(${url})`);
+  else URL.revokeObjectURL(url);
+}
+let artShare = 0;
 function prepareArt() {
   if (!artPromise)
-    artPromise = loadArt()
+    artPromise = loadArt((share) => {
+      artShare = share;
+      $('load')?.style.setProperty('--at', share);
+    })
       .then((a) => {
         art = a;
+        art.plain = a.operators;
         renderer = createRenderer($('world'), art);
         return a;
       })
@@ -191,14 +247,19 @@ function prepareArt() {
       });
   return artPromise;
 }
-async function launch(continuing = false, kit = null) {
+// `day` is the plan of the day, or nothing for a sortie of your own.
+async function launch(continuing = false, kit = null, day = null) {
   if (loadBusy) return;
   loadBusy = true;
   // Usually the field is already here. Only a slow connection sees this.
   if (!art)
-    panel('<section class="sheet loading"><h1>출격 준비</h1><p>대원과 전장을 불러오고 있어요</p></section>');
+    panel('<section class="sheet loading"><h1>출격 준비</h1><p>대원과 전장을 불러오고 있어요</p><i id="load"></i></section>');
+  $('load')?.style.setProperty('--at', artShare);
   try {
     await prepareArt();
+    // The machines arrive behind the first field. A run that is already past it waits for them.
+    if (continuing && (profile.active?.stage || profile.active?.phase !== 'field')) await art.rest;
+    art.operators = { ...art.plain, image: painted(art.plain.image, profile.paint.worn) };
     if (continuing && profile.active) {
       run = profile.active;
       run.events = [];
@@ -206,15 +267,18 @@ async function launch(continuing = false, kit = null) {
     } else {
       profile.sequence++;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-      run = createRun(seed, hero, profile, profile.grade);
-      run.reserved = profile.reserved;
-      if (!redeemHarborPass(profile, run, kit) && starter && profile.stats.weapons.length >= 2) {
+      run = day ? dailyRun(day, profile) : createRun(seed, hero, profile, profile.grade);
+      if (!day) {
+        run.reserved = profile.reserved;
+        packUp(profile, run);
+      }
+      if (!day && !redeemHarborPass(profile, run, kit) && startGuns(profile, HEROES[run.operator].gun).includes(starter) && profile.stats.weapons.length >= 2) {
         run.weapons = [{ ...run.weapons[0], id: starter }];
         run.usedWeapons = [starter];
       }
       profile.active = run;
     }
-    hero = run.operator;
+    if (!run.daily) hero = run.operator;
     view = 'play';
     document.body.dataset.scene = 'field';
     $('hud').hidden = false;
@@ -228,6 +292,8 @@ async function launch(continuing = false, kit = null) {
     hud.reset();
     koSeen = run.counts.kills.reduce((a, b) => a + b, 0);
     chargeSeen = run.charge;
+    report = null;
+    waiting = [];
     ordersMet = new Set();
     checkOrders(true);
     save();
@@ -247,18 +313,62 @@ async function launch(continuing = false, kit = null) {
     loadBusy = false;
   }
 }
+// The phone's own share sheet where there is one, the clipboard everywhere else.
+async function share(key) {
+  const text = shareText(key, profile.daily.days[key], location.href.split(/[?#]/)[0]);
+  try {
+    if (device.touch && navigator.share) await navigator.share({ text });
+    else {
+      await navigator.clipboard.writeText(text);
+      notify('결과를 복사했어요. 붙여 넣어 공유하세요');
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') notify('이 브라우저에서는 공유할 수 없어요');
+  }
+}
 function showPause() {
   panel(screens.pause(run, profile, device));
 }
-function showResult() {
+// The books close the moment a run ends. Only the screen waits, so a tab closed in between loses nothing.
+const HOLD = { lost: 1100, won: 1500, left: 0 };
+function closeRun() {
+  if (report) return;
   const before = new Set(researchOptions(profile).filter((x) => x.eligible).map((x) => x.id)),
     record = profile.best,
     gradeOpen = profile.gradeOpen,
     medals = profile.orders.medals;
   settle(profile, run);
+  const opened = profile.gradeOpen > gradeOpen ? profile.gradeOpen : 0;
+  // The door that just opened is the one the next sortie goes through, unless another is picked.
+  if (opened && !run.daily) profile.grade = opened;
   saveProfile(profile, storage);
-  const shot = cutLastShot();
+  report = {
+    hero,
+    starter,
+    record,
+    fresh: researchOptions(profile).find((x) => x.eligible && !before.has(x.id)),
+    opened,
+    joined: Object.keys(HEROES).find((id) => !enlisted(id, medals) && enlisted(id, profile.orders.medals)),
+  };
+  const end = run.won && run.extracted ? 'won' : run.player.hp <= 0 ? 'lost' : 'left';
+  curtain = performance.now() + HOLD[end];
+  if (end === 'left') return;
+  hud.sync(run);
+  document.body.dataset.end = end;
+  $('controls').hidden = true;
+  resetInput();
+  waiting = [];
+  if (end === 'won') banner(STAGES[run.stage], '작전 완수', '', curtain);
+  if (profile.settings.sound) audio.play(end);
+}
+function showResult() {
+  closeRun();
+  const shot = cutLastShot(),
+    facts = report;
+  report = null;
+  delete document.body.dataset.end;
   toastUntil = 0;
+  waiting = [];
   $('toast').textContent = '';
   view = 'result';
   document.body.dataset.scene = 'report';
@@ -266,21 +376,28 @@ function showResult() {
   $('hud').hidden = true;
   music.follow(null);
   music.muffle(false);
-  panel(
-    screens.report(run, profile, {
-      hero,
-      starter,
-      record,
-      fresh: researchOptions(profile).find((x) => x.eligible && !before.has(x.id)),
-      opened: profile.gradeOpen > gradeOpen ? profile.gradeOpen : 0,
-      joined: Object.keys(HEROES).find((id) => !enlisted(id, medals) && enlisted(id, profile.orders.medals)),
-    }),
-  );
+  panel(screens.report(run, profile, facts));
+  if (!profile.settings.reduced && !calm.matches) countUp(ui.querySelectorAll('[data-count]'));
   const frame = $('last-shot');
   if (!shot || !frame) return;
   frame.width = shot.width;
   frame.height = shot.height;
   frame.getContext('2d').drawImage(shot, 0, 0);
+}
+// Numbers of the debrief run up one after another. The page already holds the final text.
+function countUp(cells) {
+  const began = performance.now() + 180,
+    list = [...cells].map((cell, i) => ({ cell, text: cell.textContent, to: Number(cell.dataset.count), from: began + i * 130 }));
+  const tick = (now) => {
+    let busy = false;
+    for (const x of list) {
+      const k = Math.min(1, Math.max(0, (now - x.from) / 480));
+      x.cell.textContent = k === 1 ? x.text : x.text.replace(/[\d,]+/, Math.round(x.to * (1 - (1 - k) ** 3)).toLocaleString());
+      busy ||= k < 1;
+    }
+    if (busy && view === 'result') requestAnimationFrame(tick);
+  };
+  tick(performance.now());
 }
 // The strip of the field around the player, pixel for pixel, taken before the scene changes.
 function cutLastShot() {
@@ -301,13 +418,17 @@ function cutLastShot() {
 function sync() {
   if (!run || view !== 'play') return;
   if (run.status === 'result') {
-    showResult();
+    closeRun();
+    if (performance.now() >= curtain) showResult();
     return;
   }
   const key = `${run.status}:${run.overlay?.type}:${run.offers.map((c) => `${c.kind}:${c.id}:${c.quality}`).join()}:${run.rerolls}:${choiceBanish}`;
   if (key !== menuStamp) {
     menuStamp = key;
-    if (run.status === 'choice') panel(choiceScreen(run, choiceBanish));
+    if (run.status === 'choice') {
+      if (ui.hidden) shownAt = performance.now();
+      panel(choiceScreen(run, choiceBanish));
+    }
     else if (run.status === 'paused') showPause();
     else {
       ui.hidden = true;
@@ -320,6 +441,7 @@ function sync() {
   document.body.classList.toggle('calm', profile.settings.reduced);
   const now = performance.now();
   if (now > toastUntil) $('toast').textContent = '';
+  nextNews(now);
   if (now > bannerUntil || (!run.stage && run.stageTime < 1 && run.player.moving)) $('stage-banner').textContent = '';
 }
 // The run changed under an open screen, or the screen itself must be drawn again.
@@ -356,6 +478,9 @@ const ACTIONS = {
   records: () => detail('records', screens.records(profile)),
   loadout: () => detail('loadout', screens.loadout(profile, hero, starter)),
   settings: () => detail('settings', screens.settings(profile, device)),
+  daily: () => detail('daily', screens.daily(profile, dayKey())),
+  'daily-launch': () => launch(false, null, dailyPlan(dayKey())),
+  share: () => share(run?.daily || dayKey()),
   resume() {
     action(run, 'resume');
     redraw(false);
@@ -409,7 +534,30 @@ function press(b) {
   if (d.grade) {
     profile.grade = Math.min(profile.gradeOpen, GRADES.length - 1, Number(d.grade));
     saveProfile(profile, storage);
-    return refresh(screens.lobby(profile, hero), `[data-grade="${profile.grade}"]`);
+    if (view !== 'result') return refresh(screens.lobby(profile, hero), `[data-grade="${profile.grade}"]`);
+    ui.querySelector('.grade').outerHTML = screens.gradePicker(profile);
+    return ui.querySelector(`[data-grade="${profile.grade}"]`).focus({ preventScroll: true });
+  }
+  if (d.clause) {
+    const on = profile.clauses.includes(d.clause);
+    profile.clauses = on ? profile.clauses.filter((id) => id !== d.clause) : [...profile.clauses, d.clause];
+    saveProfile(profile, storage);
+    return refresh(screens.briefing(profile), `[data-clause="${d.clause}"]`);
+  }
+  if (d.pack) {
+    profile.pack = profile.pack === d.pack ? null : d.pack;
+    saveProfile(profile, storage);
+    return refresh(screens.loadout(profile, hero, starter), `[data-pack="${d.pack}"]`);
+  }
+  if (d.coat !== undefined || d.buyCoat) {
+    const id = d.coat ?? d.buyCoat,
+      owned = !id || profile.paint.owned.includes(`${hero}:${id}`);
+    if ((owned || d.buyCoat) && wear(profile, hero, id)) {
+      saveProfile(profile, storage);
+      if (d.buyCoat && profile.settings.sound) audio.play('choose');
+    }
+    dress({ ...profile.paint.worn, [hero]: id });
+    return refresh(screens.loadout(profile, hero, starter, id), `[data-coat="${id}"]`);
   }
   if (d.starter) {
     starter = d.starter;
@@ -437,21 +585,43 @@ function press(b) {
   }
   return ACTIONS[d.action]?.();
 }
+// A card opens under a thumb that was still dodging. What lands in the first moment was not meant for it.
+const SETTLE = 400;
 ui.addEventListener('pointerdown', (e) => {
-  pointerButton = e.target.closest('button');
+  pointerButton = view === 'play' && run?.status === 'choice' && performance.now() - shownAt < SETTLE ? null : e.target.closest('button');
 });
+// Five steps on a curve the ear hears as even.
+function applyVolume() {
+  audio.volume((profile.settings.soundLevel / 5) ** 2);
+  music.volume((profile.settings.musicLevel / 5) ** 2);
+}
 ui.addEventListener('pointercancel', () => (pointerButton = null));
 ui.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   if (e.detail > 0 && pointerButton !== b) return;
   pointerButton = null;
-  if (profile.settings.sound) audio.unlock();
+  if (profile.settings.sound) {
+    audio.unlock();
+    if (b.dataset.choice === undefined) audio.play('tap');
+  }
   press(b);
 });
-ui.addEventListener('change', (e) => {
+ui.addEventListener('input', (e) => {
   const id = e.target.dataset.setting;
   if (!id) return;
+  // A slider is a switch as well: all the way down is off, and the last level is kept for later.
+  if (e.target.type === 'range') {
+    const n = Number(e.target.value);
+    profile.settings[id] = n > 0;
+    if (n) profile.settings[id + 'Level'] = n;
+    e.target.style.setProperty('--at', n / 5);
+    applyVolume();
+    if (n) audio.unlock();
+    if (id === 'sound') n ? audio.play('choose') : audio.suspend();
+    if (id === 'music') music.enable(n > 0);
+    return void saveProfile(profile, storage);
+  }
   profile.settings[id] = e.target.checked;
   if (id === 'sound') {
     if (e.target.checked) audio.unlock();
@@ -506,28 +676,36 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') {
     e.preventDefault();
+    if (run.status === 'choice') return ui.querySelector('[data-action="close-choice"]')?.click();
     if (run.status === 'playing') action(run, 'pause');
-    else if (run.status === 'paused') action(run, 'resume');
+    else if (run.status === 'paused') {
+      action(run, 'resume');
+      if (profile.settings.sound) audio.unlock();
+    }
     menuStamp = '';
     sync();
     return;
   }
-  if (run.status === 'choice' && /^[1-5]$/.test(e.key)) {
-    ui.querySelector(`[data-choice="${Number(e.key) - 1}"]`)?.click();
+  if (run.status === 'choice' && /^(Digit|Numpad)[1-5]$/.test(e.code)) {
+    ui.querySelector(`[data-choice="${Number(e.code.at(-1)) - 1}"]`)?.click();
     return;
   }
   if (run.status !== 'playing') return;
-  if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
-  keys.add(e.key.toLowerCase());
-  if (!e.repeat) {
-    if (e.code === 'Space') action(run, 'dash');
-    if (e.key.toLowerCase() === 'q') action(run, 'support');
-    if (e.key.toLowerCase() === 'e') action(run, 'interact');
-    if (e.key.toLowerCase() === 'g') action(run, 'forge');
-  }
+  // Keys are read by place, not by letter: with Korean input on, W arrives as ㅈ.
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  keys.add(e.code);
+  const order = { Space: 'dash', KeyQ: 'support', KeyE: 'interact', KeyG: 'forge' }[e.code];
+  if (order && !e.repeat) action(run, order);
   sync();
 });
-window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+// Another tab played on. Outside a run this one simply picks its record up, so neither overwrites the other.
+window.addEventListener('storage', (e) => {
+  if (e.key !== STORAGE_KEY || !e.newValue || view === 'play' || curtain > performance.now()) return;
+  profile = readProfile(storage).profile;
+  run = null;
+  home();
+});
 window.addEventListener('blur', () => {
   resetInput();
   if (run?.status === 'playing') {
@@ -547,8 +725,12 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', save);
+// Turning the phone pauses. An address bar sliding away only changes the height a little.
+let shape = { w: innerWidth, h: innerHeight };
 window.addEventListener('resize', () => {
-  if (run?.status === 'playing') {
+  const small = innerWidth === shape.w && Math.abs(innerHeight - shape.h) < 120;
+  shape = { w: innerWidth, h: innerHeight };
+  if (run?.status === 'playing' && !small) {
     action(run, 'pause');
     menuStamp = '';
     sync();
@@ -568,6 +750,10 @@ function frame(now) {
   last = now;
   const change = run?.status === 'playing' && renderer ? pace(dt) : null;
   if (change) renderer.relax(change === 'relax');
+  if (view !== 'play' && toastUntil && now > toastUntil) {
+    toastUntil = 0;
+    $('toast').textContent = '';
+  }
   if (view === 'play' && run) {
     const reduced = profile.settings.reduced || calm.matches;
     // A stop holds the picture, not the hands: held keys and a dash press still count.
@@ -576,12 +762,12 @@ function frame(now) {
       let count = 0;
       while (accumulator >= 1 / 60 && count++ < 7) {
         const x =
-            (keys.has('d') || keys.has('arrowright') ? 1 : 0) -
-            (keys.has('a') || keys.has('arrowleft') ? 1 : 0) +
+            (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) -
+            (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) +
             touch.x,
           y =
-            (keys.has('s') || keys.has('arrowdown') ? 1 : 0) -
-            (keys.has('w') || keys.has('arrowup') ? 1 : 0) +
+            (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) -
+            (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) +
             touch.y;
         step(run, 1 / 60, { x, y });
         accumulator -= 1 / 60;
@@ -597,7 +783,7 @@ function frame(now) {
       else if (e.type === 'stage') {
         const weather = sky(run);
         banner(
-          `STAGE ${run.stage + 1}`,
+          `${run.daily ? '오늘의 작전 · ' : ''}STAGE ${run.stage + 1}`,
           STAGES[run.stage],
           weather ? `${skyName(weather, run.stage)} · ${SKIES[weather].line}` : STAGE_TIPS[run.stage],
           now + (weather ? 2600 : 1900),
@@ -607,16 +793,16 @@ function frame(now) {
         const r = RELICS.find((x) => x.id === e.id),
           harbor = run.harborLoot === e.id && run.t - run.clearedAt < 1,
           from = e.origin === 'parts' ? '부품 6개 · ' : harbor ? `항구 · ${rarity(r)} ` : '';
-        $('toast').innerHTML = `<span class="loot-toast-art">${icon(e.id)}</span>
-          <span><b>${from}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`;
-        toastUntil = now + 3500;
+        say(`<span class="loot-toast-art">${icon(e.id)}</span>
+          <span><b>${from}${esc(r.name)} ×${run.relics[e.id]}</b><small>${esc(relicImpact(run, e.id) || r.effect)}</small></span>`);
       } else if (e.type === 'evolve') banner(`${GUNS[e.id].name} 진화`, FORMS[e.id][e.form || 0].name, FORMS[e.id][e.form || 0].line, now + 2300);
       else if (e.type === 'forge-union')
         banner('무기 합체', fusionName(run.fusion), fusionLine(run.fusion), now + 2300);
       else if (e.type === 'capture') notify(`${recovered[e.id][0]} 장착 · ${recovered[e.id][2]}`);
       else if (e.type === 'weapon') notify(`${GUNS[e.id].name} 장착`);
-      else if (e.type === 'boss-arrival') banner('보스 등장', BOSSES[run.stage], '', now + 1700);
-      else if (e.type === 'boss-turn') banner(BOSSES[run.stage], '형태 전환', BOSS_TURNS[run.stage], now + 2000);
+      else if (e.type === 'boss-arrival') banner('보스 등장', BOSSES[run.stage], '', now + 1700, true);
+      else if (e.type === 'boss-defeated') banner(BOSSES[run.stage], '격파', '', now + 2100, true);
+      else if (e.type === 'boss-turn') banner('', '형태 전환', BOSS_TURNS[run.stage], now + 2000, true);
       else if (e.type === 'tactic') notify(`${TACTICS[e.id].name} · ${TACTICS[e.id].tip}`);
       else if (e.type === 'line-broken') banner('방어선 돌파', '전진!', 'XP 회수 · HP +12', now + 1500);
       if (e.type in BUZZ) buzz(BUZZ[e.type]);
@@ -677,6 +863,7 @@ function frame(now) {
   }
 }
 home();
+applyVolume();
 music.enable(profile.settings.music);
 music.start();
 // Fetch the field while the player reads the lobby, after its own picture has arrived.

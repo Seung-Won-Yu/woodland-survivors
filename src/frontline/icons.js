@@ -26,6 +26,7 @@ export function attackPreview(id) {
     S: '<path stroke="currentColor" stroke-width="2" stroke-dasharray="5 7" d="M42 29l64-20M42 29l77-10M42 29h81M42 29l71 10M42 29l63 17"/>',
     H: '<path stroke="#ffda7c" stroke-width="2" stroke-dasharray="14 5" d="M42 30h99"/><path fill="#fff6c4" d="M106 31l-5-9 9 5 7-5-3 9 6 7-11-4-9 3z"/>',
     D: '<path stroke="currentColor" stroke-width="2" stroke-dasharray="10 4" d="M40 15l90 26M40 44l90-27"/>',
+    L: '<path fill="#2d7f92" d="M40 24h110v12H40z"/><path fill="#7fe3f2" d="M40 27h110v6H40z"/><path fill="#fff" d="M40 29h110v2H40z"/>',
   };
   const targets = id === 'F' || id === 'S' ? [87, 102, 117] : [111, 125, 137];
   const foe =

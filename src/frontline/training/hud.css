@@ -55,7 +55,7 @@ body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
   padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
   background:
     linear-gradient(90deg, #101b25eb 0%, #101b25a8 34%, transparent 64%),
-    url('../../../art/mission/hangar-v014.webp') 60% center / cover;
+    url('../../../art/mission/hangar-v215.webp') 60% center / cover;
 }
 #home .logo { position: absolute; top: max(var(--edge), env(safe-area-inset-top)); font-size: var(--t6); line-height: 48px; letter-spacing: 4px; }
 #home > div { display: grid; gap: 8px; width: min(400px, 100%); }
@@ -70,7 +70,7 @@ body[data-page='0'] :is(#stage, footer) { visibility: hidden; }
     padding-inline: 20px;
     background:
       linear-gradient(0deg, #101b25fc 0%, #101b25e8 30%, transparent 58%),
-      url('../../../art/mission/hangar-v014.webp') 69% center / cover;
+      url('../../../art/mission/hangar-v215.webp') 69% center / cover;
   }
 }
 @media (max-height: 520px) {

@@ -1,8 +1,8 @@
 /* RIFT interface kit: type, colour, riveted frames, buttons and item icons.
    The campaign and the training ground both load this file first.
    Frames and icons are drawn by scripts/draw-ui-kit.py. */
-@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11.woff2'); font-display: swap; }
-@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11-Bold.woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11-rift.woff2'); font-display: swap; }
+@font-face { font-family: Galmuri; src: url('../../fonts/woodland/Galmuri11-Bold-rift.woff2'); font-weight: 700; font-display: swap; }
 :root {
   /* Night steel, brass and signal light. Every colour comes from here. */
   --deep: #101b25;
@@ -79,9 +79,9 @@ button:disabled { opacity: 0.55; cursor: default; }
 /* Items: 24 px drawings, eight to a row. Show them at whole multiples of 24. */
 .item { --s: 48px; display: inline-block; flex-shrink: 0; width: var(--s); height: var(--s); background: url('../../art/ui/icons.png') calc(var(--s) * -1 * var(--c)) calc(var(--s) * -1 * var(--r)) / calc(var(--s) * 8) auto no-repeat; image-rendering: pixelated; }
 /* Weapon art: one 3 x 2 sheet read in thirds, so any box size works without its own offsets. */
-.weapon-art { display: inline-block; flex-shrink: 0; width: 60px; height: 48px; background: url('../../art/mission/field-kit-v018.webp') 0 0 / 300% auto no-repeat; image-rendering: pixelated; }
+.weapon-art { display: inline-block; flex-shrink: 0; width: 60px; height: 48px; background: url('../../art/mission/field-kit-v215.webp') 0 0 / 300% auto no-repeat; image-rendering: pixelated; }
 .weapon-R { background-position: 50% 0; }
 .weapon-F { background-position: 100% 0; }
-.weapon-S { background: url('../../art/mission/shotgun-v193.webp') center / contain no-repeat; }
+.weapon-S { background: url('../../art/mission/shotgun-v215.webp') center / contain no-repeat; }
 .weapon-D, .weapon-L { background: url('../../art/ui/gadgets.png') 0 50% / 200% auto no-repeat; }
 .weapon-L { background-position: 100% 50%; }
