@@ -13,7 +13,7 @@ const art = await loadArt().catch(error => {
   retry.onclick = () => location.reload();
   throw error;
 });
-import { receipt } from './loot.js';
+import { receipt } from '../loot-art.js';
 import { xpNeeded, action, stats, reroll } from '../model.js';
 import { GUNS, QUALITY, DOCTRINES, REGIONS } from '../data.js';
 const cfg = { pass: 7 },

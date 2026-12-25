@@ -176,9 +176,9 @@ function drum(ctx, out, kind, at, volume) {
   voice.stop(at + 0.2);
   voice.onended = () => [voice, gain, filter].forEach((node) => node?.disconnect());
 }
-export const stepSeconds = (name) => 15 / SONGS[name].bpm;
+const stepSeconds = (name) => 15 / SONGS[name].bpm;
 // Everything that starts on one sixteenth.
-export function playStep(ctx, out, name, index, at, level, key = 0) {
+function playStep(ctx, out, name, index, at, level, key = 0) {
   const s = SONGS[name],
     long = stepSeconds(name),
     step = index % 16,

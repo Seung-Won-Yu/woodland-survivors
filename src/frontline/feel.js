@@ -59,5 +59,5 @@ export function createFeel() {
   };
 }
 // The counts worth a shout. Returns the highest mark crossed since the previous frame.
-export const MARKS = [100, 250, 500, 750, 1000, 1500, 2000];
+const MARKS = [100, 250, 500, 750, 1000, 1500, 2000];
 export const markPassed = (before, after) => MARKS.findLast((n) => before < n && after >= n) || 0;

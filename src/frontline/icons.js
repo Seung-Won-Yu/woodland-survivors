@@ -1,5 +1,5 @@
 // Item drawings in the order scripts/draw-ui-kit.py writes them, eight to a row.
-export const ITEMS = [
+const ITEMS = [
   'feed_link', 'reinforced_casing', 'expanding_warhead', 'magnetic_ring', 'reinforced_armor',
   'luck_patch', 'orbital_shards', 'conduction_coil', 'carbon_catalyst', 'split_fuse',
   'pickup_drone', 'combat_bandage', 'thermobaric_heart', 'storm_relay', 'medical_generator',

@@ -65,7 +65,7 @@ export function dailyRun(plan, profile) {
 }
 
 // Fast and unhurt beats staying out to farm: every second under eight minutes is worth more than the crowd in it.
-export function dailyScore(run) {
+function dailyScore(run) {
   const home = run.won && run.extracted;
   return run.counts.score + (home ? 500 + Math.max(0, Math.round(480 - run.t)) * 8 + Math.round(run.player.hp) * 5 : 0);
 }
